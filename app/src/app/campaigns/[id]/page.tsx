@@ -109,7 +109,9 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
                       </span>
                     ) : null}
                   </span>
-                  {isDm && owner && <span className="text-xs text-zinc-500">{owner.display_name}</span>}
+                  {isDm && (
+                    <span className="text-xs text-zinc-500">{owner ? owner.display_name : 'sem dono'}</span>
+                  )}
                 </Link>
               </li>
             );

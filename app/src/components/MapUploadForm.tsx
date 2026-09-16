@@ -13,10 +13,17 @@ export function MapUploadForm({ campaignId, userId }: { campaignId: string; user
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !file) return;
+    setError(null);
+    if (!file) {
+      setError('Escolha um arquivo de imagem.');
+      return;
+    }
+    if (!name.trim()) {
+      setError('Dê um nome ao mapa.');
+      return;
+    }
 
     setPending(true);
-    setError(null);
     const supabase = createClient();
 
     const path = `${campaignId}/${crypto.randomUUID()}-${file.name}`;
