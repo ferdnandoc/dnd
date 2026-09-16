@@ -68,6 +68,7 @@ export function TokenView({
       {isDm && (
         <div className="absolute -right-1 -top-1 flex gap-0.5 opacity-0 group-hover:opacity-100">
           <button
+            onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();
               onToggleVisibility();
@@ -78,6 +79,7 @@ export function TokenView({
             {hidden ? '🙈' : '👁'}
           </button>
           <button
+            onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();
               onToggleLock();
