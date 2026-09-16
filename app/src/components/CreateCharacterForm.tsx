@@ -25,7 +25,7 @@ export function CreateCharacterForm({
     e.preventDefault();
     setError(null);
     if (!name.trim()) {
-      setError('Dê um nome ao personagem.');
+      setError('Give the character a name.');
       return;
     }
 
@@ -54,7 +54,7 @@ export function CreateCharacterForm({
       <input
         value={name}
         onChange={(e) => setName(e.target.value)}
-        placeholder="Nome do personagem"
+        placeholder="Character name"
         className="flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
       />
       {isDm && (
@@ -63,7 +63,7 @@ export function CreateCharacterForm({
           onChange={(e) => setOwnerId(e.target.value)}
           className="rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
         >
-          <option value="">Sem dono ainda (só o Mestre vê)</option>
+          <option value="">No owner yet (only the DM sees it)</option>
           {players.map((p) => (
             <option key={p.user_id} value={p.user_id}>
               {p.display_name}

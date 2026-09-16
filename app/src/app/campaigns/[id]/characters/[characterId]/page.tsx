@@ -35,17 +35,17 @@ export default async function CharacterPage({
     .eq('role', 'player');
   const playerOptions = (memberRows ?? []).map((m) => {
     const profile = Array.isArray(m.profiles) ? m.profiles[0] : m.profiles;
-    return { user_id: m.user_id, display_name: profile?.display_name ?? 'Jogador' };
+    return { user_id: m.user_id, display_name: profile?.display_name ?? 'Player' };
   });
 
   return (
     <main className="mx-auto max-w-3xl p-6">
       <Link href={`/campaigns/${campaignId}`} className="text-sm text-zinc-500 hover:text-zinc-300">
-        ← Campanha
+        ← Campaign
       </Link>
       <div className="mb-4 mt-2 flex items-center justify-between">
         <h1 className="text-xl font-semibold">{character.name}</h1>
-        <span className="text-xs uppercase text-zinc-500">Visível só para o dono e o Mestre</span>
+        <span className="text-xs uppercase text-zinc-500">Visible only to the owner and the DM</span>
       </div>
 
       <CharacterSheetForm character={character} canDelete={isDm} isDm={isDm} players={playerOptions} />

@@ -15,7 +15,7 @@ export function SignOutButton() {
 
   return (
     <button onClick={handleSignOut} className="text-sm text-zinc-400 hover:text-zinc-100">
-      Sair
+      Sign out
     </button>
   );
 }

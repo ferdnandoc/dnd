@@ -1,174 +1,176 @@
-# VTT App (protótipo)
+# VTT App (prototype)
 
-Next.js (App Router) full-stack: login real (Google via Supabase Auth),
-Postgres real (Supabase, RLS habilitado), upload persistente de mapas/tokens
-(Supabase Storage) e **sincronização em tempo real** (Supabase Realtime) —
-Mestre e jogadores veem posição de token, lock e névoa mudarem ao vivo, sem
-recarregar.
+Next.js (App Router) full-stack: real login (Google via Supabase Auth),
+real Postgres (Supabase, RLS enabled), persistent uploads for maps/tokens
+(Supabase Storage), and **real-time sync** (Supabase Realtime) — the DM and
+players see token position, lock, and fog change live, with no reload.
 
-Projeto Supabase: `dnd-vtt` (`xmmuneqqylatynfogids`, região `sa-east-1`).
+Supabase project: `dnd-vtt` (`xmmuneqqylatynfogids`, region `sa-east-1`).
 
-## Rodando localmente
+## Running locally
 
 ```bash
 npm install
-cp .env.local.example .env.local   # preencha NEXT_PUBLIC_SUPABASE_ANON_KEY (Project Settings -> API)
+cp .env.local.example .env.local   # fill in NEXT_PUBLIC_SUPABASE_ANON_KEY (Project Settings -> API)
 npm run dev
 ```
 
-## Configurar o login com Google (passo manual, fora do meu alcance)
+## Setting up Google login (manual step, outside my reach)
 
-Autenticação real via Google exige credenciais OAuth que só você pode criar
-(não existe API para isso). Sem isso, o botão "Entrar com Google" da tela de
-login não vai funcionar.
+Real authentication via Google requires OAuth credentials that only you can
+create (there's no API for it). Without it, the "Sign in with Google" button
+on the login screen won't work.
 
 1. **Google Cloud Console** → [APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials)
-   → *Create Credentials* → *OAuth client ID* → tipo **Web application**.
+   → *Create Credentials* → *OAuth client ID* → type **Web application**.
    - *Authorized redirect URIs*: `https://xmmuneqqylatynfogids.supabase.co/auth/v1/callback`
-   - *Authorized JavaScript origins*: `http://localhost:3000` (e depois o domínio de produção)
-   - Copie o **Client ID** e o **Client Secret** gerados.
-2. **Supabase Dashboard** → projeto `dnd-vtt` → *Authentication* → *Providers*
-   → **Google** → habilite e cole o Client ID/Secret do passo 1 → *Save*.
-3. Ainda em *Authentication* → *URL Configuration*: adicione
-   `http://localhost:3000/auth/callback` (e depois a URL de produção) em
+   - *Authorized JavaScript origins*: `http://localhost:3000` (and later the production domain)
+   - Copy the **Client ID** and **Client Secret** generated.
+2. **Supabase Dashboard** → project `dnd-vtt` → *Authentication* → *Providers*
+   → **Google** → enable and paste the Client ID/Secret from step 1 → *Save*.
+3. Still in *Authentication* → *URL Configuration*: add
+   `http://localhost:3000/auth/callback` (and later the production URL) to
    *Redirect URLs*.
-4. Pronto — `npm run dev` e o login com Google deve funcionar.
+4. Done — `npm run dev` and Google login should work.
 
-## Modelo de dados (Supabase)
+## Data model (Supabase)
 
-Aplicado diretamente no projeto Supabase e espelhado em `supabase/migrations/`
-neste diretório (para reaplicar: `supabase link --project-ref xmmuneqqylatynfogids && supabase db push`).
-Tabelas:
+Applied directly to the Supabase project and mirrored in `supabase/migrations/`
+in this directory (to reapply: `supabase link --project-ref xmmuneqqylatynfogids && supabase db push`).
+Tables:
 
-- `profiles` — espelho de `auth.users`, criado automaticamente no signup via trigger.
-- `campaigns` / `campaign_members` — uma campanha tem um Mestre (`role = 'dm'`)
-  e jogadores (`role = 'player'`). Convite nesta etapa = o próprio UUID da
-  campanha (colar em "Entrar").
-- `maps` — um mapa por campanha: grid (`grid_cols`/`grid_rows`/`grid_cell_size_px`),
-  névoa (`fog_enabled`, `fog_revealed_cells: [[col,row], ...]`), imagem em
+- `profiles` — mirror of `auth.users`, created automatically on signup via a trigger.
+- `campaigns` / `campaign_members` — a campaign has one DM (`role = 'dm'`)
+  and players (`role = 'player'`). Invite at this stage = the campaign's own
+  UUID (paste it into "Join").
+- `maps` — one map per campaign: grid (`grid_cols`/`grid_rows`/`grid_cell_size_px`),
+  fog of war (`fog_enabled`, `fog_revealed_cells: [[col,row], ...]`), image in
   `image_path` (bucket `maps`).
-- `tokens` — por mapa: `kind` (player/monster/npc/custom), posição
-  (`grid_col`/`grid_row`, sempre inteiros = "lock" no grid), `locked` (só o
-  Mestre destrava), `owner_user_id` (jogador dono, pode arrastar enquanto não
-  travado), `visible_to_players` (camada oculta do Mestre — ver abaixo),
-  imagem em `image_path` (bucket `tokens`) ou `color` como fallback.
-- `characters` — uma ficha por linha, com `owner_user_id` **opcional** (o
-  Mestre pode criar uma ficha sem dono ainda e atribuir depois). RLS
-  restringe leitura/edição ao dono e ao Mestre da campanha — nenhum outro
-  jogador enxerga a ficha de ninguém, nem via API. Campos no formato D&D:
-  atributos + salvaguardas com proficiência, as 18 perícias (com
-  proficiência/especialista), CA/iniciativa/PV(atual, máximo, temporário)/
-  dados de vida, salvaguardas contra a morte, ataques, conjuração
-  (atributo/CD/bônus/feitiços), proficiências e idiomas, equipamento,
-  características e talentos, e os 4 campos de personalidade (traços,
-  ideais, vínculos, fraquezas).
+- `tokens` — per map: `kind` (player/monster/npc/custom), position
+  (`grid_col`/`grid_row`, always integers = "locked" to the grid), `locked`
+  (only the DM can unlock it), `owner_user_id` (the owning player, can drag
+  it while unlocked), `visible_to_players` (the DM's hidden layer — see
+  below), image in `image_path` (bucket `tokens`) or `color` as a fallback.
+- `characters` — one sheet per row, with an **optional** `owner_user_id` (the
+  DM can create a sheet without an owner yet and assign one later). RLS
+  restricts read/write to the owner and the campaign's DM — no other player
+  can see anyone else's sheet, not even via the API. Fields in D&D format:
+  ability scores + saving throws with proficiency, all 18 skills (with
+  proficiency/expertise), AC/initiative/HP (current, max, temporary)/hit
+  dice, death saves, attacks, spellcasting (ability/DC/bonus/spells),
+  proficiencies and languages, equipment, features and traits, and the 4
+  personality fields (traits, ideals, bonds, flaws).
 
-RLS habilitado em tudo: membros só veem dados da própria campanha; só o
-Mestre cria/edita mapas e tokens; o dono de um token pode movê-lo/editá-lo
-enquanto não estiver travado; uma ficha só é visível para seu dono e o
-Mestre; um token oculto (`visible_to_players = false`) só é visível para o
-Mestre (ou para o dono do token, se tiver um). Ver `mcp__Supabase__get_advisors`
-para o resultado do linter de segurança (limpo, exceto 2 avisos aceitos
-intencionalmente — as funções `is_campaign_member`/`is_campaign_dm`
-precisam ser chamáveis por `authenticated` para as políticas de RLS
-funcionarem).
+RLS enabled everywhere: members only see data from their own campaign; only
+the DM creates/edits maps and tokens; a token's owner can move/edit it while
+it's unlocked; a character sheet is only visible to its owner and the DM; a
+hidden token (`visible_to_players = false`) is only visible to the DM (or to
+the token's owner, if it has one). See `mcp__Supabase__get_advisors` for the
+security linter result (clean, except for 2 intentionally accepted warnings —
+the `is_campaign_member`/`is_campaign_dm` functions need to be callable by
+`authenticated` for the RLS policies to work).
 
-- `profiles.is_site_admin` — flag de dono do site (`true` só para
-  `fernandocardoso1009@gmail.com`, setado à mão na migração; não há
-  self-service, promover outro admin é outra migração/UPDATE manual).
-- `compendium_sources` — documentos Markdown (livros/aventuras/outros) que
-  o admin sobe pelo painel `/admin`, com o conteúdo no bucket privado
-  `compendium` (não público como `maps`/`tokens` — podem ser cópias
-  pessoais de livros comerciais do admin). RLS: só quem tem
-  `is_site_admin = true` lê/escreve, tabela e bucket.
+- `profiles.is_site_admin` — site-owner flag (`true` only for
+  `fernandocardoso1009@gmail.com`, set by hand in the migration; no
+  self-service, promoting another admin means another migration/manual
+  UPDATE).
+- `compendium_sources` — Markdown documents (books/adventures/other) the
+  admin uploads through the `/admin` panel, with content in the private
+  `compendium` bucket (not public like `maps`/`tokens` — they may be the
+  admin's personal copies of commercial books). RLS: only accounts with
+  `is_site_admin = true` can read/write, both the table and the bucket.
 
-**Nota:** o `db/schema.sql` na raiz do repo é o schema completo do
-compêndio (monstros/feitiços/classes) e ainda não foi aplicado neste
-projeto Supabase — `characters` aqui é uma versão simplificada e
-independente (campos soltos: raça/classe/atributos/PV/anotações em texto
-livre), não ligada ao compêndio ainda. Unificar os dois é o próximo passo
-natural quando o Character Builder guiado entrar em cena.
+**Note:** the `db/schema.sql` at the repo root is the compendium's full
+schema (monsters/spells/classes) and hasn't been applied to this Supabase
+project yet — `characters` here is a simplified, independent version (loose
+fields: race/class/ability scores/HP/free-text notes), not yet linked to the
+compendium. Unifying the two is the natural next step once the guided
+Character Builder comes into play.
 
-## O que tem no protótipo
+## What's in the prototype
 
-- Login com Google, campanhas com papel Mestre/Jogador.
-- Mestre sobe um mapa (imagem) e **calibra o grid arrastando um retângulo
-  sobre 3×3 quadrados já impressos no mapa** (botão "Calibrar grid (3×3)").
-  O app divide a largura/altura arrastada por 3 para achar o tamanho da
-  célula em pixels (padrão D&D 5.5e = grid quadrado, 1 célula = 5 pés) e usa
-  o canto do arraste para calcular o deslocamento (offset) do grid — assim
-  as linhas caem exatamente sobre a grade desenhada na arte do mapa, mesmo
-  que ela não comece no canto (0,0) da imagem. Colunas/linhas totais são
-  derivadas do tamanho real da imagem, não digitadas à mão.
-- Névoa de guerra: Mestre pinta células reveladas/escondidas; jogadores só
-  veem mapa e tokens dentro de células reveladas.
-- Tokens customizáveis (cor ou imagem própria) para jogadores/monstros/NPCs,
-  arrastáveis com **snap-to-grid** automático (sempre alinham à célula mais
-  próxima, respeitando a calibração acima) e um **lock** que o Mestre
-  liga/desliga por token — travado, só o Mestre move; destravado, o dono
-  também pode.
-- **Camada oculta do Mestre**: ao criar um token (ou depois, pelo ícone 👁/🙈
-  que aparece ao passar o mouse), o Mestre pode marcá-lo como não visível
-  para os jogadores — útil para armadilhas, monstros escondidos ou notas no
-  mapa. É restrição de verdade (RLS), não só visual: os jogadores nem
-  recebem a linha do token pela API/Realtime, não só "escondida na tela".
-- **Fichas de personagem no formato D&D**: qualquer membro cria a sua
-  própria; o Mestre também pode criar (com ou sem dono ainda — dá pra
-  atribuir depois, direto na ficha). Cada ficha só é visível e editável
-  pelo seu dono e pelo Mestre — os outros jogadores da campanha não a veem,
-  nem na listagem nem acessando o link direto.
-- **Painel de admin** (`/admin`, link só aparece pra quem é site admin):
-  sobe arquivo `.md` (livro, aventura ou outro), lista os documentos e edita
-  o conteúdo direto num textarea (salva de volta no Storage), renomeia,
-  reclassifica ou apaga.
-- **Compêndio estruturado** (`/compendium` para qualquer membro navegar e
-  buscar; `/admin/compendium` para o site admin importar): monstros,
-  feitiços e itens em tabelas próprias (`compendium_monsters`,
-  `compendium_spells`, `compendium_items`), não mais só o Markdown cru. O
-  admin cola (ou sobe um arquivo) um array JSON por vez — upsert por `slug`,
-  então reimportar não duplica. O banco já vem com um subconjunto amplo do
-  **SRD 5.2 (CC-BY-4.0)** pré-carregado; `app/supabase/seed-data/*.json` tem
-  o catálogo completo (331 monstros, 339 feitiços, 440 itens) pronto pra
-  colar nessa tela quando quiser completar o resto.
-- **Tokens seguem as regras de tamanho de D&D**: ao criar um token
-  monstro/NPC, o Mestre escolhe o tamanho da criatura (ou vincula a um
-  monstro do compêndio, que preenche automaticamente) e o token ocupa
-  0,5×0,5 (Miúdo), 1×1 (Pequeno/Médio), 2×2 (Grande), 3×3 (Enorme) ou 4×4
-  (Descomunal) células — a regra é reforçada por um trigger no banco, não só
-  na UI. Todo token é redondo (já era). Miúdo fica centralizado na sua
-  célula em vez de colado no canto.
-- **Mapas de qualquer tamanho**: o grid nunca foi travado em 20×20 — sempre
-  foi derivado do tamanho real da imagem. O que mudou é que agora o mapa já
-  nasce com colunas/linhas calculadas a partir da imagem enviada (em vez do
-  valor de fallback da coluna do banco), então a tela de configurações não
-  mostra mais um "20×20" incorreto antes da primeira calibração.
+- Google login, campaigns with DM/Player roles.
+- The DM uploads a map (image) and **calibrates the grid by dragging a
+  rectangle over 3×3 squares already printed on the map** (the "Calibrate
+  grid (3×3)" button). The app divides the dragged width/height by 3 to
+  find the cell size in pixels (D&D 5.5e default = square grid, 1 cell =
+  5 feet) and uses the corner of the drag to compute the grid's offset — so
+  the lines fall exactly on the grid drawn in the map art, even if it
+  doesn't start at the image's corner (0,0). Total columns/rows are derived
+  from the image's real size, not typed in by hand.
+- Fog of war: the DM paints revealed/hidden cells; players only see the map
+  and tokens inside revealed cells.
+- Customizable tokens (color or custom image) for players/monsters/NPCs,
+  draggable with automatic **snap-to-grid** (always aligns to the nearest
+  cell, respecting the calibration above) and a **lock** the DM toggles per
+  token — locked, only the DM can move it; unlocked, the owner can too.
+- **The DM's hidden layer**: when creating a token (or later, via the 👁/🙈
+  icon that appears on hover), the DM can mark it as not visible to
+  players — useful for traps, hidden monsters, or notes on the map. It's a
+  real restriction (RLS), not just visual: players don't even receive the
+  token's row via the API/Realtime, not just "hidden on screen."
+- **Character sheets in D&D format**: any member creates their own; the DM
+  can also create one (with or without an owner yet — it can be assigned
+  later, right from the sheet). Each sheet is only visible and editable by
+  its owner and the DM — the campaign's other players can't see it, either
+  in the listing or by hitting the direct link.
+- **Admin panel** (`/admin`, the link only shows up for site admins):
+  uploads a `.md` file (book, adventure, or other), lists the documents, and
+  edits the content directly in a textarea (saves back to Storage), renames,
+  reclassifies, or deletes.
+- **Structured compendium** (`/compendium` for any member to browse and
+  search; `/admin/compendium` for the site admin to import): monsters,
+  spells, and items in their own tables (`compendium_monsters`,
+  `compendium_spells`, `compendium_items`), not just raw Markdown anymore.
+  The admin pastes (or uploads a file with) a JSON array at a time — upsert
+  by `slug`, so reimporting doesn't create duplicates. The database already
+  ships with a broad subset of the **SRD 5.2 (CC-BY-4.0)** preloaded;
+  `app/supabase/seed-data/*.json` has the full catalog (331 monsters, 339
+  spells, 440 items) ready to paste into this screen whenever you want to
+  fill in the rest.
+- **Tokens follow D&D size rules**: when creating a monster/NPC token, the
+  DM picks the creature's size (or links it to a compendium monster, which
+  fills it in automatically) and the token occupies 0.5×0.5 (Tiny), 1×1
+  (Small/Medium), 2×2 (Large), 3×3 (Huge), or 4×4 (Gargantuan) cells — the
+  rule is enforced by a database trigger, not just in the UI. Every token is
+  round (already was). Tiny tokens are centered in their cell instead of
+  pinned to the corner.
+- **Maps of any size**: the grid was never locked to 20×20 — it was always
+  derived from the image's real size. What changed is that a map is now born
+  with columns/rows already calculated from the uploaded image (instead of
+  the table's fallback value), so the settings screen no longer shows an
+  incorrect "20×20" before the first calibration.
 
-## Tempo real (Supabase Realtime)
+## Real-time (Supabase Realtime)
 
-`Board.tsx` abre um canal por mapa (`board:{mapId}`) via `postgres_changes` nas
-tabelas `tokens` (filtro `map_id=eq.{mapId}`) e `maps` (filtro `id=eq.{mapId}`).
-Sem servidor WebSocket próprio — é o Realtime do Supabase, respeitando as
-mesmas policies de RLS já existentes (um cliente só recebe eventos de linhas
-que ele teria permissão de `select`). As duas tabelas precisaram entrar na
-publicação `supabase_realtime` (migração `20260916161500_enable_realtime_maps_tokens.sql`).
+`Board.tsx` opens one channel per map (`board:{mapId}`) via `postgres_changes`
+on the `tokens` (filtered by `map_id=eq.{mapId}`) and `maps` (filtered by
+`id=eq.{mapId}`) tables. No custom WebSocket server — it's Supabase's
+Realtime, respecting the same RLS policies already in place (a client only
+receives events for rows it would be allowed to `select`). Both tables had
+to be added to the `supabase_realtime` publication (migration
+`20260916161500_enable_realtime_maps_tokens.sql`).
 
-- Criar/mover/travar/destravar/apagar um token propaga pro resto da mesa na hora.
-- Pintar névoa propaga (com debounce de 600ms para não floodar a cada pixel arrastado).
-- Um indicador "● Ao vivo"/"Conectando..." no topo do tabuleiro mostra o
-  estado da conexão.
-- Enquanto você está arrastando um token, um eco de UPDATE do seu próprio
-  movimento anterior nesse mesmo token é ignorado para não brigar com o
-  arraste em andamento (`draggingIdRef`).
+- Creating/moving/locking/unlocking/deleting a token propagates to the rest
+  of the table instantly.
+- Painting fog propagates (debounced 600ms so it doesn't flood on every
+  dragged pixel).
+- A "● Live"/"Connecting..." indicator at the top of the board shows the
+  connection state.
+- While you're dragging a token, an echo UPDATE of your own previous move on
+  that same token is ignored so it doesn't fight the drag in progress
+  (`draggingIdRef`).
 
-## Limitações conhecidas (próximos passos)
+## Known limitations (next steps)
 
-- Convite de campanha é só o UUID colado à mão (sem link/e-mail).
-- Token só GM cria (jogador pode mover/editar o que é seu, não criar um novo);
-  não há botão de apagar token ainda (o realtime já trata DELETE, só falta a UI).
-- Sem cursores/presença ("quem está online agora") nem indicação de quem está
-  arrastando o quê.
-- Ficha de personagem não tem Realtime ainda (só o board tem) — dá para
-  adicionar do mesmo jeito (canal por `character:{id}`) quando fizer sentido.
-- Ficha ainda não está ligada ao compêndio (ver nota acima) — raça/classe/
-  antecedente/perícias/feitiços são digitados à mão, não escolhidos de uma
-  lista.
+- Campaign invite is just the UUID pasted by hand (no link/email).
+- Only the GM creates a token (a player can move/edit their own, not create
+  a new one); there's no delete-token button yet (Realtime already handles
+  DELETE, the UI just needs to catch up).
+- No cursors/presence ("who's online now") or an indication of who's
+  dragging what.
+- The character sheet doesn't have Realtime yet (only the board does) — it
+  can be added the same way (a channel per `character:{id}`) when it makes
+  sense.
+- The sheet still isn't linked to the compendium (see note above) — race/
+  class/background/skills/spells are typed by hand, not picked from a list.

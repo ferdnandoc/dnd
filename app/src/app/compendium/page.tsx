@@ -13,11 +13,11 @@ export default async function CompendiumPage() {
   return (
     <main className="mx-auto max-w-3xl p-6">
       <Link href="/campaigns" className="text-sm text-zinc-500 hover:text-zinc-300">
-        ← Campanhas
+        ← Campaigns
       </Link>
-      <h1 className="mb-1 mt-2 text-xl font-semibold">Compêndio</h1>
+      <h1 className="mb-1 mt-2 text-xl font-semibold">Compendium</h1>
       <p className="mb-6 text-xs text-zinc-500">
-        Monstros, feitiços e itens disponíveis para toda a mesa (SRD 5.2 e o que o admin importar).
+        Monsters, spells, and items available to the whole table (SRD 5.2 plus whatever the admin imports).
       </p>
       <CompendiumBrowser />
     </main>

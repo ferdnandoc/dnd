@@ -14,7 +14,7 @@ export function CreateCampaignForm({ userId }: { userId: string }) {
     e.preventDefault();
     setError(null);
     if (!name.trim()) {
-      setError('Dê um nome à campanha.');
+      setError('Give the campaign a name.');
       return;
     }
 
@@ -36,7 +36,7 @@ export function CreateCampaignForm({ userId }: { userId: string }) {
       <input
         value={name}
         onChange={(e) => setName(e.target.value)}
-        placeholder="Nome da campanha"
+        placeholder="Campaign name"
         className="flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
       />
       <button
@@ -44,7 +44,7 @@ export function CreateCampaignForm({ userId }: { userId: string }) {
         disabled={pending}
         className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500 disabled:opacity-50"
       >
-        Criar campanha
+        Create campaign
       </button>
       {error && <p className="text-sm text-red-400">{error}</p>}
     </form>

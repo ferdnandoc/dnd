@@ -7,12 +7,12 @@ export type CreatureSize = 'tiny' | 'small' | 'medium' | 'large' | 'huge' | 'gar
 export const CREATURE_SIZES: CreatureSize[] = ['tiny', 'small', 'medium', 'large', 'huge', 'gargantuan'];
 
 export const CREATURE_SIZE_LABEL: Record<CreatureSize, string> = {
-  tiny: 'Miúdo',
-  small: 'Pequeno',
-  medium: 'Médio',
-  large: 'Grande',
-  huge: 'Enorme',
-  gargantuan: 'Descomunal',
+  tiny: 'Tiny',
+  small: 'Small',
+  medium: 'Medium',
+  large: 'Large',
+  huge: 'Huge',
+  gargantuan: 'Gargantuan',
 };
 
 /**
@@ -63,9 +63,9 @@ export const COMPENDIUM_TABLE: Record<CompendiumEntityKind, 'compendium_monsters
 };
 
 export const COMPENDIUM_LABEL: Record<CompendiumEntityKind, string> = {
-  monster: 'Monstros',
-  spell: 'Feitiços',
-  item: 'Itens',
+  monster: 'Monsters',
+  spell: 'Spells',
+  item: 'Items',
 };
 
 /** Example row shown to the admin as a paste-in-JSON template for bulk import. */
