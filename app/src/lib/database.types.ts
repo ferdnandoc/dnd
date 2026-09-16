@@ -303,20 +303,61 @@ export type Database = {
           display_name: string;
           email: string;
           id: string;
+          is_site_admin: boolean;
         };
         Insert: {
           created_at?: string;
           display_name: string;
           email: string;
           id: string;
+          is_site_admin?: boolean;
         };
         Update: {
           created_at?: string;
           display_name?: string;
           email?: string;
           id?: string;
+          is_site_admin?: boolean;
         };
         Relationships: [];
+      };
+      compendium_sources: {
+        Row: {
+          created_at: string;
+          file_path: string;
+          id: string;
+          kind: string;
+          name: string;
+          updated_at: string;
+          uploaded_by: string;
+        };
+        Insert: {
+          created_at?: string;
+          file_path: string;
+          id?: string;
+          kind?: string;
+          name: string;
+          updated_at?: string;
+          uploaded_by: string;
+        };
+        Update: {
+          created_at?: string;
+          file_path?: string;
+          id?: string;
+          kind?: string;
+          name?: string;
+          updated_at?: string;
+          uploaded_by?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'compendium_sources_uploaded_by_fkey';
+            columns: ['uploaded_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       tokens: {
         Row: {
@@ -409,6 +450,7 @@ export type Database = {
     Functions: {
       is_campaign_dm: { Args: { p_campaign_id: string }; Returns: boolean };
       is_campaign_member: { Args: { p_campaign_id: string }; Returns: boolean };
+      is_site_admin: { Args: Record<string, never>; Returns: boolean };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

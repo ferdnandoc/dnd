@@ -73,6 +73,15 @@ intencionalmente — as funções `is_campaign_member`/`is_campaign_dm`
 precisam ser chamáveis por `authenticated` para as políticas de RLS
 funcionarem).
 
+- `profiles.is_site_admin` — flag de dono do site (`true` só para
+  `fernandocardoso1009@gmail.com`, setado à mão na migração; não há
+  self-service, promover outro admin é outra migração/UPDATE manual).
+- `compendium_sources` — documentos Markdown (livros/aventuras/outros) que
+  o admin sobe pelo painel `/admin`, com o conteúdo no bucket privado
+  `compendium` (não público como `maps`/`tokens` — podem ser cópias
+  pessoais de livros comerciais do admin). RLS: só quem tem
+  `is_site_admin = true` lê/escreve, tabela e bucket.
+
 **Nota:** o `db/schema.sql` na raiz do repo é o schema completo do
 compêndio (monstros/feitiços/classes) e ainda não foi aplicado neste
 projeto Supabase — `characters` aqui é uma versão simplificada e
@@ -108,6 +117,12 @@ natural quando o Character Builder guiado entrar em cena.
   atribuir depois, direto na ficha). Cada ficha só é visível e editável
   pelo seu dono e pelo Mestre — os outros jogadores da campanha não a veem,
   nem na listagem nem acessando o link direto.
+- **Painel de admin** (`/admin`, link só aparece pra quem é site admin):
+  sobe arquivo `.md` (livro, aventura ou outro), lista os documentos e edita
+  o conteúdo direto num textarea (salva de volta no Storage), renomeia,
+  reclassifica ou apaga. Ainda não faz parsing automático pro compêndio
+  estruturado (`monsters`/`spells` de `db/schema.sql`) — isso é o próximo
+  passo natural, ligando o pacote `parser/` da raiz do repo a essa tela.
 
 ## Tempo real (Supabase Realtime)
 
