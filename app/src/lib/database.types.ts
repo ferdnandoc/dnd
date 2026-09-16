@@ -74,6 +74,109 @@ export type Database = {
           },
         ];
       };
+      characters: {
+        Row: {
+          alignment: string | null;
+          armor_class: number | null;
+          background: string | null;
+          campaign_id: string;
+          cha_score: number;
+          class: string | null;
+          con_score: number;
+          created_at: string;
+          created_by: string;
+          dex_score: number;
+          hit_points_current: number;
+          hit_points_max: number;
+          id: string;
+          int_score: number;
+          level: number;
+          name: string;
+          notes: string;
+          owner_user_id: string;
+          proficiency_bonus: number;
+          race: string | null;
+          speed: number;
+          str_score: number;
+          updated_at: string;
+          wis_score: number;
+        };
+        Insert: {
+          alignment?: string | null;
+          armor_class?: number | null;
+          background?: string | null;
+          campaign_id: string;
+          cha_score?: number;
+          class?: string | null;
+          con_score?: number;
+          created_at?: string;
+          created_by: string;
+          dex_score?: number;
+          hit_points_current?: number;
+          hit_points_max?: number;
+          id?: string;
+          int_score?: number;
+          level?: number;
+          name: string;
+          notes?: string;
+          owner_user_id: string;
+          proficiency_bonus?: number;
+          race?: string | null;
+          speed?: number;
+          str_score?: number;
+          updated_at?: string;
+          wis_score?: number;
+        };
+        Update: {
+          alignment?: string | null;
+          armor_class?: number | null;
+          background?: string | null;
+          campaign_id?: string;
+          cha_score?: number;
+          class?: string | null;
+          con_score?: number;
+          created_at?: string;
+          created_by?: string;
+          dex_score?: number;
+          hit_points_current?: number;
+          hit_points_max?: number;
+          id?: string;
+          int_score?: number;
+          level?: number;
+          name?: string;
+          notes?: string;
+          owner_user_id?: string;
+          proficiency_bonus?: number;
+          race?: string | null;
+          speed?: number;
+          str_score?: number;
+          updated_at?: string;
+          wis_score?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'characters_campaign_id_fkey';
+            columns: ['campaign_id'];
+            isOneToOne: false;
+            referencedRelation: 'campaigns';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'characters_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'characters_owner_user_id_fkey';
+            columns: ['owner_user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       maps: {
         Row: {
           campaign_id: string;
@@ -178,6 +281,7 @@ export type Database = {
           owner_user_id: string | null;
           size_cells: number;
           updated_at: string;
+          visible_to_players: boolean;
         };
         Insert: {
           campaign_id: string;
@@ -195,6 +299,7 @@ export type Database = {
           owner_user_id?: string | null;
           size_cells?: number;
           updated_at?: string;
+          visible_to_players?: boolean;
         };
         Update: {
           campaign_id?: string;
@@ -212,6 +317,7 @@ export type Database = {
           owner_user_id?: string | null;
           size_cells?: number;
           updated_at?: string;
+          visible_to_players?: boolean;
         };
         Relationships: [
           {

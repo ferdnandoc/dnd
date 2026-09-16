@@ -41,10 +41,16 @@ export function Board({
   const [calibrationDrag, setCalibrationDrag] = useState<{ start: Point; current: Point } | null>(null);
   const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(null);
 
+  const [isLive, setIsLive] = useState(false);
+
   const boardRef = useRef<HTMLDivElement>(null);
   const paintingRef = useRef(false);
   const paintedCellsRef = useRef<Set<string>>(new Set());
   const saveFogTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const draggingIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    draggingIdRef.current = draggingId;
+  }, [draggingId]);
 
   // Load the map image at its native resolution so the grid can be
   // calibrated in real pixels - no CSS scaling to account for.
@@ -54,6 +60,44 @@ export function Board({
     img.src = mapImageUrl;
     img.onload = () => setNaturalSize({ width: img.naturalWidth, height: img.naturalHeight });
   }, [mapImageUrl]);
+
+  // Live sync: token moves/locks/creates/deletes and fog/grid changes made by
+  // the DM or other players on this same map arrive here without a reload.
+  useEffect(() => {
+    const channel = supabase
+      .channel(`board:${map.id}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'tokens', filter: `map_id=eq.${map.id}` },
+        (payload) => {
+          if (payload.eventType === 'INSERT') {
+            const inserted = payload.new as unknown as TokenRow;
+            setTokens((prev) => (prev.some((t) => t.id === inserted.id) ? prev : [...prev, inserted]));
+          } else if (payload.eventType === 'UPDATE') {
+            const updated = payload.new as unknown as TokenRow;
+            if (updated.id === draggingIdRef.current) return; // don't fight an in-progress local drag
+            setTokens((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+          } else if (payload.eventType === 'DELETE') {
+            const removedId = (payload.old as { id: string }).id;
+            setTokens((prev) => prev.filter((t) => t.id !== removedId));
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'maps', filter: `id=eq.${map.id}` },
+        (payload) => {
+          const updated = payload.new as unknown as MapRow;
+          setMap((prev) => ({ ...prev, ...updated }));
+        }
+      )
+      .subscribe((status) => setIsLive(status === 'SUBSCRIBED'));
+
+    return () => {
+      setIsLive(false);
+      void supabase.removeChannel(channel);
+    };
+  }, [map.id, supabase]);
 
   const cellSize = map.grid_cell_size_px;
   const offsetX = map.grid_offset_x_px;
@@ -231,6 +275,12 @@ export function Board({
     await supabase.from('tokens').update({ locked }).eq('id', token.id);
   };
 
+  const toggleVisibility = async (token: TokenRow) => {
+    const visible_to_players = !token.visible_to_players;
+    setTokens((prev) => prev.map((t) => (t.id === token.id ? { ...t, visible_to_players } : t)));
+    await supabase.from('tokens').update({ visible_to_players }).eq('id', token.id);
+  };
+
   const visibleTokens = tokens.filter(
     (t) => isDm || !map.fog_enabled || revealedSet.has(cellKey(t.grid_col, t.grid_row))
   );
@@ -261,6 +311,13 @@ export function Board({
 
   return (
     <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-1.5 text-xs text-zinc-500">
+        <span
+          className={`h-1.5 w-1.5 rounded-full ${isLive ? 'bg-emerald-500' : 'bg-zinc-600'}`}
+          aria-hidden
+        />
+        {isLive ? 'Ao vivo' : 'Conectando...'}
+      </div>
       {isDm && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <button
@@ -378,6 +435,7 @@ export function Board({
                   dragging={draggingId === token.id}
                   onPointerDown={handleTokenPointerDown(token)}
                   onToggleLock={() => toggleLock(token)}
+                  onToggleVisibility={() => toggleVisibility(token)}
                 />
               );
             })}
