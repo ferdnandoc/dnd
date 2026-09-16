@@ -69,13 +69,21 @@ em cena.
 ## O que tem no protótipo
 
 - Login com Google, campanhas com papel Mestre/Jogador.
-- Mestre sobe um mapa (imagem) e ajusta grid (colunas/linhas/tamanho da célula).
+- Mestre sobe um mapa (imagem) e **calibra o grid arrastando um retângulo
+  sobre 3×3 quadrados já impressos no mapa** (botão "Calibrar grid (3×3)").
+  O app divide a largura/altura arrastada por 3 para achar o tamanho da
+  célula em pixels (padrão D&D 5.5e = grid quadrado, 1 célula = 5 pés) e usa
+  o canto do arraste para calcular o deslocamento (offset) do grid — assim
+  as linhas caem exatamente sobre a grade desenhada na arte do mapa, mesmo
+  que ela não comece no canto (0,0) da imagem. Colunas/linhas totais são
+  derivadas do tamanho real da imagem, não digitadas à mão.
 - Névoa de guerra: Mestre pinta células reveladas/escondidas; jogadores só
   veem mapa e tokens dentro de células reveladas.
 - Tokens customizáveis (cor ou imagem própria) para jogadores/monstros/NPCs,
   arrastáveis com **snap-to-grid** automático (sempre alinham à célula mais
-  próxima) e um **lock** que o Mestre liga/desliga por token — travado, só o
-  Mestre move; destravado, o dono também pode.
+  próxima, respeitando a calibração acima) e um **lock** que o Mestre
+  liga/desliga por token — travado, só o Mestre move; destravado, o dono
+  também pode.
 
 ## Limitações conhecidas (próximos passos)
 

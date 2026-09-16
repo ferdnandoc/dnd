@@ -83,6 +83,8 @@ export type Database = {
           fog_revealed_cells: Json;
           grid_cell_size_px: number;
           grid_cols: number;
+          grid_offset_x_px: number;
+          grid_offset_y_px: number;
           grid_rows: number;
           id: string;
           image_path: string;
@@ -97,6 +99,8 @@ export type Database = {
           fog_revealed_cells?: Json;
           grid_cell_size_px?: number;
           grid_cols?: number;
+          grid_offset_x_px?: number;
+          grid_offset_y_px?: number;
           grid_rows?: number;
           id?: string;
           image_path: string;
@@ -111,6 +115,8 @@ export type Database = {
           fog_revealed_cells?: Json;
           grid_cell_size_px?: number;
           grid_cols?: number;
+          grid_offset_x_px?: number;
+          grid_offset_y_px?: number;
           grid_rows?: number;
           id?: string;
           image_path?: string;

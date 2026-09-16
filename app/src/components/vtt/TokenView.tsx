@@ -4,7 +4,9 @@ import type { TokenRow } from '@/lib/types';
 
 export function TokenView({
   token,
-  cellSize,
+  left,
+  top,
+  sizePx,
   canDrag,
   isDm,
   imageUrl,
@@ -13,7 +15,9 @@ export function TokenView({
   onToggleLock,
 }: {
   token: TokenRow;
-  cellSize: number;
+  left: number;
+  top: number;
+  sizePx: number;
   canDrag: boolean;
   isDm: boolean;
   imageUrl: string | null;
@@ -21,16 +25,14 @@ export function TokenView({
   onPointerDown: (e: React.PointerEvent) => void;
   onToggleLock: () => void;
 }) {
-  const size = token.size_cells * cellSize;
-
   return (
     <div
       style={{
         position: 'absolute',
-        left: token.grid_col * cellSize,
-        top: token.grid_row * cellSize,
-        width: size,
-        height: size,
+        left,
+        top,
+        width: sizePx,
+        height: sizePx,
         touchAction: 'none',
         opacity: dragging ? 0.6 : 1,
         cursor: canDrag ? 'grab' : 'default',
