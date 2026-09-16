@@ -231,6 +231,335 @@ export type Database = {
           },
         ];
       };
+      compendium_items: {
+        Row: {
+          armor_detail: Json | null;
+          category: string | null;
+          cost_gp: number | null;
+          created_at: string;
+          created_by: string | null;
+          data: Json;
+          description: string | null;
+          id: string;
+          name: string;
+          rarity: string | null;
+          requires_attunement: boolean;
+          slug: string;
+          source: string;
+          updated_at: string;
+          weapon_detail: Json | null;
+          weight_lb: number | null;
+        };
+        Insert: {
+          armor_detail?: Json | null;
+          category?: string | null;
+          cost_gp?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          data?: Json;
+          description?: string | null;
+          id?: string;
+          name: string;
+          rarity?: string | null;
+          requires_attunement?: boolean;
+          slug: string;
+          source?: string;
+          updated_at?: string;
+          weapon_detail?: Json | null;
+          weight_lb?: number | null;
+        };
+        Update: {
+          armor_detail?: Json | null;
+          category?: string | null;
+          cost_gp?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          data?: Json;
+          description?: string | null;
+          id?: string;
+          name?: string;
+          rarity?: string | null;
+          requires_attunement?: boolean;
+          slug?: string;
+          source?: string;
+          updated_at?: string;
+          weapon_detail?: Json | null;
+          weight_lb?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'compendium_items_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      compendium_monsters: {
+        Row: {
+          actions: Json;
+          alignment: string | null;
+          armor_class: number | null;
+          armor_detail: string | null;
+          bonus_actions: Json;
+          cha_score: number | null;
+          challenge_rating: string | null;
+          challenge_rating_decimal: number | null;
+          con_score: number | null;
+          condition_immunities: string[];
+          created_at: string;
+          created_by: string | null;
+          creature_subtype: string | null;
+          creature_type: string | null;
+          damage_immunities: string[];
+          damage_resistances: string[];
+          damage_vulnerabilities: string[];
+          data: Json;
+          description: string | null;
+          dex_score: number | null;
+          hit_dice: string | null;
+          hit_points: number | null;
+          id: string;
+          int_score: number | null;
+          languages: string | null;
+          legendary_actions: Json;
+          name: string;
+          proficiency_bonus: number | null;
+          reactions: Json;
+          saving_throws: Json;
+          senses: Json;
+          size: string;
+          skills: Json;
+          slug: string;
+          source: string;
+          speed: Json;
+          str_score: number | null;
+          traits: Json;
+          updated_at: string;
+          wis_score: number | null;
+          xp: number | null;
+        };
+        Insert: {
+          actions?: Json;
+          alignment?: string | null;
+          armor_class?: number | null;
+          armor_detail?: string | null;
+          bonus_actions?: Json;
+          cha_score?: number | null;
+          challenge_rating?: string | null;
+          challenge_rating_decimal?: number | null;
+          con_score?: number | null;
+          condition_immunities?: string[];
+          created_at?: string;
+          created_by?: string | null;
+          creature_subtype?: string | null;
+          creature_type?: string | null;
+          damage_immunities?: string[];
+          damage_resistances?: string[];
+          damage_vulnerabilities?: string[];
+          data?: Json;
+          description?: string | null;
+          dex_score?: number | null;
+          hit_dice?: string | null;
+          hit_points?: number | null;
+          id?: string;
+          int_score?: number | null;
+          languages?: string | null;
+          legendary_actions?: Json;
+          name: string;
+          proficiency_bonus?: number | null;
+          reactions?: Json;
+          saving_throws?: Json;
+          senses?: Json;
+          size?: string;
+          skills?: Json;
+          slug: string;
+          source?: string;
+          speed?: Json;
+          str_score?: number | null;
+          traits?: Json;
+          updated_at?: string;
+          wis_score?: number | null;
+          xp?: number | null;
+        };
+        Update: {
+          actions?: Json;
+          alignment?: string | null;
+          armor_class?: number | null;
+          armor_detail?: string | null;
+          bonus_actions?: Json;
+          cha_score?: number | null;
+          challenge_rating?: string | null;
+          challenge_rating_decimal?: number | null;
+          con_score?: number | null;
+          condition_immunities?: string[];
+          created_at?: string;
+          created_by?: string | null;
+          creature_subtype?: string | null;
+          creature_type?: string | null;
+          damage_immunities?: string[];
+          damage_resistances?: string[];
+          damage_vulnerabilities?: string[];
+          data?: Json;
+          description?: string | null;
+          dex_score?: number | null;
+          hit_dice?: string | null;
+          hit_points?: number | null;
+          id?: string;
+          int_score?: number | null;
+          languages?: string | null;
+          legendary_actions?: Json;
+          name?: string;
+          proficiency_bonus?: number | null;
+          reactions?: Json;
+          saving_throws?: Json;
+          senses?: Json;
+          size?: string;
+          skills?: Json;
+          slug?: string;
+          source?: string;
+          speed?: Json;
+          str_score?: number | null;
+          traits?: Json;
+          updated_at?: string;
+          wis_score?: number | null;
+          xp?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'compendium_monsters_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      compendium_sources: {
+        Row: {
+          created_at: string;
+          file_path: string;
+          id: string;
+          kind: string;
+          name: string;
+          updated_at: string;
+          uploaded_by: string;
+        };
+        Insert: {
+          created_at?: string;
+          file_path: string;
+          id?: string;
+          kind?: string;
+          name: string;
+          updated_at?: string;
+          uploaded_by: string;
+        };
+        Update: {
+          created_at?: string;
+          file_path?: string;
+          id?: string;
+          kind?: string;
+          name?: string;
+          updated_at?: string;
+          uploaded_by?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'compendium_sources_uploaded_by_fkey';
+            columns: ['uploaded_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      compendium_spells: {
+        Row: {
+          casting_time: string | null;
+          classes: string[];
+          concentration: boolean;
+          created_at: string;
+          created_by: string | null;
+          damage_types: string[];
+          data: Json;
+          description: string | null;
+          duration: string | null;
+          higher_levels: string | null;
+          id: string;
+          level: number;
+          material: boolean;
+          material_note: string | null;
+          name: string;
+          range_text: string | null;
+          ritual: boolean;
+          school: string | null;
+          slug: string;
+          somatic: boolean;
+          source: string;
+          updated_at: string;
+          verbal: boolean;
+        };
+        Insert: {
+          casting_time?: string | null;
+          classes?: string[];
+          concentration?: boolean;
+          created_at?: string;
+          created_by?: string | null;
+          damage_types?: string[];
+          data?: Json;
+          description?: string | null;
+          duration?: string | null;
+          higher_levels?: string | null;
+          id?: string;
+          level?: number;
+          material?: boolean;
+          material_note?: string | null;
+          name: string;
+          range_text?: string | null;
+          ritual?: boolean;
+          school?: string | null;
+          slug: string;
+          somatic?: boolean;
+          source?: string;
+          updated_at?: string;
+          verbal?: boolean;
+        };
+        Update: {
+          casting_time?: string | null;
+          classes?: string[];
+          concentration?: boolean;
+          created_at?: string;
+          created_by?: string | null;
+          damage_types?: string[];
+          data?: Json;
+          description?: string | null;
+          duration?: string | null;
+          higher_levels?: string | null;
+          id?: string;
+          level?: number;
+          material?: boolean;
+          material_note?: string | null;
+          name?: string;
+          range_text?: string | null;
+          ritual?: boolean;
+          school?: string | null;
+          slug?: string;
+          somatic?: boolean;
+          source?: string;
+          updated_at?: string;
+          verbal?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'compendium_spells_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       maps: {
         Row: {
           campaign_id: string;
@@ -321,50 +650,13 @@ export type Database = {
         };
         Relationships: [];
       };
-      compendium_sources: {
-        Row: {
-          created_at: string;
-          file_path: string;
-          id: string;
-          kind: string;
-          name: string;
-          updated_at: string;
-          uploaded_by: string;
-        };
-        Insert: {
-          created_at?: string;
-          file_path: string;
-          id?: string;
-          kind?: string;
-          name: string;
-          updated_at?: string;
-          uploaded_by: string;
-        };
-        Update: {
-          created_at?: string;
-          file_path?: string;
-          id?: string;
-          kind?: string;
-          name?: string;
-          updated_at?: string;
-          uploaded_by?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'compendium_sources_uploaded_by_fkey';
-            columns: ['uploaded_by'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
       tokens: {
         Row: {
           campaign_id: string;
           color: string;
           created_at: string;
           created_by: string;
+          creature_size: string | null;
           grid_col: number;
           grid_row: number;
           id: string;
@@ -383,6 +675,7 @@ export type Database = {
           color?: string;
           created_at?: string;
           created_by: string;
+          creature_size?: string | null;
           grid_col?: number;
           grid_row?: number;
           id?: string;
@@ -401,6 +694,7 @@ export type Database = {
           color?: string;
           created_at?: string;
           created_by?: string;
+          creature_size?: string | null;
           grid_col?: number;
           grid_row?: number;
           id?: string;
@@ -451,6 +745,7 @@ export type Database = {
       is_campaign_dm: { Args: { p_campaign_id: string }; Returns: boolean };
       is_campaign_member: { Args: { p_campaign_id: string }; Returns: boolean };
       is_site_admin: { Args: Record<string, never>; Returns: boolean };
+      token_cells_for_size: { Args: { p_size: string }; Returns: number };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

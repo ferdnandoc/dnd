@@ -50,6 +50,10 @@ export default async function MapPage({
     return { user_id: p.user_id, display_name: profile?.display_name ?? 'Jogador' };
   });
 
+  const { data: monsterOptions } = isDm
+    ? await supabase.from('compendium_monsters').select('slug, name, size').order('name')
+    : { data: null };
+
   const mapImageUrl = supabase.storage.from('maps').getPublicUrl(map.image_path).data.publicUrl;
   const tokenImageUrls: Record<string, string> = {};
   for (const token of tokens) {
@@ -79,7 +83,13 @@ export default async function MapPage({
       {isDm && (
         <div className="space-y-4">
           <MapSettingsForm map={map} />
-          <TokenCreateForm mapId={mapId} campaignId={campaignId} userId={user.id} players={playerOptions} />
+          <TokenCreateForm
+            mapId={mapId}
+            campaignId={campaignId}
+            userId={user.id}
+            players={playerOptions}
+            monsterOptions={monsterOptions ?? []}
+          />
         </div>
       )}
     </main>

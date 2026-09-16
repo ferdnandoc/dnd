@@ -120,9 +120,28 @@ natural quando o Character Builder guiado entrar em cena.
 - **Painel de admin** (`/admin`, link só aparece pra quem é site admin):
   sobe arquivo `.md` (livro, aventura ou outro), lista os documentos e edita
   o conteúdo direto num textarea (salva de volta no Storage), renomeia,
-  reclassifica ou apaga. Ainda não faz parsing automático pro compêndio
-  estruturado (`monsters`/`spells` de `db/schema.sql`) — isso é o próximo
-  passo natural, ligando o pacote `parser/` da raiz do repo a essa tela.
+  reclassifica ou apaga.
+- **Compêndio estruturado** (`/compendium` para qualquer membro navegar e
+  buscar; `/admin/compendium` para o site admin importar): monstros,
+  feitiços e itens em tabelas próprias (`compendium_monsters`,
+  `compendium_spells`, `compendium_items`), não mais só o Markdown cru. O
+  admin cola (ou sobe um arquivo) um array JSON por vez — upsert por `slug`,
+  então reimportar não duplica. O banco já vem com um subconjunto amplo do
+  **SRD 5.2 (CC-BY-4.0)** pré-carregado; `app/supabase/seed-data/*.json` tem
+  o catálogo completo (331 monstros, 339 feitiços, 440 itens) pronto pra
+  colar nessa tela quando quiser completar o resto.
+- **Tokens seguem as regras de tamanho de D&D**: ao criar um token
+  monstro/NPC, o Mestre escolhe o tamanho da criatura (ou vincula a um
+  monstro do compêndio, que preenche automaticamente) e o token ocupa
+  0,5×0,5 (Miúdo), 1×1 (Pequeno/Médio), 2×2 (Grande), 3×3 (Enorme) ou 4×4
+  (Descomunal) células — a regra é reforçada por um trigger no banco, não só
+  na UI. Todo token é redondo (já era). Miúdo fica centralizado na sua
+  célula em vez de colado no canto.
+- **Mapas de qualquer tamanho**: o grid nunca foi travado em 20×20 — sempre
+  foi derivado do tamanho real da imagem. O que mudou é que agora o mapa já
+  nasce com colunas/linhas calculadas a partir da imagem enviada (em vez do
+  valor de fallback da coluna do banco), então a tela de configurações não
+  mostra mais um "20×20" incorreto antes da primeira calibração.
 
 ## Tempo real (Supabase Realtime)
 

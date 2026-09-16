@@ -26,9 +26,16 @@ export default async function AdminPage() {
         ← Campanhas
       </Link>
       <h1 className="mb-1 mt-2 text-xl font-semibold">Admin — Compêndio</h1>
-      <p className="mb-6 text-xs text-zinc-500">
+      <p className="mb-4 text-xs text-zinc-500">
         Livros, aventuras e outros documentos em Markdown que alimentam o compêndio. Visível só para você.
       </p>
+      <Link
+        href="/admin/compendium"
+        className="mb-6 flex items-center justify-between rounded-md border border-zinc-800 px-4 py-3 text-sm hover:bg-zinc-900"
+      >
+        <span>Monstros, feitiços e itens (inserção em massa)</span>
+        <span className="text-zinc-500">→</span>
+      </Link>
 
       <ul className="mb-6 divide-y divide-zinc-800 rounded-md border border-zinc-800">
         {sources?.length ? (
