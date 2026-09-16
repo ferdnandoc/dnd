@@ -422,13 +422,18 @@ export function Board({
 
             {visibleTokens.map((token) => {
               const { x, y } = pixelOfCell(token.grid_col, token.grid_row);
+              const sizePx = token.size_cells * cellSize;
+              // A Tiny creature (size_cells < 1) still occupies a single grid
+              // cell per the D&D rules - only its token art is drawn smaller,
+              // so center it in that cell instead of pinning it to the corner.
+              const centering = Math.max(0, (cellSize - sizePx) / 2);
               return (
                 <TokenView
                   key={token.id}
                   token={token}
-                  left={x}
-                  top={y}
-                  sizePx={token.size_cells * cellSize}
+                  left={x + centering}
+                  top={y + centering}
+                  sizePx={sizePx}
                   canDrag={canDragToken(token)}
                   isDm={isDm}
                   imageUrl={token.image_path ? tokenImageUrls[token.image_path] ?? null : null}

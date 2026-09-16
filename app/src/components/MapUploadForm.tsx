@@ -4,6 +4,25 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 
+const DEFAULT_CELL_SIZE_PX = 64;
+
+/** Reads an image file's real pixel dimensions client-side (no upload needed yet). */
+function readImageSize(file: File): Promise<{ width: number; height: number }> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new window.Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve({ width: img.naturalWidth, height: img.naturalHeight });
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Não foi possível ler as dimensões da imagem.'));
+    };
+    img.src = url;
+  });
+}
+
 export function MapUploadForm({ campaignId, userId }: { campaignId: string; userId: string }) {
   const router = useRouter();
   const [name, setName] = useState('');
@@ -34,9 +53,29 @@ export function MapUploadForm({ campaignId, userId }: { campaignId: string; user
       return;
     }
 
-    const { error: insertError } = await supabase
-      .from('maps')
-      .insert({ campaign_id: campaignId, name: name.trim(), image_path: path, created_by: userId });
+    // Maps aren't limited to any fixed grid size (e.g. 20x20) - the grid is
+    // derived from the map image's real pixel dimensions, not a hardcoded
+    // default, so a tiny tavern room and a sprawling regional map both get
+    // grid_cols/grid_rows that actually match their art. The DM can still
+    // fine-tune via "Calibrar grid" once the map is on the board.
+    let gridCols: number | undefined;
+    let gridRows: number | undefined;
+    try {
+      const { width, height } = await readImageSize(file);
+      gridCols = Math.max(1, Math.round(width / DEFAULT_CELL_SIZE_PX));
+      gridRows = Math.max(1, Math.round(height / DEFAULT_CELL_SIZE_PX));
+    } catch {
+      // fall back to the table defaults - calibration still fixes it up
+    }
+
+    const { error: insertError } = await supabase.from('maps').insert({
+      campaign_id: campaignId,
+      name: name.trim(),
+      image_path: path,
+      created_by: userId,
+      grid_cell_size_px: DEFAULT_CELL_SIZE_PX,
+      ...(gridCols && gridRows ? { grid_cols: gridCols, grid_rows: gridRows } : {}),
+    });
     setPending(false);
 
     if (insertError) {

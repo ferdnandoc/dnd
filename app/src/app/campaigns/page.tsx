@@ -25,6 +25,9 @@ export default async function CampaignsPage() {
       <div className="mb-8 flex items-center justify-between">
         <h1 className="text-xl font-semibold">Suas campanhas</h1>
         <div className="flex items-center gap-4">
+          <Link href="/compendium" className="text-sm text-zinc-400 hover:text-zinc-100">
+            Compêndio
+          </Link>
           {profile?.is_site_admin && (
             <Link href="/admin" className="text-sm text-zinc-400 hover:text-zinc-100">
               Admin

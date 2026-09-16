@@ -1,30 +1,47 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import type { TokenKind } from '@/lib/types';
+import { CREATURE_SIZES, CREATURE_SIZE_LABEL, tokenCellsForSize, type CreatureSize } from '@/lib/compendium';
+
+export type CompendiumMonsterOption = { slug: string; name: string; size: string };
 
 export function TokenCreateForm({
   mapId,
   campaignId,
   userId,
   players,
+  monsterOptions = [],
 }: {
   mapId: string;
   campaignId: string;
   userId: string;
   players: { user_id: string; display_name: string }[];
+  monsterOptions?: CompendiumMonsterOption[];
 }) {
   const router = useRouter();
   const [label, setLabel] = useState('');
   const [kind, setKind] = useState<TokenKind>('monster');
   const [color, setColor] = useState('#3b82f6');
   const [ownerId, setOwnerId] = useState('');
+  const [creatureSize, setCreatureSize] = useState<CreatureSize>('medium');
+  const [monsterSlug, setMonsterSlug] = useState('');
   const [visibleToPlayers, setVisibleToPlayers] = useState(true);
   const [file, setFile] = useState<File | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const sizeCells = useMemo(() => tokenCellsForSize(creatureSize), [creatureSize]);
+
+  const applyMonster = (slug: string) => {
+    setMonsterSlug(slug);
+    const monster = monsterOptions.find((m) => m.slug === slug);
+    if (!monster) return;
+    if (!label.trim()) setLabel(monster.name);
+    if (CREATURE_SIZES.includes(monster.size as CreatureSize)) setCreatureSize(monster.size as CreatureSize);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,6 +75,7 @@ export function TokenCreateForm({
       image_path: imagePath,
       owner_user_id: kind === 'player' && ownerId ? ownerId : null,
       visible_to_players: visibleToPlayers,
+      creature_size: creatureSize, // server trigger derives size_cells from this (D&D size rules)
       created_by: userId,
     });
     setPending(false);
@@ -68,6 +86,8 @@ export function TokenCreateForm({
     }
     setLabel('');
     setFile(null);
+    setMonsterSlug('');
+    setCreatureSize('medium');
     setVisibleToPlayers(true);
     router.refresh();
   };
@@ -114,6 +134,39 @@ export function TokenCreateForm({
           ))}
         </select>
       )}
+
+      {(kind === 'monster' || kind === 'npc') && monsterOptions.length > 0 && (
+        <select
+          value={monsterSlug}
+          onChange={(e) => applyMonster(e.target.value)}
+          className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2"
+        >
+          <option value="">Vincular a um monstro do compêndio (opcional, preenche nome/tamanho)</option>
+          {monsterOptions.map((m) => (
+            <option key={m.slug} value={m.slug}>
+              {m.name} ({CREATURE_SIZE_LABEL[m.size as CreatureSize] ?? m.size})
+            </option>
+          ))}
+        </select>
+      )}
+
+      <div className="flex items-center gap-2">
+        <label className="text-zinc-400">Tamanho da criatura</label>
+        <select
+          value={creatureSize}
+          onChange={(e) => setCreatureSize(e.target.value as CreatureSize)}
+          className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-2"
+        >
+          {CREATURE_SIZES.map((size) => (
+            <option key={size} value={size}>
+              {CREATURE_SIZE_LABEL[size]}
+            </option>
+          ))}
+        </select>
+        <span className="text-xs text-zinc-500">
+          {sizeCells < 1 ? `${sizeCells}× a célula` : `${sizeCells}×${sizeCells} células`} no grid
+        </span>
+      </div>
 
       <input
         type="file"
