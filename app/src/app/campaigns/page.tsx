@@ -18,11 +18,20 @@ export default async function CampaignsPage() {
     .select('role, campaigns(id, name, dm_user_id, created_at)')
     .eq('user_id', user.id);
 
+  const { data: profile } = await supabase.from('profiles').select('is_site_admin').eq('id', user.id).single();
+
   return (
     <main className="mx-auto max-w-2xl p-6">
       <div className="mb-8 flex items-center justify-between">
         <h1 className="text-xl font-semibold">Suas campanhas</h1>
-        <SignOutButton />
+        <div className="flex items-center gap-4">
+          {profile?.is_site_admin && (
+            <Link href="/admin" className="text-sm text-zinc-400 hover:text-zinc-100">
+              Admin
+            </Link>
+          )}
+          <SignOutButton />
+        </div>
       </div>
 
       <ul className="mb-8 divide-y divide-zinc-800 rounded-md border border-zinc-800">

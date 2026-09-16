@@ -28,6 +28,16 @@ export default async function CharacterPage({
     .single();
   const isDm = membership?.role === 'dm';
 
+  const { data: memberRows } = await supabase
+    .from('campaign_members')
+    .select('user_id, profiles(display_name)')
+    .eq('campaign_id', campaignId)
+    .eq('role', 'player');
+  const playerOptions = (memberRows ?? []).map((m) => {
+    const profile = Array.isArray(m.profiles) ? m.profiles[0] : m.profiles;
+    return { user_id: m.user_id, display_name: profile?.display_name ?? 'Jogador' };
+  });
+
   return (
     <main className="mx-auto max-w-3xl p-6">
       <Link href={`/campaigns/${campaignId}`} className="text-sm text-zinc-500 hover:text-zinc-300">
@@ -38,7 +48,7 @@ export default async function CharacterPage({
         <span className="text-xs uppercase text-zinc-500">Visível só para o dono e o Mestre</span>
       </div>
 
-      <CharacterSheetForm character={character} canDelete={isDm} />
+      <CharacterSheetForm character={character} canDelete={isDm} isDm={isDm} players={playerOptions} />
     </main>
   );
 }

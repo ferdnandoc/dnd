@@ -52,9 +52,16 @@ Tabelas:
   Mestre destrava), `owner_user_id` (jogador dono, pode arrastar enquanto não
   travado), `visible_to_players` (camada oculta do Mestre — ver abaixo),
   imagem em `image_path` (bucket `tokens`) ou `color` como fallback.
-- `characters` — uma ficha por linha, sempre com `owner_user_id` (o jogador
-  dono). RLS restringe leitura/edição a esse jogador e ao Mestre da
-  campanha — nenhum outro jogador enxerga a ficha de ninguém, nem via API.
+- `characters` — uma ficha por linha, com `owner_user_id` **opcional** (o
+  Mestre pode criar uma ficha sem dono ainda e atribuir depois). RLS
+  restringe leitura/edição ao dono e ao Mestre da campanha — nenhum outro
+  jogador enxerga a ficha de ninguém, nem via API. Campos no formato D&D:
+  atributos + salvaguardas com proficiência, as 18 perícias (com
+  proficiência/especialista), CA/iniciativa/PV(atual, máximo, temporário)/
+  dados de vida, salvaguardas contra a morte, ataques, conjuração
+  (atributo/CD/bônus/feitiços), proficiências e idiomas, equipamento,
+  características e talentos, e os 4 campos de personalidade (traços,
+  ideais, vínculos, fraquezas).
 
 RLS habilitado em tudo: membros só veem dados da própria campanha; só o
 Mestre cria/edita mapas e tokens; o dono de um token pode movê-lo/editá-lo
@@ -65,6 +72,15 @@ para o resultado do linter de segurança (limpo, exceto 2 avisos aceitos
 intencionalmente — as funções `is_campaign_member`/`is_campaign_dm`
 precisam ser chamáveis por `authenticated` para as políticas de RLS
 funcionarem).
+
+- `profiles.is_site_admin` — flag de dono do site (`true` só para
+  `fernandocardoso1009@gmail.com`, setado à mão na migração; não há
+  self-service, promover outro admin é outra migração/UPDATE manual).
+- `compendium_sources` — documentos Markdown (livros/aventuras/outros) que
+  o admin sobe pelo painel `/admin`, com o conteúdo no bucket privado
+  `compendium` (não público como `maps`/`tokens` — podem ser cópias
+  pessoais de livros comerciais do admin). RLS: só quem tem
+  `is_site_admin = true` lê/escreve, tabela e bucket.
 
 **Nota:** o `db/schema.sql` na raiz do repo é o schema completo do
 compêndio (monstros/feitiços/classes) e ainda não foi aplicado neste
@@ -96,10 +112,17 @@ natural quando o Character Builder guiado entrar em cena.
   para os jogadores — útil para armadilhas, monstros escondidos ou notas no
   mapa. É restrição de verdade (RLS), não só visual: os jogadores nem
   recebem a linha do token pela API/Realtime, não só "escondida na tela".
-- **Fichas de personagem**: qualquer membro cria a sua própria (o Mestre
-  pode criar e atribuir a qualquer jogador). Cada ficha só é visível e
-  editável pelo seu dono e pelo Mestre — os outros jogadores da campanha
-  não a veem, nem na listagem da campanha nem acessando o link direto.
+- **Fichas de personagem no formato D&D**: qualquer membro cria a sua
+  própria; o Mestre também pode criar (com ou sem dono ainda — dá pra
+  atribuir depois, direto na ficha). Cada ficha só é visível e editável
+  pelo seu dono e pelo Mestre — os outros jogadores da campanha não a veem,
+  nem na listagem nem acessando o link direto.
+- **Painel de admin** (`/admin`, link só aparece pra quem é site admin):
+  sobe arquivo `.md` (livro, aventura ou outro), lista os documentos e edita
+  o conteúdo direto num textarea (salva de volta no Storage), renomeia,
+  reclassifica ou apaga. Ainda não faz parsing automático pro compêndio
+  estruturado (`monsters`/`spells` de `db/schema.sql`) — isso é o próximo
+  passo natural, ligando o pacote `parser/` da raiz do repo a essa tela.
 
 ## Tempo real (Supabase Realtime)
 
@@ -127,4 +150,6 @@ publicação `supabase_realtime` (migração `20260916161500_enable_realtime_map
   arrastando o quê.
 - Ficha de personagem não tem Realtime ainda (só o board tem) — dá para
   adicionar do mesmo jeito (canal por `character:{id}`) quando fizer sentido.
-- Ficha é texto livre por enquanto, não ligada ao compêndio (ver nota acima).
+- Ficha ainda não está ligada ao compêndio (ver nota acima) — raça/classe/
+  antecedente/perícias/feitiços são digitados à mão, não escolhidos de uma
+  lista.

@@ -28,10 +28,13 @@ export function TokenCreateForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!label.trim()) return;
+    setError(null);
+    if (!label.trim()) {
+      setError('Dê um nome ao token.');
+      return;
+    }
 
     setPending(true);
-    setError(null);
     const supabase = createClient();
 
     let imagePath: string | null = null;

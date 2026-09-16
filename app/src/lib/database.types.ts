@@ -78,25 +78,43 @@ export type Database = {
         Row: {
           alignment: string | null;
           armor_class: number | null;
+          attacks: Json;
           background: string | null;
+          bonds: string;
           campaign_id: string;
           cha_score: number;
           class: string | null;
           con_score: number;
           created_at: string;
           created_by: string;
+          death_save_failures: number;
+          death_save_successes: number;
           dex_score: number;
+          equipment: string;
+          features_traits: string;
+          flaws: string;
+          hit_dice: string;
           hit_points_current: number;
           hit_points_max: number;
+          hit_points_temp: number;
           id: string;
+          ideals: string;
+          initiative_bonus: number;
           int_score: number;
           level: number;
           name: string;
-          notes: string;
-          owner_user_id: string;
+          owner_user_id: string | null;
+          personality_traits: string;
+          proficiencies_languages: string;
           proficiency_bonus: number;
           race: string | null;
+          saving_throw_proficiencies: Json;
+          skill_proficiencies: Json;
           speed: number;
+          spell_attack_bonus: number | null;
+          spell_save_dc: number | null;
+          spellcasting_ability: string | null;
+          spells: string;
           str_score: number;
           updated_at: string;
           wis_score: number;
@@ -104,25 +122,43 @@ export type Database = {
         Insert: {
           alignment?: string | null;
           armor_class?: number | null;
+          attacks?: Json;
           background?: string | null;
+          bonds?: string;
           campaign_id: string;
           cha_score?: number;
           class?: string | null;
           con_score?: number;
           created_at?: string;
           created_by: string;
+          death_save_failures?: number;
+          death_save_successes?: number;
           dex_score?: number;
+          equipment?: string;
+          features_traits?: string;
+          flaws?: string;
+          hit_dice?: string;
           hit_points_current?: number;
           hit_points_max?: number;
+          hit_points_temp?: number;
           id?: string;
+          ideals?: string;
+          initiative_bonus?: number;
           int_score?: number;
           level?: number;
           name: string;
-          notes?: string;
-          owner_user_id: string;
+          owner_user_id?: string | null;
+          personality_traits?: string;
+          proficiencies_languages?: string;
           proficiency_bonus?: number;
           race?: string | null;
+          saving_throw_proficiencies?: Json;
+          skill_proficiencies?: Json;
           speed?: number;
+          spell_attack_bonus?: number | null;
+          spell_save_dc?: number | null;
+          spellcasting_ability?: string | null;
+          spells?: string;
           str_score?: number;
           updated_at?: string;
           wis_score?: number;
@@ -130,25 +166,43 @@ export type Database = {
         Update: {
           alignment?: string | null;
           armor_class?: number | null;
+          attacks?: Json;
           background?: string | null;
+          bonds?: string;
           campaign_id?: string;
           cha_score?: number;
           class?: string | null;
           con_score?: number;
           created_at?: string;
           created_by?: string;
+          death_save_failures?: number;
+          death_save_successes?: number;
           dex_score?: number;
+          equipment?: string;
+          features_traits?: string;
+          flaws?: string;
+          hit_dice?: string;
           hit_points_current?: number;
           hit_points_max?: number;
+          hit_points_temp?: number;
           id?: string;
+          ideals?: string;
+          initiative_bonus?: number;
           int_score?: number;
           level?: number;
           name?: string;
-          notes?: string;
-          owner_user_id?: string;
+          owner_user_id?: string | null;
+          personality_traits?: string;
+          proficiencies_languages?: string;
           proficiency_bonus?: number;
           race?: string | null;
+          saving_throw_proficiencies?: Json;
+          skill_proficiencies?: Json;
           speed?: number;
+          spell_attack_bonus?: number | null;
+          spell_save_dc?: number | null;
+          spellcasting_ability?: string | null;
+          spells?: string;
           str_score?: number;
           updated_at?: string;
           wis_score?: number;
@@ -249,20 +303,61 @@ export type Database = {
           display_name: string;
           email: string;
           id: string;
+          is_site_admin: boolean;
         };
         Insert: {
           created_at?: string;
           display_name: string;
           email: string;
           id: string;
+          is_site_admin?: boolean;
         };
         Update: {
           created_at?: string;
           display_name?: string;
           email?: string;
           id?: string;
+          is_site_admin?: boolean;
         };
         Relationships: [];
+      };
+      compendium_sources: {
+        Row: {
+          created_at: string;
+          file_path: string;
+          id: string;
+          kind: string;
+          name: string;
+          updated_at: string;
+          uploaded_by: string;
+        };
+        Insert: {
+          created_at?: string;
+          file_path: string;
+          id?: string;
+          kind?: string;
+          name: string;
+          updated_at?: string;
+          uploaded_by: string;
+        };
+        Update: {
+          created_at?: string;
+          file_path?: string;
+          id?: string;
+          kind?: string;
+          name?: string;
+          updated_at?: string;
+          uploaded_by?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'compendium_sources_uploaded_by_fkey';
+            columns: ['uploaded_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       tokens: {
         Row: {
@@ -355,6 +450,7 @@ export type Database = {
     Functions: {
       is_campaign_dm: { Args: { p_campaign_id: string }; Returns: boolean };
       is_campaign_member: { Args: { p_campaign_id: string }; Returns: boolean };
+      is_site_admin: { Args: Record<string, never>; Returns: boolean };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

@@ -2,6 +2,7 @@ import type { Database } from '@/lib/database.types';
 
 export type TokenKind = 'player' | 'monster' | 'npc' | 'custom';
 export type CampaignRole = 'dm' | 'player';
+export type CompendiumSourceKind = 'book' | 'adventure' | 'other';
 
 type Tables = Database['public']['Tables'];
 
@@ -14,3 +15,4 @@ export type CampaignMember = Refine<Tables['campaign_members']['Row'], { role: C
 export type MapRow = Refine<Tables['maps']['Row'], { fog_revealed_cells: [number, number][] }>;
 export type TokenRow = Refine<Tables['tokens']['Row'], { kind: TokenKind }>;
 export type CharacterRow = Tables['characters']['Row'];
+export type CompendiumSourceRow = Refine<Tables['compendium_sources']['Row'], { kind: CompendiumSourceKind }>;

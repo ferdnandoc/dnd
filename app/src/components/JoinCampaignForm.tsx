@@ -13,10 +13,13 @@ export function JoinCampaignForm({ userId }: { userId: string }) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!campaignId.trim()) return;
+    setError(null);
+    if (!campaignId.trim()) {
+      setError('Cole o código da campanha.');
+      return;
+    }
 
     setPending(true);
-    setError(null);
     const supabase = createClient();
     const { error } = await supabase
       .from('campaign_members')
