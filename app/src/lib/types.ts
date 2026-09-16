@@ -13,3 +13,4 @@ export type Campaign = Tables['campaigns']['Row'];
 export type CampaignMember = Refine<Tables['campaign_members']['Row'], { role: CampaignRole }>;
 export type MapRow = Refine<Tables['maps']['Row'], { fog_revealed_cells: [number, number][] }>;
 export type TokenRow = Refine<Tables['tokens']['Row'], { kind: TokenKind }>;
+export type CharacterRow = Tables['characters']['Row'];

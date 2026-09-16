@@ -13,6 +13,7 @@ export function TokenView({
   dragging,
   onPointerDown,
   onToggleLock,
+  onToggleVisibility,
 }: {
   token: TokenRow;
   left: number;
@@ -24,7 +25,10 @@ export function TokenView({
   dragging: boolean;
   onPointerDown: (e: React.PointerEvent) => void;
   onToggleLock: () => void;
+  onToggleVisibility: () => void;
 }) {
+  const hidden = !token.visible_to_players;
+
   return (
     <div
       style={{
@@ -34,17 +38,17 @@ export function TokenView({
         width: sizePx,
         height: sizePx,
         touchAction: 'none',
-        opacity: dragging ? 0.6 : 1,
+        opacity: dragging ? 0.6 : hidden ? 0.7 : 1,
         cursor: canDrag ? 'grab' : 'default',
         zIndex: dragging ? 20 : 10,
       }}
       onPointerDown={canDrag ? onPointerDown : undefined}
       className="group"
-      title={token.label}
+      title={hidden ? `${token.label} (oculto dos jogadores)` : token.label}
     >
       <div
-        className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 bg-zinc-800 text-xs font-bold shadow-md"
-        style={{ borderColor: token.locked ? '#f59e0b' : token.color }}
+        className={`flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 bg-zinc-800 text-xs font-bold shadow-md ${hidden ? 'border-dashed' : ''}`}
+        style={{ borderColor: token.locked ? '#f59e0b' : hidden ? '#a855f7' : token.color }}
       >
         {imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -53,17 +57,37 @@ export function TokenView({
           <span style={{ color: token.color }}>{token.label.slice(0, 2).toUpperCase()}</span>
         )}
       </div>
-      {isDm && (
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggleLock();
-          }}
-          className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-zinc-900 text-[10px] opacity-0 group-hover:opacity-100"
-          title={token.locked ? 'Destravar token' : 'Travar token no grid'}
+      {isDm && hidden && (
+        <span
+          className="absolute -bottom-1 -left-1 rounded bg-purple-700 px-1 text-[9px] font-bold leading-tight"
+          title="Só o Mestre vê este token"
         >
-          {token.locked ? '🔒' : '🔓'}
-        </button>
+          GM
+        </span>
+      )}
+      {isDm && (
+        <div className="absolute -right-1 -top-1 flex gap-0.5 opacity-0 group-hover:opacity-100">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleVisibility();
+            }}
+            className="flex h-5 w-5 items-center justify-center rounded-full bg-zinc-900 text-[10px]"
+            title={hidden ? 'Mostrar para os jogadores' : 'Ocultar dos jogadores (camada do Mestre)'}
+          >
+            {hidden ? '🙈' : '👁'}
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleLock();
+            }}
+            className="flex h-5 w-5 items-center justify-center rounded-full bg-zinc-900 text-[10px]"
+            title={token.locked ? 'Destravar token' : 'Travar token no grid'}
+          >
+            {token.locked ? '🔒' : '🔓'}
+          </button>
+        </div>
       )}
     </div>
   );

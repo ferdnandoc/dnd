@@ -50,22 +50,28 @@ Tabelas:
 - `tokens` — por mapa: `kind` (player/monster/npc/custom), posição
   (`grid_col`/`grid_row`, sempre inteiros = "lock" no grid), `locked` (só o
   Mestre destrava), `owner_user_id` (jogador dono, pode arrastar enquanto não
-  travado), imagem em `image_path` (bucket `tokens`) ou `color` como fallback.
+  travado), `visible_to_players` (camada oculta do Mestre — ver abaixo),
+  imagem em `image_path` (bucket `tokens`) ou `color` como fallback.
+- `characters` — uma ficha por linha, sempre com `owner_user_id` (o jogador
+  dono). RLS restringe leitura/edição a esse jogador e ao Mestre da
+  campanha — nenhum outro jogador enxerga a ficha de ninguém, nem via API.
 
 RLS habilitado em tudo: membros só veem dados da própria campanha; só o
 Mestre cria/edita mapas e tokens; o dono de um token pode movê-lo/editá-lo
-enquanto não estiver travado. Ver `mcp__Supabase__get_advisors` para o
-resultado do linter de segurança (limpo, exceto 2 avisos aceitos
+enquanto não estiver travado; uma ficha só é visível para seu dono e o
+Mestre; um token oculto (`visible_to_players = false`) só é visível para o
+Mestre (ou para o dono do token, se tiver um). Ver `mcp__Supabase__get_advisors`
+para o resultado do linter de segurança (limpo, exceto 2 avisos aceitos
 intencionalmente — as funções `is_campaign_member`/`is_campaign_dm`
 precisam ser chamáveis por `authenticated` para as políticas de RLS
 funcionarem).
 
 **Nota:** o `db/schema.sql` na raiz do repo é o schema completo do
-compêndio/fichas de personagem (`ARCHITECTURE.md`) e ainda não foi aplicado
-neste projeto Supabase — só o subconjunto `profiles`/`campaigns`/
-`campaign_members`/`maps`/`tokens` necessário para o VTT canvas está no ar.
-Unificar os dois é o próximo passo natural quando o Character Builder entrar
-em cena.
+compêndio (monstros/feitiços/classes) e ainda não foi aplicado neste
+projeto Supabase — `characters` aqui é uma versão simplificada e
+independente (campos soltos: raça/classe/atributos/PV/anotações em texto
+livre), não ligada ao compêndio ainda. Unificar os dois é o próximo passo
+natural quando o Character Builder guiado entrar em cena.
 
 ## O que tem no protótipo
 
@@ -85,6 +91,15 @@ em cena.
   próxima, respeitando a calibração acima) e um **lock** que o Mestre
   liga/desliga por token — travado, só o Mestre move; destravado, o dono
   também pode.
+- **Camada oculta do Mestre**: ao criar um token (ou depois, pelo ícone 👁/🙈
+  que aparece ao passar o mouse), o Mestre pode marcá-lo como não visível
+  para os jogadores — útil para armadilhas, monstros escondidos ou notas no
+  mapa. É restrição de verdade (RLS), não só visual: os jogadores nem
+  recebem a linha do token pela API/Realtime, não só "escondida na tela".
+- **Fichas de personagem**: qualquer membro cria a sua própria (o Mestre
+  pode criar e atribuir a qualquer jogador). Cada ficha só é visível e
+  editável pelo seu dono e pelo Mestre — os outros jogadores da campanha
+  não a veem, nem na listagem da campanha nem acessando o link direto.
 
 ## Tempo real (Supabase Realtime)
 
@@ -110,3 +125,6 @@ publicação `supabase_realtime` (migração `20260916161500_enable_realtime_map
   não há botão de apagar token ainda (o realtime já trata DELETE, só falta a UI).
 - Sem cursores/presença ("quem está online agora") nem indicação de quem está
   arrastando o quê.
+- Ficha de personagem não tem Realtime ainda (só o board tem) — dá para
+  adicionar do mesmo jeito (canal por `character:{id}`) quando fizer sentido.
+- Ficha é texto livre por enquanto, não ligada ao compêndio (ver nota acima).

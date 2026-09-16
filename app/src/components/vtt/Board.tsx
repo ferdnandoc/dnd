@@ -275,6 +275,12 @@ export function Board({
     await supabase.from('tokens').update({ locked }).eq('id', token.id);
   };
 
+  const toggleVisibility = async (token: TokenRow) => {
+    const visible_to_players = !token.visible_to_players;
+    setTokens((prev) => prev.map((t) => (t.id === token.id ? { ...t, visible_to_players } : t)));
+    await supabase.from('tokens').update({ visible_to_players }).eq('id', token.id);
+  };
+
   const visibleTokens = tokens.filter(
     (t) => isDm || !map.fog_enabled || revealedSet.has(cellKey(t.grid_col, t.grid_row))
   );
@@ -429,6 +435,7 @@ export function Board({
                   dragging={draggingId === token.id}
                   onPointerDown={handleTokenPointerDown(token)}
                   onToggleLock={() => toggleLock(token)}
+                  onToggleVisibility={() => toggleVisibility(token)}
                 />
               );
             })}

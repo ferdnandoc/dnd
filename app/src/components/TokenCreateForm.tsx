@@ -21,6 +21,7 @@ export function TokenCreateForm({
   const [kind, setKind] = useState<TokenKind>('monster');
   const [color, setColor] = useState('#3b82f6');
   const [ownerId, setOwnerId] = useState('');
+  const [visibleToPlayers, setVisibleToPlayers] = useState(true);
   const [file, setFile] = useState<File | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,6 +54,7 @@ export function TokenCreateForm({
       color,
       image_path: imagePath,
       owner_user_id: kind === 'player' && ownerId ? ownerId : null,
+      visible_to_players: visibleToPlayers,
       created_by: userId,
     });
     setPending(false);
@@ -63,6 +65,7 @@ export function TokenCreateForm({
     }
     setLabel('');
     setFile(null);
+    setVisibleToPlayers(true);
     router.refresh();
   };
 
@@ -115,6 +118,15 @@ export function TokenCreateForm({
         onChange={(e) => setFile(e.target.files?.[0] ?? null)}
         className="w-full text-zinc-400"
       />
+
+      <label className="flex items-center gap-2 text-zinc-400">
+        <input
+          type="checkbox"
+          checked={visibleToPlayers}
+          onChange={(e) => setVisibleToPlayers(e.target.checked)}
+        />
+        Visível para os jogadores (desmarque para colocar na camada oculta, só o Mestre vê)
+      </label>
 
       <button
         type="submit"
