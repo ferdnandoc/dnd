@@ -1,0 +1,15 @@
+import type { Database } from '@/lib/database.types';
+
+export type TokenKind = 'player' | 'monster' | 'npc' | 'custom';
+export type CampaignRole = 'dm' | 'player';
+
+type Tables = Database['public']['Tables'];
+
+/** Narrows a generated `Row`/`Insert` shape's loose `string`/`Json` columns to the literal unions the app actually uses. */
+type Refine<T, R> = Omit<T, keyof R> & R;
+
+export type Profile = Tables['profiles']['Row'];
+export type Campaign = Tables['campaigns']['Row'];
+export type CampaignMember = Refine<Tables['campaign_members']['Row'], { role: CampaignRole }>;
+export type MapRow = Refine<Tables['maps']['Row'], { fog_revealed_cells: [number, number][] }>;
+export type TokenRow = Refine<Tables['tokens']['Row'], { kind: TokenKind }>;

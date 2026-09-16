@@ -1,0 +1,14 @@
+{
+  "name": "@dnd-vtt/compendium-parser",
+  "version": "0.1.0",
+  "description": "Parses Markdown rulebook compendiums (monsters, spells) into structured JSON for the VTT database.",
+  "private": true,
+  "main": "src/index.js",
+  "scripts": {
+    "parse": "node src/index.js",
+    "test": "node test/run.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
