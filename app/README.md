@@ -1,9 +1,10 @@
 # VTT App (protótipo)
 
 Next.js (App Router) full-stack: login real (Google via Supabase Auth),
-Postgres real (Supabase, RLS habilitado) e upload persistente de mapas/tokens
-(Supabase Storage). Sem WebSocket/tempo real ainda — GM e Player veem
-atualizações ao recarregar a página.
+Postgres real (Supabase, RLS habilitado), upload persistente de mapas/tokens
+(Supabase Storage) e **sincronização em tempo real** (Supabase Realtime) —
+Mestre e jogadores veem posição de token, lock e névoa mudarem ao vivo, sem
+recarregar.
 
 Projeto Supabase: `dnd-vtt` (`xmmuneqqylatynfogids`, região `sa-east-1`).
 
@@ -85,10 +86,27 @@ em cena.
   liga/desliga por token — travado, só o Mestre move; destravado, o dono
   também pode.
 
+## Tempo real (Supabase Realtime)
+
+`Board.tsx` abre um canal por mapa (`board:{mapId}`) via `postgres_changes` nas
+tabelas `tokens` (filtro `map_id=eq.{mapId}`) e `maps` (filtro `id=eq.{mapId}`).
+Sem servidor WebSocket próprio — é o Realtime do Supabase, respeitando as
+mesmas policies de RLS já existentes (um cliente só recebe eventos de linhas
+que ele teria permissão de `select`). As duas tabelas precisaram entrar na
+publicação `supabase_realtime` (migração `20260916161500_enable_realtime_maps_tokens.sql`).
+
+- Criar/mover/travar/destravar/apagar um token propaga pro resto da mesa na hora.
+- Pintar névoa propaga (com debounce de 600ms para não floodar a cada pixel arrastado).
+- Um indicador "● Ao vivo"/"Conectando..." no topo do tabuleiro mostra o
+  estado da conexão.
+- Enquanto você está arrastando um token, um eco de UPDATE do seu próprio
+  movimento anterior nesse mesmo token é ignorado para não brigar com o
+  arraste em andamento (`draggingIdRef`).
+
 ## Limitações conhecidas (próximos passos)
 
-- Sem tempo real: um jogador só vê a posição/névoa atualizada da GM ao
-  recarregar a página. Supabase Realtime resolveria isso sem precisar de um
-  servidor WebSocket próprio — fica para quando decidirmos entrar nessa fase.
 - Convite de campanha é só o UUID colado à mão (sem link/e-mail).
-- Token só GM cria (jogador pode mover/editar o que é seu, não criar um novo).
+- Token só GM cria (jogador pode mover/editar o que é seu, não criar um novo);
+  não há botão de apagar token ainda (o realtime já trata DELETE, só falta a UI).
+- Sem cursores/presença ("quem está online agora") nem indicação de quem está
+  arrastando o quê.
