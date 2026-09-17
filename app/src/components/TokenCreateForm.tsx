@@ -47,7 +47,7 @@ export function TokenCreateForm({
     e.preventDefault();
     setError(null);
     if (!label.trim()) {
-      setError('Dê um nome ao token.');
+      setError('Give the token a name.');
       return;
     }
 
@@ -94,22 +94,22 @@ export function TokenCreateForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-2 rounded-md border border-zinc-800 p-4 text-sm">
-      <p className="font-medium text-zinc-300">Novo token</p>
+      <p className="font-medium text-zinc-300">New token</p>
       <div className="flex gap-2">
         <select
           value={kind}
           onChange={(e) => setKind(e.target.value as TokenKind)}
           className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-2"
         >
-          <option value="player">Jogador</option>
-          <option value="monster">Monstro</option>
+          <option value="player">Player</option>
+          <option value="monster">Monster</option>
           <option value="npc">NPC</option>
-          <option value="custom">Outro</option>
+          <option value="custom">Other</option>
         </select>
         <input
           value={label}
           onChange={(e) => setLabel(e.target.value)}
-          placeholder="Nome do token"
+          placeholder="Token name"
           className="flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2"
         />
         <input
@@ -126,7 +126,7 @@ export function TokenCreateForm({
           onChange={(e) => setOwnerId(e.target.value)}
           className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2"
         >
-          <option value="">Sem dono (controlado só pelo Mestre)</option>
+          <option value="">No owner (controlled only by the DM)</option>
           {players.map((p) => (
             <option key={p.user_id} value={p.user_id}>
               {p.display_name}
@@ -141,7 +141,7 @@ export function TokenCreateForm({
           onChange={(e) => applyMonster(e.target.value)}
           className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2"
         >
-          <option value="">Vincular a um monstro do compêndio (opcional, preenche nome/tamanho)</option>
+          <option value="">Link to a compendium monster (optional, fills in name/size)</option>
           {monsterOptions.map((m) => (
             <option key={m.slug} value={m.slug}>
               {m.name} ({CREATURE_SIZE_LABEL[m.size as CreatureSize] ?? m.size})
@@ -151,7 +151,7 @@ export function TokenCreateForm({
       )}
 
       <div className="flex items-center gap-2">
-        <label className="text-zinc-400">Tamanho da criatura</label>
+        <label className="text-zinc-400">Creature size</label>
         <select
           value={creatureSize}
           onChange={(e) => setCreatureSize(e.target.value as CreatureSize)}
@@ -164,7 +164,7 @@ export function TokenCreateForm({
           ))}
         </select>
         <span className="text-xs text-zinc-500">
-          {sizeCells < 1 ? `${sizeCells}× a célula` : `${sizeCells}×${sizeCells} células`} no grid
+          {sizeCells < 1 ? `${sizeCells}× the cell` : `${sizeCells}×${sizeCells} cells`} on the grid
         </span>
       </div>
 
@@ -181,7 +181,7 @@ export function TokenCreateForm({
           checked={visibleToPlayers}
           onChange={(e) => setVisibleToPlayers(e.target.checked)}
         />
-        Visível para os jogadores (desmarque para colocar na camada oculta, só o Mestre vê)
+        Visible to players (uncheck to put it in the hidden layer, only the DM sees it)
       </label>
 
       <button
@@ -189,7 +189,7 @@ export function TokenCreateForm({
         disabled={pending}
         className="rounded-md bg-indigo-600 px-4 py-2 font-medium hover:bg-indigo-500 disabled:opacity-50"
       >
-        {pending ? 'Adicionando...' : 'Adicionar ao mapa'}
+        {pending ? 'Adding...' : 'Add to map'}
       </button>
       {error && <p className="text-red-400">{error}</p>}
     </form>

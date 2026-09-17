@@ -19,7 +19,7 @@ export function AdminSourceEditor({ source, initialContent }: { source: Compendi
     setError(null);
     setSaved(false);
     if (!name.trim()) {
-      setError('Dê um nome ao documento.');
+      setError('Give the document a name.');
       return;
     }
 
@@ -51,7 +51,7 @@ export function AdminSourceEditor({ source, initialContent }: { source: Compendi
   };
 
   const handleDelete = async () => {
-    if (!confirm(`Apagar "${source.name}"? Essa ação não pode ser desfeita.`)) return;
+    if (!confirm(`Delete "${source.name}"? This action cannot be undone.`)) return;
     const supabase = createClient();
     await supabase.storage.from('compendium').remove([source.file_path]);
     await supabase.from('compendium_sources').delete().eq('id', source.id);
@@ -71,9 +71,9 @@ export function AdminSourceEditor({ source, initialContent }: { source: Compendi
           onChange={(e) => setKind(e.target.value as CompendiumSourceKind)}
           className="rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
         >
-          <option value="book">Livro</option>
-          <option value="adventure">Aventura</option>
-          <option value="other">Outro</option>
+          <option value="book">Book</option>
+          <option value="adventure">Adventure</option>
+          <option value="other">Other</option>
         </select>
       </div>
 
@@ -91,11 +91,11 @@ export function AdminSourceEditor({ source, initialContent }: { source: Compendi
           disabled={pending}
           className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500 disabled:opacity-50"
         >
-          {pending ? 'Salvando...' : 'Salvar'}
+          {pending ? 'Saving...' : 'Save'}
         </button>
-        {saved && <span className="text-sm text-emerald-400">Salvo.</span>}
+        {saved && <span className="text-sm text-emerald-400">Saved.</span>}
         <button type="button" onClick={handleDelete} className="ml-auto text-sm text-red-400 hover:text-red-300">
-          Apagar documento
+          Delete document
         </button>
         {error && <p className="text-sm text-red-400">{error}</p>}
       </div>

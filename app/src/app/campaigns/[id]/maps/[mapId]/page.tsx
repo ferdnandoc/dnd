@@ -47,7 +47,7 @@ export default async function MapPage({
 
   const playerOptions = (players ?? []).map((p) => {
     const profile = Array.isArray(p.profiles) ? p.profiles[0] : p.profiles;
-    return { user_id: p.user_id, display_name: profile?.display_name ?? 'Jogador' };
+    return { user_id: p.user_id, display_name: profile?.display_name ?? 'Player' };
   });
 
   const { data: monsterOptions } = isDm
@@ -65,7 +65,7 @@ export default async function MapPage({
   return (
     <main className="mx-auto max-w-5xl p-6">
       <Link href={`/campaigns/${campaignId}`} className="text-sm text-zinc-500 hover:text-zinc-300">
-        ← Campanha
+        ← Campaign
       </Link>
       <h1 className="mb-4 mt-2 text-xl font-semibold">{map.name}</h1>
 

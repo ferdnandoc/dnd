@@ -44,25 +44,25 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
     .eq('role', 'player');
   const playerOptions = (memberRows ?? []).map((m) => {
     const profile = Array.isArray(m.profiles) ? m.profiles[0] : m.profiles;
-    return { user_id: m.user_id, display_name: profile?.display_name ?? 'Jogador' };
+    return { user_id: m.user_id, display_name: profile?.display_name ?? 'Player' };
   });
 
   return (
     <main className="mx-auto max-w-2xl p-6">
       <Link href="/campaigns" className="text-sm text-zinc-500 hover:text-zinc-300">
-        ← Campanhas
+        ← Campaigns
       </Link>
       <div className="mb-1 mt-2 flex items-center justify-between">
         <h1 className="text-xl font-semibold">{campaign.name}</h1>
-        <span className="text-xs uppercase text-zinc-500">{isDm ? 'Mestre' : 'Jogador'}</span>
+        <span className="text-xs uppercase text-zinc-500">{isDm ? 'DM' : 'Player'}</span>
       </div>
       {isDm && (
         <p className="mb-6 text-xs text-zinc-500">
-          Código de convite: <code className="rounded bg-zinc-900 px-1 py-0.5">{campaign.id}</code>
+          Invite code: <code className="rounded bg-zinc-900 px-1 py-0.5">{campaign.id}</code>
         </p>
       )}
 
-      <h2 className="mb-2 mt-6 text-sm font-medium text-zinc-300">Mapas</h2>
+      <h2 className="mb-2 mt-6 text-sm font-medium text-zinc-300">Maps</h2>
       <ul className="mb-6 divide-y divide-zinc-800 rounded-md border border-zinc-800">
         {maps?.length ? (
           maps.map((map) => (
@@ -79,16 +79,16 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
             </li>
           ))
         ) : (
-          <li className="px-4 py-6 text-center text-sm text-zinc-500">Nenhum mapa ainda.</li>
+          <li className="px-4 py-6 text-center text-sm text-zinc-500">No maps yet.</li>
         )}
       </ul>
 
       {isDm && <MapUploadForm campaignId={id} userId={user.id} />}
 
       <h2 className="mb-2 mt-8 text-sm font-medium text-zinc-300">
-        Fichas de personagem
+        Character sheets
         <span className="ml-2 font-normal normal-case text-zinc-500">
-          — só o dono e o Mestre enxergam cada ficha
+          — only the owner and the DM can see each sheet
         </span>
       </h2>
       <ul className="mb-4 divide-y divide-zinc-800 rounded-md border border-zinc-800">
@@ -105,12 +105,12 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
                     {character.name}
                     {character.race || character.class ? (
                       <span className="ml-2 text-xs text-zinc-500">
-                        {[character.race, character.class].filter(Boolean).join(' ')} · nível {character.level}
+                        {[character.race, character.class].filter(Boolean).join(' ')} · level {character.level}
                       </span>
                     ) : null}
                   </span>
                   {isDm && (
-                    <span className="text-xs text-zinc-500">{owner ? owner.display_name : 'sem dono'}</span>
+                    <span className="text-xs text-zinc-500">{owner ? owner.display_name : 'no owner'}</span>
                   )}
                 </Link>
               </li>
@@ -118,7 +118,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
           })
         ) : (
           <li className="px-4 py-6 text-center text-sm text-zinc-500">
-            {isDm ? 'Nenhuma ficha ainda.' : 'Você ainda não tem uma ficha nesta campanha.'}
+            {isDm ? 'No character sheets yet.' : 'You don’t have a character sheet in this campaign yet.'}
           </li>
         )}
       </ul>

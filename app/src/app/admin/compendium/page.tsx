@@ -32,12 +32,12 @@ export default async function AdminCompendiumPage() {
       <Link href="/admin" className="text-sm text-zinc-500 hover:text-zinc-300">
         ← Admin
       </Link>
-      <h1 className="mb-1 mt-2 text-xl font-semibold">Compêndio estruturado</h1>
+      <h1 className="mb-1 mt-2 text-xl font-semibold">Structured compendium</h1>
       <p className="mb-6 text-xs text-zinc-500">
-        Blocos de monstros, feitiços e itens usados pelo resto do site (tokens, fichas, tabuleiro). Cole um array
-        JSON por vez para inserir em massa — itens com o mesmo <code>slug</code> de um já existente são atualizados,
-        não duplicados. Veja <Link href="/compendium" className="underline hover:text-zinc-300">/compendium</Link>{' '}
-        para navegar o que já está cadastrado.
+        Monster, spell, and item entries used by the rest of the site (tokens, character sheets, board). Paste a
+        JSON array at a time to bulk import — items with a <code>slug</code> matching an existing one are updated,
+        not duplicated. See <Link href="/compendium" className="underline hover:text-zinc-300">/compendium</Link>{' '}
+        to browse what&apos;s already loaded.
       </p>
 
       <div className="mb-6 flex gap-4 text-xs text-zinc-500">

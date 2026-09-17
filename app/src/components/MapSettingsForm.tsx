@@ -22,8 +22,8 @@ export function MapSettingsForm({ map }: { map: MapRow }) {
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-md border border-zinc-800 p-4 text-sm">
       <span className="text-zinc-400">
-        Grid: {map.grid_cols}×{map.grid_rows} células de {map.grid_cell_size_px}px (use &quot;Calibrar grid&quot;
-        acima do mapa para ajustar).
+        Grid: {map.grid_cols}×{map.grid_rows} cells of {map.grid_cell_size_px}px (use &quot;Calibrate grid&quot;
+        above the map to adjust).
       </span>
       <label className="ml-auto flex items-center gap-2">
         <input
@@ -32,7 +32,7 @@ export function MapSettingsForm({ map }: { map: MapRow }) {
           disabled={pending}
           onChange={(e) => handleChange(e.target.checked)}
         />
-        Névoa de guerra
+        Fog of war
       </label>
     </div>
   );

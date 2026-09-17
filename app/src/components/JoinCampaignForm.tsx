@@ -15,7 +15,7 @@ export function JoinCampaignForm({ userId }: { userId: string }) {
     e.preventDefault();
     setError(null);
     if (!campaignId.trim()) {
-      setError('Cole o código da campanha.');
+      setError('Paste the campaign code.');
       return;
     }
 
@@ -27,7 +27,7 @@ export function JoinCampaignForm({ userId }: { userId: string }) {
     setPending(false);
 
     if (error) {
-      setError('Código de campanha inválido ou você já é membro.');
+      setError('Invalid campaign code, or you are already a member.');
       return;
     }
     setCampaignId('');
@@ -39,7 +39,7 @@ export function JoinCampaignForm({ userId }: { userId: string }) {
       <input
         value={campaignId}
         onChange={(e) => setCampaignId(e.target.value)}
-        placeholder="Código da campanha (ID)"
+        placeholder="Campaign code (ID)"
         className="flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
       />
       <button
@@ -47,7 +47,7 @@ export function JoinCampaignForm({ userId }: { userId: string }) {
         disabled={pending}
         className="rounded-md bg-zinc-800 px-4 py-2 text-sm font-medium hover:bg-zinc-700 disabled:opacity-50"
       >
-        Entrar
+        Join
       </button>
       {error && <p className="text-sm text-red-400">{error}</p>}
     </form>

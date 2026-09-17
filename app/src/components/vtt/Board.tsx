@@ -316,7 +316,7 @@ export function Board({
           className={`h-1.5 w-1.5 rounded-full ${isLive ? 'bg-emerald-500' : 'bg-zinc-600'}`}
           aria-hidden
         />
-        {isLive ? 'Ao vivo' : 'Conectando...'}
+        {isLive ? 'Live' : 'Connecting...'}
       </div>
       {isDm && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -328,10 +328,10 @@ export function Board({
             }}
             className={`rounded px-3 py-1 ${calibrating ? 'bg-amber-600' : 'bg-zinc-800 hover:bg-zinc-700'}`}
           >
-            Calibrar grid (3×3)
+            Calibrate grid (3×3)
           </button>
           <span className="text-zinc-600">|</span>
-          <span className="text-zinc-400">Névoa:</span>
+          <span className="text-zinc-400">Fog:</span>
           <button
             onClick={() => {
               setFogMode(fogMode === 'reveal' ? null : 'reveal');
@@ -339,7 +339,7 @@ export function Board({
             }}
             className={`rounded px-3 py-1 ${fogMode === 'reveal' ? 'bg-emerald-600' : 'bg-zinc-800 hover:bg-zinc-700'}`}
           >
-            Revelar
+            Reveal
           </button>
           <button
             onClick={() => {
@@ -348,21 +348,21 @@ export function Board({
             }}
             className={`rounded px-3 py-1 ${fogMode === 'hide' ? 'bg-red-700' : 'bg-zinc-800 hover:bg-zinc-700'}`}
           >
-            Esconder
+            Hide
           </button>
           {calibrating && (
             <span className="text-xs text-zinc-500">
-              Arraste cobrindo exatamente 3×3 quadrados impressos no mapa (do canto de um quadrado ao canto
-              equivalente 3 células adiante). Grid: {gridDims.cols}×{gridDims.rows} células de {cellSize}px.
+              Drag to cover exactly 3×3 squares printed on the map (from one square's corner to the equivalent
+              corner 3 cells over). Grid: {gridDims.cols}×{gridDims.rows} cells of {cellSize}px.
             </span>
           )}
-          {fogMode && <span className="text-xs text-zinc-500">Arraste sobre o mapa para pintar.</span>}
+          {fogMode && <span className="text-xs text-zinc-500">Drag over the map to paint.</span>}
         </div>
       )}
 
       <div className="overflow-auto rounded-md border border-zinc-800" style={{ maxHeight: '75vh' }}>
         {!naturalSize ? (
-          <div className="flex h-64 items-center justify-center text-sm text-zinc-500">Carregando mapa...</div>
+          <div className="flex h-64 items-center justify-center text-sm text-zinc-500">Loading map...</div>
         ) : (
           <div
             ref={boardRef}

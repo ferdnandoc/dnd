@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { AdminUploadForm } from '@/components/AdminUploadForm';
 
-const KIND_LABEL: Record<string, string> = { book: 'Livro', adventure: 'Aventura', other: 'Outro' };
+const KIND_LABEL: Record<string, string> = { book: 'Book', adventure: 'Adventure', other: 'Other' };
 
 export default async function AdminPage() {
   const supabase = await createClient();
@@ -23,17 +23,17 @@ export default async function AdminPage() {
   return (
     <main className="mx-auto max-w-2xl p-6">
       <Link href="/campaigns" className="text-sm text-zinc-500 hover:text-zinc-300">
-        ← Campanhas
+        ← Campaigns
       </Link>
-      <h1 className="mb-1 mt-2 text-xl font-semibold">Admin — Compêndio</h1>
+      <h1 className="mb-1 mt-2 text-xl font-semibold">Admin — Compendium</h1>
       <p className="mb-4 text-xs text-zinc-500">
-        Livros, aventuras e outros documentos em Markdown que alimentam o compêndio. Visível só para você.
+        Books, adventures, and other Markdown documents that feed the compendium. Visible only to you.
       </p>
       <Link
         href="/admin/compendium"
         className="mb-6 flex items-center justify-between rounded-md border border-zinc-800 px-4 py-3 text-sm hover:bg-zinc-900"
       >
-        <span>Monstros, feitiços e itens (inserção em massa)</span>
+        <span>Monsters, spells, and items (bulk import)</span>
         <span className="text-zinc-500">→</span>
       </Link>
 
@@ -48,7 +48,7 @@ export default async function AdminPage() {
             </li>
           ))
         ) : (
-          <li className="px-4 py-6 text-center text-sm text-zinc-500">Nenhum documento ainda.</li>
+          <li className="px-4 py-6 text-center text-sm text-zinc-500">No documents yet.</li>
         )}
       </ul>
 

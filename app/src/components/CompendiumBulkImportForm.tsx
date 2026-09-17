@@ -32,7 +32,7 @@ export function CompendiumBulkImportForm({ entity, userId }: { entity: Compendiu
     try {
       parsed = JSON.parse(text);
     } catch (err) {
-      setResult({ upserted: 0, skipped: 0, errors: [`JSON inválido: ${(err as Error).message}`] });
+      setResult({ upserted: 0, skipped: 0, errors: [`Invalid JSON: ${(err as Error).message}`] });
       return;
     }
 
@@ -42,7 +42,7 @@ export function CompendiumBulkImportForm({ entity, userId }: { entity: Compendiu
       ? parsed
       : (parsed as Record<string, unknown>)?.[`${entity}s`] ?? (parsed as Record<string, unknown>)?.[entity];
     if (!Array.isArray(list)) {
-      setResult({ upserted: 0, skipped: 0, errors: ['Esperado um array JSON de objetos (ou {"' + entity + 's": [...]}).'] });
+      setResult({ upserted: 0, skipped: 0, errors: ['Expected a JSON array of objects (or {"' + entity + 's": [...]}).'] });
       return;
     }
 
@@ -50,13 +50,13 @@ export function CompendiumBulkImportForm({ entity, userId }: { entity: Compendiu
     const errors: string[] = [];
     list.forEach((item, i) => {
       if (typeof item !== 'object' || item === null || Array.isArray(item)) {
-        errors.push(`Item ${i}: não é um objeto, ignorado.`);
+        errors.push(`Item ${i}: not an object, skipped.`);
         return;
       }
       const row = { ...(item as Row) };
       const name = typeof row.name === 'string' ? row.name.trim() : '';
       if (!name) {
-        errors.push(`Item ${i}: sem "name", ignorado.`);
+        errors.push(`Item ${i}: missing "name", skipped.`);
         return;
       }
       row.name = name;
@@ -67,7 +67,7 @@ export function CompendiumBulkImportForm({ entity, userId }: { entity: Compendiu
     });
 
     if (rows.length === 0) {
-      setResult({ upserted: 0, skipped: list.length, errors: errors.length ? errors : ['Nenhum item válido encontrado.'] });
+      setResult({ upserted: 0, skipped: list.length, errors: errors.length ? errors : ['No valid items found.'] });
       return;
     }
 
@@ -92,9 +92,9 @@ export function CompendiumBulkImportForm({ entity, userId }: { entity: Compendiu
   return (
     <form onSubmit={handleImport} className="space-y-2 rounded-md border border-zinc-800 p-4 text-sm">
       <div className="flex items-center justify-between">
-        <p className="font-medium text-zinc-300">Inserção em massa — {COMPENDIUM_LABEL[entity]}</p>
+        <p className="font-medium text-zinc-300">Bulk import — {COMPENDIUM_LABEL[entity]}</p>
         <details className="text-xs text-zinc-500">
-          <summary className="cursor-pointer hover:text-zinc-300">Ver formato esperado</summary>
+          <summary className="cursor-pointer hover:text-zinc-300">View expected format</summary>
           <pre className="mt-2 max-w-xl overflow-auto rounded bg-zinc-950 p-2 text-[11px] text-zinc-400">
             {JSON.stringify([COMPENDIUM_EXAMPLE[entity]], null, 2)}
           </pre>
@@ -105,7 +105,7 @@ export function CompendiumBulkImportForm({ entity, userId }: { entity: Compendiu
         onChange={(e) => setText(e.target.value)}
         rows={8}
         spellCheck={false}
-        placeholder={`Cole um array JSON de ${COMPENDIUM_LABEL[entity].toLowerCase()} (ou {"${entity}s": [...]})`}
+        placeholder={`Paste a JSON array of ${COMPENDIUM_LABEL[entity].toLowerCase()} (or {"${entity}s": [...]})`}
         className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-xs"
       />
       <div className="flex flex-wrap items-center gap-2">
@@ -124,13 +124,13 @@ export function CompendiumBulkImportForm({ entity, userId }: { entity: Compendiu
           disabled={pending || !text.trim()}
           className="ml-auto rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500 disabled:opacity-50"
         >
-          {pending ? 'Importando...' : 'Importar em massa'}
+          {pending ? 'Importing...' : 'Bulk import'}
         </button>
       </div>
       {result && (
         <div className="text-xs">
           <p className="text-emerald-400">
-            {result.upserted} inserido(s)/atualizado(s){result.skipped ? `, ${result.skipped} ignorado(s)` : ''}.
+            {result.upserted} inserted/updated{result.skipped ? `, ${result.skipped} skipped` : ''}.
           </p>
           {result.errors.length > 0 && (
             <ul className="mt-1 list-disc pl-4 text-red-400">

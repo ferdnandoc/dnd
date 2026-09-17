@@ -1,18 +1,18 @@
-# Compêndio SRD 5.2 (CC-BY-4.0) — dados prontos para importar
+# SRD 5.2 (CC-BY-4.0) compendium — data ready to import
 
-`monsters.json`, `spells.json` e `items.json` são o **catálogo completo** do
-SRD 5.2 (2024/"5.5e", licença CC-BY-4.0, via [open5e.com](https://open5e.com))
-já no formato que o painel `/admin/compendium` aceita para inserção em massa
-(um array JSON por arquivo, cada item mapeando direto para as colunas de
+`monsters.json`, `spells.json`, and `items.json` are the **full catalog** of
+the SRD 5.2 (2024/"5.5e", CC-BY-4.0 license, via [open5e.com](https://open5e.com))
+already in the format the `/admin/compendium` panel accepts for bulk insert
+(one JSON array per file, each item mapping directly to the columns of
 `compendium_monsters` / `compendium_spells` / `compendium_items`).
 
-- `monsters.json` — 331 monstros
-- `spells.json` — 339 feitiços
-- `items.json` — 440 itens (armas, armaduras, equipamento geral)
+- `monsters.json` — 331 monsters
+- `spells.json` — 339 spells
+- `items.json` — 440 items (weapons, armor, general equipment)
 
-O banco ao vivo (`dnd-vtt`) já vem com um subconjunto amplo pré-carregado
-(120 monstros, 100 feitiços, todos os 440 itens) cobrindo uma boa faixa de
-ND/nível/escola. Para completar o restante, abra `/admin/compendium` como
-site admin, cole o conteúdo de um destes arquivos (ou escolha o arquivo
-direto pelo campo de upload) na seção correspondente e importe — a operação é um upsert por `slug`, então
-rodar de novo não duplica nada.
+The live database (`dnd-vtt`) already ships with a broad preloaded subset
+(120 monsters, 100 spells, all 440 items) covering a good range of
+CR/level/school. To fill in the rest, open `/admin/compendium` as the site
+admin, paste the contents of one of these files (or pick the file directly
+via the upload field) into the matching section, and import — the operation
+is an upsert by `slug`, so running it again doesn't duplicate anything.

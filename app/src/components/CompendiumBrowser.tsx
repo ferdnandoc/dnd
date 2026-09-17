@@ -24,11 +24,11 @@ function asTraitList(value: unknown): TraitLike[] {
 function MonsterCard({ monster }: { monster: CompendiumMonsterRow }) {
   const [open, setOpen] = useState(false);
   const sections: [string, unknown][] = [
-    ['Características', monster.traits],
-    ['Ações', monster.actions],
-    ['Ações bônus', monster.bonus_actions],
-    ['Reações', monster.reactions],
-    ['Ações lendárias', monster.legendary_actions],
+    ['Traits', monster.traits],
+    ['Actions', monster.actions],
+    ['Bonus Actions', monster.bonus_actions],
+    ['Reactions', monster.reactions],
+    ['Legendary Actions', monster.legendary_actions],
   ];
 
   return (
@@ -36,23 +36,23 @@ function MonsterCard({ monster }: { monster: CompendiumMonsterRow }) {
       <button onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between text-left">
         <span className="font-medium text-zinc-200">{monster.name}</span>
         <span className="text-xs text-zinc-500">
-          {CREATURE_SIZE_LABEL[monster.size as CreatureSize] ?? monster.size} · {monster.creature_type ?? '—'} · ND{' '}
+          {CREATURE_SIZE_LABEL[monster.size as CreatureSize] ?? monster.size} · {monster.creature_type ?? '—'} · CR{' '}
           {monster.challenge_rating ?? '?'}
         </span>
       </button>
       {open && (
         <div className="mt-2 space-y-2 text-sm text-zinc-400">
           <p>
-            CA {monster.armor_class ?? '—'} · PV {monster.hit_points ?? '—'} ({monster.hit_dice ?? '—'}) · Desloc.{' '}
+            AC {monster.armor_class ?? '—'} · HP {monster.hit_points ?? '—'} ({monster.hit_dice ?? '—'}) · Speed{' '}
             {Object.entries((monster.speed as Record<string, number>) ?? {})
               .map(([k, v]) => `${k} ${v}ft`)
               .join(', ') || '—'}
           </p>
           <p>
-            FOR {monster.str_score ?? '-'} DES {monster.dex_score ?? '-'} CON {monster.con_score ?? '-'} INT{' '}
-            {monster.int_score ?? '-'} SAB {monster.wis_score ?? '-'} CAR {monster.cha_score ?? '-'}
+            STR {monster.str_score ?? '-'} DEX {monster.dex_score ?? '-'} CON {monster.con_score ?? '-'} INT{' '}
+            {monster.int_score ?? '-'} WIS {monster.wis_score ?? '-'} CHA {monster.cha_score ?? '-'}
           </p>
-          {monster.languages && <p>Idiomas: {monster.languages}</p>}
+          {monster.languages && <p>Languages: {monster.languages}</p>}
           {monster.description && <p className="italic">{monster.description}</p>}
           {sections.map(([label, value]) => {
             const list = asTraitList(value);
@@ -84,24 +84,24 @@ function SpellCard({ spell }: { spell: CompendiumSpellRow }) {
       <button onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between text-left">
         <span className="font-medium text-zinc-200">{spell.name}</span>
         <span className="text-xs text-zinc-500">
-          {spell.level === 0 ? 'Truque' : `Nível ${spell.level}`} · {spell.school ?? '—'}
+          {spell.level === 0 ? 'Cantrip' : `Level ${spell.level}`} · {spell.school ?? '—'}
         </span>
       </button>
       {open && (
         <div className="mt-2 space-y-1 text-sm text-zinc-400">
           <p>
-            Tempo de conjuração: {spell.casting_time ?? '—'} · Alcance: {spell.range_text ?? '—'} · Duração:{' '}
+            Casting time: {spell.casting_time ?? '—'} · Range: {spell.range_text ?? '—'} · Duration:{' '}
             {spell.duration ?? '—'}
-            {spell.concentration ? ' (concentração)' : ''}
+            {spell.concentration ? ' (concentration)' : ''}
             {spell.ritual ? ' (ritual)' : ''}
           </p>
           <p>
-            Componentes: {[spell.verbal && 'V', spell.somatic && 'S', spell.material && 'M'].filter(Boolean).join(', ') || '—'}
+            Components: {[spell.verbal && 'V', spell.somatic && 'S', spell.material && 'M'].filter(Boolean).join(', ') || '—'}
             {spell.material_note ? ` (${spell.material_note})` : ''}
           </p>
           {spell.classes?.length > 0 && <p>Classes: {spell.classes.join(', ')}</p>}
           {spell.description && <p>{spell.description}</p>}
-          {spell.higher_levels && <p className="italic">Em níveis superiores: {spell.higher_levels}</p>}
+          {spell.higher_levels && <p className="italic">At higher levels: {spell.higher_levels}</p>}
         </div>
       )}
     </li>
@@ -122,14 +122,14 @@ function ItemCard({ item }: { item: CompendiumItemRow }) {
       {open && (
         <div className="mt-2 space-y-1 text-sm text-zinc-400">
           <p>
-            {item.cost_gp != null ? `${item.cost_gp} po` : 'custo —'} · {item.weight_lb != null ? `${item.weight_lb} lb` : 'peso —'}
-            {item.requires_attunement ? ' · requer sintonia' : ''}
+            {item.cost_gp != null ? `${item.cost_gp} gp` : 'cost —'} · {item.weight_lb != null ? `${item.weight_lb} lb` : 'weight —'}
+            {item.requires_attunement ? ' · requires attunement' : ''}
           </p>
           {item.description && <p>{item.description}</p>}
           {item.weapon_detail != null && (
-            <p className="text-zinc-500">Arma: {JSON.stringify(item.weapon_detail)}</p>
+            <p className="text-zinc-500">Weapon: {JSON.stringify(item.weapon_detail)}</p>
           )}
-          {item.armor_detail != null && <p className="text-zinc-500">Armadura: {JSON.stringify(item.armor_detail)}</p>}
+          {item.armor_detail != null && <p className="text-zinc-500">Armor: {JSON.stringify(item.armor_detail)}</p>}
         </div>
       )}
     </li>
@@ -189,19 +189,19 @@ export function CompendiumBrowser() {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={`Buscar ${COMPENDIUM_LABEL[entity].toLowerCase()}...`}
+          placeholder={`Search ${COMPENDIUM_LABEL[entity].toLowerCase()}...`}
           className="ml-auto min-w-[12rem] rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm"
         />
       </div>
 
-      {loading && <p className="text-xs text-zinc-500">Carregando...</p>}
+      {loading && <p className="text-xs text-zinc-500">Loading...</p>}
 
       {entity === 'monster' && (
         <ul className="space-y-2">
           {monsters.map((m) => (
             <MonsterCard key={m.id} monster={m} />
           ))}
-          {!loading && monsters.length === 0 && <p className="text-sm text-zinc-500">Nada encontrado.</p>}
+          {!loading && monsters.length === 0 && <p className="text-sm text-zinc-500">Nothing found.</p>}
         </ul>
       )}
       {entity === 'spell' && (
@@ -209,7 +209,7 @@ export function CompendiumBrowser() {
           {spells.map((s) => (
             <SpellCard key={s.id} spell={s} />
           ))}
-          {!loading && spells.length === 0 && <p className="text-sm text-zinc-500">Nada encontrado.</p>}
+          {!loading && spells.length === 0 && <p className="text-sm text-zinc-500">Nothing found.</p>}
         </ul>
       )}
       {entity === 'item' && (
@@ -217,10 +217,10 @@ export function CompendiumBrowser() {
           {items.map((i) => (
             <ItemCard key={i.id} item={i} />
           ))}
-          {!loading && items.length === 0 && <p className="text-sm text-zinc-500">Nada encontrado.</p>}
+          {!loading && items.length === 0 && <p className="text-sm text-zinc-500">Nothing found.</p>}
         </ul>
       )}
-      <p className="text-xs text-zinc-600">Mostrando até {PAGE_SIZE} resultados - refine a busca para achar mais.</p>
+      <p className="text-xs text-zinc-600">Showing up to {PAGE_SIZE} results - refine your search to find more.</p>
     </div>
   );
 }

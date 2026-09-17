@@ -23,10 +23,10 @@ export default async function CampaignsPage() {
   return (
     <main className="mx-auto max-w-2xl p-6">
       <div className="mb-8 flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Suas campanhas</h1>
+        <h1 className="text-xl font-semibold">Your campaigns</h1>
         <div className="flex items-center gap-4">
           <Link href="/compendium" className="text-sm text-zinc-400 hover:text-zinc-100">
-            Compêndio
+            Compendium
           </Link>
           {profile?.is_site_admin && (
             <Link href="/admin" className="text-sm text-zinc-400 hover:text-zinc-100">
@@ -50,7 +50,7 @@ export default async function CampaignsPage() {
                 >
                   <span>{campaign.name}</span>
                   <span className="text-xs uppercase text-zinc-500">
-                    {m.role === 'dm' ? 'Mestre' : 'Jogador'}
+                    {m.role === 'dm' ? 'DM' : 'Player'}
                   </span>
                 </Link>
               </li>
@@ -58,7 +58,7 @@ export default async function CampaignsPage() {
           })
         ) : (
           <li className="px-4 py-6 text-center text-sm text-zinc-500">
-            Nenhuma campanha ainda. Crie uma ou entre com um código.
+            No campaigns yet. Create one or join with a code.
           </li>
         )}
       </ul>

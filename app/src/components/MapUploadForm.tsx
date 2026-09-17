@@ -17,7 +17,7 @@ function readImageSize(file: File): Promise<{ width: number; height: number }> {
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error('Não foi possível ler as dimensões da imagem.'));
+      reject(new Error('Could not read the image dimensions.'));
     };
     img.src = url;
   });
@@ -34,11 +34,11 @@ export function MapUploadForm({ campaignId, userId }: { campaignId: string; user
     e.preventDefault();
     setError(null);
     if (!file) {
-      setError('Escolha um arquivo de imagem.');
+      setError('Choose an image file.');
       return;
     }
     if (!name.trim()) {
-      setError('Dê um nome ao mapa.');
+      setError('Give the map a name.');
       return;
     }
 
@@ -89,11 +89,11 @@ export function MapUploadForm({ campaignId, userId }: { campaignId: string; user
 
   return (
     <form onSubmit={handleSubmit} className="space-y-2 rounded-md border border-zinc-800 p-4">
-      <p className="text-sm font-medium text-zinc-300">Adicionar mapa</p>
+      <p className="text-sm font-medium text-zinc-300">Add map</p>
       <input
         value={name}
         onChange={(e) => setName(e.target.value)}
-        placeholder="Nome do mapa"
+        placeholder="Map name"
         className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
       />
       <input
@@ -107,7 +107,7 @@ export function MapUploadForm({ campaignId, userId }: { campaignId: string; user
         disabled={pending || !file}
         className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500 disabled:opacity-50"
       >
-        {pending ? 'Enviando...' : 'Enviar mapa'}
+        {pending ? 'Uploading...' : 'Upload map'}
       </button>
       {error && <p className="text-sm text-red-400">{error}</p>}
     </form>

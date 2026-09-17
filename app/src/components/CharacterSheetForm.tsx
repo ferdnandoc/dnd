@@ -168,7 +168,7 @@ export function CharacterSheetForm({
     e.preventDefault();
     setError(null);
     if (!form.name.trim()) {
-      setError('Dê um nome ao personagem.');
+      setError('Give the character a name.');
       return;
     }
 
@@ -196,7 +196,7 @@ export function CharacterSheetForm({
   };
 
   const handleDelete = async () => {
-    if (!confirm(`Apagar a ficha de ${form.name}? Essa ação não pode ser desfeita.`)) return;
+    if (!confirm(`Delete ${form.name}'s character sheet? This action cannot be undone.`)) return;
     const supabase = createClient();
     await supabase.from('characters').delete().eq('id', character.id);
     router.push(`/campaigns/${character.campaign_id}`);
@@ -207,19 +207,19 @@ export function CharacterSheetForm({
       {/* Header */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <label className={`${labelClass} col-span-2 sm:col-span-1`}>
-          Nome
+          Name
           <input value={form.name} onChange={(e) => set('name', e.target.value)} className={inputClass} />
         </label>
         <label className={labelClass}>
-          Raça
+          Race
           <input value={form.race} onChange={(e) => set('race', e.target.value)} className={inputClass} />
         </label>
         <label className={labelClass}>
-          Classe
+          Class
           <input value={form.class} onChange={(e) => set('class', e.target.value)} className={inputClass} />
         </label>
         <label className={labelClass}>
-          Nível
+          Level
           <input
             type="number"
             min={1}
@@ -230,18 +230,18 @@ export function CharacterSheetForm({
           />
         </label>
         <label className={labelClass}>
-          Antecedente
+          Background
           <input value={form.background} onChange={(e) => set('background', e.target.value)} className={inputClass} />
         </label>
         <label className={labelClass}>
-          Alinhamento
+          Alignment
           <input value={form.alignment} onChange={(e) => set('alignment', e.target.value)} className={inputClass} />
         </label>
         {isDm && (
           <label className={labelClass}>
-            Dono
+            Owner
             <select value={ownerId} onChange={(e) => setOwnerId(e.target.value)} className={inputClass}>
-              <option value="">Sem dono (só o Mestre vê)</option>
+              <option value="">No owner (only the DM sees it)</option>
               {players.map((p) => (
                 <option key={p.user_id} value={p.user_id}>
                   {p.display_name}
@@ -255,7 +255,7 @@ export function CharacterSheetForm({
       {/* Combat stats */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <label className={labelClass}>
-          CA
+          AC
           <input
             type="number"
             value={form.armor_class ?? ''}
@@ -264,7 +264,7 @@ export function CharacterSheetForm({
           />
         </label>
         <label className={labelClass}>
-          Iniciativa (bônus extra)
+          Initiative (extra bonus)
           <input
             type="number"
             value={form.initiative_bonus}
@@ -274,11 +274,11 @@ export function CharacterSheetForm({
           <span className="text-zinc-500">Total: {formatModifier(initiativeBonus(preview))}</span>
         </label>
         <label className={labelClass}>
-          Deslocamento
+          Speed
           <input type="number" value={form.speed} onChange={(e) => set('speed', Number(e.target.value))} className={inputClass} />
         </label>
         <label className={labelClass}>
-          Bônus de Proficiência
+          Proficiency Bonus
           <input
             type="number"
             value={form.proficiency_bonus}
@@ -290,7 +290,7 @@ export function CharacterSheetForm({
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <label className={labelClass}>
-          PV máximos
+          Max HP
           <input
             type="number"
             value={form.hit_points_max}
@@ -299,7 +299,7 @@ export function CharacterSheetForm({
           />
         </label>
         <label className={labelClass}>
-          PV atuais
+          Current HP
           <input
             type="number"
             value={form.hit_points_current}
@@ -308,7 +308,7 @@ export function CharacterSheetForm({
           />
         </label>
         <label className={labelClass}>
-          PV temporários
+          Temporary HP
           <input
             type="number"
             value={form.hit_points_temp}
@@ -317,11 +317,11 @@ export function CharacterSheetForm({
           />
         </label>
         <label className={labelClass}>
-          Dados de Vida
+          Hit Dice
           <input
             value={form.hit_dice}
             onChange={(e) => set('hit_dice', e.target.value)}
-            placeholder="ex: 3d8"
+            placeholder="e.g. 3d8"
             className={inputClass}
           />
         </label>
@@ -329,7 +329,7 @@ export function CharacterSheetForm({
 
       <div className="flex flex-wrap items-end gap-4">
         <div className={labelClass}>
-          Salvaguardas contra a morte — sucessos
+          Death saves — successes
           <div className="flex gap-2 pt-1">
             {[1, 2, 3].map((n) => (
               <button
@@ -342,7 +342,7 @@ export function CharacterSheetForm({
           </div>
         </div>
         <div className={labelClass}>
-          Falhas
+          Failures
           <div className="flex gap-2 pt-1">
             {[1, 2, 3].map((n) => (
               <button
@@ -358,16 +358,16 @@ export function CharacterSheetForm({
 
       {/* Ability scores & saving throws */}
       <div>
-        <p className="mb-2 text-sm font-medium text-zinc-300">Atributos e Salvaguardas</p>
+        <p className="mb-2 text-sm font-medium text-zinc-300">Ability Scores &amp; Saving Throws</p>
         <div className="overflow-hidden rounded-md border border-zinc-800">
           <table className="w-full text-sm">
             <thead className="bg-zinc-900 text-xs text-zinc-500">
               <tr>
-                <th className="px-3 py-2 text-left">Atributo</th>
-                <th className="px-3 py-2">Valor</th>
+                <th className="px-3 py-2 text-left">Ability</th>
+                <th className="px-3 py-2">Score</th>
                 <th className="px-3 py-2">Mod.</th>
-                <th className="px-3 py-2">Proficiente</th>
-                <th className="px-3 py-2">Salvaguarda</th>
+                <th className="px-3 py-2">Proficient</th>
+                <th className="px-3 py-2">Save</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-800">
@@ -403,8 +403,8 @@ export function CharacterSheetForm({
       {/* Skills */}
       <div>
         <p className="mb-2 text-sm font-medium text-zinc-300">
-          Perícias
-          <span className="ml-2 font-normal text-zinc-500">clique para alternar: nenhuma → proficiente → especialista</span>
+          Skills
+          <span className="ml-2 font-normal text-zinc-500">click to cycle: none → proficient → expertise</span>
         </p>
         <div className="overflow-hidden rounded-md border border-zinc-800">
           <table className="w-full text-sm">
@@ -424,7 +424,7 @@ export function CharacterSheetForm({
                               ? 'border-emerald-500 bg-emerald-500'
                               : 'border-zinc-600'
                         }`}
-                        title={level ?? 'nenhuma'}
+                        title={level ?? 'none'}
                       />
                       {skill.label} <span className="text-xs text-zinc-500">({skill.ability})</span>
                     </td>
@@ -435,11 +435,11 @@ export function CharacterSheetForm({
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs text-zinc-500">Percepção Passiva: {passivePerception(preview)}</p>
+        <p className="mt-2 text-xs text-zinc-500">Passive Perception: {passivePerception(preview)}</p>
       </div>
 
       <label className={labelClass}>
-        Proficiências e Idiomas (armas, armaduras, ferramentas, idiomas)
+        Proficiencies &amp; Languages (weapons, armor, tools, languages)
         <textarea
           value={form.proficiencies_languages}
           onChange={(e) => set('proficiencies_languages', e.target.value)}
@@ -450,26 +450,26 @@ export function CharacterSheetForm({
 
       {/* Attacks */}
       <div>
-        <p className="mb-2 text-sm font-medium text-zinc-300">Ataques</p>
+        <p className="mb-2 text-sm font-medium text-zinc-300">Attacks</p>
         <div className="space-y-2">
           {form.attacks.map((attack, i) => (
             <div key={i} className="flex gap-2">
               <input
                 value={attack.name}
                 onChange={(e) => updateAttack(i, 'name', e.target.value)}
-                placeholder="Nome"
+                placeholder="Name"
                 className={`${inputClass} flex-[2]`}
               />
               <input
                 value={attack.bonus}
                 onChange={(e) => updateAttack(i, 'bonus', e.target.value)}
-                placeholder="Bônus (+5)"
+                placeholder="Bonus (+5)"
                 className={`${inputClass} flex-1`}
               />
               <input
                 value={attack.damage}
                 onChange={(e) => updateAttack(i, 'damage', e.target.value)}
-                placeholder="Dano/Tipo"
+                placeholder="Damage/Type"
                 className={`${inputClass} flex-1`}
               />
               <button
@@ -487,16 +487,16 @@ export function CharacterSheetForm({
           onClick={addAttack}
           className="mt-2 rounded-md bg-zinc-800 px-3 py-1.5 text-sm hover:bg-zinc-700"
         >
-          + Adicionar ataque
+          + Add attack
         </button>
       </div>
 
       {/* Spellcasting */}
       <div>
-        <p className="mb-2 text-sm font-medium text-zinc-300">Conjuração</p>
+        <p className="mb-2 text-sm font-medium text-zinc-300">Spellcasting</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <label className={labelClass}>
-            Atributo de Conjuração
+            Spellcasting Ability
             <select
               value={form.spellcasting_ability}
               onChange={(e) => set('spellcasting_ability', e.target.value)}
@@ -511,7 +511,7 @@ export function CharacterSheetForm({
             </select>
           </label>
           <label className={labelClass}>
-            CD de Resistência
+            Save DC
             <input
               type="number"
               value={form.spell_save_dc ?? ''}
@@ -520,7 +520,7 @@ export function CharacterSheetForm({
             />
           </label>
           <label className={labelClass}>
-            Bônus de Ataque
+            Attack Bonus
             <input
               type="number"
               value={form.spell_attack_bonus ?? ''}
@@ -530,18 +530,18 @@ export function CharacterSheetForm({
           </label>
         </div>
         <label className={`${labelClass} mt-2`}>
-          Feitiços conhecidos/preparados
+          Known/Prepared Spells
           <textarea value={form.spells} onChange={(e) => set('spells', e.target.value)} rows={4} className={inputClass} />
         </label>
       </div>
 
       <label className={labelClass}>
-        Equipamento
+        Equipment
         <textarea value={form.equipment} onChange={(e) => set('equipment', e.target.value)} rows={4} className={inputClass} />
       </label>
 
       <label className={labelClass}>
-        Características e Talentos
+        Features &amp; Traits
         <textarea
           value={form.features_traits}
           onChange={(e) => set('features_traits', e.target.value)}
@@ -552,7 +552,7 @@ export function CharacterSheetForm({
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className={labelClass}>
-          Traços de Personalidade
+          Personality Traits
           <textarea
             value={form.personality_traits}
             onChange={(e) => set('personality_traits', e.target.value)}
@@ -561,15 +561,15 @@ export function CharacterSheetForm({
           />
         </label>
         <label className={labelClass}>
-          Ideais
+          Ideals
           <textarea value={form.ideals} onChange={(e) => set('ideals', e.target.value)} rows={3} className={inputClass} />
         </label>
         <label className={labelClass}>
-          Vínculos
+          Bonds
           <textarea value={form.bonds} onChange={(e) => set('bonds', e.target.value)} rows={3} className={inputClass} />
         </label>
         <label className={labelClass}>
-          Fraquezas
+          Flaws
           <textarea value={form.flaws} onChange={(e) => set('flaws', e.target.value)} rows={3} className={inputClass} />
         </label>
       </div>
@@ -580,11 +580,11 @@ export function CharacterSheetForm({
           disabled={pending}
           className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500 disabled:opacity-50"
         >
-          {pending ? 'Salvando...' : 'Salvar'}
+          {pending ? 'Saving...' : 'Save'}
         </button>
         {canDelete && (
           <button type="button" onClick={handleDelete} className="ml-auto text-sm text-red-400 hover:text-red-300">
-            Apagar ficha
+            Delete character sheet
           </button>
         )}
         {error && <p className="text-sm text-red-400">{error}</p>}

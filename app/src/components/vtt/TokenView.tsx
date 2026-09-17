@@ -44,7 +44,7 @@ export function TokenView({
       }}
       onPointerDown={canDrag ? onPointerDown : undefined}
       className="group"
-      title={hidden ? `${token.label} (oculto dos jogadores)` : token.label}
+      title={hidden ? `${token.label} (hidden from players)` : token.label}
     >
       <div
         className={`flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 bg-zinc-800 text-xs font-bold shadow-md ${hidden ? 'border-dashed' : ''}`}
@@ -60,7 +60,7 @@ export function TokenView({
       {isDm && hidden && (
         <span
           className="absolute -bottom-1 -left-1 rounded bg-purple-700 px-1 text-[9px] font-bold leading-tight"
-          title="Só o Mestre vê este token"
+          title="Only the DM sees this token"
         >
           GM
         </span>
@@ -68,22 +68,24 @@ export function TokenView({
       {isDm && (
         <div className="absolute -right-1 -top-1 flex gap-0.5 opacity-0 group-hover:opacity-100">
           <button
+            onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();
               onToggleVisibility();
             }}
             className="flex h-5 w-5 items-center justify-center rounded-full bg-zinc-900 text-[10px]"
-            title={hidden ? 'Mostrar para os jogadores' : 'Ocultar dos jogadores (camada do Mestre)'}
+            title={hidden ? 'Show to players' : 'Hide from players (DM layer)'}
           >
             {hidden ? '🙈' : '👁'}
           </button>
           <button
+            onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();
               onToggleLock();
             }}
             className="flex h-5 w-5 items-center justify-center rounded-full bg-zinc-900 text-[10px]"
-            title={token.locked ? 'Destravar token' : 'Travar token no grid'}
+            title={token.locked ? 'Unlock token' : 'Lock token to grid'}
           >
             {token.locked ? '🔒' : '🔓'}
           </button>
