@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(31);
+select plan(38);
 
 -- Fixtures ------------------------------------------------------------------
 -- dm   = 00000000-0000-0000-0000-0000000000d1 (campaign GM)
@@ -12,6 +12,7 @@ select plan(31);
 -- p2   = 00000000-0000-0000-0000-0000000000a2 (player)
 -- out  = 00000000-0000-0000-0000-0000000000f1 (outsider, not a member)
 -- camp = 00000000-0000-0000-0000-0000000000c1
+-- camp2 = 00000000-0000-0000-0000-0000000000c2 (second campaign, same DM)
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000d1', 'dm@example.test'),
@@ -26,6 +27,12 @@ insert into public.campaign_members (campaign_id, user_id, role) values
   ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a1', 'player'),
   ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a2', 'player');
 
+insert into public.campaigns (id, name, dm_user_id)
+values ('00000000-0000-0000-0000-0000000000c2', 'Other campaign', '00000000-0000-0000-0000-0000000000d1');
+
+insert into public.chat_messages (campaign_id, author_user_id, kind, body)
+values ('00000000-0000-0000-0000-0000000000c2', '00000000-0000-0000-0000-0000000000d1', 'message', 'elsewhere');
+
 -- Results of roll_dice calls, kept so later assertions can inspect them.
 create temp table t_rolls (
   tag        text not null,
@@ -34,21 +41,10 @@ create temp table t_rolls (
   author     uuid,
   visibility text,
   body       text,
-  roll       jsonb
+  roll       jsonb,
+  created_at timestamptz
 );
 grant all on t_rolls to authenticated;
-
--- Runs a statement and returns how many rows it affected.
-create function pg_temp.affected(p_sql text) returns integer
-language plpgsql as $$
-declare
-  n integer;
-begin
-  execute p_sql;
-  get diagnostics n = row_count;
-  return n;
-end;
-$$;
 
 set local role authenticated;
 
@@ -284,28 +280,31 @@ select is(
 );
 
 -- 22: p1 whispers to p2
-insert into public.chat_messages (id, campaign_id, author_user_id, kind, body, visibility, recipient_user_id)
-values ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000c1',
-        '00000000-0000-0000-0000-0000000000a1', 'message', 'psst', 'whisper',
-        '00000000-0000-0000-0000-0000000000a2');
+with m as (
+  insert into public.chat_messages (campaign_id, author_user_id, kind, body, visibility, recipient_user_id)
+  values ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a1', 'message', 'psst',
+          'whisper', '00000000-0000-0000-0000-0000000000a2')
+  returning id, created_at
+)
+insert into t_rolls (tag, id, created_at) select 'whisper', id, created_at from m;
 
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000a2', 'role', 'authenticated')::text, true);
 select is(
-  (select count(*)::int from public.chat_messages where id = '00000000-0000-0000-0000-0000000000e1'),
+  (select count(*)::int from public.chat_messages where id = (select id from t_rolls where tag = 'whisper')),
   1,
   'the recipient sees the whisper'
 );
 
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000a1', 'role', 'authenticated')::text, true);
 select is(
-  (select count(*)::int from public.chat_messages where id = '00000000-0000-0000-0000-0000000000e1'),
+  (select count(*)::int from public.chat_messages where id = (select id from t_rolls where tag = 'whisper')),
   1,
   'the author sees the whisper'
 );
 
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000d1', 'role', 'authenticated')::text, true);
 select is_empty(
-  $$select 1 from public.chat_messages where id = '00000000-0000-0000-0000-0000000000e1'$$,
+  $$select 1 from public.chat_messages where id = (select id from t_rolls where tag = 'whisper')$$,
   'the GM does not see a whisper between players'
 );
 
@@ -328,30 +327,85 @@ select throws_ok(
   'cannot whisper to yourself'
 );
 
--- 24
-insert into public.chat_messages (id, campaign_id, author_user_id, kind, body)
-values ('00000000-0000-0000-0000-0000000000e2', '00000000-0000-0000-0000-0000000000c1',
-        '00000000-0000-0000-0000-0000000000a1', 'message', 'original');
+-- 24: messages are immutable
+with m as (
+  insert into public.chat_messages (campaign_id, author_user_id, kind, body)
+  values ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a1', 'message', 'original')
+  returning id, created_at
+)
+insert into t_rolls (tag, id, created_at) select 'original', id, created_at from m;
 
-select ok(
-  pg_temp.affected($$update public.chat_messages set body = 'edited' where id = '00000000-0000-0000-0000-0000000000e2'$$) = 0
-  and (select body from public.chat_messages where id = '00000000-0000-0000-0000-0000000000e2') = 'original',
+select throws_ok(
+  $$update public.chat_messages set body = 'edited' where id = (select id from t_rolls where tag = 'original')$$,
+  '42501', null,
   'authors cannot edit their messages'
 );
 
--- 25
 select is(
-  pg_temp.affected($$delete from public.chat_messages where campaign_id = '00000000-0000-0000-0000-0000000000c1'$$),
-  0,
-  'players cannot delete messages'
+  (select body from public.chat_messages where id = (select id from t_rolls where tag = 'original')),
+  'original',
+  'the message body is unchanged'
 );
 
--- 26
+-- id and created_at are server-controlled
+select throws_ok(
+  $$insert into public.chat_messages (campaign_id, author_user_id, kind, body, created_at)
+    values ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a1', 'message', 'old',
+            '2000-01-01T00:00:00Z')$$,
+  '42501', null,
+  'clients cannot backdate a message'
+);
+
+select throws_ok(
+  $$insert into public.chat_messages (id, campaign_id, author_user_id, kind, body)
+    values ('00000000-0000-0000-0000-0000000000e9', '00000000-0000-0000-0000-0000000000c1',
+            '00000000-0000-0000-0000-0000000000a1', 'message', 'mine')$$,
+  '42501', null,
+  'clients cannot choose a message id'
+);
+
+select is(
+  (select created_at from t_rolls where tag = 'original'),
+  now(),
+  'a normal insert gets the server timestamp'
+);
+
+-- 25: only the DM can clear the log
+select throws_ok(
+  $$select public.clear_chat_log('00000000-0000-0000-0000-0000000000c1')$$,
+  'P0001', 'not the campaign dm',
+  'a player cannot clear the log'
+);
+
+select throws_ok(
+  $$delete from public.chat_messages where campaign_id = '00000000-0000-0000-0000-0000000000c1'$$,
+  '42501', null,
+  'a player cannot delete messages directly'
+);
+
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000f1', 'role', 'authenticated')::text, true);
+select throws_ok(
+  $$select public.clear_chat_log('00000000-0000-0000-0000-0000000000c1')$$,
+  'P0001', 'not the campaign dm',
+  'an outsider cannot clear the log'
+);
+
+-- 26: the DM clears the whole log, whispers included
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000d1', 'role', 'authenticated')::text, true);
-delete from public.chat_messages where campaign_id = '00000000-0000-0000-0000-0000000000c1';
-select is_empty(
-  $$select 1 from public.chat_messages where campaign_id = '00000000-0000-0000-0000-0000000000c1'$$,
-  'the GM can delete every log entry they can see'
+select public.clear_chat_log('00000000-0000-0000-0000-0000000000c1');
+
+-- Check as the table owner, bypassing RLS, so rows the DM cannot read count too.
+reset role;
+select is(
+  (select count(*)::int from public.chat_messages where campaign_id = '00000000-0000-0000-0000-0000000000c1'),
+  0,
+  'no row remains in the cleared campaign, whispers included'
+);
+
+select is(
+  (select count(*)::int from public.chat_messages where campaign_id = '00000000-0000-0000-0000-0000000000c2'),
+  1,
+  'rows of another campaign are untouched'
 );
 
 select * from finish();

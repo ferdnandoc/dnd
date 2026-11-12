@@ -800,6 +800,7 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      clear_chat_log: { Args: { p_campaign_id: string }; Returns: undefined };
       is_campaign_dm: { Args: { p_campaign_id: string }; Returns: boolean };
       is_campaign_member: { Args: { p_campaign_id: string }; Returns: boolean };
       is_site_admin: { Args: Record<string, never>; Returns: boolean };

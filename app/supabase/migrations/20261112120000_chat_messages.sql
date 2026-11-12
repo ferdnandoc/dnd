@@ -19,10 +19,15 @@ create index chat_messages_campaign_created_idx on public.chat_messages (campaig
 
 alter table public.chat_messages enable row level security;
 
--- Keep table privileges minimal: anon gets nothing, and authenticated cannot
--- truncate (which would bypass RLS). Rows are still governed by the policies below.
-revoke all on table public.chat_messages from anon;
-revoke truncate, references, trigger on table public.chat_messages from authenticated;
+-- Keep table privileges minimal. anon gets nothing. authenticated may read
+-- (filtered by RLS) and insert only the columns a client is allowed to choose:
+-- id and created_at are always server defaults, and roll is written only by
+-- public.roll_dice. No update (messages are immutable), no delete (the log is
+-- cleared through public.clear_chat_log), no truncate (it would bypass RLS).
+revoke all on table public.chat_messages from anon, authenticated;
+grant select on table public.chat_messages to authenticated;
+grant insert (campaign_id, author_user_id, kind, body, visibility, recipient_user_id)
+  on table public.chat_messages to authenticated;
 
 create policy "members can read visible chat messages"
   on public.chat_messages for select
@@ -59,12 +64,8 @@ create policy "members can post messages as themselves"
     )
   );
 
-create policy "dm can delete chat messages"
-  on public.chat_messages for delete
-  to authenticated
-  using (public.is_campaign_dm(campaign_id));
-
--- No update policy: messages are immutable.
+-- No update or delete policy: messages are immutable, and the only delete path
+-- is public.clear_chat_log below.
 
 -- roll_dice ------------------------------------------------------------------
 -- p_terms uses the Term[] shape from src/lib/dice.ts. Dice are rolled here so
@@ -245,5 +246,27 @@ $$;
 
 revoke all on function public.roll_dice(uuid, jsonb, text, text) from public, anon;
 grant execute on function public.roll_dice(uuid, jsonb, text, text) to authenticated;
+
+-- clear_chat_log ---------------------------------------------------------------
+-- Lets the DM wipe the whole log of a campaign, including whispers between
+-- players that the DM cannot read.
+create or replace function public.clear_chat_log(p_campaign_id uuid)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_campaign_dm(p_campaign_id) then
+    raise exception 'not the campaign dm';
+  end if;
+
+  delete from public.chat_messages where campaign_id = p_campaign_id;
+end;
+$$;
+
+revoke all on function public.clear_chat_log(uuid) from public, anon;
+grant execute on function public.clear_chat_log(uuid) to authenticated;
 
 alter publication supabase_realtime add table public.chat_messages;
