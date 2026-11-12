@@ -42,6 +42,7 @@ export function useCampaignChat(campaignId: string, userId: string) {
     setStatus('connecting');
 
     async function fetchLatest(replace = false) {
+      const startedAt = new Date().toISOString();
       const { data, error } = await supabase
         .from('chat_messages')
         .select('*')
@@ -57,7 +58,10 @@ export function useCampaignChat(campaignId: string, userId: string) {
       const rows = data as unknown as ChatMessage[];
       if (replace) {
         // Reconnect: replace, so a log cleared while offline disappears and no gap remains.
-        setMessages(mergeMessages([], rows));
+        // Keep messages realtime delivered while the request was in flight: anything
+        // newer than the newest fetched row, or newer than the request start if the page is empty.
+        const cutoff = rows.length > 0 ? rows.reduce((max, r) => (r.created_at > max ? r.created_at : max), '') : startedAt;
+        setMessages((prev) => mergeMessages(rows, prev.filter((m) => m.created_at > cutoff)));
         setHasMore(rows.length === CHAT_PAGE_SIZE);
       } else {
         // First load: functional merge keeps realtime inserts that arrived meanwhile.
