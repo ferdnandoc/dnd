@@ -29,6 +29,15 @@ describe('parseDiceExpression', () => {
     });
   });
 
+  it.each([
+    ['1d20 +5', [d(1, 20), c(5)]],
+    ['1d20+ 5', [d(1, 20), c(5)]],
+    ['1d20 - 1', [d(1, 20), c(1, -1)]],
+    ['- 1d4 + 2', [d(1, 4, -1), c(2)]],
+  ])('allows whitespace around operators in %j', (input, terms) => {
+    expect(parseDiceExpression(input)).toEqual({ ok: true, terms, label: '' });
+  });
+
   it('reads the label after #', () => {
     expect(parseDiceExpression('1d20+5 # Stealth check ')).toEqual({
       ok: true, terms: [d(1, 20), c(5)], label: 'Stealth check',
@@ -55,6 +64,12 @@ describe('parseDiceExpression', () => {
     ['1d6!', 'Invalid roll expression.'],
     ['hello', 'Invalid roll expression.'],
     ['1.5d6', 'Invalid roll expression.'],
+    ['1d20 5', 'Invalid roll expression.'],
+    ['1 d20', 'Invalid roll expression.'],
+    ['1d 20', 'Invalid roll expression.'],
+    ['2d20 kh1', 'Invalid roll expression.'],
+    ['2d20k h1', 'Invalid roll expression.'],
+    ['10 0d6', 'Invalid roll expression.'],
   ])('rejects %j', (input, error) => {
     expect(parseDiceExpression(input)).toEqual({ ok: false, error });
   });

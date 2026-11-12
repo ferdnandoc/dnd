@@ -12,12 +12,14 @@ export type ChatStatus = 'connecting' | 'live' | 'reconnecting';
 
 const ERR_SEND = 'Could not send. Try again.';
 const ERR_CLEAR = 'Could not clear the log.';
+const ERR_LOAD = 'Could not load the log.';
 
 export function useCampaignChat(campaignId: string, userId: string) {
   const supabase = useMemo(() => createClient(), []);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [status, setStatus] = useState<ChatStatus>('connecting');
   const [hasMore, setHasMore] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Mirrors for callbacks that must read the latest value without re-creating.
   const messagesRef = useRef<ChatMessage[]>([]);
@@ -36,32 +38,48 @@ export function useCampaignChat(campaignId: string, userId: string) {
 
     setMessages([]);
     setHasMore(false);
+    setLoadError(null);
     setStatus('connecting');
 
-    async function fetchLatest() {
+    async function fetchLatest(replace = false) {
+      const startedAt = new Date().toISOString();
       const { data, error } = await supabase
         .from('chat_messages')
         .select('*')
         .eq('campaign_id', campaignId)
         .order('created_at', { ascending: false })
         .limit(CHAT_PAGE_SIZE);
-      if (cancelled || error || !data) return;
-      const rows = data as unknown as ChatMessage[];
-      // Functional merge keeps any realtime inserts that arrived meanwhile.
-      setMessages((prev) => mergeMessages(prev, rows));
-      // Only the first load decides hasMore; refetches after a reconnect must
-      // not undo pages the user already loaded.
-      if (!initialLoaded) {
-        initialLoaded = true;
-        setHasMore(rows.length === CHAT_PAGE_SIZE);
+      if (cancelled) return;
+      if (error || !data) {
+        setLoadError(ERR_LOAD);
+        return;
       }
+      setLoadError(null);
+      const rows = data as unknown as ChatMessage[];
+      if (replace) {
+        // Reconnect: replace, so a log cleared while offline disappears and no gap remains.
+        // Keep messages realtime delivered while the request was in flight: anything
+        // newer than the newest fetched row, or newer than the request start if the page is empty.
+        const cutoff = rows.length > 0 ? rows.reduce((max, r) => (r.created_at > max ? r.created_at : max), '') : startedAt;
+        setMessages((prev) => mergeMessages(rows, prev.filter((m) => m.created_at > cutoff)));
+        setHasMore(rows.length === CHAT_PAGE_SIZE);
+      } else {
+        // First load: functional merge keeps realtime inserts that arrived meanwhile.
+        setMessages((prev) => mergeMessages(prev, rows));
+        if (!initialLoaded) setHasMore(rows.length === CHAT_PAGE_SIZE);
+      }
+      initialLoaded = true;
     }
 
     // Shows history even if the socket is slow; SUBSCRIBED refetches to close the gap.
     void fetchLatest();
 
+    // The browser client is a singleton and channel(topic) returns an existing
+    // channel with the same topic. After a page navigation the old panel's
+    // channel can still be 'leaving', and reusing it would make subscribe() a
+    // no-op. A unique topic per effect run avoids that.
     const channel = supabase
-      .channel(`campaign:${campaignId}`)
+      .channel(`campaign:${campaignId}:${crypto.randomUUID()}`)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `campaign_id=eq.${campaignId}` },
@@ -79,9 +97,10 @@ export function useCampaignChat(campaignId: string, userId: string) {
       .subscribe((subscribeStatus) => {
         if (cancelled) return;
         if (subscribeStatus === 'SUBSCRIBED') {
+          const isReconnect = wasLive;
           wasLive = true;
           setStatus('live');
-          void fetchLatest();
+          void fetchLatest(isReconnect);
         } else if (wasLive) {
           setStatus('reconnecting');
         }
@@ -106,7 +125,11 @@ export function useCampaignChat(campaignId: string, userId: string) {
         .lt('created_at', oldest.created_at)
         .order('created_at', { ascending: false })
         .limit(CHAT_PAGE_SIZE);
-      if (error || !data) return;
+      if (error || !data) {
+        setLoadError(ERR_LOAD);
+        return;
+      }
+      setLoadError(null);
       const rows = data as unknown as ChatMessage[];
       setMessages((prev) => mergeMessages(prev, rows));
       setHasMore(rows.length === CHAT_PAGE_SIZE);
@@ -157,5 +180,5 @@ export function useCampaignChat(campaignId: string, userId: string) {
     return { error: null };
   }, [campaignId, supabase]);
 
-  return { messages, status, hasMore, loadOlder, send, clear };
+  return { messages, status, hasMore, loadError, loadOlder, send, clear };
 }

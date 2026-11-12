@@ -86,12 +86,19 @@ ambos com `postgres_changes`, que respeita as mesmas políticas de RLS do
   mudanças de névoa chegam a todos sem recarregar. As tabelas `maps` e
   `tokens` entram na publicação `supabase_realtime` pela migração
   `20260916161500_enable_realtime_maps_tokens.sql`.
-- **`campaign:{campaignId}`** (`useCampaignChat`): INSERT em `chat_messages`
+- **`campaign:{campaignId}:{sufixo aleatório}`** (`useCampaignChat`): o
+  tópico leva um sufixo aleatório (`crypto.randomUUID()`) por instância do
+  hook, porque o cliente Supabase do navegador é um singleton e
+  `channel(topic)` devolve o canal existente de mesmo tópico; ao navegar
+  entre a página da campanha e a do mapa, o canal antigo ainda está em
+  `leaving` e o novo painel herdaria um canal que nunca assina. O filtro
+  `postgres_changes` não depende do nome do tópico. INSERT em `chat_messages`
   filtrado por `campaign_id`, e DELETE (que só traz a chave primária e por
   isso não pode ser filtrado por campanha; o cliente ignora ids que não
   conhece). A tabela entra na publicação pela migração
-  `20261112120000_chat_messages.sql`. Ao conectar e ao reconectar, o hook recarrega as
-  últimas mensagens e mescla por id. O painel mostra "Connecting...", "Live"
+  `20261112120000_chat_messages.sql`. Ao conectar pela primeira vez, o hook mescla por id as
+  últimas mensagens; ao reconectar, substitui a lista pela página mais recente
+  (um log limpo durante a queda some e não fica lacuna). O painel mostra "Connecting...", "Live"
   ou "Reconnecting...".
 
 ## 5. Log da mesa: fluxo de uma rolagem
