@@ -178,7 +178,7 @@ begin
 
       v_rolls := array[]::integer[];
       for i in 1..v_count loop
-        v_bytes := gen_random_bytes(4);
+        v_bytes := extensions.gen_random_bytes(4);
         v_rolls := v_rolls || (((get_byte(v_bytes, 0)::bigint << 24)
                               | (get_byte(v_bytes, 1)::bigint << 16)
                               | (get_byte(v_bytes, 2)::bigint << 8)

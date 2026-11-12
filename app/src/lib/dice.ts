@@ -48,9 +48,12 @@ export function parseDiceExpression(input: string): DiceParseResult {
   const expression = hash === -1 ? input : input.slice(0, hash);
   const label = hash === -1 ? '' : input.slice(hash + 1).trim();
 
-  const text = expression.replace(/\s+/g, '').toLowerCase();
+  // Whitespace is legal only at the ends and around the +/- operators; any
+  // that is left sits inside a term (like "1d20 5") and makes it invalid.
+  const text = expression.trim().replace(/\s*([+-])\s*/g, '$1').toLowerCase();
   if (text === '') return fail(ERR_EMPTY);
   if (expression.length > DICE_LIMITS.maxExpressionLength) return fail(ERR_TOO_LONG);
+  if (/\s/.test(text)) return fail(ERR_INVALID);
 
   const terms: Term[] = [];
   let pos = 0;

@@ -19,7 +19,7 @@ export function ChatPanel({
   isDm: boolean;
   members: ChatMember[];
 }) {
-  const { messages, status, hasMore, loadOlder, send, clear } = useCampaignChat(campaignId, userId);
+  const { messages, status, hasMore, loadError, loadOlder, send, clear } = useCampaignChat(campaignId, userId);
   const [open, setOpen] = useState(true);
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -139,6 +139,11 @@ export function ChatPanel({
       </header>
 
       <ul ref={listRef} onScroll={onScroll} className="flex-1 divide-y divide-zinc-900 overflow-y-auto">
+        {loadError && (
+          <li role="alert" className="px-3 py-2 text-xs text-red-400">
+            {loadError}
+          </li>
+        )}
         {hasMore && (
           <li className="px-3 py-2 text-center">
             <button type="button" onClick={() => void loadOlder()} className="text-xs text-zinc-400 hover:text-zinc-200">

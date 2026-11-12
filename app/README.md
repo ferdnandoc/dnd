@@ -237,9 +237,14 @@ to be added to the `supabase_realtime` publication (migration
   of the table instantly.
 - Painting fog propagates (debounced 600ms so it doesn't flood on every
   dragged pixel).
-- The table log uses a second channel, `campaign:{campaignId}`, on
-  `chat_messages` (INSERT filtered by `campaign_id`, plus DELETE). On reconnect
-  it refetches the latest messages and merges them by id. The panel shows
+- The table log uses a second channel, `campaign:{campaignId}:{random suffix}`, on
+  `chat_messages` (INSERT filtered by `campaign_id`, plus DELETE). The topic
+  gets a random suffix per hook instance because the browser Supabase client
+  is a singleton and `channel(topic)` returns an existing channel with the
+  same topic; after navigating between pages the old channel is still
+  leaving and would be reused without ever subscribing. `postgres_changes`
+  does not depend on the topic name. On reconnect it replaces the list with
+  the latest page, so a log cleared while offline disappears. The panel shows
   "Connecting...", "Live" or "Reconnecting...".
 - A "● Live"/"Connecting..." indicator at the top of the board shows the
   connection state.
