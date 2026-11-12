@@ -61,6 +61,9 @@ Tables:
   proficiencies and languages, equipment, features and traits, and the 4
   personality fields (traits, ideals, bonds, flaws).
 
+- `chat_messages` - the campaign's table log: plain messages, dice rolls,
+  secret (GM-only) rolls and whispers. See "Table log" below.
+
 RLS enabled everywhere: members only see data from their own campaign; only
 the DM creates/edits maps and tokens; a token's owner can move/edit it while
 it's unlocked; a character sheet is only visible to its owner and the DM; a
@@ -80,12 +83,13 @@ the `is_campaign_member`/`is_campaign_dm` functions need to be callable by
   admin's personal copies of commercial books). RLS: only accounts with
   `is_site_admin = true` can read/write, both the table and the bucket.
 
-**Note:** the `db/schema.sql` at the repo root is the compendium's full
-schema (monsters/spells/classes) and hasn't been applied to this Supabase
-project yet — `characters` here is a simplified, independent version (loose
-fields: race/class/ability scores/HP/free-text notes), not yet linked to the
-compendium. Unifying the two is the natural next step once the guided
-Character Builder comes into play.
+**Note:** the `db/schema.sql` at the repo root is a historical reference for
+a compendium design (generic `rules_entities` plus typed projections). It was
+never applied to this Supabase project, and the app does not use it: the app
+uses the typed tables listed above (`compendium_monsters`, `compendium_spells`,
+`compendium_items`, and a simplified `characters` with loose fields, not yet
+linked to the compendium). Unifying the sheet and the compendium is the
+natural next step once the guided Character Builder comes into play.
 
 ## What's in the prototype
 
@@ -141,6 +145,84 @@ Character Builder comes into play.
   the table's fallback value), so the settings screen no longer shows an
   incorrect "20×20" before the first calibration.
 
+## Table log
+
+A side panel ("Table log") on the campaign page and on the board shows the
+campaign's log in real time. Any member types a message or a roll and everyone
+who is allowed to see it gets it immediately. History is stored and loaded in
+pages of 50 messages ("Load older"). The panel can be closed and remembers that
+per browser. The DM also has a "Clear log" button.
+
+Commands:
+
+| Input | Effect |
+|---|---|
+| plain text | Public message |
+| `/r <expression>` or `/roll <expression>` | Public roll |
+| `/gr <expression>` | Secret roll: only the roller and the DM see it |
+| `/w <name> <text>` | Whisper to a member; the DM does not see whispers between players |
+
+The name in `/w` is matched against the members' display names (the longest
+full name that fits wins, otherwise a first name that belongs to exactly one
+member). There are also quick buttons for d4, d6, d8, d10, d12, d20 and d100.
+
+Dice expression grammar:
+
+| Form | Example | Meaning |
+|---|---|---|
+| Dice | `2d6`, `d20` | N dice with X sides, N defaults to 1 |
+| Constant | `+5`, `-1` | Added or subtracted |
+| Sum of terms | `1d20+2d4+3` | Any mix of dice and constants |
+| Keep highest | `2d20kh1`, `4d6kh3` | Advantage, ability score generation |
+| Keep lowest | `2d20kl1` | Disadvantage |
+| Label | `1d20+5 # Stealth` | Free text after `#` |
+
+Limits: at most 100 dice per term, 2 to 1000 sides, constants up to 10000, at
+most 20 terms, and an expression of at most 200 characters. Messages are at
+most 2000 characters. Out-of-range input is rejected with an error below the
+input field. Not supported: exploding dice, rerolls, success counting,
+parentheses and multiplication.
+
+How it is enforced:
+
+- Rolls are made by the database. The client sends only the parsed terms to
+  the `roll_dice` function, which re-validates them, draws each die with
+  `gen_random_bytes`, builds the canonical expression and inserts the row. The
+  roll shows up as soon as the call returns; the realtime copy is dropped as a
+  duplicate by id.
+- Clients can insert only plain messages, and only the columns `campaign_id`,
+  `author_user_id`, `kind`, `body`, `visibility` and `recipient_user_id`. They
+  cannot set `id`, `created_at` or `roll`, and cannot update or delete rows, so
+  a roll cannot be forged through the API.
+- Reads follow RLS: `public` for every member, `gm` for the author and the DM,
+  `whisper` for the author and the recipient. Realtime respects the same rules.
+- The DM clears the whole log through the `clear_chat_log` function (there is
+  no DELETE policy). It also removes whispers the DM cannot read.
+
+Source: `src/lib/dice.ts`, `src/lib/chat.ts`, `src/lib/useCampaignChat.ts`,
+`src/components/chat/`, and the migration
+`supabase/migrations/20261112120000_chat_messages.sql`.
+
+## Testing
+
+```bash
+npm test            # unit tests (Vitest): dice.ts and chat.ts
+npm run typecheck   # tsc --noEmit
+```
+
+Database tests (pgTAP, 38 assertions for `chat_messages`, `roll_dice` and
+`clear_chat_log`) run against a local Supabase stack and need Docker:
+
+```bash
+npx supabase start
+npx supabase db reset
+npx supabase test db
+```
+
+CI (`.github/workflows/ci.yml`) runs `npm run typecheck` and `npm test` only.
+The database tests are not run in CI. Google login does not work on the local
+stack, so manual checks against it need another way to sign in.
+
 ## Real-time (Supabase Realtime)
 
 `Board.tsx` opens one channel per map (`board:{mapId}`) via `postgres_changes`
@@ -155,6 +237,10 @@ to be added to the `supabase_realtime` publication (migration
   of the table instantly.
 - Painting fog propagates (debounced 600ms so it doesn't flood on every
   dragged pixel).
+- The table log uses a second channel, `campaign:{campaignId}`, on
+  `chat_messages` (INSERT filtered by `campaign_id`, plus DELETE). On reconnect
+  it refetches the latest messages and merges them by id. The panel shows
+  "Connecting...", "Live" or "Reconnecting...".
 - A "● Live"/"Connecting..." indicator at the top of the board shows the
   connection state.
 - While you're dragging a token, an echo UPDATE of your own previous move on

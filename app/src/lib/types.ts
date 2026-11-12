@@ -1,4 +1,5 @@
 import type { Database } from '@/lib/database.types';
+import type { RollPayload } from '@/lib/dice';
 
 export type TokenKind = 'player' | 'monster' | 'npc' | 'custom';
 export type CampaignRole = 'dm' | 'player';
@@ -16,3 +17,7 @@ export type MapRow = Refine<Tables['maps']['Row'], { fog_revealed_cells: [number
 export type TokenRow = Refine<Tables['tokens']['Row'], { kind: TokenKind }>;
 export type CharacterRow = Tables['characters']['Row'];
 export type CompendiumSourceRow = Refine<Tables['compendium_sources']['Row'], { kind: CompendiumSourceKind }>;
+export type ChatMessage = Refine<
+  Tables['chat_messages']['Row'],
+  { kind: 'message' | 'roll'; visibility: 'public' | 'gm' | 'whisper'; roll: RollPayload | null }
+>;

@@ -1,189 +1,179 @@
-# Arquitetura — VTT D&D 5.5e
+# Arquitetura - VTT D&D 5.5e
 
-Este documento cobre os 3 entregáveis combinados: o parser Markdown→JSON
-(`parser/`), a modelagem do banco (`db/schema.sql`) e como o motor de
-extração (Markdown + web) se conecta à lógica de rolagens do VTT. Não é o
-sistema completo (fichas, tabuleiro, etc.) — é a espinha dorsal de dados que
-tudo o resto vai consumir.
-
-## 0. Nota sobre os arquivos enviados
-
-Os três `.md` enviados (`Monster Manual 2025`, `Dungeon Master's Guide 2024`,
-`Player's Handbook 2024`) são exports de um renderizador estilo *5etools*: os
-monstros e feitiços aparecem só como placeholders (`<div data-rd-uid="...">
-Loading "Aarakocra"...</div>`), sem o texto real — os dados de fato ficam em
-outro lugar, carregados via JS. Além disso, o conteúdo por trás desses
-placeholders é o texto comercial integral dos livros 2024/2025 da WotC, não o
-SRD gratuito. Por isso o parser e o scraper aqui foram construídos e testados
-contra o **SRD 5.2** (licença CC-BY-4.0) — o parser é genérico o bastante para
-rodar contra seus livros reais no dia em que você tiver uma versão com o texto
-de fato presente no arquivo (não os placeholders).
+O repositório tem três partes: o aplicativo da mesa virtual (`app/`), o
+parser Markdown para JSON (`parser/`) e o contrato de scraping (`scraper/`).
+Este documento descreve como elas se encaixam hoje. O roteiro das próximas
+fases está em
+[`docs/superpowers/specs/2026-11-12-vtt-roadmap-design.md`](docs/superpowers/specs/2026-11-12-vtt-roadmap-design.md)
+e o plano do log da mesa (chat e dados) em
+[`docs/superpowers/plans/2026-11-12-dice-and-chat.md`](docs/superpowers/plans/2026-11-12-dice-and-chat.md).
 
 ## 1. Visão geral
 
+O aplicativo é Next.js (App Router) mais Supabase. Não existe backend
+próprio: o navegador fala direto com o Supabase (Auth, Postgres, Storage e
+Realtime), e toda regra que não pode ser burlada vive no próprio banco.
+
 ```
-┌─────────────────┐      ┌──────────────────┐
-│  Livros .md      │      │  Site licenciado  │
-│  (seus arquivos)  │      │  (scraper)        │
-└────────┬─────────┘      └────────┬──────────┘
-         │ parser/                  │ scraper/
-         │ (regex sobre Markdown)   │ (Cheerio sobre HTML)
-         └───────────┬──────────────┘
-                      │  mesmo shape JSON
-                      │  { kind: 'monster'|'spell', ... }
-                      ▼
-            ┌───────────────────┐
-            │   Loader/ETL       │   valida, gera slug, dedup por
-            │  (ingest pipeline) │   (source_id, entity_type, slug)
-            └─────────┬──────────┘
-                      ▼
-     ┌───────────────────────────────────┐
-     │  PostgreSQL                        │
-     │  rules_entities (JSONB, fonte da   │
-     │  verdade) + projeções tipadas      │
-     │  (monsters, spells, classes...)    │
-     └─────────────────┬───────────────────┘
-                      ▼
-        ┌───────────────────────────┐
-        │  API (Node.js)              │
-        │  - Character Builder        │
-        │  - DM Tools / Statblocks    │
-        │  - Roll Engine               │──► WebSocket ──► Chat/Dados 3D (todos os clientes da campanha)
-        │  - Journal (links dinâmicos) │
-        └───────────────────────────┘
-                      ▲
-        ┌───────────────────────────┐
-        │  Next.js (frontend)         │
-        └───────────────────────────┘
+┌────────────────────────────┐        ┌─────────────────────────────┐
+│  Navegador (Next.js)       │  HTTPS │  Supabase                    │
+│  páginas, tabuleiro, chat  │◄──────►│  Auth (Google)               │
+│  funções puras em src/lib  │   WS   │  Postgres + RLS + funções    │
+└────────────────────────────┘        │  Storage (maps, tokens,      │
+                                      │           compendium)        │
+                                      │  Realtime (postgres_changes) │
+                                      └─────────────────────────────┘
 ```
 
-## 2. Pipeline de ingestão (entregável 1 e a parte "web" do entregável 3)
+Os pacotes `parser/` e `scraper/` são independentes do aplicativo e ainda
+não estão ligados a ele (ver seção 6).
 
-Duas fontes, **um único formato de saída**:
+## 2. Princípios
 
-- `parser/src/monsterParser.js` + `spellParser.js` — Markdown → JSON, via
-  regex sobre um documento dividido em seções `## Nome` / `### Subseção`
-  (`parser/src/utils/markdown.js`). Ver `parser/README.md` para o porquê de
-  regex em vez de AST completa aqui: o formato de campos `**Rótulo** valor` é
-  regular o bastante para não precisar de uma AST de Markdown — mas se uma
-  fonte futura tiver prosa mais livre (ex: uma variante de regras escrita em
-  texto corrido), o ponto de extensão é trocar `splitTopLevelSections` por um
-  parser AST via `remark`/`unified` e manter os extratores de campo iguais.
-- `scraper/src/adapter.js` — contrato `SourceAdapter` genérico para sites
+Os quatro primeiros princípios da seção 4 do roteiro. Os três primeiros
+valem para o código atual; o quarto é o desenho-alvo, ainda não implementado:
+
+1. **O banco é a autoridade.** Toda regra que não pode ser burlada (quem vê
+   o quê, resultado de dado, tamanho de token) fica em RLS, trigger ou função
+   do Postgres. A UI só reflete.
+2. **Tempo real via Supabase Realtime.** Um canal por escopo
+   (`board:{mapId}`, `campaign:{campaignId}`). `postgres_changes` para
+   estado persistido; `broadcast` e `presence` ficam reservados para o que é
+   efêmero (ping, cursor, quem está online), e ainda não são usados.
+3. **Regras de D&D como funções puras.** Tudo que é cálculo mora em
+   `app/src/lib/`, sem depender de React nem de Supabase, e deve ter
+   teste unitário. `dice.ts` e `chat.ts` têm; `dnd.ts` é puro, mas ainda
+   não tem testes unitários.
+4. **Compêndio por referência, com cópia do que é estado.** A ficha aponta
+   para o compêndio por `slug`. Hoje `characters` ainda não referencia o
+   compêndio (ver seção 3); isto é o alvo. Só se copia o que muda durante o jogo (HP
+   atual de um monstro em combate, por exemplo).
+
+## 3. Modelo de dados atual
+
+As migrações em `app/supabase/migrations/` são a fonte da verdade. As
+tabelas do schema `public`:
+
+| Tabela | Conteúdo |
+|---|---|
+| `profiles` | Espelho de `auth.users`, criado por trigger no cadastro. `is_site_admin` marca o dono do site. |
+| `campaigns`, `campaign_members` | Uma campanha tem um DM (`role = 'dm'`) e jogadores (`role = 'player'`). |
+| `maps` | Mapas de uma campanha: grade, névoa de guerra, imagem no bucket `maps`. |
+| `tokens` | Peças no mapa. Tamanho conforme as regras de D&D (trigger), camada oculta do DM (`visible_to_players`), imagem no bucket `tokens`. |
+| `characters` | Ficha de personagem em formato D&D, visível só ao dono e ao DM. |
+| `compendium_sources` | Documentos Markdown enviados pelo admin, no bucket privado `compendium`. |
+| `compendium_monsters`, `compendium_spells`, `compendium_items` | Compêndio estruturado (SRD 5.2), com upsert por `slug`. |
+| `chat_messages` | Log da mesa: mensagens, rolagens, rolagens secretas e sussurros. |
+
+O app usa essas tabelas tipadas próprias. **`db/schema.sql` é uma referência
+histórica que nunca foi aplicada**: é o desenho original, com
+`rules_entities` em JSONB e projeções tipadas, e não corresponde ao que o
+aplicativo usa. Serve como material de consulta para a futura unificação
+entre ficha e compêndio.
+
+Segurança: RLS ligada em todas as tabelas. Membros só veem dados da própria
+campanha. As funções `is_campaign_member` e `is_campaign_dm` (security
+definer) são usadas pelas políticas.
+
+## 4. Tempo real
+
+Não há servidor WebSocket próprio. São dois canais do Supabase Realtime,
+ambos com `postgres_changes`, que respeita as mesmas políticas de RLS do
+`select`: o cliente só recebe eventos de linhas que poderia ler.
+
+- **`board:{mapId}`** (`Board.tsx`): `tokens` (filtrado por `map_id`) e
+  `maps` (filtrado por `id`). Movimento, trava e exclusão de tokens e
+  mudanças de névoa chegam a todos sem recarregar. As tabelas `maps` e
+  `tokens` entram na publicação `supabase_realtime` pela migração
+  `20260916161500_enable_realtime_maps_tokens.sql`.
+- **`campaign:{campaignId}`** (`useCampaignChat`): INSERT em `chat_messages`
+  filtrado por `campaign_id`, e DELETE (que só traz a chave primária e por
+  isso não pode ser filtrado por campanha; o cliente ignora ids que não
+  conhece). A tabela entra na publicação pela migração
+  `20261112120000_chat_messages.sql`. Ao conectar e ao reconectar, o hook recarrega as
+  últimas mensagens e mescla por id. O painel mostra "Connecting...", "Live"
+  ou "Reconnecting...".
+
+## 5. Log da mesa: fluxo de uma rolagem
+
+O painel `ChatPanel` (em `app/src/components/chat/`) aparece na página da
+campanha e na do tabuleiro. Aceita mensagem comum, `/r` e `/roll`, `/gr`
+(rolagem secreta, só autor e DM veem), `/w` (sussurro) e botões de d4 a d100.
+
+1. O jogador digita `/r 2d20kh1+5 # Ataque`.
+2. `parseChatInput` (`src/lib/chat.ts`) identifica a rolagem pública e chama
+   `parseDiceExpression` (`src/lib/dice.ts`), que valida a gramática e os
+   limites e devolve a lista de termos e o rótulo. Se for inválida, o erro
+   aparece abaixo do campo e nada é enviado.
+3. `useCampaignChat.send` chama a função `roll_dice` por RPC. **Ela recebe
+   só os termos** (campanha, termos, rótulo, visibilidade), nunca o texto da
+   expressão.
+4. No Postgres, `roll_dice` (security definer) confere que quem chama é
+   membro, valida os limites de novo, sorteia cada dado com
+   `gen_random_bytes` do `pgcrypto`, aplica manter maiores/menores, soma o
+   total, **monta ela mesma a expressão canônica** (por exemplo `2d20kh1+5`)
+   e insere a linha em `chat_messages` com `kind = 'roll'`. Devolve a linha.
+5. O cliente mostra a rolagem assim que a chamada retorna. A cópia que chega
+   depois pelo Realtime é descartada como duplicada, pelo id
+   (`mergeMessages`). Os demais clientes que podem ler a linha a recebem pelo
+   canal.
+
+Regras de escrita em `chat_messages`:
+
+- O cliente só insere `kind = 'message'`, com visibilidade `public` ou
+  `whisper`, como o próprio usuário. Os únicos campos que ele pode informar
+  são `campaign_id`, `author_user_id`, `kind`, `body`, `visibility` e
+  `recipient_user_id`. Ele não define `id`, `created_at` nem `roll`, e não
+  pode atualizar nem apagar linhas (não há política de UPDATE nem de DELETE;
+  também não há nenhum GRANT de UPDATE, e o GRANT de INSERT se limita a
+  essas seis colunas). Por isso não dá para forjar um
+  20 natural pela API.
+- Leitura: `public` para todo membro; `gm` para o autor e o DM; `whisper`
+  para o autor e o destinatário. O DM não lê sussurros entre jogadores.
+- O DM limpa o log inteiro pela função `clear_chat_log` (security definer,
+  só o DM da campanha). Como a função ignora a RLS, ela também apaga os
+  sussurros que o DM não consegue ler.
+
+Testes: os unitários (Vitest) cobrem `dice.ts` e `chat.ts`. Os testes de
+banco (pgTAP, `app/supabase/tests/chat_messages.test.sql`, 38 asserções)
+cobrem `roll_dice`, a RLS e os privilégios de coluna.
+
+## 6. Ingestão do compêndio
+
+Duas fontes, **um único formato de saída**. Esta parte ainda não grava no
+banco do aplicativo: o aplicativo importa JSON pela tela `/admin/compendium`.
+
+- `parser/src/monsterParser.js` e `spellParser.js` convertem Markdown em
+  JSON, por regex sobre um documento dividido em seções `## Nome` /
+  `### Subseção` (`parser/src/utils/markdown.js`). Ver `parser/README.md`
+  para o porquê de regex em vez de AST: o formato `**Rótulo** valor` é
+  regular o bastante. Se uma fonte futura tiver prosa mais livre, o ponto de
+  extensão é trocar `splitTopLevelSections` por um parser AST via
+  `remark`/`unified` e manter os extratores de campo.
+- `scraper/src/adapter.js` define o contrato `SourceAdapter` para sites
   licenciados, com `scraper/src/sources/example-licensed-source.js` como
-  implementação de referência (Cheerio). **Não aponta para Roll20, D&D Beyond
-  ou 5etools** — ver `scraper/README.md` para o motivo (ToS + copyright da
-  WotC) e para como plugar uma fonte real quando houver uma licenciada.
+  implementação de referência (Cheerio). **Não aponta para Roll20, D&D
+  Beyond ou 5etools**: ver `scraper/README.md` para o motivo (termos de uso e
+  copyright da WotC) e para como plugar uma fonte licenciada.
 
-Ambos emitem exatamente o mesmo shape (`{ kind: 'monster', armorClass: {...},
-actions: [...], ... }` / `{ kind: 'spell', components: {...}, ... }`), então
-o loader que grava no banco **não sabe nem precisa saber** se uma entidade
-veio de um arquivo `.md` ou de um scrape — só valida o shape e grava em
-`rules_entities` (payload completo em JSONB) + na tabela tipada
-correspondente (`monsters`, `spells`, ...) para consultas rápidas. Isso é o
-que permite re-importar um livro inteiro (errata, nova edição) sem quebrar
-fichas de personagem: elas referenciam `rules_entities.id` por FK, nunca
-copiam o texto da regra.
+Ambos emitem o mesmo shape (`{ kind: 'monster', ... }` e
+`{ kind: 'spell', ... }`), então quem grava no banco não precisa saber se a
+entidade veio de um `.md` ou de um scrape.
 
-## 3. Modelagem do banco (entregável 2)
+### Nota sobre licenciamento
 
-Detalhado com comentários em `db/schema.sql` (testado com `psql` neste
-ambiente — schema aplica limpo, inserção + join validados). Resumo do
-raciocínio:
+Os livros 2024/2025 enviados originalmente (`Monster Manual 2025`,
+`Dungeon Master's Guide 2024`, `Player's Handbook 2024`) eram exports de um
+renderizador estilo 5etools, com monstros e feitiços só como placeholders, e
+o conteúdo por trás deles é o texto comercial integral da WotC, não o SRD
+gratuito. Por isso o parser e o scraper foram construídos e testados contra o
+**SRD 5.2** (licença CC-BY-4.0). O catálogo completo do SRD está em
+`app/supabase/seed-data/*.json`. O parser é genérico o bastante para rodar
+contra livros reais quando houver uma versão com o texto presente no arquivo.
 
-- **`rules_entities`** é uma tabela genérica (`entity_type` + `data JSONB`)
-  que recebe qualquer entidade do compêndio sem precisar de migração para
-  cada novo tipo de regra ou campo.
-- **Projeções tipadas** (`monsters`, `spells`, `classes`, `races`, `items`)
-  compartilham a PK com `rules_entities` (1:1) e existem só para os campos
-  que o app realmente filtra/ordena/soma (CR, nível de feitiço, custo de
-  item...). Um campo que falta numa projeção não vira migração — lê-se de
-  `rules_entities.data`.
-- **Fichas de personagem** (`characters`) nunca duplicam texto de regra: elas
-  se conectam ao compêndio via tabelas de junção —
-  `character_classes`, `character_feats`, `character_spells`,
-  `character_inventory` — todas com FK para `rules_entities(id)`. Isso é o
-  que mantém "a Bola de Fogo da minha ficha" e "a Bola de Fogo do compêndio"
-  sincronizadas quando o livro é reimportado.
-- **Combate** (`encounters`/`encounter_combatants`) referencia tanto
-  `characters` quanto `rules_entities` (monstros), permitindo NPCs ad-hoc e
-  membros do grupo na mesma iniciativa.
-- **Diário** (`journal_entries`/`journal_entry_links`) guarda o Markdown da
-  anotação e uma tabela de junção para os links dinâmicos (`[[Bola de
-  Fogo]]` → `rules_entities.id`), resolvidos no render do frontend.
+## 7. Próximos passos
 
-## 4. Do banco até a rolagem de dados
-
-Esta é a ponte entre o motor de extração e o VTT em si (entregável 3).
-
-1. **Character Builder** lê `rules_entities` (via API, filtrando por
-   `entity_type`) para popular os seletores de raça/classe/antecedente. Ao
-   escolher uma opção, grava só o FK (`characters.race_entity_id`,
-   `character_classes.class_entity_id`) — os bônus/traits vêm de
-   `rules_entities.data` no momento do cálculo, nunca copiados para a ficha.
-2. **Cálculo de modificadores** (CA, bônus de ataque, DC de resistência) é
-   uma função pura no backend: `computeCharacterStats(character, relatedEntities)`
-   combina os atributos da ficha com os dados de classe/raça/itens
-   equipados (via `character_inventory` → `items`) buscados em lote por
-   `entity_id IN (...)`. O resultado é cacheado por personagem e invalidado
-   quando a ficha ou uma entidade referenciada muda.
-3. **Botão de rolagem (1-click)** no frontend não sabe rolar dado nenhum —
-   ele monta uma expressão (`1d20+{bônus calculado}`) e chama o roll engine
-   via WebSocket com um `context` (ex: "Ataque com Cimitarra", vindo do
-   `actions[].name` da entidade `monster`/de um ataque de arma na ficha).
-4. **DM Tools / Statblocks** montam o painel do Mestre formatando
-   `rules_entities.data` de `entity_type = 'monster'` diretamente — o mesmo
-   JSON que o parser/scraper produziram, sem transformação adicional. Ao
-   arrastar um monstro para o tracker de iniciativa, cria-se um
-   `encounter_combatants` com `hit_points_max` copiado do statblock (esse
-   copy é intencional: HP em combate é estado mutável da sessão, não deve
-   mudar retroativamente se o livro for reimportado no meio da campanha).
-5. **Roll Engine** (serviço Node.js, sem estado) recebe a expressão, resolve
-   com um RNG, grava em `dice_rolls` (`expression`, `result` JSONB,
-   `context`) e publica o resultado no canal WebSocket da campanha — todo
-   cliente conectado (dado 3D, chat, tracker de HP se for dano) reage ao
-   mesmo evento. O roll engine não consulta o compêndio diretamente: o
-   *bônus* já vem calculado do passo 2/3, mantendo o serviço de rolagem
-   simples e reutilizável (macros de chat `/r 1d20+5` passam pelo mesmo
-   caminho, sem precisar resolver contexto de personagem).
-
-```
-Compêndio (rules_entities) ──► Character Builder ──► Ficha (characters + joins)
-                                                            │
-                                                            ▼
-                                              computeCharacterStats()
-                                                            │
-                                                            ▼
-                                        botão "Rolar" monta expressão
-                                                            │
-                                                            ▼
-                                    Roll Engine (WebSocket) ──► dice_rolls
-                                                            │
-                                                            ▼
-                                   broadcast campanha (chat, dado 3D, HP tracker)
-```
-
-## 5. Stack sugerida para as próximas fases
-
-- **Frontend**: Next.js (App Router) + WebSocket client para chat/rolagens em
-  tempo real; Canvas/WebGL (ex: Konva ou Pixi) para o tabuleiro com grid e
-  fog of war.
-- **Backend**: Node.js (API + roll engine + WebSocket server, ex: `ws` ou
-  Socket.IO).
-- **Dados**: PostgreSQL com JSONB (ver acima) — sem necessidade de um NoSQL
-  separado neste estágio; o JSONB cobre a "flexibilidade para blocos densos
-  de regras" sem a complexidade operacional de dois bancos.
-- **Ingestão**: os dois pacotes deste repositório (`parser/`, `scraper/`) já
-  emitem para um loader comum — o loader em si (ETL: valida shape → upsert em
-  `rules_entities` + projeção tipada) é o próximo pedaço a construir.
-
-## 6. Próximos passos sugeridos
-
-1. Loader/ETL que lê a saída de `parser/`/`scraper/` e faz upsert no schema
-   de `db/`.
-2. API REST/GraphQL mínima sobre `rules_entities` para o Character Builder.
-3. Roll Engine + WebSocket (passo 5 da seção 4) como serviço isolado,
-   testável sem UI.
-4. Se/quando houver uma fonte real e licenciada para scraping, implementar
-   um novo `SourceAdapter` em `scraper/src/sources/` seguindo o contrato —
-   nenhuma outra peça muda.
+O roteiro completo (ficha inteligente, tabuleiro, combate e o restante) está
+em `docs/superpowers/specs/2026-11-12-vtt-roadmap-design.md`. Em relação à
+ingestão: se houver uma fonte real e licenciada, basta implementar um novo
+`SourceAdapter` em `scraper/src/sources/`; nenhuma outra peça muda.

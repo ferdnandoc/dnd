@@ -231,6 +231,64 @@ export type Database = {
           },
         ];
       };
+      chat_messages: {
+        Row: {
+          author_user_id: string;
+          body: string;
+          campaign_id: string;
+          created_at: string;
+          id: string;
+          kind: string;
+          recipient_user_id: string | null;
+          roll: Json | null;
+          visibility: string;
+        };
+        Insert: {
+          author_user_id: string;
+          body?: string;
+          campaign_id: string;
+          created_at?: string;
+          id?: string;
+          kind: string;
+          recipient_user_id?: string | null;
+          roll?: Json | null;
+          visibility?: string;
+        };
+        Update: {
+          author_user_id?: string;
+          body?: string;
+          campaign_id?: string;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          recipient_user_id?: string | null;
+          roll?: Json | null;
+          visibility?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'chat_messages_author_user_id_fkey';
+            columns: ['author_user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'chat_messages_campaign_id_fkey';
+            columns: ['campaign_id'];
+            isOneToOne: false;
+            referencedRelation: 'campaigns';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'chat_messages_recipient_user_id_fkey';
+            columns: ['recipient_user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       compendium_items: {
         Row: {
           armor_detail: Json | null;
@@ -742,9 +800,30 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      clear_chat_log: { Args: { p_campaign_id: string }; Returns: undefined };
       is_campaign_dm: { Args: { p_campaign_id: string }; Returns: boolean };
       is_campaign_member: { Args: { p_campaign_id: string }; Returns: boolean };
       is_site_admin: { Args: Record<string, never>; Returns: boolean };
+      roll_dice: {
+        Args: { p_campaign_id: string; p_label?: string; p_terms: Json; p_visibility?: string };
+        Returns: {
+          author_user_id: string;
+          body: string;
+          campaign_id: string;
+          created_at: string;
+          id: string;
+          kind: string;
+          recipient_user_id: string | null;
+          roll: Json | null;
+          visibility: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'chat_messages';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       token_cells_for_size: { Args: { p_size: string }; Returns: number };
     };
     Enums: { [_ in never]: never };

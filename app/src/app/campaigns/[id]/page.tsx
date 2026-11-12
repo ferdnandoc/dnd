@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { ChatPanel } from '@/components/chat/ChatPanel';
+import type { ChatMember } from '@/lib/chat';
 import { MapUploadForm } from '@/components/MapUploadForm';
 import { CreateCharacterForm } from '@/components/CreateCharacterForm';
 
@@ -47,8 +49,21 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
     return { user_id: m.user_id, display_name: profile?.display_name ?? 'Player' };
   });
 
+  const { data: chatRows } = await supabase
+    .from('campaign_members')
+    .select('user_id, role, profiles(display_name)')
+    .eq('campaign_id', id);
+  const chatMembers: ChatMember[] = (chatRows ?? []).map((m) => {
+    const profile = Array.isArray(m.profiles) ? m.profiles[0] : m.profiles;
+    return {
+      user_id: m.user_id,
+      display_name: profile?.display_name ?? 'Player',
+      role: m.role === 'dm' ? 'dm' : 'player',
+    };
+  });
+
   return (
-    <main className="mx-auto max-w-2xl p-6">
+    <main className="mx-auto max-w-2xl p-6 lg:mr-80">
       <Link href="/campaigns" className="text-sm text-zinc-500 hover:text-zinc-300">
         ← Campaigns
       </Link>
@@ -124,6 +139,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
       </ul>
 
       <CreateCharacterForm campaignId={id} userId={user.id} isDm={isDm} players={playerOptions} />
+      <ChatPanel campaignId={id} userId={user.id} isDm={isDm} members={chatMembers} />
     </main>
   );
 }
