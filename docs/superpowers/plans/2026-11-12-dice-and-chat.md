@@ -263,7 +263,7 @@ export function mergeMessages<T extends { id: string; created_at: string }>(exis
 
 Regras:
 - `/r` e `/roll` rolam em público. `/gr` rola com `visibility: 'gm'`. Erros do parser de dados passam adiante sem alteração.
-- `/w <nome> <texto>`: comparar sem diferenciar maiúsculas. Vence o `display_name` mais longo que seja prefixo do resto seguido de espaço. Se nenhum nome completo casar, aceitar a primeira palavra quando ela for o primeiro nome de exatamente um membro. O próprio usuário nunca é candidato.
+- `/w <nome> <texto>`: comparar sem diferenciar maiúsculas. Vence o `display_name` mais longo que seja prefixo do resto seguido de espaço. Se nenhum nome completo casar, aceitar a primeira palavra quando ela for o primeiro nome de exatamente um membro. Se o membro encontrado for o próprio usuário, devolver o erro de sussurro para si mesmo.
 - Comandos não diferenciam maiúsculas (`/R 1d20`).
 - Texto que não começa com `/` é mensagem, com espaços das pontas removidos.
 
@@ -273,7 +273,7 @@ Regras:
 | Mensagem ou sussurro acima de 2000 caracteres | `Message is too long (max 2000 characters).` |
 | Começa com `/` e não é comando conhecido | `Unknown command. Try /r, /gr or /w.` |
 | `/w` sem membro correspondente | `No member matches that name.` |
-| `/w` cujo único candidato é o próprio usuário | `You cannot whisper to yourself.` |
+| `/w` cujo membro encontrado é o próprio usuário | `You cannot whisper to yourself.` |
 | `/w <nome>` sem texto | `Whisper needs a message.` |
 
 - [ ] **Step 1: Escrever os testes que falham em `src/lib/chat.test.ts`**
