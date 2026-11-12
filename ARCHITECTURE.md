@@ -30,8 +30,8 @@ não estão ligados a ele (ver seção 6).
 
 ## 2. Princípios
 
-Os quatro primeiros princípios da seção 4 do roteiro valem para o código
-atual:
+Os quatro primeiros princípios da seção 4 do roteiro. Os três primeiros
+valem para o código atual; o quarto é o desenho-alvo, ainda não implementado:
 
 1. **O banco é a autoridade.** Toda regra que não pode ser burlada (quem vê
    o quê, resultado de dado, tamanho de token) fica em RLS, trigger ou função
@@ -41,10 +41,12 @@ atual:
    estado persistido; `broadcast` e `presence` ficam reservados para o que é
    efêmero (ping, cursor, quem está online), e ainda não são usados.
 3. **Regras de D&D como funções puras.** Tudo que é cálculo mora em
-   `app/src/lib/`, sem depender de React nem de Supabase, e tem teste
-   unitário (`dice.ts` e `chat.ts` já têm; `dnd.ts` segue a mesma regra).
+   `app/src/lib/`, sem depender de React nem de Supabase, e deve ter
+   teste unitário. `dice.ts` e `chat.ts` têm; `dnd.ts` é puro, mas ainda
+   não tem testes unitários.
 4. **Compêndio por referência, com cópia do que é estado.** A ficha aponta
-   para o compêndio por `slug`. Só se copia o que muda durante o jogo (HP
+   para o compêndio por `slug`. Hoje `characters` ainda não referencia o
+   compêndio (ver seção 3); isto é o alvo. Só se copia o que muda durante o jogo (HP
    atual de um monstro em combate, por exemplo).
 
 ## 3. Modelo de dados atual
@@ -56,7 +58,7 @@ tabelas do schema `public`:
 |---|---|
 | `profiles` | Espelho de `auth.users`, criado por trigger no cadastro. `is_site_admin` marca o dono do site. |
 | `campaigns`, `campaign_members` | Uma campanha tem um DM (`role = 'dm'`) e jogadores (`role = 'player'`). |
-| `maps` | Um mapa por campanha: grade, névoa de guerra, imagem no bucket `maps`. |
+| `maps` | Mapas de uma campanha: grade, névoa de guerra, imagem no bucket `maps`. |
 | `tokens` | Peças no mapa. Tamanho conforme as regras de D&D (trigger), camada oculta do DM (`visible_to_players`), imagem no bucket `tokens`. |
 | `characters` | Ficha de personagem em formato D&D, visível só ao dono e ao DM. |
 | `compendium_sources` | Documentos Markdown enviados pelo admin, no bucket privado `compendium`. |
@@ -88,7 +90,7 @@ ambos com `postgres_changes`, que respeita as mesmas políticas de RLS do
   filtrado por `campaign_id`, e DELETE (que só traz a chave primária e por
   isso não pode ser filtrado por campanha; o cliente ignora ids que não
   conhece). A tabela entra na publicação pela migração
-  `20261112120000_chat_messages.sql`. Ao reconectar, o hook recarrega as
+  `20261112120000_chat_messages.sql`. Ao conectar e ao reconectar, o hook recarrega as
   últimas mensagens e mescla por id. O painel mostra "Connecting...", "Live"
   ou "Reconnecting...".
 
@@ -123,7 +125,8 @@ Regras de escrita em `chat_messages`:
   são `campaign_id`, `author_user_id`, `kind`, `body`, `visibility` e
   `recipient_user_id`. Ele não define `id`, `created_at` nem `roll`, e não
   pode atualizar nem apagar linhas (não há política de UPDATE nem de DELETE;
-  o privilégio de coluna também não existe). Por isso não dá para forjar um
+  também não há nenhum GRANT de UPDATE, e o GRANT de INSERT se limita a
+  essas seis colunas). Por isso não dá para forjar um
   20 natural pela API.
 - Leitura: `public` para todo membro; `gm` para o autor e o DM; `whisper`
   para o autor e o destinatário. O DM não lê sussurros entre jogadores.
