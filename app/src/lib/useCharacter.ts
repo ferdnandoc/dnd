@@ -22,7 +22,9 @@ export function useCharacter(initial: CharacterRow) {
   initialRef.current = initial;
   // Mirror of the latest state, so save can capture previous values synchronously.
   const stateRef = useRef(state);
-  stateRef.current = state;
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
 
   useEffect(() => {
     let cancelled = false;
@@ -87,10 +89,13 @@ export function useCharacter(initial: CharacterRow) {
       const previous: Record<string, unknown> = {};
       for (const k of keys) previous[k] = stateRef.current[k];
       setState((prev) => ({ ...prev, ...patch }) as CharacterRow);
+      // Keep the mirror in step synchronously so a second quick save on the same key sees this value.
+      stateRef.current = { ...stateRef.current, ...patch } as CharacterRow;
 
       const { error } = await supabase.from('characters').update(patch).eq('id', id);
       if (error) {
         setState((prev) => ({ ...prev, ...previous }) as CharacterRow);
+        stateRef.current = { ...stateRef.current, ...previous } as CharacterRow;
         return { error: ERR_SAVE };
       }
       return { error: null };
