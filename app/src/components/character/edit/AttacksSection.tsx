@@ -81,7 +81,7 @@ export function AttacksSection({
                 <input value={attack.damage_type} onChange={(e) => update(i, { damage_type: e.target.value })} className={inputClass} />
               </label>
             </div>
-            {errors[i] && <p className="text-sm text-red-400">{errors[i]}</p>}
+            {errors[i] && <p role="alert" className="text-sm text-red-400">{errors[i]}</p>}
             <button
               type="button"
               onClick={() => remove(i)}

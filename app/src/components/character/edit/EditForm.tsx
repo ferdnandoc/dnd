@@ -37,7 +37,7 @@ export function EditForm({
   });
   const { form, baseline } = state;
   const [error, setError] = useState<string | null>(null);
-  const [attackErrors, setAttackErrors] = useState<(string | null)[]>([]);
+  const [showAttackErrors, setShowAttackErrors] = useState(false);
   const [pending, setPending] = useState(false);
   const saving = useRef(false);
 
@@ -77,11 +77,11 @@ export function EditForm({
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    const errors = form.attacks.map((a) => validateAttack(a));
-    setAttackErrors(errors);
+    const invalid = form.attacks.some((a) => validateAttack(a) !== null);
+    setShowAttackErrors(invalid);
     if (!form.name.trim()) return setError('Give the character a name.');
     if (!Number.isInteger(form.level) || form.level < 1 || form.level > 20) return setError('Level must be between 1 and 20.');
-    if (errors.some(Boolean)) return;
+    if (invalid) return setError('Fix the highlighted attacks before saving.');
 
     const changes = diffForm(baseline, form);
     if (!isDm) delete changes.owner_user_id;
@@ -103,6 +103,7 @@ export function EditForm({
     router.push(`/campaigns/${character.campaign_id}`);
   };
 
+  const attackErrors = form.attacks.map((a) => (showAttackErrors ? validateAttack(a) : null));
   const common = { form, set, sheet };
   return (
     <form onSubmit={handleSave} className="flex flex-col gap-4">
