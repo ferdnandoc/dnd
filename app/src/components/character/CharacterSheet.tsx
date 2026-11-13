@@ -1,10 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { CharacterRow } from '@/lib/types';
 import { useCharacter } from '@/lib/useCharacter';
-import { EditForm } from './edit/EditForm';
+import { DISCARD_MESSAGE, EditForm } from './edit/EditForm';
 import { PlayView } from './play/PlayView';
 
 export function CharacterSheet({
@@ -21,6 +21,8 @@ export function CharacterSheet({
   players: { user_id: string; display_name: string }[];
 }) {
   const [mode, setMode] = useState<'play' | 'edit'>('play');
+  const [dirty, setDirty] = useState(false);
+  const onDirtyChange = useCallback((d: boolean) => setDirty(d), []);
   const { character, status, deleted, save } = useCharacter(initial);
 
   if (deleted) {
@@ -48,7 +50,10 @@ export function CharacterSheet({
         </div>
         <button
           type="button"
-          onClick={() => setMode(mode === 'play' ? 'edit' : 'play')}
+          onClick={() => {
+            if (mode === 'play') return setMode('edit');
+            if (!dirty || window.confirm(DISCARD_MESSAGE)) setMode('play');
+          }}
           className="rounded-md border border-zinc-700 px-3 py-1 text-sm hover:bg-zinc-800"
         >
           {mode === 'play' ? 'Edit' : 'Back to play'}
@@ -64,6 +69,7 @@ export function CharacterSheet({
           canDelete={canDelete}
           players={players}
           onDone={() => setMode('play')}
+          onDirtyChange={onDirtyChange}
         />
       )}
     </div>

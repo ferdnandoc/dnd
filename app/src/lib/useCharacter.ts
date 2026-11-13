@@ -92,8 +92,9 @@ export function useCharacter(initial: CharacterRow) {
       // Keep the mirror in step synchronously so a second quick save on the same key sees this value.
       stateRef.current = { ...stateRef.current, ...patch } as CharacterRow;
 
-      const { error } = await supabase.from('characters').update(patch).eq('id', id);
-      if (error) {
+      // An update the database ignored (for example filtered out by RLS) returns no rows.
+      const { data, error } = await supabase.from('characters').update(patch).eq('id', id).select('id');
+      if (error || !data || data.length === 0) {
         setState((prev) => ({ ...prev, ...previous }) as CharacterRow);
         stateRef.current = { ...stateRef.current, ...previous } as CharacterRow;
         return { error: ERR_SAVE };

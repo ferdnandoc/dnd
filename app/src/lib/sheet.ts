@@ -259,3 +259,9 @@ export function applyHealing(hp: { current: number; max: number }, amount: numbe
   if (!Number.isInteger(amount) || amount <= 0) return hp.current;
   return Math.max(hp.current, Math.min(hp.max, hp.current + amount));
 }
+
+// Returns the new current HP to save alongside a max HP change, or null to leave it alone.
+export function currentHpForNewMax(current: number, oldMax: number, newMax: number): number | null {
+  if (newMax === oldMax) return null;
+  return current === 0 || current === oldMax ? newMax : null;
+}

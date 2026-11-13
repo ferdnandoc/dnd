@@ -67,8 +67,11 @@ Tables:
   spell save DC, spell attack bonus and all modifiers are **computed** from
   level and ability scores; the table stores only manual adjustments
   (`proficiency_bonus_adjust`, `spell_save_dc_adjust`, `spell_attack_adjust`
-  and `roll_adjustments`, each in the range -20 to 20). The table is in the
-  `supabase_realtime` publication.
+  and `roll_adjustments`). The three integer adjustment columns and
+  `initiative_bonus` are range-checked by the database (-20 to 20), while
+  values inside `roll_adjustments` are clamped to -20..20 by the app. When Max
+  HP is edited, current HP follows it if current HP was 0 or equal to the old
+  Max HP. The table is in the `supabase_realtime` publication.
 
 - `chat_messages` - the campaign's table log: plain messages, dice rolls,
   secret (GM-only) rolls and whispers. See "Table log" below.

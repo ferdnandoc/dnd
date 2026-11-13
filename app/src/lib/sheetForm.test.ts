@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { diffForm, rebaseForm } from '@/lib/sheetForm';
+import { diffForm, parseIntDraft, rebaseForm } from '@/lib/sheetForm';
 
 type F = { name: string; tags: string[]; ideals: string; hit_points_current: number };
 const baseline: F = { name: 'A', tags: ['x'], ideals: '', hit_points_current: 10 };
@@ -34,5 +34,24 @@ describe('rebaseForm', () => {
     const r = rebaseForm(baseline, baseline, { bogus: 1 } as unknown as Partial<F>);
     expect(r.baseline).toEqual(baseline);
     expect('bogus' in r.form).toBe(false);
+  });
+});
+
+describe('parseIntDraft', () => {
+  const adj = { min: -20, max: 20 };
+  it('accepts empty and a lone minus only when negatives are allowed', () => {
+    expect(parseIntDraft('', adj)).toEqual({ draft: '', value: null });
+    expect(parseIntDraft('-', adj)).toEqual({ draft: '-', value: null });
+    expect(parseIntDraft('-', { min: 1, max: 30 })).toBeNull();
+  });
+  it('parses and clamps', () => {
+    expect(parseIntDraft('-1', adj)).toEqual({ draft: '-1', value: -1 });
+    expect(parseIntDraft('18', { min: 1, max: 30 })).toEqual({ draft: '18', value: 18 });
+    expect(parseIntDraft('99', { min: 1, max: 30 })).toEqual({ draft: '99', value: 30 });
+    expect(parseIntDraft('-25', adj)).toEqual({ draft: '-25', value: -20 });
+    expect(parseIntDraft('007', { min: 1, max: 30 })).toEqual({ draft: '007', value: 7 });
+  });
+  it('rejects other characters', () => {
+    for (const t of ['1a', '1.5', '--1', '1-', ' 1']) expect(parseIntDraft(t, adj)).toBeNull();
   });
 });

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ABILITIES, SKILLS, type AbilityKey } from '@/lib/dnd';
+import { IntInput } from './IntInput';
 import { AdjustInput, Section, signed, smallInputClass, type SectionProps } from './fields';
 
 type Props = SectionProps & { setAdjustment: (key: string, value: number) => void };
@@ -52,16 +53,13 @@ export function AbilitiesSection({ form, set, sheet, setAdjustment }: Props) {
                 <tr key={key}>
                   <td className="px-3 py-1.5">{label}</td>
                   <td className="px-3 py-1.5 text-center">
-                    <input
-                      type="number"
-                      aria-label={`${label} score`}
+                    <IntInput
+                      ariaLabel={`${label} score`}
+                      value={form[scoreKey]}
                       min={1}
                       max={30}
-                      value={form[scoreKey]}
-                      onChange={(e) => {
-                        const n = Math.trunc(Number(e.target.value));
-                        set(scoreKey, e.target.value.trim() === '' || !Number.isFinite(n) ? 1 : Math.min(30, Math.max(1, n)));
-                      }}
+                      fallback={1}
+                      onCommit={(n) => set(scoreKey, n ?? 1)}
                       className={smallInputClass}
                     />
                   </td>

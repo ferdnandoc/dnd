@@ -23,7 +23,7 @@ export function AbilitiesBlock({ sheet, roller, showMath }: { sheet: ComputedShe
                 <RollButton
                   label="Check"
                   value={formatModifier(a.check.total)}
-                  ariaLabel={`${label} check`}
+                  ariaLabel={`${label} check ${formatModifier(a.check.total)}`}
                   title={mathText(a.check)}
                   outcome={roller.last}
                   myKey={`ability.${key}`}
@@ -36,7 +36,7 @@ export function AbilitiesBlock({ sheet, roller, showMath }: { sheet: ComputedShe
                 <RollButton
                   label={a.saveProficient ? 'Save ●' : 'Save'}
                   value={formatModifier(a.save.total)}
-                  ariaLabel={`${label} save`}
+                  ariaLabel={`${label} save ${formatModifier(a.save.total)}`}
                   title={mathText(a.save)}
                   outcome={roller.last}
                   myKey={`save.${key}`}

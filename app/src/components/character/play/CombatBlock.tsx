@@ -84,7 +84,13 @@ export function CombatBlock({
     if (amount === null) return;
     const next = applyHealing({ current: character.hit_points_current, max: character.hit_points_max }, amount);
     setAmountText('');
-    void commit({ hit_points_current: next });
+    const patch: CharacterPatch = { hit_points_current: next };
+    // Coming back from 0 HP ends the death saves.
+    if (character.hit_points_current === 0 && next > 0) {
+      patch.death_save_successes = 0;
+      patch.death_save_failures = 0;
+    }
+    void commit(patch);
   }
 
   function commitTemp() {

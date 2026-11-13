@@ -27,3 +27,16 @@ export function rebaseForm<T extends Record<string, unknown>>(
   }
   return { baseline: nextBaseline, form: nextForm };
 }
+
+// Returns the next draft text and the committed value, or null when the keystroke is rejected.
+// `value: null` means "do not change the form state yet".
+export function parseIntDraft(
+  text: string,
+  opts: { min: number; max: number },
+): { draft: string; value: number | null } | null {
+  if (text === '') return { draft: '', value: null };
+  if (text === '-') return opts.min < 0 ? { draft: '-', value: null } : null;
+  if (!/^-?\d+$/.test(text)) return null;
+  const n = Number.parseInt(text, 10);
+  return { draft: text, value: Math.min(opts.max, Math.max(opts.min, n)) };
+}

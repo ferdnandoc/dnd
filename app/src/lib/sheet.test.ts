@@ -4,6 +4,7 @@ import {
   applyHealing,
   clampAdjust,
   computeSheet,
+  currentHpForNewMax,
   describeParts,
   parseSheetAttacks,
   proficiencyBonusForLevel,
@@ -250,5 +251,16 @@ describe('applyDamage / applyHealing', () => {
     expect(applyHealing({ current: 18, max: 20 }, 10)).toBe(20);
     expect(applyHealing({ current: 25, max: 20 }, 3)).toBe(25);
     for (const a of [0, -4, 2.5]) expect(applyHealing({ current: 5, max: 20 }, a)).toBe(5);
+  });
+});
+
+describe('currentHpForNewMax', () => {
+  it('follows a max change only when current was 0 or at the old max', () => {
+    expect(currentHpForNewMax(0, 0, 12)).toBe(12);
+    expect(currentHpForNewMax(10, 10, 14)).toBe(14);
+    expect(currentHpForNewMax(10, 10, 8)).toBe(8);
+    expect(currentHpForNewMax(7, 10, 14)).toBeNull();
+    expect(currentHpForNewMax(0, 10, 14)).toBe(14);
+    expect(currentHpForNewMax(10, 10, 10)).toBeNull();
   });
 });

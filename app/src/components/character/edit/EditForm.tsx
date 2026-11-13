@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { computeSheet, validateAttack, type SheetInput } from '@/lib/sheet';
+import { computeSheet, currentHpForNewMax, validateAttack, type SheetInput } from '@/lib/sheet';
 import { diffForm, rebaseForm } from '@/lib/sheetForm';
 import type { CharacterRow } from '@/lib/types';
 import type { CharacterPatch } from '@/lib/useCharacter';
@@ -15,6 +15,8 @@ import { SpellcastingSection } from './SpellcastingSection';
 import { TextsSection } from './TextsSection';
 import { sortMap, toFormState, toPatch, type SheetFormState } from './formState';
 
+export const DISCARD_MESSAGE = 'Discard unsaved changes?';
+
 export function EditForm({
   character,
   save,
@@ -22,6 +24,7 @@ export function EditForm({
   canDelete,
   players,
   onDone,
+  onDirtyChange,
 }: {
   character: CharacterRow;
   save: (patch: CharacterPatch) => Promise<{ error: string | null }>;
@@ -29,6 +32,7 @@ export function EditForm({
   canDelete: boolean;
   players: { user_id: string; display_name: string }[];
   onDone: () => void;
+  onDirtyChange?: (dirty: boolean) => void;
 }) {
   const router = useRouter();
   const [state, setState] = useState(() => {
@@ -62,6 +66,12 @@ export function EditForm({
       return { ...s, form: { ...s.form, roll_adjustments: sortMap(map) } };
     });
 
+  const dirty = Object.keys(diffForm(baseline, form)).length > 0;
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+    return () => onDirtyChange?.(false);
+  }, [dirty, onDirtyChange]);
+
   const sheet = useMemo(
     () =>
       computeSheet({
@@ -89,7 +99,12 @@ export function EditForm({
 
     saving.current = true;
     setPending(true);
-    const result = await save(toPatch(changes));
+    const patch = toPatch(changes);
+    if (changes.hit_points_max !== undefined) {
+      const hp = currentHpForNewMax(character.hit_points_current, character.hit_points_max, changes.hit_points_max);
+      if (hp !== null) patch.hit_points_current = hp;
+    }
+    const result = await save(patch);
     saving.current = false;
     setPending(false);
     if (result.error) return setError(result.error);
@@ -126,7 +141,13 @@ export function EditForm({
         >
           {pending ? 'Saving...' : 'Save'}
         </button>
-        <button type="button" onClick={onDone} className="rounded-md border border-zinc-700 px-4 py-2 text-sm hover:bg-zinc-800">
+        <button
+          type="button"
+          onClick={() => {
+            if (!dirty || window.confirm(DISCARD_MESSAGE)) onDone();
+          }}
+          className="rounded-md border border-zinc-700 px-4 py-2 text-sm hover:bg-zinc-800"
+        >
           Cancel
         </button>
         {canDelete && (

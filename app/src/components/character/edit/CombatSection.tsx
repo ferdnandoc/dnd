@@ -1,3 +1,4 @@
+import { IntInput } from './IntInput';
 import { AdjustField, NumField, Section, inputClass, labelClass, signed, type SectionProps } from './fields';
 
 export function CombatSection({ form, set, sheet }: SectionProps) {
@@ -6,16 +7,12 @@ export function CombatSection({ form, set, sheet }: SectionProps) {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <label className={labelClass}>
           Armor Class
-          <input
-            type="number"
+          <IntInput
+            value={form.armor_class}
             min={0}
             max={99}
-            value={form.armor_class ?? ''}
-            onChange={(e) => {
-              const raw = e.target.value.trim();
-              const n = Math.trunc(Number(raw));
-              set('armor_class', raw === '' || !Number.isFinite(n) ? null : Math.min(99, Math.max(0, n)));
-            }}
+            fallback={null}
+            onCommit={(n) => set('armor_class', n)}
             className={inputClass}
           />
         </label>

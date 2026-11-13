@@ -85,7 +85,9 @@ definer) são usadas pelas políticas.
 
 Não há servidor WebSocket próprio. São três canais do Supabase Realtime,
 todos com `postgres_changes`, que respeita as mesmas políticas de RLS do
-`select`: o cliente só recebe eventos de linhas que poderia ler.
+`select`: o cliente só recebe eventos de linhas que poderia ler. A exceção são os
+eventos DELETE: carregam apenas a chave primária, não são filtrados pela RLS e
+chegam a todos os inscritos na tabela.
 
 - **`board:{mapId}`** (`Board.tsx`): `tokens` (filtrado por `map_id`) e
   `maps` (filtrado por `id`). Movimento, trava e exclusão de tokens e
@@ -164,7 +166,7 @@ colunas, as restrições e a RLS de `characters`.
 ## 5.1. Ficha de personagem
 
 A ficha (`app/src/components/character/`) tem dois modos. O **modo jogo** é o
-padrão: valores rolláveis (atributos, salvaguardas, perícias, iniciativa,
+padrão: valores roláveis (atributos, salvaguardas, perícias, iniciativa,
 ataques, magias, teste de morte) são botões que chamam `roll_dice` e a
 rolagem aparece no log da mesa. Um seletor Normal/Advantage/Disadvantage
 volta para Normal depois de uma rolagem de d20 (Shift-clique rola com

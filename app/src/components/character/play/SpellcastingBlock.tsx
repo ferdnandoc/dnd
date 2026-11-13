@@ -17,7 +17,7 @@ export function SpellcastingBlock({
   spells: string;
 }) {
   const sc = sheet.spellcasting;
-  if (!sc) return null;
+  if (!sc) return <TextBlock title="Spells" text={spells} />;
   const abilityName = ABILITIES.find((a) => a.key === sc.ability)?.label ?? '';
   return (
     <>

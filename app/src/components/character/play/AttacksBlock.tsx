@@ -22,7 +22,7 @@ export function AttacksBlock({ sheet, roller, showMath }: { sheet: ComputedSheet
                   <RollButton
                     label="Attack"
                     value={formatModifier(toHit.total)}
-                    ariaLabel={`${attack.name} attack`}
+                    ariaLabel={`${attack.name} attack ${formatModifier(toHit.total)}`}
                     title={mathText(toHit)}
                     outcome={roller.last}
                     myKey={`attack.${i}.hit`}
@@ -36,7 +36,7 @@ export function AttacksBlock({ sheet, roller, showMath }: { sheet: ComputedSheet
                     <RollButton
                       label="Damage"
                       value={dmgValue}
-                      ariaLabel={dmgLabel}
+                      ariaLabel={`${dmgLabel} ${dmgValue}`}
                       title={mathText(damageBonus)}
                       outcome={roller.last}
                       myKey={`attack.${i}.damage`}
