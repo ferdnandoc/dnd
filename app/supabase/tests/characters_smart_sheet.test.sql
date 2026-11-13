@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(27);
+select plan(30);
 
 -- Fixtures ------------------------------------------------------------------
 -- dm       = 00000000-0000-0000-0000-0000000000d1 (campaign GM)
@@ -142,6 +142,11 @@ select ok(
   exists (select 1 from pg_publication_tables
           where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'characters'),
   'characters is in the supabase_realtime publication');
+
+-- 28-30
+select hasnt_column('public', 'characters', 'proficiency_bonus', 'characters no longer has proficiency_bonus');
+select hasnt_column('public', 'characters', 'spell_save_dc', 'characters no longer has spell_save_dc');
+select hasnt_column('public', 'characters', 'spell_attack_bonus', 'characters no longer has spell_attack_bonus');
 
 select * from finish();
 rollback;

@@ -36,7 +36,11 @@ on the login screen won't work.
 ## Data model (Supabase)
 
 Applied directly to the Supabase project and mirrored in `supabase/migrations/`
-in this directory (to reapply: `supabase link --project-ref xmmuneqqylatynfogids && supabase db push`).
+in this directory. **Do not use `supabase db push` on production.** The
+migration versions recorded in the production database do not match the local
+file names (several were applied with a different timestamp), so `db push`
+would try to re-run old migrations. Apply each new migration on its own, as a
+single file, in the order of the file names.
 Tables:
 
 - `profiles` — mirror of `auth.users`, created automatically on signup via a trigger.
@@ -57,9 +61,14 @@ Tables:
   can see anyone else's sheet, not even via the API. Fields in D&D format:
   ability scores + saving throws with proficiency, all 18 skills (with
   proficiency/expertise), AC/initiative/HP (current, max, temporary)/hit
-  dice, death saves, attacks, spellcasting (ability/DC/bonus/spells),
+  dice, death saves, attacks, spellcasting (ability/spells),
   proficiencies and languages, equipment, features and traits, and the 4
-  personality fields (traits, ideals, bonds, flaws).
+  personality fields (traits, ideals, bonds, flaws). The proficiency bonus,
+  spell save DC, spell attack bonus and all modifiers are **computed** from
+  level and ability scores; the table stores only manual adjustments
+  (`proficiency_bonus_adjust`, `spell_save_dc_adjust`, `spell_attack_adjust`
+  and `roll_adjustments`, each in the range -20 to 20). The table is in the
+  `supabase_realtime` publication.
 
 - `chat_messages` - the campaign's table log: plain messages, dice rolls,
   secret (GM-only) rolls and whispers. See "Table log" below.
@@ -113,6 +122,20 @@ natural next step once the guided Character Builder comes into play.
   players — useful for traps, hidden monsters, or notes on the map. It's a
   real restriction (RLS), not just visual: players don't even receive the
   token's row via the API/Realtime, not just "hidden on screen."
+- **Smart character sheet**: it opens in play mode, where every rollable
+  value (ability checks, saving throws, skills, initiative, attacks, spell
+  attack, death saves) is a button that calls `roll_dice` and shows up in the
+  table log. A Normal/Advantage/Disadvantage selector resets after a d20
+  roll; Shift-click rolls with advantage and Alt-click with disadvantage. The
+  `Secret` checkbox makes the roll GM-only and the `Show math` switch shows
+  how each value is computed. Quick controls (Damage, Heal, Temp HP, death
+  saves) save only the columns that changed. The `Edit` button opens the
+  sectioned edit form, which saves only the fields you changed, so it does not
+  undo concurrent changes made in play mode. The sheet updates in real time.
+  Armor Class is still typed by hand, and spells and equipment are still free
+  text (delivery 2B). The roll modifier is computed in the browser, so a
+  player could roll with a wrong bonus; the log always shows the full
+  expression, so the GM sees what was used.
 - **Character sheets in D&D format**: any member creates their own; the DM
   can also create one (with or without an owner yet — it can be assigned
   later, right from the sheet). Each sheet is only visible and editable by
@@ -206,12 +229,13 @@ Source: `src/lib/dice.ts`, `src/lib/chat.ts`, `src/lib/useCampaignChat.ts`,
 ## Testing
 
 ```bash
-npm test            # unit tests (Vitest): dice.ts and chat.ts
+npm test            # unit tests (Vitest): dice, chat and the sheet rules
 npm run typecheck   # tsc --noEmit
 ```
 
-Database tests (pgTAP, 38 assertions for `chat_messages`, `roll_dice` and
-`clear_chat_log`) run against a local Supabase stack and need Docker:
+Database tests (pgTAP: 38 assertions for `chat_messages`, `roll_dice` and
+`clear_chat_log`, and 30 for the `characters` smart sheet columns,
+constraints and RLS) run against a local Supabase stack and need Docker:
 
 ```bash
 npx supabase start
@@ -237,6 +261,10 @@ to be added to the `supabase_realtime` publication (migration
   of the table instantly.
 - Painting fog propagates (debounced 600ms so it doesn't flood on every
   dragged pixel).
+- The character sheet uses a channel `character:{id}:{random suffix}` on
+  `characters` (UPDATE filtered by `id`, plus DELETE), with the same random
+  topic suffix as the table log. The sheet shows "Connecting...", "Live" or
+  "Reconnecting..." and refetches the row on reconnect.
 - The table log uses a second channel, `campaign:{campaignId}:{random suffix}`, on
   `chat_messages` (INSERT filtered by `campaign_id`, plus DELETE). The topic
   gets a random suffix per hook instance because the browser Supabase client
@@ -260,8 +288,5 @@ to be added to the `supabase_realtime` publication (migration
   DELETE, the UI just needs to catch up).
 - No cursors/presence ("who's online now") or an indication of who's
   dragging what.
-- The character sheet doesn't have Realtime yet (only the board does) — it
-  can be added the same way (a channel per `character:{id}`) when it makes
-  sense.
 - The sheet still isn't linked to the compendium (see note above) — race/
   class/background/skills/spells are typed by hand, not picked from a list.

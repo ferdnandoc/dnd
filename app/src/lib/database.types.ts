@@ -106,7 +106,6 @@ export type Database = {
           owner_user_id: string | null;
           personality_traits: string;
           proficiencies_languages: string;
-          proficiency_bonus: number;
           proficiency_bonus_adjust: number;
           race: string | null;
           roll_adjustments: Json;
@@ -114,8 +113,6 @@ export type Database = {
           skill_proficiencies: Json;
           speed: number;
           spell_attack_adjust: number;
-          spell_attack_bonus: number | null;
-          spell_save_dc: number | null;
           spell_save_dc_adjust: number;
           spellcasting_ability: string | null;
           spells: string;
@@ -154,7 +151,6 @@ export type Database = {
           owner_user_id?: string | null;
           personality_traits?: string;
           proficiencies_languages?: string;
-          proficiency_bonus?: number;
           proficiency_bonus_adjust?: number;
           race?: string | null;
           roll_adjustments?: Json;
@@ -162,8 +158,6 @@ export type Database = {
           skill_proficiencies?: Json;
           speed?: number;
           spell_attack_adjust?: number;
-          spell_attack_bonus?: number | null;
-          spell_save_dc?: number | null;
           spell_save_dc_adjust?: number;
           spellcasting_ability?: string | null;
           spells?: string;
@@ -202,7 +196,6 @@ export type Database = {
           owner_user_id?: string | null;
           personality_traits?: string;
           proficiencies_languages?: string;
-          proficiency_bonus?: number;
           proficiency_bonus_adjust?: number;
           race?: string | null;
           roll_adjustments?: Json;
@@ -210,8 +203,6 @@ export type Database = {
           skill_proficiencies?: Json;
           speed?: number;
           spell_attack_adjust?: number;
-          spell_attack_bonus?: number | null;
-          spell_save_dc?: number | null;
           spell_save_dc_adjust?: number;
           spellcasting_ability?: string | null;
           spells?: string;
