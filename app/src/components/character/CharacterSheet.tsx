@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import type { CharacterRow } from '@/lib/types';
 import { useCharacter } from '@/lib/useCharacter';
-import { CharacterSheetForm } from '@/components/CharacterSheetForm';
+import { EditForm } from './edit/EditForm';
 import { PlayView } from './play/PlayView';
 
 export function CharacterSheet({
@@ -57,12 +57,13 @@ export function CharacterSheet({
       {mode === 'play' ? (
         <PlayView character={character} campaignId={campaignId} save={save} />
       ) : (
-        <CharacterSheetForm
-          key={character.updated_at}
+        <EditForm
           character={character}
-          canDelete={canDelete}
+          save={save}
           isDm={isDm}
+          canDelete={canDelete}
           players={players}
+          onDone={() => setMode('play')}
         />
       )}
     </div>
