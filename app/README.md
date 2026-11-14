@@ -71,7 +71,7 @@ Tables:
   `initiative_bonus` are range-checked by the database (-20 to 20), while
   values inside `roll_adjustments` are clamped to -20..20 by the app. When Max
   HP is edited, current HP follows it if current HP was 0 or equal to the old
-  Max HP. The table is in the `supabase_realtime` publication.
+  Max HP. A sheet's `campaign_id` is immutable (enforced by a trigger). The table is in the `supabase_realtime` publication.
 
 - `chat_messages` - the campaign's table log: plain messages, dice rolls,
   secret (GM-only) rolls and whispers. See "Table log" below.

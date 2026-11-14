@@ -19,8 +19,10 @@ export default async function CharacterPage({
 
   // RLS already restricts this row to its owner or the campaign's DM - any
   // other member's query simply returns no row, which we treat as 404.
+  // The sheet must also belong to the campaign in the URL, otherwise rolls and
+  // chat would target a different campaign than the sheet's own.
   const { data: character } = await supabase.from('characters').select('*').eq('id', characterId).single();
-  if (!character) notFound();
+  if (!character || character.campaign_id !== campaignId) notFound();
 
   const { data: membership } = await supabase
     .from('campaign_members')
