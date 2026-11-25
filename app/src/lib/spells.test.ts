@@ -62,6 +62,14 @@ describe('suggestSpellRolls synthetic', () => {
     });
     expect(r.per_slot_dice).toBe('1d8');
   });
+  it('ignores a non-5e damage word', () => {
+    expect(suggestSpellRolls({ description: 'It takes 1d4 less damage.', higher_levels: null })).toEqual({});
+    const r = suggestSpellRolls({
+      description: 'It takes 1d4 less damage.',
+      higher_levels: 'The damage increases by 1d8 for each slot level above 2.',
+    });
+    expect(r.per_slot_dice).toBeUndefined();
+  });
   it('ignores per slot dice when no damage is found', () => {
     const r = suggestSpellRolls({
       description: 'Nothing happens.',
@@ -84,9 +92,22 @@ describe('suggestSpellRolls over the whole seed', () => {
     }
     expect(attacks).toBe(matching);
   });
+  it('only suggests 5e damage types and none for enlargereduce', () => {
+    const types = ['acid', 'bludgeoning', 'cold', 'fire', 'force', 'lightning', 'necrotic', 'piercing', 'poison', 'psychic', 'radiant', 'slashing', 'thunder'];
+    for (const spell of spells) {
+      const r = suggestSpellRolls(spell);
+      if (r.damage_type !== undefined) expect(types).toContain(r.damage_type);
+    }
+    expect(suggestSpellRolls(seed('enlargereduce')).damage_dice).toBeUndefined();
+  });
 });
 
 describe('parseRollConfig', () => {
+  it('survives hostile JSON', () => {
+    const raw = JSON.parse('{"__proto__": {"attack": true}, "save": {"a": 1}, "damage_dice": {"x": []}, "attack": true}');
+    expect(parseRollConfig(raw)).toEqual({ attack: true });
+    expect(({} as Record<string, unknown>).attack).toBeUndefined();
+  });
   it.each([[[]], ['x'], [null], [{ attack: 'yes' }], [{ save: 'foo' }], [{ damage_dice: 5 }]])(
     'gives {} for %j',
     (raw) => {
@@ -140,6 +161,22 @@ describe('castDamageDice', () => {
     [{ damage_dice: '1d10', per_slot_dice: '1d10' }, 0, 0, '1d10'],
   ] as [RollConfig, number, number, string][])('%j spell %i slot %i', (cfg, spell, slot, expected) => {
     expect(castDamageDice(cfg, spell, slot)).toBe(expected);
+  });
+  it.each([
+    [{ damage_dice: '-1d6', per_slot_dice: '1d6' }, 1, 3, '-1d6+2d6'],
+    [{ damage_dice: '1d6-1d4', per_slot_dice: '1d4' }, 1, 2, '1d6-1d4+1d4'],
+    [{ damage_dice: '2d20kh1', per_slot_dice: '1d20' }, 1, 2, '2d20kh1+1d20'],
+    [{ damage_dice: '90d6', per_slot_dice: '1d6' }, 1, 20, '90d6'],
+    [{ damage_dice: '1d6-1', per_slot_dice: '1d6' }, 1, 3, '3d6-1'],
+    [{ damage_dice: '2d6+1d4', per_slot_dice: '1d4' }, 1, 2, '2d6+2d4'],
+    [{ damage_dice: '1d8', per_slot_dice: '2d8' }, 1, 4, '7d8'],
+  ] as [RollConfig, number, number, string][])('%j spell %i slot %i (edge)', (cfg, spell, slot, expected) => {
+    expect(castDamageDice(cfg, spell, slot)).toBe(expected);
+  });
+  it('does not mutate the config', () => {
+    const cfg = { damage_dice: '8d6', per_slot_dice: '1d6' };
+    castDamageDice(cfg, 3, 5);
+    expect(cfg).toEqual({ damage_dice: '8d6', per_slot_dice: '1d6' });
   });
   it('returns null without usable damage_dice', () => {
     expect(castDamageDice({ damage_dice: 'abc' }, 1, 3)).toBeNull();

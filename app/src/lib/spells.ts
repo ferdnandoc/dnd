@@ -1,5 +1,5 @@
 import { ABILITIES, type AbilityKey } from '@/lib/dnd';
-import { formatTerms, parseDiceExpression, type DiceTerm, type Term } from '@/lib/dice';
+import { DICE_LIMITS, formatTerms, parseDiceExpression, type DiceTerm, type Term } from '@/lib/dice';
 
 export type RollConfig = {
   attack?: boolean;
@@ -20,6 +20,11 @@ const ABILITY_BY_NAME: Record<string, AbilityKey> = {
   wisdom: 'wis',
   charisma: 'cha',
 };
+
+const DAMAGE_TYPES = [
+  'acid', 'bludgeoning', 'cold', 'fire', 'force', 'lightning', 'necrotic',
+  'piercing', 'poison', 'psychic', 'radiant', 'slashing', 'thunder',
+];
 
 const SAVE_PATTERN = /\b(strength|dexterity|constitution|intelligence|wisdom|charisma)\s+saving throw/i;
 const DAMAGE_PATTERN = /\b(\d+d\d+(?:\s*[+-]\s*\d+)?)\s+([a-z]+)\s+damage\b/i;
@@ -82,7 +87,7 @@ export function suggestSpellRolls(spell: { description: string | null; higher_le
   if (save) cfg.save = ABILITY_BY_NAME[save[1].toLowerCase()];
 
   const damage = DAMAGE_PATTERN.exec(description);
-  if (damage) {
+  if (damage && DAMAGE_TYPES.includes(damage[2].toLowerCase())) {
     cfg.damage_dice = damage[1].replace(/\s+/g, '');
     cfg.damage_type = damage[2].toLowerCase();
     const perSlot = PER_SLOT_PATTERN.exec(higher);
@@ -102,7 +107,7 @@ export function castDamageDice(cfg: RollConfig, spellLevel: number, slotLevel: n
   const terms: Term[] = base.map((t) => ({ ...t }));
   for (const add of perSlot) {
     const count = add.count * extra;
-    const same = terms.find((t): t is DiceTerm => t.type === 'dice' && t.sides === add.sides);
+    const same = terms.find((t): t is DiceTerm => t.type === 'dice' && t.sides === add.sides && t.sign === 1 && !t.keep);
     if (same) {
       same.count += count;
       continue;
@@ -113,5 +118,6 @@ export function castDamageDice(cfg: RollConfig, spellLevel: number, slotLevel: n
     });
     terms.splice(lastDice + 1, 0, { type: 'dice', sign: 1, count, sides: add.sides, keep: null });
   }
-  return formatTerms(terms);
+  const tooMany = terms.some((t) => t.type === 'dice' && t.count > DICE_LIMITS.maxDicePerTerm);
+  return formatTerms(tooMany || terms.length > DICE_LIMITS.maxTerms ? base : terms);
 }
