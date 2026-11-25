@@ -89,8 +89,8 @@ export type Database = {
           quantity: number;
         };
         Insert: {
-          attuned: boolean;
-          bonus: number;
+          attuned?: boolean;
+          bonus?: number;
           character_id: string;
           created_at?: string;
           custom_name?: string | null;
