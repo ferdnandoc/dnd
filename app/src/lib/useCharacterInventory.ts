@@ -63,7 +63,8 @@ export function useCharacterInventory(args: {
   const slotsRef = useRef<SlotState>({});
   const spellMapRef = useRef(spellMap);
   const itemMapRef = useRef(itemMap);
-  const aliveRef = useRef(true);
+  // Incremented whenever the effect starts or stops; async work that began in an earlier run must not touch state.
+  const genRef = useRef(0);
 
   const commitSpells = useCallback((rows: SpellRow[]) => {
     spellRowsRef.current = rows;
@@ -81,6 +82,7 @@ export function useCharacterInventory(args: {
   // Resolves compendium rows for slugs not cached yet (one query per kind).
   const ensureCompendium = useCallback(
     async (spellSlugs: string[], itemSlugs: string[]) => {
+      const gen = genRef.current;
       const missingSpells = [...new Set(spellSlugs)].filter(
         (s) => !spellMapRef.current.has(s),
       );
@@ -91,7 +93,7 @@ export function useCharacterInventory(args: {
         fetchSpellsBySlugs(supabase, missingSpells).catch(() => null),
         fetchItemsBySlugs(supabase, missingItems).catch(() => null),
       ]);
-      if (!aliveRef.current) return;
+      if (genRef.current !== gen) return;
       if (spells && spells.size > 0) {
         spellMapRef.current = new Map([...spellMapRef.current, ...spells]);
         setSpellMap(spellMapRef.current);
@@ -107,7 +109,7 @@ export function useCharacterInventory(args: {
   useEffect(() => {
     let cancelled = false;
     let wasLive = false;
-    aliveRef.current = true;
+    genRef.current += 1;
 
     const emptySpells = new Map<string, CompendiumSpellRow>();
     const emptyItems = new Map<string, CompendiumItemRow>();
@@ -285,7 +287,7 @@ export function useCharacterInventory(args: {
 
     return () => {
       cancelled = true;
-      aliveRef.current = false;
+      genRef.current += 1;
       void supabase.removeChannel(channel);
     };
   }, [
@@ -346,6 +348,7 @@ export function useCharacterInventory(args: {
     slotsRef,
     spellMapRef,
     itemsRef,
+    genRef,
     commitSpells,
     commitItems,
     commitSlots,

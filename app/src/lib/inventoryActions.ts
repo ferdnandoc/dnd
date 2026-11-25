@@ -45,6 +45,7 @@ export type InventoryActionDeps = {
   slotsRef: Ref<SlotState>;
   spellMapRef: Ref<Map<string, CompendiumSpellRow>>;
   itemsRef: Ref<InventoryEntry[]>;
+  genRef: Ref<number>;
   commitSpells: (rows: SpellRow[]) => void;
   commitItems: (rows: ItemRow[]) => void;
   commitSlots: (next: SlotState) => void;
@@ -67,6 +68,7 @@ export function useInventoryActions(d: InventoryActionDeps) {
     slotsRef,
     spellMapRef,
     itemsRef,
+    genRef,
     commitSpells,
     commitItems,
     commitSlots,
@@ -107,7 +109,9 @@ export function useInventoryActions(d: InventoryActionDeps) {
         commit(next);
       };
       apply("patch");
+      const gen = genRef.current;
       const results = await Promise.all(changes.map((c) => run(c.id, c.patch)));
+      if (genRef.current !== gen) return OK;
       // An update the database ignored (for example by RLS) returns no rows.
       if (results.some((r) => r.error || !r.data || r.data.length === 0)) {
         apply("revert");
@@ -115,7 +119,7 @@ export function useInventoryActions(d: InventoryActionDeps) {
       }
       return OK;
     },
-    [],
+    [genRef],
   );
 
   const patchSpell = useCallback(
@@ -139,6 +143,7 @@ export function useInventoryActions(d: InventoryActionDeps) {
         ...suggestSpellRolls(spell),
         confirmed: false,
       } as Json;
+      const gen = genRef.current;
       const { data, error } = await supabase
         .from("character_spells")
         .insert({
@@ -148,6 +153,7 @@ export function useInventoryActions(d: InventoryActionDeps) {
         })
         .select()
         .single();
+      if (genRef.current !== gen) return OK;
       if (error || !data) return FAIL;
       if (!spellMapRef.current.has(spell.slug)) {
         spellMapRef.current = new Map(spellMapRef.current).set(
@@ -159,20 +165,22 @@ export function useInventoryActions(d: InventoryActionDeps) {
       commitSpells(upsertById(spellRowsRef.current, data));
       return OK;
     },
-    [supabase, characterId, commitSpells],
+    [supabase, characterId, commitSpells, genRef],
   );
 
   const removeSpell = useCallback(
     async (id: string): Promise<Result> => {
+      const gen = genRef.current;
       const { error } = await supabase
         .from("character_spells")
         .delete()
         .eq("id", id);
+      if (genRef.current !== gen) return OK;
       if (error) return FAIL;
       commitSpells(spellRowsRef.current.filter((r) => r.id !== id));
       return OK;
     },
-    [supabase, commitSpells],
+    [supabase, commitSpells, genRef],
   );
 
   const addItem = useCallback(
@@ -181,7 +189,7 @@ export function useInventoryActions(d: InventoryActionDeps) {
         | { slug: string }
         | { customName: string; customNotes: string; quantity: number },
     ): Promise<Result> => {
-      const insert: Tables['character_items']['Insert'] =
+      const insert: Tables["character_items"]["Insert"] =
         "slug" in input
           ? { character_id: characterId, item_slug: input.slug }
           : {
@@ -190,30 +198,34 @@ export function useInventoryActions(d: InventoryActionDeps) {
               custom_notes: input.customNotes,
               quantity: input.quantity,
             };
+      const gen = genRef.current;
       const { data, error } = await supabase
         .from("character_items")
         .insert(insert)
         .select()
         .single();
+      if (genRef.current !== gen) return OK;
       if (error || !data) return FAIL;
       commitItems(upsertById(itemRowsRef.current, data));
       if (data.item_slug) void ensureCompendium([], [data.item_slug]);
       return OK;
     },
-    [supabase, characterId, commitItems, ensureCompendium],
+    [supabase, characterId, commitItems, ensureCompendium, genRef],
   );
 
   const removeItem = useCallback(
     async (id: string): Promise<Result> => {
+      const gen = genRef.current;
       const { error } = await supabase
         .from("character_items")
         .delete()
         .eq("id", id);
+      if (genRef.current !== gen) return OK;
       if (error) return FAIL;
       commitItems(itemRowsRef.current.filter((r) => r.id !== id));
       return OK;
     },
-    [supabase, commitItems],
+    [supabase, commitItems, genRef],
   );
 
   const setPrepared = useCallback(
@@ -245,73 +257,99 @@ export function useInventoryActions(d: InventoryActionDeps) {
     [patchItems],
   );
 
+  // Flags come from the rows ref, which patchRows updates synchronously, so
+  // two quick toggles never plan against stale flags.
+  const currentEntries = useCallback(
+    (): InventoryEntry[] =>
+      itemsRef.current.map((e) => {
+        const row = itemRowsRef.current.find((r) => r.id === e.id);
+        return row ? { ...e, equipped: row.equipped, attuned: row.attuned } : e;
+      }),
+    [itemsRef, itemRowsRef],
+  );
+
   const setEquipped = useCallback(
     (id: string, equipped: boolean) =>
       patchItems(
-        planEquip(itemsRef.current, id, equipped).map((c) => ({
+        planEquip(currentEntries(), id, equipped).map((c) => ({
           id: c.id,
           patch: { equipped: c.equipped },
         })),
       ),
-    [patchItems],
+    [patchItems, currentEntries],
   );
 
   const setAttuned = useCallback(
     async (id: string, attuned: boolean): Promise<Result> => {
       if (attuned) {
-        const check = canAttune(itemsRef.current, id);
+        const check = canAttune(currentEntries(), id);
         if (!check.ok) return { error: check.error };
       }
       return patchItems([{ id, patch: { attuned } }]);
     },
-    [patchItems],
+    [patchItems, currentEntries],
   );
 
   const setSlotMax = useCallback(
     async (level: number, max: number): Promise<Result> => {
       const clamped = clampSlotMax(max, slotsRef.current[level]?.used ?? 0);
+      const gen = genRef.current;
       const { error } = await supabase
         .from("character_spell_slots")
         .upsert(
           { character_id: characterId, level, ...clamped },
           { onConflict: "character_id,level" },
         );
+      if (genRef.current !== gen) return OK;
       if (error) return FAIL;
       commitSlots({ ...slotsRef.current, [level]: clamped });
       return OK;
     },
-    [supabase, characterId, commitSlots],
+    [supabase, characterId, commitSlots, genRef],
   );
 
   const spendSlot = useCallback(
     async (level: number): Promise<Result> => {
+      const gen = genRef.current;
       const { error } = await supabase.rpc("spend_spell_slot", {
         p_character_id: characterId,
         p_level: level,
       });
+      if (genRef.current !== gen) return OK;
       if (error) return { error: ERR_NO_SLOT };
-      const cur = slotsRef.current[level];
-      if (cur)
+      // Idempotent: take the stored value instead of incrementing, because the
+      // realtime echo of this update may already have been applied.
+      const { data } = await supabase
+        .from("character_spell_slots")
+        .select("*")
+        .eq("character_id", characterId)
+        .eq("level", level)
+        .maybeSingle();
+      if (genRef.current !== gen) return OK;
+      if (data)
         commitSlots({
           ...slotsRef.current,
-          [level]: { ...cur, used: Math.min(cur.max, cur.used + 1) },
+          [data.level]: { max: data.max, used: data.used },
         });
       return OK;
     },
-    [supabase, characterId, commitSlots],
+    [supabase, characterId, commitSlots, genRef],
   );
 
+  // Idempotent: setting used to 0 gives the same result whether or not the realtime echo came first.
   const restoreSlots = useCallback(async (): Promise<Result> => {
+    const gen = genRef.current;
     const { error } = await supabase.rpc("restore_spell_slots", {
       p_character_id: characterId,
     });
+    if (genRef.current !== gen) return OK;
     if (error) return FAIL;
     const next: SlotState = {};
     for (const [level, s] of Object.entries(slotsRef.current))
       next[Number(level)] = { ...s, used: 0 };
     commitSlots(next);
     return OK;
-  }, [supabase, characterId, commitSlots]);
+  }, [supabase, characterId, commitSlots, genRef]);
 
   const announceCast = useCallback(
     async (spellName: string, slotLevel: number): Promise<Result> => {
