@@ -74,10 +74,125 @@ export type Database = {
           },
         ];
       };
+      character_items: {
+        Row: {
+          attuned: boolean;
+          bonus: number;
+          character_id: string;
+          created_at: string;
+          custom_name: string | null;
+          custom_notes: string;
+          equipped: boolean;
+          id: string;
+          item_slug: string | null;
+          proficient: boolean;
+          quantity: number;
+        };
+        Insert: {
+          attuned: boolean;
+          bonus: number;
+          character_id: string;
+          created_at?: string;
+          custom_name?: string | null;
+          custom_notes?: string;
+          equipped?: boolean;
+          id?: string;
+          item_slug?: string | null;
+          proficient?: boolean;
+          quantity?: number;
+        };
+        Update: {
+          attuned?: boolean;
+          bonus?: number;
+          character_id?: string;
+          created_at?: string;
+          custom_name?: string | null;
+          custom_notes?: string;
+          equipped?: boolean;
+          id?: string;
+          item_slug?: string | null;
+          proficient?: boolean;
+          quantity?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'character_items_character_id_fkey';
+            columns: ['character_id'];
+            isOneToOne: false;
+            referencedRelation: 'characters';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      character_spell_slots: {
+        Row: {
+          character_id: string;
+          level: number;
+          max: number;
+          used: number;
+        };
+        Insert: {
+          character_id: string;
+          level: number;
+          max?: number;
+          used?: number;
+        };
+        Update: {
+          character_id?: string;
+          level?: number;
+          max?: number;
+          used?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'character_spell_slots_character_id_fkey';
+            columns: ['character_id'];
+            isOneToOne: false;
+            referencedRelation: 'characters';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      character_spells: {
+        Row: {
+          character_id: string;
+          created_at: string;
+          id: string;
+          prepared: boolean;
+          roll_config: Json;
+          spell_slug: string;
+        };
+        Insert: {
+          character_id: string;
+          created_at?: string;
+          id?: string;
+          prepared?: boolean;
+          roll_config?: Json;
+          spell_slug: string;
+        };
+        Update: {
+          character_id?: string;
+          created_at?: string;
+          id?: string;
+          prepared?: boolean;
+          roll_config?: Json;
+          spell_slug?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'character_spells_character_id_fkey';
+            columns: ['character_id'];
+            isOneToOne: false;
+            referencedRelation: 'characters';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       characters: {
         Row: {
           alignment: string | null;
           armor_class: number | null;
+          armor_class_adjust: number;
           attacks: Json;
           background: string | null;
           bonds: string;
@@ -123,6 +238,7 @@ export type Database = {
         Insert: {
           alignment?: string | null;
           armor_class?: number | null;
+          armor_class_adjust?: number;
           attacks?: Json;
           background?: string | null;
           bonds?: string;
@@ -168,6 +284,7 @@ export type Database = {
         Update: {
           alignment?: string | null;
           armor_class?: number | null;
+          armor_class_adjust?: number;
           attacks?: Json;
           background?: string | null;
           bonds?: string;
@@ -807,6 +924,7 @@ export type Database = {
       is_campaign_dm: { Args: { p_campaign_id: string }; Returns: boolean };
       is_campaign_member: { Args: { p_campaign_id: string }; Returns: boolean };
       is_site_admin: { Args: Record<string, never>; Returns: boolean };
+      restore_spell_slots: { Args: { p_character_id: string }; Returns: undefined };
       roll_dice: {
         Args: { p_campaign_id: string; p_label?: string; p_terms: Json; p_visibility?: string };
         Returns: {
@@ -827,6 +945,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      spend_spell_slot: { Args: { p_character_id: string; p_level: number }; Returns: undefined };
       token_cells_for_size: { Args: { p_size: string }; Returns: number };
     };
     Enums: { [_ in never]: never };
