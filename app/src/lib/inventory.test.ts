@@ -369,6 +369,12 @@ describe('toInventoryEntry', () => {
     armor_detail: null as unknown,
   };
 
+  it('carries compendium description and custom notes', () => {
+    expect(toInventoryEntry({ ...row, item_slug: 'x' }, { ...comp, description: 'Heavy.' }).description).toBe('Heavy.');
+    const custom = toInventoryEntry({ ...row, custom_name: 'Ring', custom_notes: 'Glows' }, undefined);
+    expect(custom.notes).toBe('Glows');
+  });
+
   it('rejects non-object armor_detail', () => {
     expect(toInventoryEntry({ ...row, item_slug: 'x' }, { ...comp, armor_detail: [] }).armor).toBeNull();
     expect(toInventoryEntry({ ...row, item_slug: 'x' }, { ...comp, armor_detail: null }).armor).toBeNull();

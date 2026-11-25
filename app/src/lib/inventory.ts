@@ -22,6 +22,7 @@ export type ItemRowInput = {
   proficient: boolean;
   bonus: number;
   created_at: string;
+  custom_notes?: string;
 };
 export type CompendiumItemInput = {
   slug: string;
@@ -31,6 +32,7 @@ export type CompendiumItemInput = {
   weight_lb: number | null;
   weapon_detail: unknown;
   armor_detail: unknown;
+  description?: string | null;
 };
 
 export type InventoryEntry = {
@@ -48,6 +50,8 @@ export type InventoryEntry = {
   armor: ArmorDetail | null;
   weapon: WeaponDetail | null;
   known: boolean; // false when the slug is not in the compendium
+  description?: string | null; // compendium text
+  notes?: string; // notes on a custom item
 };
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -99,6 +103,7 @@ export function toInventoryEntry(row: ItemRowInput, compendium: CompendiumItemIn
     proficient: row.proficient,
     bonus: row.bonus,
     created_at: row.created_at,
+    notes: row.custom_notes ?? '',
   };
   if (compendium) {
     return {
@@ -109,6 +114,7 @@ export function toInventoryEntry(row: ItemRowInput, compendium: CompendiumItemIn
       armor: parseArmor(compendium.armor_detail),
       weapon: parseWeapon(compendium.weapon_detail),
       known: true,
+      description: compendium.description ?? null,
     };
   }
   if (row.item_slug !== null) {
