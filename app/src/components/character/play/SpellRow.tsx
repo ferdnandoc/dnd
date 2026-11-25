@@ -37,6 +37,14 @@ export function SpellRow({
     return r.error !== null;
   };
 
+  if (!spell && entry.loading) {
+    return (
+      <li className="flex flex-col gap-1 py-1">
+        <span className="text-sm text-zinc-500">Loading spell...</span>
+      </li>
+    );
+  }
+
   if (!spell) {
     return (
       <li className="flex flex-col gap-1 py-1">

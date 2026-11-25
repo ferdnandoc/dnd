@@ -942,6 +942,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      set_spell_slot_max: { Args: { p_character_id: string; p_level: number; p_max: number }; Returns: undefined };
       spend_spell_slot: { Args: { p_character_id: string; p_level: number }; Returns: undefined };
       token_cells_for_size: { Args: { p_size: string }; Returns: number };
     };

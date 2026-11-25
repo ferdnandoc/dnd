@@ -25,6 +25,14 @@ export function ItemRow({ entry, strScore, inventory }: { entry: InventoryEntry;
     await run(inventory.removeItem(id));
   };
 
+  if (entry.loading) {
+    return (
+      <li className="flex flex-col gap-1 py-1">
+        <span className="text-sm text-zinc-500">Loading item...</span>
+      </li>
+    );
+  }
+
   if (!entry.known) {
     return (
       <li className="flex flex-col gap-1 py-1">

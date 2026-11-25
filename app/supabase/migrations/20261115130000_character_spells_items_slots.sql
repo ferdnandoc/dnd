@@ -49,6 +49,9 @@ create table public.character_items (
            or (custom_name is not null and char_length(btrim(custom_name)) between 1 and 80))
 );
 
+create index character_items_character_id_idx
+  on public.character_items (character_id);
+
 -- character_spell_slots --------------------------------------------------------
 create table public.character_spell_slots (
   character_id uuid not null references public.characters(id) on delete cascade,
@@ -157,6 +160,28 @@ begin
 end;
 $$;
 
+-- One atomic upsert: used is clamped against the stored value, never a client copy.
+create or replace function public.set_spell_slot_max(p_character_id uuid, p_level int, p_max int)
+returns void
+language plpgsql
+security invoker
+set search_path = public
+as $$
+begin
+  if p_level is null or p_level < 1 or p_level > 9 then
+    raise exception 'spell slot level must be between 1 and 9';
+  end if;
+  if p_max is null or p_max < 0 or p_max > 9 then
+    raise exception 'spell slot max must be between 0 and 9';
+  end if;
+  insert into public.character_spell_slots as s (character_id, level, max, used)
+  values (p_character_id, p_level, p_max, 0)
+  on conflict (character_id, level) do update
+    set max = excluded.max,
+        used = least(s.used, excluded.max);
+end;
+$$;
+
 create or replace function public.restore_spell_slots(p_character_id uuid)
 returns void
 language plpgsql
@@ -173,8 +198,10 @@ $$;
 
 revoke all on function public.spend_spell_slot(uuid, int) from public, anon;
 revoke all on function public.restore_spell_slots(uuid) from public, anon;
+revoke all on function public.set_spell_slot_max(uuid, int, int) from public, anon;
 grant execute on function public.spend_spell_slot(uuid, int) to authenticated;
 grant execute on function public.restore_spell_slots(uuid) to authenticated;
+grant execute on function public.set_spell_slot_max(uuid, int, int) to authenticated;
 
 -- Realtime ---------------------------------------------------------------------
 alter publication supabase_realtime add table

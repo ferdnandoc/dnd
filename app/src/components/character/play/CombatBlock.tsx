@@ -54,6 +54,7 @@ function DeathMarkers({
 export function CombatBlock({
   character,
   armorClass,
+  armorPending,
   sheet,
   roller,
   showMath,
@@ -61,6 +62,7 @@ export function CombatBlock({
 }: {
   character: CharacterRow;
   armorClass: ReturnType<typeof computeArmorClass>;
+  armorPending: boolean;
   sheet: ComputedSheet;
   roller: Roller;
   showMath: boolean;
@@ -107,8 +109,15 @@ export function CombatBlock({
       <h2 className="mb-2 text-sm font-medium text-zinc-300">Combat</h2>
       <div className="mb-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
         <span title={mathText(armorClass.computed, false)}>
-          Armor Class <span className="font-mono">{armorClass.computed.total}</span>
-          <MathLine c={armorClass.computed} show={showMath} signed={false} />
+          Armor Class{' '}
+          {armorPending ? (
+            <span className="font-mono text-zinc-500" title="Equipment is still loading or failed to load">
+              ...
+            </span>
+          ) : (
+            <span className="font-mono">{armorClass.computed.total}</span>
+          )}
+          {!armorPending && <MathLine c={armorClass.computed} show={showMath} signed={false} />}
           {armorClass.conflict && (
             <span role="status" className="ml-2 text-xs text-amber-400">
               {armorClass.conflict === 'armor' ? 'Two armors equipped' : 'Two shields equipped'}

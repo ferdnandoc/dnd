@@ -64,7 +64,11 @@ export function SpellsBlock({
       ) : (
         <p className="mb-3 text-sm text-zinc-500">Set a spellcasting ability in Edit to roll spell attacks.</p>
       )}
-      <SlotsRow slots={inventory.slots} setSlotMax={inventory.setSlotMax} restoreSlots={inventory.restoreSlots} />
+      <SlotsRow
+        slots={inventory.slots}
+        loaded={inventory.slotsLoaded}
+        loadError={inventory.slotsError}
+        setSlotMax={inventory.setSlotMax} restoreSlots={inventory.restoreSlots} />
       {keys.map((k) => (
         <div key={k} className="mb-2">
           <h3 className="text-xs font-medium uppercase text-zinc-500">

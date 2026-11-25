@@ -294,15 +294,29 @@ export function useInventoryActions(d: InventoryActionDeps) {
     async (level: number, max: number): Promise<Result> => {
       const clamped = clampSlotMax(max, slotsRef.current[level]?.used ?? 0);
       const gen = genRef.current;
-      const { error } = await supabase
-        .from("character_spell_slots")
-        .upsert(
-          { character_id: characterId, level, ...clamped },
-          { onConflict: "character_id,level" },
-        );
+      // The database clamps used against its own stored value, so a stale
+      // client copy of used can never undo a slot spent elsewhere.
+      const { error } = await supabase.rpc("set_spell_slot_max", {
+        p_character_id: characterId,
+        p_level: level,
+        p_max: clamped.max,
+      });
       if (genRef.current !== gen) return OK;
       if (error) return FAIL;
-      commitSlots({ ...slotsRef.current, [level]: clamped });
+      // Idempotent: take the stored row, like spendSlot.
+      const { data } = await supabase
+        .from("character_spell_slots")
+        .select("*")
+        .eq("character_id", characterId)
+        .eq("level", level)
+        .maybeSingle();
+      if (genRef.current !== gen) return OK;
+      commitSlots({
+        ...slotsRef.current,
+        [level]: data
+          ? { max: data.max, used: data.used }
+          : { max: clamped.max, used: Math.min(slotsRef.current[level]?.used ?? 0, clamped.max) },
+      });
       return OK;
     },
     [supabase, characterId, commitSlots, genRef],

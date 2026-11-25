@@ -62,7 +62,9 @@ export function PlayView({
   return (
     <div className="flex flex-col gap-4">
       <RollToolbar roller={roller} showMath={showMath} onShowMath={setShowMath} />
-      <CombatBlock {...common} character={character} armorClass={armorClass} save={save} />
+      <CombatBlock {...common} character={character} armorClass={armorClass}
+        armorPending={inventory.itemsLoading || inventory.itemsError !== null}
+        save={save} />
       <div className="grid gap-4 md:grid-cols-2">
         <AbilitiesBlock {...common} />
         <SkillsBlock {...common} />

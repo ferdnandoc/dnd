@@ -80,9 +80,13 @@ Tables:
   per added item (quantity is a field), so the Add button in the picker may
   add another row for the same item (known UX limit).
 - `character_spell_slots` - spell slots per sheet and level (`max`, `used`).
-- Atomic functions `spend_spell_slot(p_character_id, p_level)` and
-  `restore_spell_slots(p_character_id)` spend and restore slots in a single
-  statement (security invoker, so RLS still applies). `characters.armor_class`
+  `character_items` has an index on `character_id`.
+- Atomic functions `spend_spell_slot(p_character_id, p_level)`,
+  `restore_spell_slots(p_character_id)` and
+  `set_spell_slot_max(p_character_id, p_level, p_max)` spend, restore and
+  resize slots in a single statement (security invoker, so RLS still applies;
+  `set_spell_slot_max` clamps `used` against the stored value and validates
+  level 1-9 and max 0-9). `characters.armor_class`
   no longer exists: the play view computes the armor class from equipped items
   plus `characters.armor_class_adjust`.
 - `chat_messages` - the campaign's table log: plain messages, dice rolls,
@@ -173,10 +177,10 @@ natural next step once the guided Character Builder comes into play.
   `app/supabase/seed-data/*.json` has the full catalog (331 monsters, 339
   spells, 333 items) ready to paste into this screen whenever you want to
   fill in the rest. The item seed was cleaned: the 107 plain-slug duplicates
-  of `srd_*` items were removed (migration
-  `20261115120000_compendium_items_dedupe.sql` does the same in an existing
-  database), so import `seed-data/items.json` through `/admin/compendium` on a
-  database that still has the old items. The spells that are missing from
+  of `srd_*` items were removed. Importing through `/admin/compendium` is an
+  upsert by slug and never deletes the plain duplicates; only the migration
+  `20261115120000_compendium_items_dedupe.sql` removes them from an existing
+  database. The spells that are missing from
   production (`seed-data/spells.json`) must be imported the same way, because
   the sheet's spell picker only offers what is in the compendium.
 - **Tokens follow D&D size rules**: when creating a monster/NPC token, the
@@ -259,8 +263,9 @@ npm run typecheck   # tsc --noEmit
 
 Database tests (pgTAP: 38 assertions for `chat_messages`, `roll_dice` and
 `clear_chat_log`, 30 for the `characters` smart sheet columns, constraints and
-RLS, 6 for the immutable `characters.campaign_id` and 70 for the spells, items
-and slots tables, `armor_class_adjust`, and the slot functions) run against a local Supabase stack and need Docker:
+RLS, 6 for the immutable `characters.campaign_id` and 89 for the spells,
+items and slots tables, `armor_class_adjust`, and the slot functions) run
+against a local Supabase stack and need Docker:
 
 ```bash
 npx supabase start
@@ -292,8 +297,9 @@ to be added to the `supabase_realtime` publication (migration
   "Reconnecting..." and refetches the row on reconnect.
 - The sheet's spells, items and spell slots use a channel
   `inventory:{characterId}:{random suffix}` on `character_spells`,
-  `character_items` and `character_spell_slots` (filtered by `character_id`),
-  and refetch the three lists on reconnect. Realtime DELETE events expose only
+  `character_items` and `character_spell_slots` (INSERT and UPDATE filtered by `character_id`; DELETE
+  events cannot be filtered by column, so they are checked against the rows in
+  memory), and refetch the three lists on reconnect. Realtime DELETE events expose only
   the primary keys of deleted rows to any authenticated subscriber (a known
   Supabase limit; the same goes for the other channels).
 - The table log uses a second channel, `campaign:{campaignId}:{random suffix}`, on
@@ -314,6 +320,8 @@ to be added to the `supabase_realtime` publication (migration
 ## Known limitations (next steps)
 
 - Campaign invite is just the UUID pasted by hand (no link/email).
+- The sheet's race, class, background and skills are still typed by hand, not
+  picked from a compendium list (spells and items are picked from it).
 - Only the GM creates a token (a player can move/edit their own, not create
   a new one); there's no delete-token button yet (Realtime already handles
   DELETE, the UI just needs to catch up).

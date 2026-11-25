@@ -35,19 +35,20 @@ não estão ligados a ele (ver seção 6).
 ## 2. Princípios
 
 Os quatro primeiros princípios da seção 4 do roteiro. Os três primeiros
-valem para o código atual; o quarto é o desenho-alvo, ainda não implementado:
+valem para o código atual, e o quarto também (a ficha já aponta para o compêndio por `slug`):
 
 1. **O banco é a autoridade.** Toda regra que não pode ser burlada (quem vê
    o quê, resultado de dado, tamanho de token) fica em RLS, trigger ou função
    do Postgres. A UI só reflete.
 2. **Tempo real via Supabase Realtime.** Um canal por escopo
-   (`board:{mapId}`, `campaign:{campaignId}`, `character:{id}`). `postgres_changes` para
+   (`board:{mapId}`, `campaign:{campaignId}`, `character:{id}`,
+   `inventory:{characterId}`). `postgres_changes` para
    estado persistido; `broadcast` e `presence` ficam reservados para o que é
    efêmero (ping, cursor, quem está online), e ainda não são usados.
 3. **Regras de D&D como funções puras.** Tudo que é cálculo mora em
    `app/src/lib/`, sem depender de React nem de Supabase, e deve ter
    teste unitário. `dice.ts`, `chat.ts` e as regras da ficha (`sheet.ts`,
-   `sheetRolls.ts`, `sheetForm.ts`) têm; `dnd.ts` é puro, mas ainda não tem
+   `sheetRolls.ts`, `sheetForm.ts`, `inventory.ts`, `spells.ts`) têm; `dnd.ts` é puro, mas ainda não tem
    testes unitários (só guarda as listas de atributos e perícias e o cálculo
    do modificador).
 4. **Compêndio por referência, com cópia do que é estado.** A ficha aponta
@@ -80,7 +81,7 @@ histórica que nunca foi aplicada**: é o desenho original, com
 aplicativo usa. Serve como material de consulta para a futura unificação
 entre ficha e compêndio.
 
-As três tabelas `character_*` têm uma trigger (`character_child_id_immutable`) que impede trocar o `character_id` de uma linha, e as mesmas regras de acesso da ficha (dono e DM). As funções `spend_spell_slot` e `restore_spell_slots` fazem o gasto e a recuperação de espaços de forma atômica (ver seção 5.1).
+As três tabelas `character_*` têm uma trigger (`character_child_id_immutable`) que impede trocar o `character_id` de uma linha, e as mesmas regras de acesso da ficha (dono e DM). As funções `spend_spell_slot`, `restore_spell_slots` e `set_spell_slot_max` fazem o gasto, a recuperação e o ajuste do máximo de espaços de forma atômica (ver seção 5.1). `character_items` tem o índice `character_items_character_id_idx` em `character_id`.
 
 Segurança: RLS ligada em todas as tabelas. Membros só veem dados da própria
 campanha. As funções `is_campaign_member` e `is_campaign_dm` (security
@@ -115,8 +116,10 @@ chegam a todos os inscritos na tabela.
   ou "Reconnecting...".
 - **`inventory:{characterId}:{sufixo aleatório}`** (`useCharacterInventory`):
   `postgres_changes` em `character_spells`, `character_items` e
-  `character_spell_slots`, todos filtrados por `character_id`, com o mesmo
-  sufixo aleatório dos outros canais. Ao reconectar, o hook busca as três
+  `character_spell_slots`. INSERT e UPDATE são filtrados por `character_id`;
+  os DELETE não podem ser filtrados por coluna, então chegam sem filtro e o
+  hook os confere contra as linhas em memória. O tópico leva o mesmo sufixo
+  aleatório dos outros canais. Ao reconectar, o hook busca as três
   listas de novo. As tabelas entram na publicação pela migração
   `20261115130000_character_spells_items_slots.sql`. Como nos outros canais,
   os eventos DELETE expõem só a chave primária das linhas apagadas a qualquer
@@ -170,11 +173,15 @@ Regras de escrita em `chat_messages`:
   sussurros que o DM não consegue ler.
 
 Testes: os unitários (Vitest) cobrem `dice.ts`, `chat.ts` e as regras da
-ficha. Os testes de banco (pgTAP) são dois arquivos:
+ficha, inventário e magias. Os testes de banco (pgTAP) são quatro arquivos:
 `app/supabase/tests/chat_messages.test.sql` (38 asserções) cobre
-`roll_dice`, a RLS e os privilégios de coluna, e
+`roll_dice`, a RLS e os privilégios de coluna,
 `app/supabase/tests/characters_smart_sheet.test.sql` (30 asserções) cobre as
-colunas, as restrições e a RLS de `characters`.
+colunas, as restrições e a RLS de `characters`,
+`app/supabase/tests/characters_campaign_immutable.test.sql` (6) cobre o
+`campaign_id` imutável e `app/supabase/tests/characters_inventory.test.sql`
+(89) cobre as tabelas de magias, itens e espaços, `armor_class_adjust` e as
+funções de espaços.
 
 ## 5.1. Ficha de personagem
 
@@ -198,8 +205,12 @@ linha base). Os hooks `useCharacter.ts` (estado, Realtime e gravação) e
 
 **Inventário, magias e CA.** A CA mostrada no modo jogo é calculada
 (`computeArmorClass` em `app/src/lib/inventory.ts`): armadura e escudo
-equipados, Destreza conforme o tipo de armadura, `bonus` dos itens e, no fim,
-`armor_class_adjust`. Também em `inventory.ts`: `weaponAttack` (ataque e dano
+equipados, Destreza conforme o tipo de armadura, `bonus` da armadura e do
+escudo e, no fim, `armor_class_adjust`. Só esses efeitos de item são
+calculados (armadura, escudo e bônus); qualquer outro (anel de proteção, cajado,
+estilo de luta, magia) entra em `armor_class_adjust`. Enquanto os itens
+carregam ou a busca no compêndio falha, a CA aparece como "..." em vez de um
+valor que ainda pode mudar. Também em `inventory.ts`: `weaponAttack` (ataque e dano
 de arma a partir do item equipado), `canAttune` (no máximo `MAX_ATTUNED` itens
 sintonizados), `planEquip` (equipar uma armadura ou escudo desequipa o
 anterior) e `clampSlotMax`. As regras de magia ficam em
@@ -214,7 +225,10 @@ conjuração no log da mesa.
 cliente perderia gastos quando duas abas agem juntas. Por isso o gasto é a
 função `spend_spell_slot(p_character_id, p_level)`, um único `update` com
 `used < max` que falha com `no spell slot available`, e a recuperação é
-`restore_spell_slots(p_character_id)`. As duas são `security invoker`, então a
+`restore_spell_slots(p_character_id)`. O máximo é ajustado por
+`set_spell_slot_max(p_character_id, p_level, p_max)`, um único upsert que
+limita `used` ao valor guardado no banco (nunca uma cópia velha do cliente) e
+valida nível 1 a 9 e máximo 0 a 9. As três são `security invoker`, então a
 RLS continua valendo, e só `authenticated` pode executá-las.
 
 **Limpeza do compêndio.** O compêndio tinha 107 itens duplicados (cada

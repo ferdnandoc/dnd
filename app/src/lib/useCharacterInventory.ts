@@ -23,12 +23,15 @@ export type SpellEntry = {
   roll_config: RollConfig;
   created_at: string;
   spell: CompendiumSpellRow | null;
+  // True while the compendium lookup for this slug has not completed yet.
+  loading?: boolean;
 };
 export type SlotState = Record<number, { max: number; used: number }>;
 export type InventoryStatus = "connecting" | "live" | "reconnecting";
 
 const ERR_SPELLS = "Could not load spells.";
 const ERR_ITEMS = "Could not load items.";
+const ERR_SLOTS = "Could not load spell slots.";
 
 function toSlotState(rows: SlotRow[]): SlotState {
   const out: SlotState = {};
@@ -54,8 +57,17 @@ export function useCharacterInventory(args: {
     new Map(),
   );
   const [status, setStatus] = useState<InventoryStatus>("connecting");
-  const [spellsError, setSpellsError] = useState<string | null>(null);
-  const [itemsError, setItemsError] = useState<string | null>(null);
+  const [spellsLoadError, setSpellsLoadError] = useState(false);
+  const [itemsLoadError, setItemsLoadError] = useState(false);
+  const [spellsLookupError, setSpellsLookupError] = useState(false);
+  const [itemsLookupError, setItemsLookupError] = useState(false);
+  const [slotsError, setSlotsError] = useState<string | null>(null);
+  const [spellsLoaded, setSpellsLoaded] = useState(false);
+  const [itemsLoaded, setItemsLoaded] = useState(false);
+  const [slotsLoaded, setSlotsLoaded] = useState(false);
+  // Slugs whose compendium lookup completed (found or not), so a failed lookup is retried.
+  const [spellLooked, setSpellLooked] = useState<Set<string>>(new Set());
+  const [itemLooked, setItemLooked] = useState<Set<string>>(new Set());
 
   // Synchronous mirrors, so writes capture previous values and realtime merges see the latest rows.
   const spellRowsRef = useRef<SpellRow[]>([]);
@@ -63,6 +75,8 @@ export function useCharacterInventory(args: {
   const slotsRef = useRef<SlotState>({});
   const spellMapRef = useRef(spellMap);
   const itemMapRef = useRef(itemMap);
+  const spellLookedRef = useRef(spellLooked);
+  const itemLookedRef = useRef(itemLooked);
   // Incremented whenever the effect starts or stops; async work that began in an earlier run must not touch state.
   const genRef = useRef(0);
 
@@ -84,23 +98,43 @@ export function useCharacterInventory(args: {
     async (spellSlugs: string[], itemSlugs: string[]) => {
       const gen = genRef.current;
       const missingSpells = [...new Set(spellSlugs)].filter(
-        (s) => !spellMapRef.current.has(s),
+        (s) => !spellLookedRef.current.has(s),
       );
       const missingItems = [...new Set(itemSlugs)].filter(
-        (s) => !itemMapRef.current.has(s),
+        (s) => !itemLookedRef.current.has(s),
       );
       const [spells, items] = await Promise.all([
         fetchSpellsBySlugs(supabase, missingSpells).catch(() => null),
         fetchItemsBySlugs(supabase, missingItems).catch(() => null),
       ]);
       if (genRef.current !== gen) return;
-      if (spells && spells.size > 0) {
-        spellMapRef.current = new Map([...spellMapRef.current, ...spells]);
-        setSpellMap(spellMapRef.current);
+      if (missingSpells.length > 0) {
+        if (spells) {
+          spellMapRef.current = new Map([...spellMapRef.current, ...spells]);
+          setSpellMap(spellMapRef.current);
+          spellLookedRef.current = new Set([
+            ...spellLookedRef.current,
+            ...missingSpells,
+          ]);
+          setSpellLooked(spellLookedRef.current);
+          setSpellsLookupError(false);
+        } else {
+          setSpellsLookupError(true);
+        }
       }
-      if (items && items.size > 0) {
-        itemMapRef.current = new Map([...itemMapRef.current, ...items]);
-        setItemMap(itemMapRef.current);
+      if (missingItems.length > 0) {
+        if (items) {
+          itemMapRef.current = new Map([...itemMapRef.current, ...items]);
+          setItemMap(itemMapRef.current);
+          itemLookedRef.current = new Set([
+            ...itemLookedRef.current,
+            ...missingItems,
+          ]);
+          setItemLooked(itemLookedRef.current);
+          setItemsLookupError(false);
+        } else {
+          setItemsLookupError(true);
+        }
       }
     },
     [supabase],
@@ -117,11 +151,21 @@ export function useCharacterInventory(args: {
     itemMapRef.current = emptyItems;
     setSpellMap(emptySpells);
     setItemMap(emptyItems);
+    spellLookedRef.current = new Set();
+    itemLookedRef.current = new Set();
+    setSpellLooked(spellLookedRef.current);
+    setItemLooked(itemLookedRef.current);
     commitSpells([]);
     commitItems([]);
     commitSlots({});
-    setSpellsError(null);
-    setItemsError(null);
+    setSpellsLoadError(false);
+    setItemsLoadError(false);
+    setSpellsLookupError(false);
+    setItemsLookupError(false);
+    setSlotsError(null);
+    setSpellsLoaded(false);
+    setItemsLoaded(false);
+    setSlotsLoaded(false);
     setStatus("connecting");
 
     async function loadAll() {
@@ -142,22 +186,30 @@ export function useCharacterInventory(args: {
       ]);
       if (cancelled) return;
       if (spellsRes.error || !spellsRes.data) {
-        setSpellsError(ERR_SPELLS);
+        setSpellsLoadError(true);
       } else {
-        setSpellsError(null);
+        setSpellsLoadError(false);
+        setSpellsLoaded(true);
         commitSpells(spellsRes.data);
       }
       if (itemsRes.error || !itemsRes.data) {
-        setItemsError(ERR_ITEMS);
+        setItemsLoadError(true);
       } else {
-        setItemsError(null);
+        setItemsLoadError(false);
+        setItemsLoaded(true);
         commitItems(itemsRes.data);
       }
-      if (!slotsRes.error && slotsRes.data)
+      if (slotsRes.error || !slotsRes.data) {
+        setSlotsError(ERR_SLOTS);
+      } else {
+        setSlotsError(null);
+        setSlotsLoaded(true);
         commitSlots(toSlotState(slotsRes.data));
+      }
+      // Uses the current rows, so slugs whose earlier lookup failed are retried.
       await ensureCompendium(
-        spellsRes.data?.map((r) => r.spell_slug) ?? [],
-        itemsRes.data?.flatMap((r) => (r.item_slug ? [r.item_slug] : [])) ?? [],
+        spellRowsRef.current.map((r) => r.spell_slug),
+        itemRowsRef.current.flatMap((r) => (r.item_slug ? [r.item_slug] : [])),
       );
     }
 
@@ -307,6 +359,7 @@ export function useCharacterInventory(args: {
       roll_config: parseRollConfig(r.roll_config),
       created_at: r.created_at,
       spell: spellMap.get(r.spell_slug) ?? null,
+      loading: !spellLooked.has(r.spell_slug),
     }));
     return entries.sort((a, b) => {
       if (!a.spell || !b.spell)
@@ -320,20 +373,32 @@ export function useCharacterInventory(args: {
         a.spell.name.localeCompare(b.spell.name)
       );
     });
-  }, [spellRows, spellMap]);
+  }, [spellRows, spellMap, spellLooked]);
 
   const items = useMemo<InventoryEntry[]>(
     () =>
       [...itemRows]
         .sort((a, b) => a.created_at.localeCompare(b.created_at))
-        .map((r) =>
-          toInventoryEntry(
+        .map((r) => {
+          const entry = toInventoryEntry(
             r,
             r.item_slug ? itemMap.get(r.item_slug) : undefined,
-          ),
-        ),
-    [itemRows, itemMap],
+          );
+          return r.item_slug && !itemLooked.has(r.item_slug)
+            ? { ...entry, loading: true }
+            : entry;
+        }),
+    [itemRows, itemMap, itemLooked],
   );
+  const spellsError =
+    spellsLoadError || spellsLookupError ? ERR_SPELLS : null;
+  const itemsError = itemsLoadError || itemsLookupError ? ERR_ITEMS : null;
+  // True until rows and their compendium data are all available.
+  const spellsLoading =
+    !spellsLoaded || spellRows.some((r) => !spellLooked.has(r.spell_slug));
+  const itemsLoading =
+    !itemsLoaded ||
+    itemRows.some((r) => r.item_slug && !itemLooked.has(r.item_slug));
   const itemsRef = useRef(items);
   itemsRef.current = items;
 
@@ -363,6 +428,10 @@ export function useCharacterInventory(args: {
     status,
     spellsError,
     itemsError,
+    slotsError,
+    spellsLoading,
+    itemsLoading,
+    slotsLoaded,
     ...actions,
   };
 }

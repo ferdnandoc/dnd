@@ -10,10 +10,14 @@ type Result = { error: string | null };
 
 export function SlotsRow({
   slots,
+  loaded,
+  loadError,
   setSlotMax,
   restoreSlots,
 }: {
   slots: SlotState;
+  loaded: boolean;
+  loadError: string | null;
   setSlotMax: (level: number, max: number) => Promise<Result>;
   restoreSlots: () => Promise<Result>;
 }) {
@@ -32,6 +36,7 @@ export function SlotsRow({
         <h3 className="text-xs font-medium uppercase text-zinc-500">Spell slots</h3>
         <button
           type="button"
+          disabled={!loaded}
           onClick={() => setEditing((e) => !e)}
           className="rounded-md border border-zinc-700 px-2 py-0.5 text-xs hover:bg-zinc-800"
         >
@@ -62,6 +67,12 @@ export function SlotsRow({
             </label>
           ))}
         </div>
+      ) : loadError ? (
+        <p role="alert" className="text-sm text-red-400">
+          {loadError}
+        </p>
+      ) : !loaded ? (
+        <p className="text-sm text-zinc-500">Loading spell slots...</p>
       ) : levels.length === 0 ? (
         <p className="text-sm text-zinc-500">No spell slots. Use Edit slots to set them.</p>
       ) : (

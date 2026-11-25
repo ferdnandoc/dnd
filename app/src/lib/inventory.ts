@@ -50,6 +50,7 @@ export type InventoryEntry = {
   armor: ArmorDetail | null;
   weapon: WeaponDetail | null;
   known: boolean; // false when the slug is not in the compendium
+  loading?: boolean; // true while the compendium lookup has not completed
   description?: string | null; // compendium text
   notes?: string; // notes on a custom item
 };

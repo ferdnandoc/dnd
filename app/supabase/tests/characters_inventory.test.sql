@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(70);
+select plan(89);
 
 -- Fixtures ------------------------------------------------------------------
 -- dm       = ...d1 (GM of campaign c1)
@@ -340,7 +340,67 @@ select is(
   (select array_agg(used order by level) from public.character_spell_slots where character_id = '00000000-0000-0000-0000-0000000000b1'),
   array[0, 0, 0], 'restore sets used to 0 on every level');
 
--- 23 (anon cannot execute either function)
+-- 22b (set_spell_slot_max: atomic, used is clamped against the stored value)
+do $$ begin perform public.spend_spell_slot('00000000-0000-0000-0000-0000000000b1', 1); end $$;
+select lives_ok(
+  $$select public.set_spell_slot_max('00000000-0000-0000-0000-0000000000b1', 1, 4)$$,
+  'owner can raise the max of a level');
+select is(
+  (select array[max, used] from public.character_spell_slots where character_id = '00000000-0000-0000-0000-0000000000b1' and level = 1),
+  array[4, 1], 'raising the max keeps the spent slot');
+select lives_ok(
+  $$select public.set_spell_slot_max('00000000-0000-0000-0000-0000000000b1', 1, 1)$$,
+  'owner can lower the max to the used count');
+select is(
+  (select array[max, used] from public.character_spell_slots where character_id = '00000000-0000-0000-0000-0000000000b1' and level = 1),
+  array[1, 1], 'used stays when the new max equals it');
+select lives_ok(
+  $$select public.set_spell_slot_max('00000000-0000-0000-0000-0000000000b1', 1, 0)$$,
+  'owner can lower the max below the used count');
+select is(
+  (select array[max, used] from public.character_spell_slots where character_id = '00000000-0000-0000-0000-0000000000b1' and level = 1),
+  array[0, 0], 'used is clamped to the new max');
+select lives_ok(
+  $$select public.set_spell_slot_max('00000000-0000-0000-0000-0000000000b1', 9, 2)$$,
+  'setting the max of a level without a row creates it');
+select is(
+  (select array[max, used] from public.character_spell_slots where character_id = '00000000-0000-0000-0000-0000000000b1' and level = 9),
+  array[2, 0], 'the new row starts with nothing used');
+select throws_ok(
+  $$select public.set_spell_slot_max('00000000-0000-0000-0000-0000000000b1', 0, 1)$$,
+  'spell slot level must be between 1 and 9', 'level 0 is rejected');
+select throws_ok(
+  $$select public.set_spell_slot_max('00000000-0000-0000-0000-0000000000b1', 10, 1)$$,
+  'spell slot level must be between 1 and 9', 'level 10 is rejected');
+select throws_ok(
+  $$select public.set_spell_slot_max('00000000-0000-0000-0000-0000000000b1', 2, -1)$$,
+  'spell slot max must be between 0 and 9', 'a negative max is rejected');
+select throws_ok(
+  $$select public.set_spell_slot_max('00000000-0000-0000-0000-0000000000b1', 2, 10)$$,
+  'spell slot max must be between 0 and 9', 'a max of 10 is rejected');
+
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000d1', 'role', 'authenticated')::text, true);
+do $$ begin perform public.spend_spell_slot('00000000-0000-0000-0000-0000000000b1', 2); end $$;
+select lives_ok(
+  $$select public.set_spell_slot_max('00000000-0000-0000-0000-0000000000b1', 2, 2)$$,
+  'dm can set the max on the owner sheet');
+select is(
+  (select array[max, used] from public.character_spell_slots where character_id = '00000000-0000-0000-0000-0000000000b1' and level = 2),
+  array[2, 1], 'the dm change kept the spent slot');
+
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000a2', 'role', 'authenticated')::text, true);
+select throws_ok(
+  $$select public.set_spell_slot_max('00000000-0000-0000-0000-0000000000b1', 8, 3)$$,
+  '42501', null, 'another player cannot create a slot row on the owner sheet');
+select throws_ok(
+  $$select public.set_spell_slot_max('00000000-0000-0000-0000-0000000000b1', 2, 0)$$,
+  '42501', null, 'another player cannot change a slot row on the owner sheet');
+reset role;
+select is(
+  (select array[max, used] from public.character_spell_slots where character_id = '00000000-0000-0000-0000-0000000000b1' and level = 2),
+  array[2, 1], 'the other player change did not apply');
+
+-- 23 (anon cannot execute the functions)
 reset role;
 set local role anon;
 select set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
@@ -350,6 +410,12 @@ select throws_ok(
 select throws_ok(
   $$select public.restore_spell_slots('00000000-0000-0000-0000-0000000000b1')$$,
   '42501', null, 'anon cannot execute restore_spell_slots');
+-- 23b
+select throws_ok(
+  $$select public.set_spell_slot_max('00000000-0000-0000-0000-0000000000b1', 1, 2)$$,
+  '42501', null, 'anon cannot execute set_spell_slot_max');
+select ok(exists (select 1 from pg_indexes where schemaname = 'public' and indexname = 'character_items_character_id_idx'),
+  'character_items has an index on character_id');
 
 -- 17 (postgres: deleting the sheet cascades)
 reset role;
