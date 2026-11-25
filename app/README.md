@@ -73,6 +73,18 @@ Tables:
   HP is edited, current HP follows it if current HP was 0 or equal to the old
   Max HP. A sheet's `campaign_id` is immutable (enforced by a trigger). The table is in the `supabase_realtime` publication.
 
+- `character_spells` - a sheet's spells: `spell_slug` (compendium), `prepared`
+  and `roll_config` (damage dice and saving throw the player confirmed).
+- `character_items` - a sheet's inventory: `item_slug` or `custom_name`,
+  `quantity`, `equipped`, `attuned`, `proficient` and `bonus`. There is one row
+  per added item (quantity is a field), so the Add button in the picker may
+  add another row for the same item (known UX limit).
+- `character_spell_slots` - spell slots per sheet and level (`max`, `used`).
+- Atomic functions `spend_spell_slot(p_character_id, p_level)` and
+  `restore_spell_slots(p_character_id)` spend and restore slots in a single
+  statement (security invoker, so RLS still applies). `characters.armor_class`
+  no longer exists: the play view computes the armor class from equipped items
+  plus `characters.armor_class_adjust`.
 - `chat_messages` - the campaign's table log: plain messages, dice rolls,
   secret (GM-only) rolls and whispers. See "Table log" below.
 
@@ -135,8 +147,11 @@ natural next step once the guided Character Builder comes into play.
   saves) save only the columns that changed. The `Edit` button opens the
   sectioned edit form, which saves only the fields you changed, so it does not
   undo concurrent changes made in play mode. The sheet updates in real time.
-  Armor Class is still typed by hand, and spells and equipment are still free
-  text (delivery 2B). The roll modifier is computed in the browser, so a
+  The armor class is computed from equipped items plus the `Armor class
+  adjustment` field. Spells (with slots and a `Cast` button that picks the slot
+  level, spends it atomically and posts a message to the table log) and
+  equipment are picked from the compendium; `Spell notes` and `Equipment
+  notes` stay as free text. The roll modifier is computed in the browser, so a
   player could roll with a wrong bonus; the log always shows the full
   expression, so the GM sees what was used.
 - **Character sheets in D&D format**: any member creates their own; the DM
@@ -156,8 +171,14 @@ natural next step once the guided Character Builder comes into play.
   by `slug`, so reimporting doesn't create duplicates. The database already
   ships with a broad subset of the **SRD 5.2 (CC-BY-4.0)** preloaded;
   `app/supabase/seed-data/*.json` has the full catalog (331 monsters, 339
-  spells, 440 items) ready to paste into this screen whenever you want to
-  fill in the rest.
+  spells, 333 items) ready to paste into this screen whenever you want to
+  fill in the rest. The item seed was cleaned: the 107 plain-slug duplicates
+  of `srd_*` items were removed (migration
+  `20261115120000_compendium_items_dedupe.sql` does the same in an existing
+  database), so import `seed-data/items.json` through `/admin/compendium` on a
+  database that still has the old items. The spells that are missing from
+  production (`seed-data/spells.json`) must be imported the same way, because
+  the sheet's spell picker only offers what is in the compendium.
 - **Tokens follow D&D size rules**: when creating a monster/NPC token, the
   DM picks the creature's size (or links it to a compendium monster, which
   fills it in automatically) and the token occupies 0.5×0.5 (Tiny), 1×1
@@ -237,8 +258,9 @@ npm run typecheck   # tsc --noEmit
 ```
 
 Database tests (pgTAP: 38 assertions for `chat_messages`, `roll_dice` and
-`clear_chat_log`, and 30 for the `characters` smart sheet columns,
-constraints and RLS) run against a local Supabase stack and need Docker:
+`clear_chat_log`, 30 for the `characters` smart sheet columns, constraints and
+RLS, 6 for the immutable `characters.campaign_id` and 70 for the spells, items
+and slots tables, `armor_class_adjust`, and the slot functions) run against a local Supabase stack and need Docker:
 
 ```bash
 npx supabase start
@@ -268,6 +290,12 @@ to be added to the `supabase_realtime` publication (migration
   `characters` (UPDATE filtered by `id`, plus DELETE), with the same random
   topic suffix as the table log. The sheet shows "Connecting...", "Live" or
   "Reconnecting..." and refetches the row on reconnect.
+- The sheet's spells, items and spell slots use a channel
+  `inventory:{characterId}:{random suffix}` on `character_spells`,
+  `character_items` and `character_spell_slots` (filtered by `character_id`),
+  and refetch the three lists on reconnect. Realtime DELETE events expose only
+  the primary keys of deleted rows to any authenticated subscriber (a known
+  Supabase limit; the same goes for the other channels).
 - The table log uses a second channel, `campaign:{campaignId}:{random suffix}`, on
   `chat_messages` (INSERT filtered by `campaign_id`, plus DELETE). The topic
   gets a random suffix per hook instance because the browser Supabase client
@@ -291,5 +319,3 @@ to be added to the `supabase_realtime` publication (migration
   DELETE, the UI just needs to catch up).
 - No cursors/presence ("who's online now") or an indication of who's
   dragging what.
-- The sheet still isn't linked to the compendium (see note above) — race/
-  class/background/skills/spells are typed by hand, not picked from a list.

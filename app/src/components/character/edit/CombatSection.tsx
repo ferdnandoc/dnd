@@ -1,21 +1,9 @@
-import { IntInput } from './IntInput';
 import { AdjustField, NumField, Section, inputClass, labelClass, signed, type SectionProps } from './fields';
 
 export function CombatSection({ form, set, sheet }: SectionProps) {
   return (
     <Section title="Combat">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <label className={labelClass}>
-          Armor Class
-          <IntInput
-            value={form.armor_class}
-            min={0}
-            max={99}
-            fallback={null}
-            onCommit={(n) => set('armor_class', n)}
-            className={inputClass}
-          />
-        </label>
         <NumField label="Speed" value={form.speed} min={0} max={999} onChange={(n) => set('speed', n)} />
         <NumField label="Max HP" value={form.hit_points_max} min={0} max={9999} onChange={(n) => set('hit_points_max', n)} />
         <label className={labelClass}>
@@ -27,6 +15,12 @@ export function CombatSection({ form, set, sheet }: SectionProps) {
             className={inputClass}
           />
         </label>
+        <AdjustField
+          label="Armor class adjustment"
+          value={form.armor_class_adjust}
+          onChange={(n) => set('armor_class_adjust', n)}
+          hint="Added to the armor class computed from equipped items."
+        />
         <AdjustField
           label="Initiative adjustment"
           value={form.initiative_bonus}

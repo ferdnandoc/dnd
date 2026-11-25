@@ -2,7 +2,7 @@ import { Section, inputClass, labelClass, type SectionProps } from './fields';
 
 const TEXTS = [
   ['proficiencies_languages', 'Proficiencies & Languages', 2],
-  ['equipment', 'Equipment', 4],
+  ['equipment', 'Equipment notes', 4],
   ['features_traits', 'Features & Traits', 4],
   ['personality_traits', 'Personality Traits', 3],
   ['ideals', 'Ideals', 3],

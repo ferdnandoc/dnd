@@ -191,7 +191,6 @@ export type Database = {
       characters: {
         Row: {
           alignment: string | null;
-          armor_class: number | null;
           armor_class_adjust: number;
           attacks: Json;
           background: string | null;
@@ -237,7 +236,6 @@ export type Database = {
         };
         Insert: {
           alignment?: string | null;
-          armor_class?: number | null;
           armor_class_adjust?: number;
           attacks?: Json;
           background?: string | null;
@@ -283,7 +281,6 @@ export type Database = {
         };
         Update: {
           alignment?: string | null;
-          armor_class?: number | null;
           armor_class_adjust?: number;
           attacks?: Json;
           background?: string | null;

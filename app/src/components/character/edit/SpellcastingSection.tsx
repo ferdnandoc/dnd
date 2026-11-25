@@ -35,7 +35,7 @@ export function SpellcastingSection({ form, set, sheet }: SectionProps) {
         />
       </div>
       <label className={labelClass}>
-        Known/Prepared Spells
+        Spell notes
         <textarea value={form.spells} onChange={(e) => set('spells', e.target.value)} rows={4} className={inputClass} />
       </label>
     </Section>

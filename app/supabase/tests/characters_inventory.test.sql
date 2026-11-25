@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(69);
+select plan(70);
 
 -- Fixtures ------------------------------------------------------------------
 -- dm       = ...d1 (GM of campaign c1)
@@ -42,6 +42,7 @@ select has_table('public', 'character_items', 'character_items exists');
 select has_table('public', 'character_spell_slots', 'character_spell_slots exists');
 select has_column('public', 'characters', 'armor_class_adjust', 'characters.armor_class_adjust exists');
 select col_default_is('public', 'characters', 'armor_class_adjust', '0', 'armor_class_adjust defaults to 0');
+select hasnt_column('public', 'characters', 'armor_class', 'characters.armor_class was dropped');
 
 -- As the owner ---------------------------------------------------------------
 set local role authenticated;

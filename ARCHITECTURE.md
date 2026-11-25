@@ -51,9 +51,9 @@ valem para o código atual; o quarto é o desenho-alvo, ainda não implementado:
    testes unitários (só guarda as listas de atributos e perícias e o cálculo
    do modificador).
 4. **Compêndio por referência, com cópia do que é estado.** A ficha aponta
-   para o compêndio por `slug`. Hoje `characters` ainda não referencia o
-   compêndio (ver seção 3); isto é o alvo. Só se copia o que muda durante o jogo (HP
-   atual de um monstro em combate, por exemplo).
+   para o compêndio por `slug`: `character_spells.spell_slug` e
+   `character_items.item_slug` (ver seção 3). Só se copia o que muda durante
+   o jogo (HP atual de um monstro em combate, por exemplo).
 
 ## 3. Modelo de dados atual
 
@@ -66,7 +66,10 @@ tabelas do schema `public`:
 | `campaigns`, `campaign_members` | Uma campanha tem um DM (`role = 'dm'`) e jogadores (`role = 'player'`). |
 | `maps` | Mapas de uma campanha: grade, névoa de guerra, imagem no bucket `maps`. |
 | `tokens` | Peças no mapa. Tamanho conforme as regras de D&D (trigger), camada oculta do DM (`visible_to_players`), imagem no bucket `tokens`. |
-| `characters` | Ficha de personagem em formato D&D, visível só ao dono e ao DM. Guarda os valores digitados (atributos, nível, proficiências) e ajustes manuais de -20 a 20 (`proficiency_bonus_adjust`, `spell_save_dc_adjust`, `spell_attack_adjust`, `roll_adjustments`); o bônus de proficiência, a CD de magia e os modificadores são calculados no navegador. Está na publicação `supabase_realtime`. |
+| `characters` | Ficha de personagem em formato D&D, visível só ao dono e ao DM. Guarda os valores digitados (atributos, nível, proficiências) e ajustes manuais de -20 a 20 (`proficiency_bonus_adjust`, `spell_save_dc_adjust`, `spell_attack_adjust`, `roll_adjustments`); o bônus de proficiência, a CD de magia e os modificadores são calculados no navegador. `armor_class_adjust` (-20 a 20) é somado à CA calculada dos itens equipados; a coluna `armor_class` foi removida pela migração `20261115140000_characters_drop_armor_class.sql`. Está na publicação `supabase_realtime`. |
+| `character_spells` | Magias da ficha: `spell_slug` (compêndio), `prepared` e `roll_config` (dado de dano e salvaguarda confirmados pelo jogador). |
+| `character_items` | Itens da ficha: `item_slug` ou `custom_name`, `quantity`, `equipped`, `attuned`, `proficient`, `bonus`. Existe uma linha por item adicionado (a quantidade é um campo); o botão Add do seletor pode criar outra linha para o mesmo item (limite conhecido de UX). |
+| `character_spell_slots` | Espaços de magia por nível (`max`, `used`), uma linha por ficha e nível. |
 | `compendium_sources` | Documentos Markdown enviados pelo admin, no bucket privado `compendium`. |
 | `compendium_monsters`, `compendium_spells`, `compendium_items` | Compêndio estruturado (SRD 5.2), com upsert por `slug`. |
 | `chat_messages` | Log da mesa: mensagens, rolagens, rolagens secretas e sussurros. |
@@ -77,13 +80,15 @@ histórica que nunca foi aplicada**: é o desenho original, com
 aplicativo usa. Serve como material de consulta para a futura unificação
 entre ficha e compêndio.
 
+As três tabelas `character_*` têm uma trigger (`character_child_id_immutable`) que impede trocar o `character_id` de uma linha, e as mesmas regras de acesso da ficha (dono e DM). As funções `spend_spell_slot` e `restore_spell_slots` fazem o gasto e a recuperação de espaços de forma atômica (ver seção 5.1).
+
 Segurança: RLS ligada em todas as tabelas. Membros só veem dados da própria
 campanha. As funções `is_campaign_member` e `is_campaign_dm` (security
 definer) são usadas pelas políticas.
 
 ## 4. Tempo real
 
-Não há servidor WebSocket próprio. São três canais do Supabase Realtime,
+Não há servidor WebSocket próprio. São quatro canais do Supabase Realtime,
 todos com `postgres_changes`, que respeita as mesmas políticas de RLS do
 `select`: o cliente só recebe eventos de linhas que poderia ler. A exceção são os
 eventos DELETE: carregam apenas a chave primária, não são filtrados pela RLS e
@@ -108,6 +113,14 @@ chegam a todos os inscritos na tabela.
   últimas mensagens; ao reconectar, substitui a lista pela página mais recente
   (um log limpo durante a queda some e não fica lacuna). O painel mostra "Connecting...", "Live"
   ou "Reconnecting...".
+- **`inventory:{characterId}:{sufixo aleatório}`** (`useCharacterInventory`):
+  `postgres_changes` em `character_spells`, `character_items` e
+  `character_spell_slots`, todos filtrados por `character_id`, com o mesmo
+  sufixo aleatório dos outros canais. Ao reconectar, o hook busca as três
+  listas de novo. As tabelas entram na publicação pela migração
+  `20261115130000_character_spells_items_slots.sql`. Como nos outros canais,
+  os eventos DELETE expõem só a chave primária das linhas apagadas a qualquer
+  inscrito autenticado, sem passar pela RLS (limite conhecido do Supabase).
 - **`character:{id}:{sufixo aleatório}`** (`useCharacter`): mesmo motivo do
   sufixo do canal da campanha. UPDATE em `characters` filtrado por `id` (a
   linha nova é mesclada sobre o estado local) e DELETE (sem filtro, pelo
@@ -183,8 +196,41 @@ vantagem por clique) e `sheetForm.ts` (diferença entre o formulário e a
 linha base). Os hooks `useCharacter.ts` (estado, Realtime e gravação) e
 `useSheetRoller.ts` (rolagens pelo RPC) ligam essas regras ao Supabase.
 
-Nesta entrega a Classe de Armadura ainda é digitada à mão, e magias e
-equipamento continuam texto livre (entrega 2B). **Limite conhecido
+**Inventário, magias e CA.** A CA mostrada no modo jogo é calculada
+(`computeArmorClass` em `app/src/lib/inventory.ts`): armadura e escudo
+equipados, Destreza conforme o tipo de armadura, `bonus` dos itens e, no fim,
+`armor_class_adjust`. Também em `inventory.ts`: `weaponAttack` (ataque e dano
+de arma a partir do item equipado), `canAttune` (no máximo `MAX_ATTUNED` itens
+sintonizados), `planEquip` (equipar uma armadura ou escudo desequipa o
+anterior) e `clampSlotMax`. As regras de magia ficam em
+`app/src/lib/spells.ts`: `suggestSpellRolls` (sugere dano e salvaguarda a
+partir do texto), `castDamageDice` (dano por nível do espaço),
+`validateRollConfig` e `parseRollConfig`. Todas são funções puras com teste. O
+hook `useCharacterInventory.ts` (com `inventoryActions.ts`) liga isso ao
+Supabase. O botão `Cast` escolhe o nível do espaço, gasta o espaço e anuncia a
+conjuração no log da mesa.
+
+**Gasto atômico de espaços.** Gastar um espaço com "ler, somar, gravar" no
+cliente perderia gastos quando duas abas agem juntas. Por isso o gasto é a
+função `spend_spell_slot(p_character_id, p_level)`, um único `update` com
+`used < max` que falha com `no spell slot available`, e a recuperação é
+`restore_spell_slots(p_character_id)`. As duas são `security invoker`, então a
+RLS continua valendo, e só `authenticated` pode executá-las.
+
+**Limpeza do compêndio.** O compêndio tinha 107 itens duplicados (cada
+registro simples tinha um gêmeo `srd_*` com o mesmo nome), o que faria o
+seletor de itens da ficha mostrar tudo em dobro. A migração
+`20261115120000_compendium_items_dedupe.sql` apaga o registro simples quando o
+`srd_*` existe, e `app/supabase/seed-data/items.json` foi limpo da mesma forma.
+
+**Limites conhecidos.** Armadura e sintonização são conferidas só no cliente
+(o banco não impede duas armaduras equipadas por dois clientes ao mesmo
+tempo; a ficha avisa). Magias de projéteis e curas não têm sugestão de dano
+automática. Não há tabela de espaços por classe: o jogador informa o máximo de
+cada nível (`Edit slots`). Efeitos de CA de itens que não são armadura nem
+escudo entram em `armor_class_adjust`.
+
+**Limite conhecido
 (seção 8.2 da spec):** o modificador da rolagem é calculado no navegador, então
 um jogador mal-intencionado pode rolar com um bônus maior que o real, como
 já pode digitar `/r 1d20+15`. O log sempre mostra a expressão inteira, e o
