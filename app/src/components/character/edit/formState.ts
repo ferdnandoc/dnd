@@ -17,7 +17,7 @@ export type SheetFormState = {
   int_score: number;
   wis_score: number;
   cha_score: number;
-  armor_class: number | null;
+  armor_class_adjust: number;
   speed: number;
   hit_points_max: number;
   hit_dice: string;
@@ -76,7 +76,7 @@ export function toFormState(character: CharacterRow): SheetFormState {
     int_score: character.int_score,
     wis_score: character.wis_score,
     cha_score: character.cha_score,
-    armor_class: character.armor_class,
+    armor_class_adjust: character.armor_class_adjust,
     speed: character.speed,
     hit_points_max: character.hit_points_max,
     hit_dice: character.hit_dice,

@@ -10,12 +10,14 @@ import { PlayView } from './play/PlayView';
 export function CharacterSheet({
   character: initial,
   campaignId,
+  userId,
   isDm,
   canDelete,
   players,
 }: {
   character: CharacterRow;
   campaignId: string;
+  userId: string;
   isDm: boolean;
   canDelete: boolean;
   players: { user_id: string; display_name: string }[];
@@ -60,7 +62,7 @@ export function CharacterSheet({
         </button>
       </div>
       {mode === 'play' ? (
-        <PlayView character={character} campaignId={campaignId} save={save} />
+        <PlayView character={character} campaignId={campaignId} userId={userId} save={save} />
       ) : (
         <EditForm
           character={character}

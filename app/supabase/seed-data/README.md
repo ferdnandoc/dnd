@@ -8,10 +8,11 @@ already in the format the `/admin/compendium` panel accepts for bulk insert
 
 - `monsters.json` — 331 monsters
 - `spells.json` — 339 spells
-- `items.json` — 440 items (weapons, armor, general equipment)
+- `items.json` - 333 items (weapons, armor, general equipment)
 
 The live database (`dnd-vtt`) already ships with a broad preloaded subset
-(120 monsters, 100 spells, all 440 items) covering a good range of
+(120 monsters, 100 spells, and, once the dedupe migration
+`20261115120000_compendium_items_dedupe.sql` is applied, all 333 items) covering a good range of
 CR/level/school. To fill in the rest, open `/admin/compendium` as the site
 admin, paste the contents of one of these files (or pick the file directly
 via the upload field) into the matching section, and import — the operation

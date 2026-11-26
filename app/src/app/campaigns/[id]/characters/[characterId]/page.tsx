@@ -68,6 +68,7 @@ export default async function CharacterPage({
       <CharacterSheet
         character={character}
         campaignId={campaignId}
+        userId={user.id}
         canDelete={isDm}
         isDm={isDm}
         players={playerOptions}

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { formatModifier } from '@/lib/dnd';
+import type { computeArmorClass } from '@/lib/inventory';
 import { applyDamage, applyHealing, type ComputedSheet } from '@/lib/sheet';
 import type { CharacterPatch } from '@/lib/useCharacter';
 import type { CharacterRow } from '@/lib/types';
@@ -52,12 +53,16 @@ function DeathMarkers({
 
 export function CombatBlock({
   character,
+  armorClass,
+  armorPending,
   sheet,
   roller,
   showMath,
   save,
 }: {
   character: CharacterRow;
+  armorClass: ReturnType<typeof computeArmorClass>;
+  armorPending: boolean;
   sheet: ComputedSheet;
   roller: Roller;
   showMath: boolean;
@@ -103,8 +108,21 @@ export function CombatBlock({
     <section className="rounded-md border border-zinc-800 p-3">
       <h2 className="mb-2 text-sm font-medium text-zinc-300">Combat</h2>
       <div className="mb-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
-        <span>
-          Armor Class <span className="font-mono">{character.armor_class ?? '-'}</span>
+        <span title={mathText(armorClass.computed, false)}>
+          Armor Class{' '}
+          {armorPending ? (
+            <span className="font-mono text-zinc-500" title="Equipment is still loading or failed to load">
+              ...
+            </span>
+          ) : (
+            <span className="font-mono">{armorClass.computed.total}</span>
+          )}
+          {!armorPending && <MathLine c={armorClass.computed} show={showMath} signed={false} />}
+          {armorClass.conflict && (
+            <span role="status" className="ml-2 text-xs text-amber-400">
+              {armorClass.conflict === 'armor' ? 'Two armors equipped' : 'Two shields equipped'}
+            </span>
+          )}
         </span>
         <span>
           Speed <span className="font-mono">{character.speed}</span>
