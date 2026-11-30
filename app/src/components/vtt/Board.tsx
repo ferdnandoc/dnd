@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import type { MapRow, TokenRow } from '@/lib/types';
 import {
@@ -15,7 +15,6 @@ import {
   zoomAt,
   type View,
 } from '@/lib/boardView';
-import { useBoardSync } from '@/lib/useBoardSync';
 import { TokenView } from './TokenView';
 
 type FogMode = 'reveal' | 'hide' | null;
@@ -31,30 +30,39 @@ function phaseOf(offset: number, cellSize: number) {
 }
 
 export function Board({
-  map: initialMap,
-  tokens: initialTokens,
+  map,
+  setMap,
+  tokens,
+  setTokens,
+  isLive,
+  draggingIdRef,
+  selectedId,
+  onSelect,
   isDm,
   userId,
   mapImageUrl,
   tokenImageUrls,
 }: {
   map: MapRow;
+  setMap: Dispatch<SetStateAction<MapRow>>;
   tokens: TokenRow[];
+  setTokens: Dispatch<SetStateAction<TokenRow[]>>;
+  isLive: boolean;
+  draggingIdRef: MutableRefObject<string | null>;
+  selectedId: string | null;
+  onSelect: (id: string | null) => void;
   isDm: boolean;
   userId: string;
   mapImageUrl: string;
   tokenImageUrls: Record<string, string>;
 }) {
   const supabase = useMemo(() => createClient(), []);
-  const [map, setMap] = useState(initialMap);
-  const [tokens, setTokens] = useState(initialTokens);
   const [fogMode, setFogMode] = useState<FogMode>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [calibrating, setCalibrating] = useState(false);
   const [calibrationDrag, setCalibrationDrag] = useState<{ start: Point; current: Point } | null>(null);
   const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(null);
 
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [view, setView] = useState<View>({ scale: 1, tx: 0, ty: 0 });
 
@@ -73,7 +81,6 @@ export function Board({
   const paintingRef = useRef(false);
   const paintedCellsRef = useRef<Set<string>>(new Set());
   const saveFogTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const draggingIdRef = useRef<string | null>(null);
   useEffect(() => {
     draggingIdRef.current = draggingId;
   }, [draggingId]);
@@ -86,8 +93,6 @@ export function Board({
     img.src = mapImageUrl;
     img.onload = () => setNaturalSize({ width: img.naturalWidth, height: img.naturalHeight });
   }, [mapImageUrl]);
-
-  const isLive = useBoardSync({ supabase, mapId: map.id, draggingIdRef, setTokens, setMap });
 
   const cellSize = map.grid_cell_size_px;
   const offsetX = map.grid_offset_x_px;
@@ -205,7 +210,7 @@ export function Board({
       viewportRef.current?.setPointerCapture(e.pointerId);
       // The viewport owns this pointer now (the board never sees its moves),
       // so a tap on the background clears the token selection here.
-      setSelectedId(null);
+      onSelect(null);
     }
   };
 
@@ -319,7 +324,7 @@ export function Board({
 
   const handleBoardPointerDown = (e: React.PointerEvent) => {
     if (pinching()) return;
-    setSelectedId(null);
+    onSelect(null);
     const point = pointFromEvent(e);
     if (isDm && calibrating) {
       setCalibrationDrag({ start: point, current: point });
@@ -398,7 +403,7 @@ export function Board({
     if (!canDeleteToken(token)) return;
     if (!window.confirm(`Delete "${token.label}" from the map?`)) return;
     setNotice(null);
-    setSelectedId(null);
+    onSelect(null);
     setTokens((prev) => prev.filter((t) => t.id !== token.id));
     // select() so a row blocked by RLS (0 rows, no error) is detected.
     const { data, error } = await supabase.from('tokens').delete().eq('id', token.id).select('id');
@@ -594,7 +599,7 @@ export function Board({
                   scale={view.scale}
                   selected={selectedId === token.id}
                   canDelete={canDeleteToken(token)}
-                  onSelect={() => setSelectedId(token.id)}
+                  onSelect={() => onSelect(token.id)}
                   onDelete={() => void deleteToken(token)}
                   dragging={draggingId === token.id}
                   onPointerDown={handleTokenPointerDown(token)}

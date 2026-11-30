@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { ChatPanel } from '@/components/chat/ChatPanel';
 import type { ChatMember } from '@/lib/chat';
-import { Board } from '@/components/vtt/Board';
+import { MapTable } from '@/components/vtt/MapTable';
 import { TokenCreateForm } from '@/components/TokenCreateForm';
 import { MapSettingsForm } from '@/components/MapSettingsForm';
 import type { MapRow, TokenRow } from '@/lib/types';
@@ -85,11 +85,12 @@ export default async function MapPage({
       <h1 className="mb-4 mt-2 text-xl font-semibold">{map.name}</h1>
 
       <div className="mb-4">
-        <Board
+        <MapTable
           map={map}
           tokens={tokens}
           isDm={isDm}
           userId={user.id}
+          campaignId={campaignId}
           mapImageUrl={mapImageUrl}
           tokenImageUrls={tokenImageUrls}
         />
