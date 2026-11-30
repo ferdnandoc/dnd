@@ -3,6 +3,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import type { MapRow, TokenRow } from '@/lib/types';
+import {
+  MAX_SCALE,
+  MIN_SCALE,
+  boardPointFromClient,
+  clampPan,
+  fitView,
+  panBy,
+  pinchView,
+  wheelScaleFactor,
+  zoomAt,
+  type View,
+} from '@/lib/boardView';
+import { useBoardSync } from '@/lib/useBoardSync';
 import { TokenView } from './TokenView';
 
 type FogMode = 'reveal' | 'hide' | null;
@@ -41,7 +54,20 @@ export function Board({
   const [calibrationDrag, setCalibrationDrag] = useState<{ start: Point; current: Point } | null>(null);
   const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(null);
 
-  const [isLive, setIsLive] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [view, setView] = useState<View>({ scale: 1, tx: 0, ty: 0 });
+
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  // Active pointers on the viewport (viewport coords) and the gesture they form.
+  const pointersRef = useRef<Map<number, Point>>(new Map());
+  const gestureRef = useRef<
+    | { kind: 'pan'; id: number; last: Point }
+    | { kind: 'pinch'; ids: [number, number]; startView: View; startA: Point; startB: Point }
+    | null
+  >(null);
 
   const boardRef = useRef<HTMLDivElement>(null);
   const paintingRef = useRef(false);
@@ -61,43 +87,7 @@ export function Board({
     img.onload = () => setNaturalSize({ width: img.naturalWidth, height: img.naturalHeight });
   }, [mapImageUrl]);
 
-  // Live sync: token moves/locks/creates/deletes and fog/grid changes made by
-  // the DM or other players on this same map arrive here without a reload.
-  useEffect(() => {
-    const channel = supabase
-      .channel(`board:${map.id}`)
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'tokens', filter: `map_id=eq.${map.id}` },
-        (payload) => {
-          if (payload.eventType === 'INSERT') {
-            const inserted = payload.new as unknown as TokenRow;
-            setTokens((prev) => (prev.some((t) => t.id === inserted.id) ? prev : [...prev, inserted]));
-          } else if (payload.eventType === 'UPDATE') {
-            const updated = payload.new as unknown as TokenRow;
-            if (updated.id === draggingIdRef.current) return; // don't fight an in-progress local drag
-            setTokens((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
-          } else if (payload.eventType === 'DELETE') {
-            const removedId = (payload.old as { id: string }).id;
-            setTokens((prev) => prev.filter((t) => t.id !== removedId));
-          }
-        }
-      )
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'maps', filter: `id=eq.${map.id}` },
-        (payload) => {
-          const updated = payload.new as unknown as MapRow;
-          setMap((prev) => ({ ...prev, ...updated }));
-        }
-      )
-      .subscribe((status) => setIsLive(status === 'SUBSCRIBED'));
-
-    return () => {
-      setIsLive(false);
-      void supabase.removeChannel(channel);
-    };
-  }, [map.id, supabase]);
+  const isLive = useBoardSync({ supabase, mapId: map.id, draggingIdRef, setTokens, setMap });
 
   const cellSize = map.grid_cell_size_px;
   const offsetX = map.grid_offset_x_px;
@@ -118,7 +108,7 @@ export function Board({
 
   const revealedSet = useMemo(
     () => new Set(map.fog_revealed_cells.map(([c, r]) => cellKey(c, r))),
-    [map.fog_revealed_cells]
+    [map.fog_revealed_cells],
   );
 
   const clampToGrid = (col: number, row: number) => ({
@@ -126,10 +116,126 @@ export function Board({
     row: Math.min(Math.max(row, 0), Math.max(gridDims.rows - 1, 0)),
   });
 
+  // Board pixels from a pointer event. The board element is CSS-transformed
+  // (zoom + pan), so its bounding rect already includes both; dividing by the
+  // scale undoes the zoom.
   const pointFromEvent = (e: { clientX: number; clientY: number }): Point => {
     const rect = boardRef.current!.getBoundingClientRect();
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    return boardPointFromClient({ x: e.clientX, y: e.clientY }, { x: rect.left, y: rect.top }, viewRef.current.scale);
   };
+
+  // --- zoom / pan -----------------------------------------------------------
+
+  const viewportSize = () => {
+    const r = viewportRef.current?.getBoundingClientRect();
+    return { width: r?.width ?? 0, height: r?.height ?? 0 };
+  };
+
+  const applyView = useCallback(
+    (next: View) => {
+      const clamped = clampPan(next, viewportSize(), { width: boardWidth, height: boardHeight });
+      viewRef.current = clamped;
+      setView(clamped);
+    },
+    [boardWidth, boardHeight],
+  );
+
+  const viewportPoint = (clientX: number, clientY: number): Point => {
+    const r = viewportRef.current!.getBoundingClientRect();
+    return { x: clientX - r.left, y: clientY - r.top };
+  };
+
+  const zoomBy = (factor: number, anchor?: Point) => {
+    const size = viewportSize();
+    const at = anchor ?? { x: size.width / 2, y: size.height / 2 };
+    applyView(zoomAt(viewRef.current, viewRef.current.scale * factor, at));
+  };
+
+  const resetView = useCallback(() => {
+    const r = viewportRef.current?.getBoundingClientRect();
+    if (!r) return;
+    applyView(fitView({ width: r.width, height: r.height }, { width: boardWidth, height: boardHeight }));
+  }, [applyView, boardWidth, boardHeight]);
+
+  // Fit the map to the viewport once its size is known.
+  useEffect(() => {
+    if (naturalSize) resetView();
+    // only when a (new) map image has loaded
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [naturalSize]);
+
+  // Wheel zoom needs a non-passive listener to be able to preventDefault.
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const r = el.getBoundingClientRect();
+      const factor = wheelScaleFactor(e.deltaY, e.deltaMode);
+      const anchor = { x: e.clientX - r.left, y: e.clientY - r.top };
+      applyView(zoomAt(viewRef.current, viewRef.current.scale * factor, anchor));
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [applyView, naturalSize]);
+
+  const cancelToolStroke = () => {
+    paintingRef.current = false;
+    setCalibrationDrag(null);
+  };
+
+  // Gesture bookkeeping runs in the capture phase so a second finger is known
+  // to be a pinch before the board or a token reacts to it.
+  const onViewportPointerDownCapture = (e: React.PointerEvent) => {
+    const p = viewportPoint(e.clientX, e.clientY);
+    pointersRef.current.set(e.pointerId, p);
+    const onControl = (e.target as HTMLElement).closest('[data-no-pan]');
+    if (pointersRef.current.size === 2 && !draggingIdRef.current) {
+      const [a, b] = Array.from(pointersRef.current.entries());
+      gestureRef.current = { kind: 'pinch', ids: [a[0], b[0]], startView: viewRef.current, startA: a[1], startB: b[1] };
+      cancelToolStroke();
+      return;
+    }
+    if (pointersRef.current.size > 2) return;
+    const middleButton = e.pointerType === 'mouse' && e.button === 1;
+    const toolActive = calibrating || !!fogMode;
+    if (!onControl && (middleButton || !toolActive) && (e.button === 0 || middleButton)) {
+      if (middleButton) e.preventDefault();
+      gestureRef.current = { kind: 'pan', id: e.pointerId, last: p };
+      viewportRef.current?.setPointerCapture(e.pointerId);
+      // The viewport owns this pointer now (the board never sees its moves),
+      // so a tap on the background clears the token selection here.
+      setSelectedId(null);
+    }
+  };
+
+  const onViewportPointerMoveCapture = (e: React.PointerEvent) => {
+    if (!pointersRef.current.has(e.pointerId)) return;
+    const p = viewportPoint(e.clientX, e.clientY);
+    pointersRef.current.set(e.pointerId, p);
+    const g = gestureRef.current;
+    if (g?.kind === 'pinch') {
+      const a = pointersRef.current.get(g.ids[0]);
+      const b = pointersRef.current.get(g.ids[1]);
+      if (a && b) applyView(pinchView(g.startView, g.startA, g.startB, a, b));
+    } else if (g?.kind === 'pan' && g.id === e.pointerId) {
+      applyView(panBy(viewRef.current, p.x - g.last.x, p.y - g.last.y));
+      g.last = p;
+    }
+  };
+
+  const onViewportPointerEndCapture = (e: React.PointerEvent) => {
+    pointersRef.current.delete(e.pointerId);
+    const g = gestureRef.current;
+    if (g?.kind === 'pinch') {
+      if (pointersRef.current.size < 2) gestureRef.current = null;
+    } else if (g?.kind === 'pan' && g.id === e.pointerId) {
+      gestureRef.current = null;
+    }
+    if (pointersRef.current.size === 0) gestureRef.current = null;
+  };
+
+  const pinching = () => gestureRef.current?.kind === 'pinch';
 
   const cellFromPoint = ({ x, y }: Point) => ({
     col: Math.floor((x - offsetX) / cellSize),
@@ -150,7 +256,7 @@ export function Board({
         void supabase.from('maps').update({ fog_revealed_cells: cells }).eq('id', map.id);
       }, 600);
     },
-    [map.id, supabase]
+    [map.id, supabase],
   );
 
   const applyFogCell = (col: number, row: number, mode: 'reveal' | 'hide') => {
@@ -175,7 +281,8 @@ export function Board({
     const height = Math.abs(end.y - start.y);
     setCalibrationDrag(null);
     setCalibrating(false);
-    if (width < 9 || height < 9 || !naturalSize) return; // ignore accidental clicks
+    const minDrag = 9 / viewRef.current.scale; // 9 screen px, whatever the zoom
+    if (width < minDrag || height < minDrag || !naturalSize) return; // ignore accidental clicks
 
     const newCellSize = Math.round((width / 3 + height / 3) / 2);
     const originX = Math.min(start.x, end.x);
@@ -211,6 +318,8 @@ export function Board({
   // only one of these is ever active at a time.
 
   const handleBoardPointerDown = (e: React.PointerEvent) => {
+    if (pinching()) return;
+    setSelectedId(null);
     const point = pointFromEvent(e);
     if (isDm && calibrating) {
       setCalibrationDrag({ start: point, current: point });
@@ -225,6 +334,7 @@ export function Board({
   };
 
   const handleBoardPointerMove = (e: React.PointerEvent) => {
+    if (pinching()) return;
     const point = pointFromEvent(e);
     if (isDm && calibrating && calibrationDrag) {
       setCalibrationDrag((prev) => (prev ? { ...prev, current: point } : prev));
@@ -242,6 +352,7 @@ export function Board({
   };
 
   const handleBoardPointerUp = async (e: React.PointerEvent) => {
+    if (pinching()) return;
     if (isDm && calibrating && calibrationDrag) {
       await finishCalibration(calibrationDrag.start, pointFromEvent(e));
       return;
@@ -263,7 +374,7 @@ export function Board({
   const canDragToken = (token: TokenRow) => isDm || (token.owner_user_id === userId && !token.locked);
 
   const handleTokenPointerDown = (token: TokenRow) => (e: React.PointerEvent) => {
-    if (calibrating || fogMode) return; // those modes own the board while active
+    if (calibrating || fogMode || pinching()) return; // those modes own the board while active
     e.stopPropagation();
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
     setDraggingId(token.id);
@@ -281,8 +392,29 @@ export function Board({
     await supabase.from('tokens').update({ visible_to_players }).eq('id', token.id);
   };
 
+  const canDeleteToken = (token: TokenRow) => isDm || (token.owner_user_id === userId && !token.locked);
+
+  const deleteToken = async (token: TokenRow) => {
+    if (!canDeleteToken(token)) return;
+    if (!window.confirm(`Delete "${token.label}" from the map?`)) return;
+    setNotice(null);
+    setSelectedId(null);
+    setTokens((prev) => prev.filter((t) => t.id !== token.id));
+    // select() so a row blocked by RLS (0 rows, no error) is detected.
+    const { data, error } = await supabase.from('tokens').delete().eq('id', token.id).select('id');
+    if (error || !data || data.length === 0) {
+      setTokens((prev) => (prev.some((t) => t.id === token.id) ? prev : [...prev, token]));
+      setNotice('Could not delete the token.');
+    }
+  };
+
+  // Resolved on the client so tokens created after the page loaded (arriving
+  // via realtime) get their image too. getPublicUrl is a pure string build.
+  const tokenImageUrl = (path: string | null) =>
+    path ? (tokenImageUrls[path] ?? supabase.storage.from('tokens').getPublicUrl(path).data.publicUrl) : null;
+
   const visibleTokens = tokens.filter(
-    (t) => isDm || !map.fog_enabled || revealedSet.has(cellKey(t.grid_col, t.grid_row))
+    (t) => isDm || !map.fog_enabled || revealedSet.has(cellKey(t.grid_col, t.grid_row)),
   );
 
   // --- rendering helpers ----------------------------------------------------
@@ -312,10 +444,7 @@ export function Board({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-1.5 text-xs text-zinc-500">
-        <span
-          className={`h-1.5 w-1.5 rounded-full ${isLive ? 'bg-emerald-500' : 'bg-zinc-600'}`}
-          aria-hidden
-        />
+        <span className={`h-1.5 w-1.5 rounded-full ${isLive ? 'bg-emerald-500' : 'bg-zinc-600'}`} aria-hidden />
         {isLive ? 'Live' : 'Connecting...'}
       </div>
       {isDm && (
@@ -352,22 +481,47 @@ export function Board({
           </button>
           {calibrating && (
             <span className="text-xs text-zinc-500">
-              Drag to cover exactly 3×3 squares printed on the map (from one square's corner to the equivalent
-              corner 3 cells over). Grid: {gridDims.cols}×{gridDims.rows} cells of {cellSize}px.
+              Drag to cover exactly 3×3 squares printed on the map (from one square's corner to the equivalent corner 3
+              cells over). Grid: {gridDims.cols}×{gridDims.rows} cells of {cellSize}px.
             </span>
           )}
           {fogMode && <span className="text-xs text-zinc-500">Drag over the map to paint.</span>}
         </div>
       )}
 
-      <div className="overflow-auto rounded-md border border-zinc-800" style={{ maxHeight: '75vh' }}>
-        {!naturalSize ? (
-          <div className="flex h-64 items-center justify-center text-sm text-zinc-500">Loading map...</div>
-        ) : (
+      {notice && (
+        <p role="alert" className="text-sm text-red-400">
+          {notice}
+        </p>
+      )}
+
+      {!naturalSize ? (
+        <div className="flex h-64 items-center justify-center rounded-md border border-zinc-800 text-sm text-zinc-500">
+          Loading map...
+        </div>
+      ) : (
+        <div
+          ref={viewportRef}
+          className="relative overflow-hidden rounded-md border border-zinc-800"
+          // touch-action none: one finger pans / paints / drags and two fingers
+          // pinch, all handled here instead of the browser scrolling the page.
+          style={{ height: `min(${boardHeight}px, 75dvh)`, touchAction: 'none' }}
+          onPointerDownCapture={onViewportPointerDownCapture}
+          onPointerMoveCapture={onViewportPointerMoveCapture}
+          onPointerUpCapture={onViewportPointerEndCapture}
+          onPointerCancelCapture={onViewportPointerEndCapture}
+        >
           <div
             ref={boardRef}
             className="relative select-none"
-            style={{ width: boardWidth, height: boardHeight, cursor: calibrating ? 'crosshair' : undefined }}
+            style={{
+              width: boardWidth,
+              height: boardHeight,
+              cursor: calibrating ? 'crosshair' : undefined,
+              touchAction: 'none',
+              transform: `translate(${view.tx}px, ${view.ty}px) scale(${view.scale})`,
+              transformOrigin: '0 0',
+            }}
             onPointerDown={handleBoardPointerDown}
             onPointerMove={handleBoardPointerMove}
             onPointerUp={handleBoardPointerUp}
@@ -415,7 +569,7 @@ export function Board({
                         }}
                       />
                     );
-                  })
+                  }),
                 )}
               </div>
             )}
@@ -436,7 +590,12 @@ export function Board({
                   sizePx={sizePx}
                   canDrag={canDragToken(token)}
                   isDm={isDm}
-                  imageUrl={token.image_path ? tokenImageUrls[token.image_path] ?? null : null}
+                  imageUrl={tokenImageUrl(token.image_path)}
+                  scale={view.scale}
+                  selected={selectedId === token.id}
+                  canDelete={canDeleteToken(token)}
+                  onSelect={() => setSelectedId(token.id)}
+                  onDelete={() => void deleteToken(token)}
                   dragging={draggingId === token.id}
                   onPointerDown={handleTokenPointerDown(token)}
                   onToggleLock={() => toggleLock(token)}
@@ -483,8 +642,37 @@ export function Board({
               </svg>
             )}
           </div>
-        )}
-      </div>
+
+          <div data-no-pan className="absolute bottom-2 right-2 flex gap-1 text-lg">
+            <button
+              type="button"
+              onClick={() => zoomBy(1 / 1.25)}
+              disabled={view.scale <= MIN_SCALE}
+              aria-label="Zoom out"
+              className="h-10 w-10 rounded bg-zinc-900/90 hover:bg-zinc-800 disabled:opacity-40"
+            >
+              −
+            </button>
+            <button
+              type="button"
+              onClick={() => zoomBy(1.25)}
+              disabled={view.scale >= MAX_SCALE}
+              aria-label="Zoom in"
+              className="h-10 w-10 rounded bg-zinc-900/90 hover:bg-zinc-800 disabled:opacity-40"
+            >
+              +
+            </button>
+            <button
+              type="button"
+              onClick={resetView}
+              aria-label="Fit map to view"
+              className="h-10 rounded bg-zinc-900/90 px-3 text-sm hover:bg-zinc-800"
+            >
+              Fit
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

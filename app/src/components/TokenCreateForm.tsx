@@ -163,7 +163,7 @@ export function TokenCreateForm({
             </option>
           ))}
         </select>
-        <span className="text-xs text-zinc-500">
+        <span className="text-xs text-zinc-400">
           {sizeCells < 1 ? `${sizeCells}× the cell` : `${sizeCells}×${sizeCells} cells`} on the grid
         </span>
       </div>
