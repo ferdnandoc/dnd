@@ -1,0 +1,21 @@
+[
+  {
+    "slug": "prone",
+    "name": "Prone",
+    "kind": "condition",
+    "effects_text": [
+      "Seus únicos movimentos são rastejar ou gastar metade do deslocamento para se levantar.",
+      "Desvantagem em jogadas de ataque.",
+      "Ataques contra você têm vantagem se o atacante estiver a até 5 pés, senão desvantagem."
+    ],
+    "effects": [
+      { "type": "attack_roll_modifier", "applies_to": "self_attacks", "mode": "disadvantage" },
+      { "type": "attack_roll_modifier", "applies_to": "attacks_against_self", "mode": "advantage", "if": "attacker_within_5ft" },
+      { "type": "attack_roll_modifier", "applies_to": "attacks_against_self", "mode": "disadvantage", "if": "attacker_beyond_5ft" }
+    ],
+    "ends": "Levantar-se, gastando metade do deslocamento.",
+    "icon": "prone",
+    "source": "SRD 5.2 (CC-BY-4.0)",
+    "data": {}
+  }
+]

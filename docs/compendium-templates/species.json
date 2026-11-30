@@ -1,0 +1,34 @@
+[
+  {
+    "slug": "dwarf",
+    "name": "Dwarf",
+    "creature_type": "humanoid",
+    "size_options": ["medium"],
+    "speed": { "walk": 30 },
+    "languages": { "fixed": ["common", "dwarvish"], "choose": 0 },
+    "traits": [
+      {
+        "key": "darkvision",
+        "name": "Darkvision",
+        "desc": "Enxerga no escuro a 120 pés (texto resumido, copie do SRD ao cadastrar).",
+        "effects": [{ "type": "sense", "sense": "darkvision", "range_ft": 120 }]
+      },
+      {
+        "key": "dwarven-resilience",
+        "name": "Dwarven Resilience",
+        "desc": "Resistência a dano de veneno e vantagem em salvaguardas contra o efeito envenenado.",
+        "effects": [{ "type": "damage_resistance", "damage_type": "poison" }]
+      },
+      {
+        "key": "dwarven-toughness",
+        "name": "Dwarven Toughness",
+        "desc": "Máximo de pontos de vida aumenta em 1 por nível.",
+        "effects": [{ "type": "hp_per_level", "value": 1 }]
+      }
+    ],
+    "lineage_options": [],
+    "description": "Texto de lore opcional.",
+    "source": "SRD 5.2 (CC-BY-4.0)",
+    "data": {}
+  }
+]

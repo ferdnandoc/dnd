@@ -1,0 +1,11 @@
+[
+  {
+    "slug": "topple",
+    "name": "Topple",
+    "desc": "Se acertar, o alvo faz salvaguarda de Constituição (CD 8 + mod de atributo da arma + proficiência) ou fica caído (resumido).",
+    "save": { "ability": "con", "dc_formula": "8 + attack_ability_mod + proficiency" },
+    "applies_to_weapon_slugs": ["srd_quarterstaff", "srd_battleaxe"],
+    "source": "SRD 5.2 (CC-BY-4.0)",
+    "data": {}
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "slug": "dwarvish",
+    "name": "Dwarvish",
+    "rarity": "standard",
+    "script": "Dwarvish",
+    "typical_speakers": "Dwarves",
+    "source": "SRD 5.2 (CC-BY-4.0)",
+    "data": {}
+  }
+]

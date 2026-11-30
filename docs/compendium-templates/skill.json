@@ -1,0 +1,11 @@
+[
+  {
+    "slug": "stealth",
+    "key": "stealth",
+    "name": "Stealth",
+    "ability": "dex",
+    "description": "Esconder-se e mover-se em silêncio.",
+    "source": "SRD 5.2 (CC-BY-4.0)",
+    "data": {}
+  }
+]

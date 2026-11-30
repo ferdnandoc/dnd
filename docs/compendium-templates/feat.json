@@ -1,0 +1,18 @@
+[
+  {
+    "slug": "alert",
+    "name": "Alert",
+    "category": "origin",
+    "prerequisite": null,
+    "min_level": 1,
+    "repeatable": false,
+    "ability_score_increase": null,
+    "benefits": [
+      { "name": "Initiative Proficiency", "desc": "Você adiciona seu bônus de proficiência às jogadas de Iniciativa (resumido).", "effects": [{ "type": "initiative_proficiency" }] },
+      { "name": "Initiative Swap", "desc": "Depois de rolar Iniciativa, pode trocar com um aliado voluntário (resumido)." }
+    ],
+    "description": "Categorias: origin, general, fighting-style, epic-boon. Para talento general use ability_score_increase como no exemplo do README.",
+    "source": "SRD 5.2 (CC-BY-4.0)",
+    "data": {}
+  }
+]
