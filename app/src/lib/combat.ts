@@ -1,0 +1,209 @@
+// Pure combat rules: conditions, health bands, initiative, turn order and
+// damage adjustment. No I/O, so every rule has a unit test. See
+// docs/superpowers/specs/2026-11-30-combate-design.md, section 5.
+import { abilityModifier } from '@/lib/dnd';
+export { applyDamage as previewDamage, applyHealing as previewHealing } from '@/lib/sheet';
+
+// Conditions ------------------------------------------------------------------
+
+export type ConditionKey =
+  | 'blinded' | 'charmed' | 'deafened' | 'frightened' | 'grappled' | 'incapacitated' | 'invisible'
+  | 'paralyzed' | 'petrified' | 'poisoned' | 'prone' | 'restrained' | 'stunned' | 'unconscious';
+
+export const CONDITIONS: {
+  key: ConditionKey;
+  name: string;
+  summary: string;
+  includesIncapacitated: boolean;
+}[] = [
+  { key: 'blinded', name: 'Blinded', summary: 'Cannot see; attacks against it are easier and its own attacks are harder.', includesIncapacitated: false },
+  { key: 'charmed', name: 'Charmed', summary: 'Cannot harm the charmer, who has the edge in social dealings with it.', includesIncapacitated: false },
+  { key: 'deafened', name: 'Deafened', summary: 'Cannot hear, so anything that depends on hearing fails.', includesIncapacitated: false },
+  { key: 'frightened', name: 'Frightened', summary: 'Rolls worse while the source of fear is in view and cannot willingly move closer to it.', includesIncapacitated: false },
+  { key: 'grappled', name: 'Grappled', summary: 'Speed is 0 and it is held by the grappler; it has a worse time attacking anyone else.', includesIncapacitated: false },
+  { key: 'incapacitated', name: 'Incapacitated', summary: 'Cannot take actions or reactions.', includesIncapacitated: false },
+  { key: 'invisible', name: 'Invisible', summary: 'Cannot be seen without special senses; attacks for it are easier and against it are harder.', includesIncapacitated: false },
+  { key: 'paralyzed', name: 'Paralyzed', summary: 'Cannot move or act and automatically fails Strength and Dexterity saves; hits against it are easy and nearby hits are critical.', includesIncapacitated: true },
+  { key: 'petrified', name: 'Petrified', summary: 'Turned to stone: cannot move or act, is unaware of its surroundings and resists all damage.', includesIncapacitated: true },
+  { key: 'poisoned', name: 'Poisoned', summary: 'Rolls worse on attacks and ability checks.', includesIncapacitated: false },
+  { key: 'prone', name: 'Prone', summary: 'Lying down: can only crawl or stand up; melee attacks against it are easier, ranged ones harder.', includesIncapacitated: false },
+  { key: 'restrained', name: 'Restrained', summary: 'Speed is 0 and it is bound; attacks against it are easier, and its own attacks and Dexterity saves are worse.', includesIncapacitated: false },
+  { key: 'stunned', name: 'Stunned', summary: 'Cannot move or act, speaks only haltingly, fails Strength and Dexterity saves, and attacks against it are easy.', includesIncapacitated: true },
+  { key: 'unconscious', name: 'Unconscious', summary: 'Out cold and prone, unaware of its surroundings; attacks against it are easy and nearby hits are critical.', includesIncapacitated: true },
+];
+
+export const EXHAUSTION_MAX = 6;
+
+const CONDITION_KEYS: readonly ConditionKey[] = CONDITIONS.map((c) => c.key);
+
+export function exhaustionSummary(level: number): string {
+  if (level >= EXHAUSTION_MAX) return 'Dead';
+  if (!Number.isInteger(level) || level < 1) return '';
+  return `d20 tests -${2 * level}, speed -${5 * level} ft`;
+}
+
+function inCanonicalOrder(keys: ReadonlySet<ConditionKey>): ConditionKey[] {
+  return CONDITION_KEYS.filter((k) => keys.has(k));
+}
+
+export function parseConditions(raw: unknown): ConditionKey[] {
+  if (!Array.isArray(raw)) return [];
+  return inCanonicalOrder(new Set(raw.filter((v): v is ConditionKey => CONDITION_KEYS.includes(v as ConditionKey))));
+}
+
+export function toggleCondition(list: readonly ConditionKey[], key: ConditionKey): ConditionKey[] {
+  const set = new Set(list);
+  if (set.has(key)) set.delete(key);
+  else set.add(key);
+  return inCanonicalOrder(set);
+}
+
+export function clampExhaustion(n: number): number {
+  if (!Number.isFinite(n)) return 0;
+  return Math.min(EXHAUSTION_MAX, Math.max(0, Math.floor(n)));
+}
+
+// Health bands ------------------------------------------------------------------
+
+export type HealthBand = 'unhurt' | 'wounded' | 'badly_wounded' | 'down';
+
+export const HEALTH_BAND_LABEL: Record<HealthBand, string> = {
+  unhurt: 'Unhurt',
+  wounded: 'Wounded',
+  badly_wounded: 'Badly wounded',
+  down: 'Down',
+};
+
+// Mirrors public.combat_health_band in the database. Temporary HP is not counted.
+export function combatHealthBand(hp: number | null, hpMax: number | null): HealthBand | null {
+  if (hp === null || hpMax === null || !Number.isFinite(hp) || !Number.isFinite(hpMax) || hpMax < 1) return null;
+  if (hp <= 0) return 'down';
+  if (hp >= hpMax) return 'unhurt';
+  if (hp * 2 > hpMax) return 'wounded';
+  return 'badly_wounded';
+}
+
+// Initiative ----------------------------------------------------------------------
+
+export function initiativeBonusForMonster(m: { dex_score: number | null; data: unknown }): number {
+  if (typeof m.data === 'object' && m.data !== null && !Array.isArray(m.data)) {
+    const v = (m.data as Record<string, unknown>).initiative_bonus;
+    if (typeof v === 'number' && Number.isInteger(v) && v >= -20 && v <= 30) return v;
+  }
+  return m.dex_score === null ? 0 : abilityModifier(m.dex_score);
+}
+
+export type InitiativeEntry = {
+  id: string;
+  initiative: number | null;
+  bonus: number;
+  isPc: boolean;
+  label: string;
+};
+
+// Highest initiative first (none last), then higher bonus, then player characters,
+// then label and id so the result is deterministic.
+export function sortInitiative(entries: InitiativeEntry[]): string[] {
+  return [...entries]
+    .sort((a, b) => {
+      if (a.initiative !== b.initiative) {
+        if (a.initiative === null) return 1;
+        if (b.initiative === null) return -1;
+        return b.initiative - a.initiative;
+      }
+      if (a.bonus !== b.bonus) return b.bonus - a.bonus;
+      if (a.isPc !== b.isPc) return a.isPc ? -1 : 1;
+      const byLabel = a.label.localeCompare(b.label, 'en');
+      if (byLabel !== 0) return byLabel;
+      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    })
+    .map((e) => e.id);
+}
+
+export function moveInOrder(order: string[], id: string, dir: -1 | 1): string[] {
+  const out = [...order];
+  const i = out.indexOf(id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= out.length) return out;
+  [out[i], out[j]] = [out[j], out[i]];
+  return out;
+}
+
+// Turns ----------------------------------------------------------------------------
+
+export type TurnState = { round: number; currentId: string | null };
+
+// Round 0 is setup: the first advance starts round 1 on the first combatant not skipped.
+// A current id that is no longer in the order (removed combatant) goes to the first
+// combatant not skipped without changing the round.
+export function nextTurn(order: string[], state: TurnState, skip: ReadonlySet<string>): TurnState {
+  const open = order.filter((id) => !skip.has(id));
+  if (open.length === 0) return state;
+  if (state.round === 0) return { round: 1, currentId: open[0] };
+  const at = state.currentId === null ? -1 : order.indexOf(state.currentId);
+  if (at < 0) return { round: state.round, currentId: open[0] };
+  for (let i = at + 1; i < order.length; i++) {
+    if (!skip.has(order[i])) return { round: state.round, currentId: order[i] };
+  }
+  return { round: state.round + 1, currentId: open[0] };
+}
+
+// Never goes below round 1. An unknown current id leaves the state alone.
+export function previousTurn(order: string[], state: TurnState, skip: ReadonlySet<string>): TurnState {
+  if (state.round < 1) return state;
+  const open = order.filter((id) => !skip.has(id));
+  if (open.length === 0) return state;
+  const at = state.currentId === null ? -1 : order.indexOf(state.currentId);
+  if (at < 0) return state;
+  for (let i = at - 1; i >= 0; i--) {
+    if (!skip.has(order[i])) return { round: state.round, currentId: order[i] };
+  }
+  if (state.round <= 1) return state;
+  return { round: state.round - 1, currentId: open[open.length - 1] };
+}
+
+// Monsters that are down are skipped; player characters never are (death saves).
+export function turnSkipSet(c: { id: string; isPc: boolean; healthBand: HealthBand | null }[]): Set<string> {
+  return new Set(c.filter((x) => !x.isPc && x.healthBand === 'down').map((x) => x.id));
+}
+
+// Damage ----------------------------------------------------------------------------
+
+export type Defenses = { resistances: string[]; immunities: string[]; vulnerabilities: string[] };
+export type DamageOverride = 'auto' | 'normal' | 'resist' | 'vulnerable' | 'immune';
+export type DamageApplied = 'normal' | 'resisted' | 'vulnerable' | 'resisted_vulnerable' | 'immune';
+
+function entryMatches(entry: string, type: string): boolean {
+  const e = entry.toLowerCase();
+  return e === type || e.split(/[^a-z]+/).includes(type);
+}
+
+// The "nonmagical" qualifier of an entry is not evaluated: use the manual override.
+export function adjustDamage(
+  amount: number,
+  type: string | null,
+  defenses: Defenses | null,
+  override: DamageOverride,
+): { amount: number; applied: DamageApplied } {
+  const base = Number.isInteger(amount) && amount > 0 ? amount : 0;
+  let immune = false;
+  let resist = false;
+  let vulnerable = false;
+  if (override === 'auto') {
+    const t = type?.toLowerCase().trim() ?? '';
+    if (t && defenses) {
+      immune = defenses.immunities.some((e) => entryMatches(e, t));
+      resist = defenses.resistances.some((e) => entryMatches(e, t));
+      vulnerable = defenses.vulnerabilities.some((e) => entryMatches(e, t));
+    }
+  } else {
+    immune = override === 'immune';
+    resist = override === 'resist';
+    vulnerable = override === 'vulnerable';
+  }
+  if (immune) return { amount: 0, applied: 'immune' };
+  if (resist && vulnerable) return { amount: Math.floor(base / 2) * 2, applied: 'resisted_vulnerable' };
+  if (resist) return { amount: Math.floor(base / 2), applied: 'resisted' };
+  if (vulnerable) return { amount: base * 2, applied: 'vulnerable' };
+  return { amount: base, applied: 'normal' };
+}
