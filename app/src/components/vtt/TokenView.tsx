@@ -1,6 +1,23 @@
 'use client';
 
 import type { TokenRow } from '@/lib/types';
+import { HEALTH_BAND_LABEL, type HealthBand } from '@/lib/combat';
+
+export type TokenCombatOverlay = {
+  activeTurn: boolean;
+  band: HealthBand | null;
+  /** 0 to 1; only set for the DM, who sees the exact hit points. */
+  hpFraction: number | null;
+  /** Initials of the conditions, in display order. */
+  conditions: string[];
+};
+
+const BAND_COLOR: Record<HealthBand, string> = {
+  unhurt: 'bg-emerald-500',
+  wounded: 'bg-yellow-400',
+  badly_wounded: 'bg-red-500',
+  down: 'bg-zinc-500',
+};
 
 export function TokenView({
   token,
@@ -14,6 +31,7 @@ export function TokenView({
   scale,
   selected,
   canDelete,
+  overlay,
   onPointerDown,
   onSelect,
   onToggleLock,
@@ -32,6 +50,7 @@ export function TokenView({
   scale: number;
   selected: boolean;
   canDelete: boolean;
+  overlay?: TokenCombatOverlay;
   onPointerDown: (e: React.PointerEvent) => void;
   onSelect: () => void;
   onToggleLock: () => void;
@@ -62,7 +81,7 @@ export function TokenView({
       title={hidden ? `${token.label} (hidden from players)` : token.label}
     >
       <div
-        className={`flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 bg-zinc-800 text-xs font-bold shadow-md ${hidden ? 'border-dashed' : ''}`}
+        className={`flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 bg-zinc-800 text-xs font-bold shadow-md ${hidden ? 'border-dashed' : ''} ${overlay?.activeTurn ? 'ring-4 ring-amber-400' : ''}`}
         style={{ borderColor: token.locked ? '#f59e0b' : hidden ? '#a855f7' : token.color }}
       >
         {imageUrl ? (
@@ -72,6 +91,31 @@ export function TokenView({
           <span style={{ color: token.color }}>{token.label.slice(0, 2).toUpperCase()}</span>
         )}
       </div>
+      {overlay?.band && (
+        <span
+          className={`pointer-events-none absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border border-zinc-900 ${BAND_COLOR[overlay.band]}`}
+          title={HEALTH_BAND_LABEL[overlay.band]}
+        />
+      )}
+      {overlay && overlay.hpFraction !== null && (
+        <span className="pointer-events-none absolute inset-x-1 -bottom-1 h-1 overflow-hidden rounded bg-zinc-900/80">
+          <span
+            className="block h-full bg-emerald-400"
+            style={{ width: `${Math.round(Math.min(1, Math.max(0, overlay.hpFraction)) * 100)}%` }}
+          />
+        </span>
+      )}
+      {overlay && overlay.conditions.length > 0 && (
+        <span
+          className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center gap-px text-[9px] font-bold leading-none text-white [text-shadow:0_0_2px_#000,0_0_2px_#000]"
+          title={overlay.conditions.join(', ')}
+        >
+          {overlay.conditions.slice(0, 3).map((c, i) => (
+            <span key={i}>{c}</span>
+          ))}
+          {overlay.conditions.length > 3 && <span>+{overlay.conditions.length - 3}</span>}
+        </span>
+      )}
       {isDm && hidden && (
         <span
           className="absolute -bottom-1 -left-1 rounded bg-purple-700 px-1 text-[9px] font-bold leading-tight"

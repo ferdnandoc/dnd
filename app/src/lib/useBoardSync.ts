@@ -1,13 +1,25 @@
 'use client';
 
-import { useEffect, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
+import { useEffect, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { MapRow, TokenRow } from '@/lib/types';
+
+export type EncounterTable = 'encounters' | 'encounter_combatants' | 'encounter_combatant_stats';
+export type EncounterRealtimeEvent = {
+  table: EncounterTable;
+  eventType: 'INSERT' | 'UPDATE' | 'DELETE';
+  new: Record<string, unknown>;
+  old: Record<string, unknown>;
+};
+
+const ENCOUNTER_TABLES: EncounterTable[] = ['encounters', 'encounter_combatants', 'encounter_combatant_stats'];
 
 /**
  * Live sync for a board: token inserts/moves/locks/deletes and map (fog/grid)
  * changes made by the DM or other players arrive without a reload.
- * Returns whether the realtime channel is subscribed.
+ * Encounter table events are handed to onEncounterEvent as they arrive (the
+ * database already filters them by RLS); onReconnect fires on every
+ * SUBSCRIBED after the first. Returns whether the channel is subscribed.
  */
 export function useBoardSync({
   supabase,
@@ -15,6 +27,8 @@ export function useBoardSync({
   draggingIdRef,
   setTokens,
   setMap,
+  onEncounterEvent,
+  onReconnect,
 }: {
   // Loosely typed: the app's browser client is a SupabaseClient<Database>.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -23,14 +37,26 @@ export function useBoardSync({
   draggingIdRef: MutableRefObject<string | null>;
   setTokens: Dispatch<SetStateAction<TokenRow[]>>;
   setMap: Dispatch<SetStateAction<MapRow>>;
+  onEncounterEvent?: (e: EncounterRealtimeEvent) => void;
+  onReconnect?: () => void;
 }): boolean {
   const [isLive, setIsLive] = useState(false);
+  // Latest callbacks, so a new function identity does not resubscribe the channel.
+  const onEncounterEventRef = useRef(onEncounterEvent);
+  const onReconnectRef = useRef(onReconnect);
+  useEffect(() => {
+    onEncounterEventRef.current = onEncounterEvent;
+    onReconnectRef.current = onReconnect;
+  });
 
   useEffect(() => {
     const removeToken = (removedId: string) => setTokens((prev) => prev.filter((t) => t.id !== removedId));
 
-    const channel = supabase
-      .channel(`board:${mapId}`)
+    let subscribedCount = 0;
+    let channel = supabase
+      // Unique topic per effect run: the browser client is a singleton and a
+      // channel with the same topic may still be 'leaving' (see useCampaignChat).
+      .channel(`board:${mapId}:${crypto.randomUUID()}`)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'tokens', filter: `map_id=eq.${mapId}` },
@@ -62,7 +88,29 @@ export function useBoardSync({
           setMap((prev) => ({ ...prev, ...updated }));
         },
       )
-      .subscribe((status) => setIsLive(status === 'SUBSCRIBED'));
+
+    const forward = (table: EncounterTable) => (payload: Record<string, unknown>) => {
+      onEncounterEventRef.current?.({
+        table,
+        eventType: payload.eventType as EncounterRealtimeEvent['eventType'],
+        new: (payload.new as Record<string, unknown>) ?? {},
+        old: (payload.old as Record<string, unknown>) ?? {},
+      });
+    };
+    for (const table of ENCOUNTER_TABLES) {
+      channel = channel
+        .on('postgres_changes', { event: '*', schema: 'public', table, filter: `map_id=eq.${mapId}` }, forward(table))
+        // DELETE events carry only the primary key, so they cannot be filtered by map.
+        .on('postgres_changes', { event: 'DELETE', schema: 'public', table }, forward(table));
+    }
+
+    channel.subscribe((status) => {
+      setIsLive(status === 'SUBSCRIBED');
+      if (status === 'SUBSCRIBED') {
+        subscribedCount += 1;
+        if (subscribedCount > 1) onReconnectRef.current?.();
+      }
+    });
 
     return () => {
       setIsLive(false);

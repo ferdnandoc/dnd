@@ -15,7 +15,7 @@ import {
   zoomAt,
   type View,
 } from '@/lib/boardView';
-import { TokenView } from './TokenView';
+import { TokenView, type TokenCombatOverlay } from './TokenView';
 
 type FogMode = 'reveal' | 'hide' | null;
 type Point = { x: number; y: number };
@@ -42,6 +42,7 @@ export function Board({
   userId,
   mapImageUrl,
   tokenImageUrls,
+  combatOverlay,
 }: {
   map: MapRow;
   setMap: Dispatch<SetStateAction<MapRow>>;
@@ -55,6 +56,7 @@ export function Board({
   userId: string;
   mapImageUrl: string;
   tokenImageUrls: Record<string, string>;
+  combatOverlay?: Record<string, TokenCombatOverlay>;
 }) {
   const supabase = useMemo(() => createClient(), []);
   const [fogMode, setFogMode] = useState<FogMode>(null);
@@ -599,6 +601,7 @@ export function Board({
                   scale={view.scale}
                   selected={selectedId === token.id}
                   canDelete={canDeleteToken(token)}
+                  overlay={combatOverlay?.[token.id]}
                   onSelect={() => onSelect(token.id)}
                   onDelete={() => void deleteToken(token)}
                   dragging={draggingId === token.id}
