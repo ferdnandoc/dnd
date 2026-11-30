@@ -22,11 +22,11 @@ export default async function AdminPage() {
 
   return (
     <main className="mx-auto max-w-2xl p-6">
-      <Link href="/campaigns" className="text-sm text-zinc-500 hover:text-zinc-300">
+      <Link href="/campaigns" className="text-sm text-zinc-400 hover:text-zinc-300">
         ← Campaigns
       </Link>
       <h1 className="mb-1 mt-2 text-xl font-semibold">Admin — Compendium</h1>
-      <p className="mb-4 text-xs text-zinc-500">
+      <p className="mb-4 text-xs text-zinc-400">
         Books, adventures, and other Markdown documents that feed the compendium. Visible only to you.
       </p>
       <Link
@@ -43,12 +43,12 @@ export default async function AdminPage() {
             <li key={source.id}>
               <Link href={`/admin/${source.id}`} className="flex items-center justify-between px-4 py-3 hover:bg-zinc-900">
                 <span>{source.name}</span>
-                <span className="text-xs uppercase text-zinc-500">{KIND_LABEL[source.kind] ?? source.kind}</span>
+                <span className="text-xs uppercase text-zinc-400">{KIND_LABEL[source.kind] ?? source.kind}</span>
               </Link>
             </li>
           ))
         ) : (
-          <li className="px-4 py-6 text-center text-sm text-zinc-500">No documents yet.</li>
+          <li className="px-4 py-6 text-center text-sm text-zinc-400">No documents yet.</li>
         )}
       </ul>
 

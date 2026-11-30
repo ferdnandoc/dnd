@@ -22,7 +22,7 @@ export function AttacksBlock({
     <section className="rounded-md border border-zinc-800 p-3">
       <h2 className="mb-2 text-sm font-medium text-zinc-300">Attacks</h2>
       {sheet.attacks.length === 0 && weaponAttacks.length === 0 ? (
-        <p className="text-sm text-zinc-500">No attacks yet. Add them in Edit.</p>
+        <p className="text-sm text-zinc-400">No attacks yet. Add them in Edit.</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {sheet.attacks.map(({ attack, toHit, damageBonus }, i) => {
@@ -58,7 +58,7 @@ export function AttacksBlock({
                         void roller.rollDamage(`attack.${i}.damage`, dmgLabel, attack.damage_dice, damageBonus.total)
                       }
                     />
-                    {attack.damage_type && <span className="ml-2 text-xs text-zinc-500">{attack.damage_type}</span>}
+                    {attack.damage_type && <span className="ml-2 text-xs text-zinc-400">{attack.damage_type}</span>}
                     <MathLine c={damageBonus} show={showMath} />
                   </div>
                 )}
@@ -98,7 +98,7 @@ export function AttacksBlock({
                         void roller.rollDamage(`weapon.${w.id}.damage`, dmgLabel, w.damageDice, w.damageBonus.total)
                       }
                     />
-                    {w.damageType && <span className="ml-2 text-xs text-zinc-500">{w.damageType}</span>}
+                    {w.damageType && <span className="ml-2 text-xs text-zinc-400">{w.damageType}</span>}
                     <MathLine c={w.damageBonus} show={showMath} />
                   </div>
                 )}

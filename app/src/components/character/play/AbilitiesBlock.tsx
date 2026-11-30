@@ -15,7 +15,7 @@ export function AbilitiesBlock({ sheet, roller, showMath }: { sheet: ComputedShe
             <li key={key} className="flex flex-wrap items-start gap-x-3 gap-y-1">
               <div className="w-28">
                 <div className="text-sm">{label}</div>
-                <div className="text-xs text-zinc-500">
+                <div className="text-xs text-zinc-400">
                   {a.score} ({formatModifier(a.modifier)})
                 </div>
               </div>

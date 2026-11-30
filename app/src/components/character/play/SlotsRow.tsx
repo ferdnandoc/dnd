@@ -33,7 +33,7 @@ export function SlotsRow({
   return (
     <div className="mb-3 flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="text-xs font-medium uppercase text-zinc-500">Spell slots</h3>
+        <h3 className="text-xs font-medium uppercase text-zinc-400">Spell slots</h3>
         <button
           type="button"
           disabled={!loaded}
@@ -72,9 +72,9 @@ export function SlotsRow({
           {loadError}
         </p>
       ) : !loaded ? (
-        <p className="text-sm text-zinc-500">Loading spell slots...</p>
+        <p className="text-sm text-zinc-400">Loading spell slots...</p>
       ) : levels.length === 0 ? (
-        <p className="text-sm text-zinc-500">No spell slots. Use Edit slots to set them.</p>
+        <p className="text-sm text-zinc-400">No spell slots. Use Edit slots to set them.</p>
       ) : (
         <ul className="flex flex-wrap gap-4">
           {levels.map((l) => {

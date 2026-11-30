@@ -100,10 +100,10 @@ export function SpellPicker({
         {results.map((s) => (
           <li key={s.slug} className="flex items-center justify-between gap-2 text-sm">
             <span>
-              {s.name} <span className="text-xs text-zinc-500">{s.level === 0 ? 'Cantrip' : `Level ${s.level}`}</span>
+              {s.name} <span className="text-xs text-zinc-400">{s.level === 0 ? 'Cantrip' : `Level ${s.level}`}</span>
             </span>
             {added.has(s.slug) ? (
-              <span className="text-xs text-zinc-500">Added</span>
+              <span className="text-xs text-zinc-400">Added</span>
             ) : (
               <button
                 type="button"
@@ -116,7 +116,7 @@ export function SpellPicker({
             )}
           </li>
         ))}
-        {results.length === 0 && !error && <li className="text-sm text-zinc-500">No spells found.</li>}
+        {results.length === 0 && !error && <li className="text-sm text-zinc-400">No spells found.</li>}
       </ul>
     </div>
   );

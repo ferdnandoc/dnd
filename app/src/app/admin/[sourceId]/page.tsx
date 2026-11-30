@@ -26,7 +26,7 @@ export default async function AdminSourcePage({ params }: { params: Promise<{ so
 
   return (
     <main className="mx-auto max-w-4xl p-6">
-      <Link href="/admin" className="text-sm text-zinc-500 hover:text-zinc-300">
+      <Link href="/admin" className="text-sm text-zinc-400 hover:text-zinc-300">
         ← Compendium
       </Link>
       <h1 className="mb-4 mt-2 text-xl font-semibold">{source.name}</h1>

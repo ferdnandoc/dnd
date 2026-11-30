@@ -14,7 +14,7 @@ export function mathText(c: Computed, signed = true): string | undefined {
 
 export function MathLine({ c, show, signed = true }: { c: Computed; show: boolean; signed?: boolean }) {
   const text = show ? mathText(c, signed) : undefined;
-  return text ? <div className="text-[11px] text-zinc-500">{text}</div> : null;
+  return text ? <div className="text-[11px] text-zinc-400">{text}</div> : null;
 }
 
 function OutcomeDice({ roll }: { roll: RollPayload }) {
@@ -27,7 +27,7 @@ function OutcomeDice({ roll }: { roll: RollPayload }) {
           {term.rolls.map((value, j) => (
             <span key={j}>
               {j > 0 && ', '}
-              {(term.kept[j] ?? true) ? value : <span className="text-zinc-600 line-through">{value}</span>}
+              {(term.kept[j] ?? true) ? value : <span className="text-zinc-400 line-through">{value}</span>}
             </span>
           ))}
           ]

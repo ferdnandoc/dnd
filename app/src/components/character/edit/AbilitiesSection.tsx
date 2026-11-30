@@ -34,7 +34,7 @@ export function AbilitiesSection({ form, set, sheet, setAdjustment }: Props) {
       </label>
       <div className="overflow-x-auto rounded-md border border-zinc-800">
         <table className="w-full text-sm">
-          <thead className="bg-zinc-900 text-xs text-zinc-500">
+          <thead className="bg-zinc-900 text-xs text-zinc-400">
             <tr>
               <th className="px-3 py-2 text-left">Ability</th>
               <th className="px-3 py-2">Score</th>
@@ -89,7 +89,7 @@ export function AbilitiesSection({ form, set, sheet, setAdjustment }: Props) {
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-zinc-500">Skills: click the dot to cycle none, proficient, expertise.</p>
+      <p className="text-xs text-zinc-400">Skills: click the dot to cycle none, proficient, expertise.</p>
       <div className="overflow-hidden rounded-md border border-zinc-800">
         <table className="w-full text-sm">
           <tbody className="divide-y divide-zinc-800">
@@ -111,7 +111,7 @@ export function AbilitiesSection({ form, set, sheet, setAdjustment }: Props) {
                       }`}
                       title={level ?? 'none'}
                     />
-                    {skill.label} <span className="text-xs text-zinc-500">({skill.ability})</span>
+                    {skill.label} <span className="text-xs text-zinc-400">({skill.ability})</span>
                   </td>
                   {showAdjust && (
                     <td className="px-3 py-1.5 text-right">
@@ -125,7 +125,7 @@ export function AbilitiesSection({ form, set, sheet, setAdjustment }: Props) {
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-zinc-500">Passive Perception: {sheet.passivePerception}</p>
+      <p className="text-xs text-zinc-400">Passive Perception: {sheet.passivePerception}</p>
     </Section>
   );
 }

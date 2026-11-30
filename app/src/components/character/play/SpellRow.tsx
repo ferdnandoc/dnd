@@ -40,7 +40,7 @@ export function SpellRow({
   if (!spell && entry.loading) {
     return (
       <li className="flex flex-col gap-1 py-1">
-        <span className="text-sm text-zinc-500">Loading spell...</span>
+        <span className="text-sm text-zinc-400">Loading spell...</span>
       </li>
     );
   }
@@ -88,8 +88,8 @@ export function SpellRow({
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="text-left text-sm font-medium hover:underline">
           {spell.name}
         </button>
-        {spell.ritual && <span className="text-xs text-zinc-500">ritual</span>}
-        {spell.concentration && <span className="text-xs text-zinc-500">concentration</span>}
+        {spell.ritual && <span className="text-xs text-zinc-400">ritual</span>}
+        {spell.concentration && <span className="text-xs text-zinc-400">concentration</span>}
         {spell.level >= 1 && (
           <label className="flex items-center gap-1 text-xs text-zinc-400">
             <input type="checkbox" checked={entry.prepared} onChange={async (e) => fail(await inventory.setPrepared(id, e.target.checked))} />
@@ -150,7 +150,7 @@ export function SpellRow({
         </div>
       )}
       {!suggested && !editing && (
-        <button type="button" className="self-start text-xs text-zinc-500 hover:underline" onClick={() => setEditing(true)}>Edit rolls</button>
+        <button type="button" className="self-start text-xs text-zinc-400 hover:underline" onClick={() => setEditing(true)}>Edit rolls</button>
       )}
       {editing && (
         <RollConfigEditor config={cfg} onSave={(c) => inventory.setRollConfig(id, c)} onCancel={() => setEditing(false)} />

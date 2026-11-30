@@ -57,12 +57,12 @@ export default async function CharacterPage({
 
   return (
     <main className="mx-auto max-w-3xl p-6 lg:mr-80">
-      <Link href={`/campaigns/${campaignId}`} className="text-sm text-zinc-500 hover:text-zinc-300">
+      <Link href={`/campaigns/${campaignId}`} className="text-sm text-zinc-400 hover:text-zinc-300">
         ← Campaign
       </Link>
       <div className="mb-4 mt-2 flex items-center justify-between">
         <h1 className="text-xl font-semibold">{character.name}</h1>
-        <span className="text-xs uppercase text-zinc-500">Visible only to the owner and the DM</span>
+        <span className="text-xs uppercase text-zinc-400">Visible only to the owner and the DM</span>
       </div>
 
       <CharacterSheet

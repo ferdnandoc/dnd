@@ -28,7 +28,7 @@ export function ItemRow({ entry, strScore, inventory }: { entry: InventoryEntry;
   if (entry.loading) {
     return (
       <li className="flex flex-col gap-1 py-1">
-        <span className="text-sm text-zinc-500">Loading item...</span>
+        <span className="text-sm text-zinc-400">Loading item...</span>
       </li>
     );
   }

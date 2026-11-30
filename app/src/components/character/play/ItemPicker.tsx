@@ -105,7 +105,7 @@ export function ItemPicker({
         {(results ?? []).map((it) => (
           <li key={it.slug} className="flex items-center justify-between gap-2 text-sm">
             <span>
-              {it.name} <span className="text-xs text-zinc-500">{it.category ?? ''}</span>
+              {it.name} <span className="text-xs text-zinc-400">{it.category ?? ''}</span>
               {added.has(it.slug) && <span className="ml-2 text-xs text-emerald-400">Added</span>}
             </span>
             <button
@@ -119,8 +119,8 @@ export function ItemPicker({
             </button>
           </li>
         ))}
-        {results === null && <li className="text-sm text-zinc-500">Searching...</li>}
-        {results !== null && results.length === 0 && !error && <li className="text-sm text-zinc-500">No items found.</li>}
+        {results === null && <li className="text-sm text-zinc-400">Searching...</li>}
+        {results !== null && results.length === 0 && !error && <li className="text-sm text-zinc-400">No items found.</li>}
       </ul>
     </div>
   );

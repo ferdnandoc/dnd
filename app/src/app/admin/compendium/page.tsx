@@ -29,18 +29,18 @@ export default async function AdminCompendiumPage() {
 
   return (
     <main className="mx-auto max-w-3xl p-6">
-      <Link href="/admin" className="text-sm text-zinc-500 hover:text-zinc-300">
+      <Link href="/admin" className="text-sm text-zinc-400 hover:text-zinc-300">
         ← Admin
       </Link>
       <h1 className="mb-1 mt-2 text-xl font-semibold">Structured compendium</h1>
-      <p className="mb-6 text-xs text-zinc-500">
+      <p className="mb-6 text-xs text-zinc-400">
         Monster, spell, and item entries used by the rest of the site (tokens, character sheets, board). Paste a
         JSON array at a time to bulk import — items with a <code>slug</code> matching an existing one are updated,
         not duplicated. See <Link href="/compendium" className="underline hover:text-zinc-300">/compendium</Link>{' '}
         to browse what&apos;s already loaded.
       </p>
 
-      <div className="mb-6 flex gap-4 text-xs text-zinc-500">
+      <div className="mb-6 flex gap-4 text-xs text-zinc-400">
         {ENTITIES.map((entity) => (
           <span key={entity}>
             {COMPENDIUM_LABEL[entity]}: <span className="text-zinc-300">{counts[entity]}</span>
