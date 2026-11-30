@@ -101,6 +101,8 @@ Depende de: 5.1.
 - Montador de encontro: escolher monstros do compêndio, definir quantidade,
   soltar no mapa já com token, tamanho e HP.
 - Statblock do monstro com ações clicáveis que rolam ataque e dano.
+- O token ganha `monster_slug` (referência ao compêndio). O HP fica no
+  combatente, não na ficha. Isso também prepara os módulos (5.8).
 
 Depende de: 5.1. Fica melhor com 5.2, mas não exige.
 
@@ -114,6 +116,8 @@ Depende de: 5.1. Fica melhor com 5.2, mas não exige.
 - Camada de desenho à mão livre e formas, com modelos de área de magia
   (cone, esfera, linha, cubo).
 - Névoa poligonal além da névoa por célula.
+- Duplicar cena e exportar cena como JSON. É o mesmo código que o módulo
+  (5.8) usará para importar e exportar.
 - `Board.tsx` é dividido: estado e sincronização em hooks, cada ferramenta
   em seu componente.
 
@@ -152,6 +156,33 @@ Depende de: 5.1 para as tabelas roláveis.
 - Homebrew pela interface (criar monstro, magia ou item sem JSON).
 
 Depende de: 5.4.
+
+### 5.8. Módulos de aventura
+
+Decisão: **não fazer agora**. Só começa depois de 5.3 (combate) e 5.4
+(cenas), com 5.6 (diário) para os handouts. Antes disso, o monstro importado
+seria só um círculo com nome, e o formato teria de ser refeito quando
+combate e cenas chegassem.
+
+Escopo previsto, a detalhar em spec própria:
+
+- Arquivo `.dndmod` (zip) com `manifest.json` (versão do esquema, licença,
+  atribuição, hash dos arquivos), `scenes/*.json` (grade, névoa, tokens),
+  `monsters/*.json` (só homebrew; os do SRD vão por slug), `handouts/*.md` e
+  `images/*`.
+- Importação pelo DM da campanha: validação estrita no navegador e de novo
+  numa função do Postgres, que insere tudo numa transação e é idempotente.
+  Exportação remove IDs de usuário.
+- Só conteúdo próprio ou SRD 5.2 (CC-BY-4.0) é distribuído. Aventura
+  comercial só para uso privado, e os buckets de mapas e tokens hoje são
+  públicos, o que precisa de decisão antes.
+- Versão mínima (mapa, tokens, névoa) é tamanho M. A completa é G.
+
+Depende de: 5.3, 5.4 e 5.6.
+
+Independente dos módulos: a névoa esconde tokens só no cliente, e o RLS
+entrega a posição de todo token visível. Corrigir isso no banco quando o
+combate chegar, porque módulos com monstros escondidos agravam o problema.
 
 ## 6. Subprojeto 1 em detalhe: dados e chat
 
