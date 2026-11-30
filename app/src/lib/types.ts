@@ -1,5 +1,6 @@
 import type { Database } from '@/lib/database.types';
 import type { RollPayload } from '@/lib/dice';
+import type { ConditionKey, HealthBand } from '@/lib/combat';
 
 export type TokenKind = 'player' | 'monster' | 'npc' | 'custom';
 export type CampaignRole = 'dm' | 'player';
@@ -21,3 +22,9 @@ export type ChatMessage = Refine<
   Tables['chat_messages']['Row'],
   { kind: 'message' | 'roll'; visibility: 'public' | 'gm' | 'whisper'; roll: RollPayload | null }
 >;
+export type EncounterRow = Refine<Tables['encounters']['Row'], { status: 'active' | 'ended' }>;
+export type CombatantRow = Refine<
+  Tables['encounter_combatants']['Row'],
+  { conditions: ConditionKey[]; health_band: HealthBand | null }
+>;
+export type CombatantStatsRow = Tables['encounter_combatant_stats']['Row'];

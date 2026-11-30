@@ -56,6 +56,20 @@ export default async function MapPage({
     ? await supabase.from('compendium_monsters').select('slug, name, size').order('name')
     : { data: null };
 
+  const { data: characterRows } = isDm
+    ? await supabase
+        .from('characters')
+        .select('id, name, owner_user_id')
+        .eq('campaign_id', campaignId)
+        .order('name')
+    : { data: null };
+  // A character without an owner maps to '' (the form's "No owner" choice).
+  const characterOptions = (characterRows ?? []).map((c) => ({
+    id: c.id,
+    name: c.name,
+    owner_user_id: c.owner_user_id ?? '',
+  }));
+
   const mapImageUrl = supabase.storage.from('maps').getPublicUrl(map.image_path).data.publicUrl;
   const tokenImageUrls: Record<string, string> = {};
   for (const token of tokens) {
@@ -105,6 +119,7 @@ export default async function MapPage({
             userId={user.id}
             players={playerOptions}
             monsterOptions={monsterOptions ?? []}
+            characterOptions={characterOptions}
           />
         </div>
       )}

@@ -735,6 +735,210 @@ export type Database = {
           },
         ];
       };
+      encounter_combatant_stats: {
+        Row: {
+          ac: number | null;
+          campaign_id: string;
+          combatant_id: string;
+          hp: number;
+          hp_max: number;
+          hp_temp: number;
+          map_id: string;
+        };
+        Insert: {
+          ac?: number | null;
+          campaign_id: string;
+          combatant_id: string;
+          hp: number;
+          hp_max: number;
+          hp_temp?: number;
+          map_id: string;
+        };
+        Update: {
+          ac?: number | null;
+          campaign_id?: string;
+          combatant_id?: string;
+          hp?: number;
+          hp_max?: number;
+          hp_temp?: number;
+          map_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'encounter_combatant_stats_campaign_id_fkey';
+            columns: ['campaign_id'];
+            isOneToOne: false;
+            referencedRelation: 'campaigns';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'encounter_combatant_stats_combatant_id_fkey';
+            columns: ['combatant_id'];
+            isOneToOne: true;
+            referencedRelation: 'encounter_combatants';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'encounter_combatant_stats_map_id_fkey';
+            columns: ['map_id'];
+            isOneToOne: false;
+            referencedRelation: 'maps';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      encounter_combatants: {
+        Row: {
+          campaign_id: string;
+          character_id: string | null;
+          conditions: string[];
+          created_at: string;
+          encounter_id: string;
+          exhaustion: number;
+          health_band: string | null;
+          id: string;
+          initiative: number | null;
+          initiative_bonus: number;
+          map_id: string;
+          monster_slug: string | null;
+          token_id: string;
+          turn_order: number;
+        };
+        Insert: {
+          campaign_id: string;
+          character_id?: string | null;
+          conditions?: string[];
+          created_at?: string;
+          encounter_id: string;
+          exhaustion?: number;
+          health_band?: string | null;
+          id?: string;
+          initiative?: number | null;
+          initiative_bonus?: number;
+          map_id: string;
+          monster_slug?: string | null;
+          token_id: string;
+          turn_order?: number;
+        };
+        Update: {
+          campaign_id?: string;
+          character_id?: string | null;
+          conditions?: string[];
+          created_at?: string;
+          encounter_id?: string;
+          exhaustion?: number;
+          health_band?: string | null;
+          id?: string;
+          initiative?: number | null;
+          initiative_bonus?: number;
+          map_id?: string;
+          monster_slug?: string | null;
+          token_id?: string;
+          turn_order?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'encounter_combatants_campaign_id_fkey';
+            columns: ['campaign_id'];
+            isOneToOne: false;
+            referencedRelation: 'campaigns';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'encounter_combatants_character_id_fkey';
+            columns: ['character_id'];
+            isOneToOne: false;
+            referencedRelation: 'characters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'encounter_combatants_encounter_id_fkey';
+            columns: ['encounter_id'];
+            isOneToOne: false;
+            referencedRelation: 'encounters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'encounter_combatants_map_id_fkey';
+            columns: ['map_id'];
+            isOneToOne: false;
+            referencedRelation: 'maps';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'encounter_combatants_token_id_fkey';
+            columns: ['token_id'];
+            isOneToOne: false;
+            referencedRelation: 'tokens';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      encounters: {
+        Row: {
+          campaign_id: string;
+          created_at: string;
+          created_by: string;
+          current_combatant_id: string | null;
+          ended_at: string | null;
+          id: string;
+          map_id: string;
+          round: number;
+          status: string;
+        };
+        Insert: {
+          campaign_id: string;
+          created_at?: string;
+          created_by?: string;
+          current_combatant_id?: string | null;
+          ended_at?: string | null;
+          id?: string;
+          map_id: string;
+          round?: number;
+          status?: string;
+        };
+        Update: {
+          campaign_id?: string;
+          created_at?: string;
+          created_by?: string;
+          current_combatant_id?: string | null;
+          ended_at?: string | null;
+          id?: string;
+          map_id?: string;
+          round?: number;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'encounters_campaign_id_fkey';
+            columns: ['campaign_id'];
+            isOneToOne: false;
+            referencedRelation: 'campaigns';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'encounters_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'encounters_current_combatant_fk';
+            columns: ['current_combatant_id', 'id'];
+            isOneToOne: false;
+            referencedRelation: 'encounter_combatants';
+            referencedColumns: ['id', 'encounter_id'];
+          },
+          {
+            foreignKeyName: 'encounters_map_id_fkey';
+            columns: ['map_id'];
+            isOneToOne: false;
+            referencedRelation: 'maps';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       maps: {
         Row: {
           campaign_id: string;
@@ -828,6 +1032,7 @@ export type Database = {
       tokens: {
         Row: {
           campaign_id: string;
+          character_id: string | null;
           color: string;
           created_at: string;
           created_by: string;
@@ -840,6 +1045,7 @@ export type Database = {
           label: string;
           locked: boolean;
           map_id: string;
+          monster_slug: string | null;
           owner_user_id: string | null;
           size_cells: number;
           updated_at: string;
@@ -847,6 +1053,7 @@ export type Database = {
         };
         Insert: {
           campaign_id: string;
+          character_id?: string | null;
           color?: string;
           created_at?: string;
           created_by: string;
@@ -859,6 +1066,7 @@ export type Database = {
           label: string;
           locked?: boolean;
           map_id: string;
+          monster_slug?: string | null;
           owner_user_id?: string | null;
           size_cells?: number;
           updated_at?: string;
@@ -866,6 +1074,7 @@ export type Database = {
         };
         Update: {
           campaign_id?: string;
+          character_id?: string | null;
           color?: string;
           created_at?: string;
           created_by?: string;
@@ -878,6 +1087,7 @@ export type Database = {
           label?: string;
           locked?: boolean;
           map_id?: string;
+          monster_slug?: string | null;
           owner_user_id?: string | null;
           size_cells?: number;
           updated_at?: string;
@@ -889,6 +1099,13 @@ export type Database = {
             columns: ['campaign_id'];
             isOneToOne: false;
             referencedRelation: 'campaigns';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'tokens_character_id_fkey';
+            columns: ['character_id'];
+            isOneToOne: false;
+            referencedRelation: 'characters';
             referencedColumns: ['id'];
           },
           {
@@ -918,9 +1135,15 @@ export type Database = {
     Views: { [_ in never]: never };
     Functions: {
       clear_chat_log: { Args: { p_campaign_id: string }; Returns: undefined };
+      combat_apply_damage: { Args: { p_amount: number; p_combatant_id: string }; Returns: Json };
+      combat_apply_healing: { Args: { p_amount: number; p_combatant_id: string }; Returns: Json };
+      combat_health_band: { Args: { p_hp: number; p_hp_max: number }; Returns: string };
+      combat_set_initiatives: { Args: { p_encounter_id: string; p_entries: Json }; Returns: undefined };
+      combat_set_temp_hp: { Args: { p_combatant_id: string; p_value: number }; Returns: Json };
       is_campaign_dm: { Args: { p_campaign_id: string }; Returns: boolean };
       is_campaign_member: { Args: { p_campaign_id: string }; Returns: boolean };
       is_site_admin: { Args: Record<string, never>; Returns: boolean };
+      open_encounter: { Args: { p_map_id: string }; Returns: string };
       restore_spell_slots: { Args: { p_character_id: string }; Returns: undefined };
       roll_dice: {
         Args: { p_campaign_id: string; p_label?: string; p_terms: Json; p_visibility?: string };
