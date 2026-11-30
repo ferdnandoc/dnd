@@ -111,7 +111,7 @@ export function CombatBlock({
         <span title={mathText(armorClass.computed, false)}>
           Armor Class{' '}
           {armorPending ? (
-            <span className="font-mono text-zinc-500" title="Equipment is still loading or failed to load">
+            <span className="font-mono text-zinc-400" title="Equipment is still loading or failed to load">
               ...
             </span>
           ) : (

@@ -14,12 +14,14 @@ export function TokenCreateForm({
   userId,
   players,
   monsterOptions = [],
+  characterOptions = [],
 }: {
   mapId: string;
   campaignId: string;
   userId: string;
   players: { user_id: string; display_name: string }[];
   monsterOptions?: CompendiumMonsterOption[];
+  characterOptions?: { id: string; name: string; owner_user_id: string }[];
 }) {
   const router = useRouter();
   const [label, setLabel] = useState('');
@@ -28,6 +30,7 @@ export function TokenCreateForm({
   const [ownerId, setOwnerId] = useState('');
   const [creatureSize, setCreatureSize] = useState<CreatureSize>('medium');
   const [monsterSlug, setMonsterSlug] = useState('');
+  const [characterId, setCharacterId] = useState('');
   const [visibleToPlayers, setVisibleToPlayers] = useState(true);
   const [file, setFile] = useState<File | null>(null);
   const [pending, setPending] = useState(false);
@@ -41,6 +44,14 @@ export function TokenCreateForm({
     if (!monster) return;
     if (!label.trim()) setLabel(monster.name);
     if (CREATURE_SIZES.includes(monster.size as CreatureSize)) setCreatureSize(monster.size as CreatureSize);
+  };
+
+  const applyCharacter = (id: string) => {
+    setCharacterId(id);
+    const character = characterOptions.find((c) => c.id === id);
+    if (!character) return;
+    setOwnerId(character.owner_user_id);
+    if (!label.trim()) setLabel(character.name);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -77,6 +88,8 @@ export function TokenCreateForm({
       visible_to_players: visibleToPlayers,
       creature_size: creatureSize, // server trigger derives size_cells from this (D&D size rules)
       created_by: userId,
+      monster_slug: (kind === 'monster' || kind === 'npc') && monsterSlug ? monsterSlug : null,
+      character_id: kind === 'player' && characterId ? characterId : null,
     });
     setPending(false);
 
@@ -87,6 +100,7 @@ export function TokenCreateForm({
     setLabel('');
     setFile(null);
     setMonsterSlug('');
+    setCharacterId('');
     setCreatureSize('medium');
     setVisibleToPlayers(true);
     router.refresh();
@@ -135,6 +149,21 @@ export function TokenCreateForm({
         </select>
       )}
 
+      {kind === 'player' && (
+        <select
+          value={characterId}
+          onChange={(e) => applyCharacter(e.target.value)}
+          className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2"
+        >
+          <option value="">No character</option>
+          {characterOptions.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+      )}
+
       {(kind === 'monster' || kind === 'npc') && monsterOptions.length > 0 && (
         <select
           value={monsterSlug}
@@ -163,7 +192,7 @@ export function TokenCreateForm({
             </option>
           ))}
         </select>
-        <span className="text-xs text-zinc-500">
+        <span className="text-xs text-zinc-400">
           {sizeCells < 1 ? `${sizeCells}× the cell` : `${sizeCells}×${sizeCells} cells`} on the grid
         </span>
       </div>

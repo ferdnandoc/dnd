@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { ChatPanel } from '@/components/chat/ChatPanel';
 import type { ChatMember } from '@/lib/chat';
-import { Board } from '@/components/vtt/Board';
+import { MapTable } from '@/components/vtt/MapTable';
 import { TokenCreateForm } from '@/components/TokenCreateForm';
 import { MapSettingsForm } from '@/components/MapSettingsForm';
 import type { MapRow, TokenRow } from '@/lib/types';
@@ -56,6 +56,20 @@ export default async function MapPage({
     ? await supabase.from('compendium_monsters').select('slug, name, size').order('name')
     : { data: null };
 
+  const { data: characterRows } = isDm
+    ? await supabase
+        .from('characters')
+        .select('id, name, owner_user_id')
+        .eq('campaign_id', campaignId)
+        .order('name')
+    : { data: null };
+  // A character without an owner maps to '' (the form's "No owner" choice).
+  const characterOptions = (characterRows ?? []).map((c) => ({
+    id: c.id,
+    name: c.name,
+    owner_user_id: c.owner_user_id ?? '',
+  }));
+
   const mapImageUrl = supabase.storage.from('maps').getPublicUrl(map.image_path).data.publicUrl;
   const tokenImageUrls: Record<string, string> = {};
   for (const token of tokens) {
@@ -85,11 +99,12 @@ export default async function MapPage({
       <h1 className="mb-4 mt-2 text-xl font-semibold">{map.name}</h1>
 
       <div className="mb-4">
-        <Board
+        <MapTable
           map={map}
           tokens={tokens}
           isDm={isDm}
           userId={user.id}
+          campaignId={campaignId}
           mapImageUrl={mapImageUrl}
           tokenImageUrls={tokenImageUrls}
         />
@@ -104,6 +119,7 @@ export default async function MapPage({
             userId={user.id}
             players={playerOptions}
             monsterOptions={monsterOptions ?? []}
+            characterOptions={characterOptions}
           />
         </div>
       )}

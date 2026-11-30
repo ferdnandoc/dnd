@@ -35,7 +35,7 @@ function MonsterCard({ monster }: { monster: CompendiumMonsterRow }) {
     <li className="rounded-md border border-zinc-800 p-3">
       <button onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between text-left">
         <span className="font-medium text-zinc-200">{monster.name}</span>
-        <span className="text-xs text-zinc-500">
+        <span className="text-xs text-zinc-400">
           {CREATURE_SIZE_LABEL[monster.size as CreatureSize] ?? monster.size} · {monster.creature_type ?? '—'} · CR{' '}
           {monster.challenge_rating ?? '?'}
         </span>
@@ -83,7 +83,7 @@ function SpellCard({ spell }: { spell: CompendiumSpellRow }) {
     <li className="rounded-md border border-zinc-800 p-3">
       <button onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between text-left">
         <span className="font-medium text-zinc-200">{spell.name}</span>
-        <span className="text-xs text-zinc-500">
+        <span className="text-xs text-zinc-400">
           {spell.level === 0 ? 'Cantrip' : `Level ${spell.level}`} · {spell.school ?? '—'}
         </span>
       </button>
@@ -114,7 +114,7 @@ function ItemCard({ item }: { item: CompendiumItemRow }) {
     <li className="rounded-md border border-zinc-800 p-3">
       <button onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between text-left">
         <span className="font-medium text-zinc-200">{item.name}</span>
-        <span className="text-xs text-zinc-500">
+        <span className="text-xs text-zinc-400">
           {item.category ?? '—'}
           {item.rarity ? ` · ${item.rarity}` : ''}
         </span>
@@ -127,9 +127,9 @@ function ItemCard({ item }: { item: CompendiumItemRow }) {
           </p>
           {item.description && <p>{item.description}</p>}
           {item.weapon_detail != null && (
-            <p className="text-zinc-500">Weapon: {JSON.stringify(item.weapon_detail)}</p>
+            <p className="text-zinc-400">Weapon: {JSON.stringify(item.weapon_detail)}</p>
           )}
-          {item.armor_detail != null && <p className="text-zinc-500">Armor: {JSON.stringify(item.armor_detail)}</p>}
+          {item.armor_detail != null && <p className="text-zinc-400">Armor: {JSON.stringify(item.armor_detail)}</p>}
         </div>
       )}
     </li>
@@ -194,14 +194,14 @@ export function CompendiumBrowser() {
         />
       </div>
 
-      {loading && <p className="text-xs text-zinc-500">Loading...</p>}
+      {loading && <p className="text-xs text-zinc-400">Loading...</p>}
 
       {entity === 'monster' && (
         <ul className="space-y-2">
           {monsters.map((m) => (
             <MonsterCard key={m.id} monster={m} />
           ))}
-          {!loading && monsters.length === 0 && <p className="text-sm text-zinc-500">Nothing found.</p>}
+          {!loading && monsters.length === 0 && <p className="text-sm text-zinc-400">Nothing found.</p>}
         </ul>
       )}
       {entity === 'spell' && (
@@ -209,7 +209,7 @@ export function CompendiumBrowser() {
           {spells.map((s) => (
             <SpellCard key={s.id} spell={s} />
           ))}
-          {!loading && spells.length === 0 && <p className="text-sm text-zinc-500">Nothing found.</p>}
+          {!loading && spells.length === 0 && <p className="text-sm text-zinc-400">Nothing found.</p>}
         </ul>
       )}
       {entity === 'item' && (
@@ -217,10 +217,10 @@ export function CompendiumBrowser() {
           {items.map((i) => (
             <ItemCard key={i.id} item={i} />
           ))}
-          {!loading && items.length === 0 && <p className="text-sm text-zinc-500">Nothing found.</p>}
+          {!loading && items.length === 0 && <p className="text-sm text-zinc-400">Nothing found.</p>}
         </ul>
       )}
-      <p className="text-xs text-zinc-600">Showing up to {PAGE_SIZE} results - refine your search to find more.</p>
+      <p className="text-xs text-zinc-400">Showing up to {PAGE_SIZE} results - refine your search to find more.</p>
     </div>
   );
 }

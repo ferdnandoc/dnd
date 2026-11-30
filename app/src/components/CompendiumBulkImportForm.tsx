@@ -93,7 +93,7 @@ export function CompendiumBulkImportForm({ entity, userId }: { entity: Compendiu
     <form onSubmit={handleImport} className="space-y-2 rounded-md border border-zinc-800 p-4 text-sm">
       <div className="flex items-center justify-between">
         <p className="font-medium text-zinc-300">Bulk import — {COMPENDIUM_LABEL[entity]}</p>
-        <details className="text-xs text-zinc-500">
+        <details className="text-xs text-zinc-400">
           <summary className="cursor-pointer hover:text-zinc-300">View expected format</summary>
           <pre className="mt-2 max-w-xl overflow-auto rounded bg-zinc-950 p-2 text-[11px] text-zinc-400">
             {JSON.stringify([COMPENDIUM_EXAMPLE[entity]], null, 2)}

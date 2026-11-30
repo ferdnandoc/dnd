@@ -1,0 +1,20 @@
+[
+  {
+    "slug": "homebrew_goblin-ambush",
+    "name": "Goblin Ambush",
+    "party_level_min": 1,
+    "party_level_max": 3,
+    "party_size": 4,
+    "difficulty": "moderate",
+    "environment": ["forest", "road"],
+    "monsters": [
+      { "monster_slug": "goblin-warrior", "count": 4, "role": "skirmisher" },
+      { "monster_slug": "goblin-boss", "count": 1, "role": "leader" }
+    ],
+    "xp_total": 450,
+    "map_hint": "Estrada estreita com mata dos dois lados.",
+    "tactics": "Os arqueiros atacam do mato e recuam com Nimble Escape.",
+    "source": "homebrew",
+    "data": {}
+  }
+]

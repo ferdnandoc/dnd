@@ -69,7 +69,7 @@ export function AttacksSection({
                   placeholder="e.g. 1d8"
                   className={inputClass}
                 />
-                {dice !== '' && !errors[i] && <span className="text-zinc-500">Damage: {dice}{bonus !== 0 ? signed(bonus) : ''}</span>}
+                {dice !== '' && !errors[i] && <span className="text-zinc-400">Damage: {dice}{bonus !== 0 ? signed(bonus) : ''}</span>}
               </label>
               <label className="flex items-center gap-2 pt-5 text-xs text-zinc-400">
                 <input type="checkbox" checked={attack.damage_ability} onChange={(e) => update(i, { damage_ability: e.target.checked })} />

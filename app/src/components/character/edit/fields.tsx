@@ -35,7 +35,7 @@ export function NumField({
     <label className={labelClass}>
       {label}
       <IntInput value={value} min={min} max={max} fallback={min} onCommit={(n) => onChange(n ?? min)} className={inputClass} />
-      {hint && <span className="text-zinc-500">{hint}</span>}
+      {hint && <span className="text-zinc-400">{hint}</span>}
     </label>
   );
 }
@@ -79,7 +79,7 @@ export function AdjustField({
     <label className={labelClass}>
       {label}
       <AdjustInput label={label} value={value} onChange={onChange} className={inputClass} />
-      {hint && <span className="text-zinc-500">{hint}</span>}
+      {hint && <span className="text-zinc-400">{hint}</span>}
     </label>
   );
 }

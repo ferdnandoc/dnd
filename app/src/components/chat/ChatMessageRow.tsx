@@ -31,7 +31,7 @@ export function ChatMessageRow({
     <li className="px-3 py-2 text-sm">
       <div className="flex items-baseline justify-between gap-2">
         <span className="truncate font-medium text-zinc-300">{nameOf(message.author_user_id, members)}</span>
-        <span className="shrink-0 text-xs text-zinc-600">{time}</span>
+        <span className="shrink-0 text-xs text-zinc-400">{time}</span>
       </div>
       {tag && <div className="text-xs italic text-amber-400">{tag}</div>}
       {message.kind === 'roll' && message.roll ? (

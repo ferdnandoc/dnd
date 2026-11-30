@@ -49,7 +49,7 @@ export default async function CampaignsPage() {
                   className="flex items-center justify-between px-4 py-3 hover:bg-zinc-900"
                 >
                   <span>{campaign.name}</span>
-                  <span className="text-xs uppercase text-zinc-500">
+                  <span className="text-xs uppercase text-zinc-400">
                     {m.role === 'dm' ? 'DM' : 'Player'}
                   </span>
                 </Link>
@@ -57,7 +57,7 @@ export default async function CampaignsPage() {
             );
           })
         ) : (
-          <li className="px-4 py-6 text-center text-sm text-zinc-500">
+          <li className="px-4 py-6 text-center text-sm text-zinc-400">
             No campaigns yet. Create one or join with a code.
           </li>
         )}

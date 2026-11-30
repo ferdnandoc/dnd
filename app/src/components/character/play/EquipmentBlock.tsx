@@ -33,7 +33,7 @@ export function EquipmentBlock({
         </p>
       )}
       {entries.length === 0 ? (
-        <p className="mb-2 text-sm text-zinc-500">No items yet.</p>
+        <p className="mb-2 text-sm text-zinc-400">No items yet.</p>
       ) : (
         <ul className="mb-2 divide-y divide-zinc-800/60">
           {entries.map((e) => (

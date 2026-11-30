@@ -1,0 +1,58 @@
+[
+  {
+    "slug": "srd_longsword",
+    "name": "Longsword",
+    "category": "weapon",
+    "rarity": null,
+    "cost_gp": 15,
+    "weight_lb": 3,
+    "requires_attunement": false,
+    "description": "A longsword.",
+    "weapon_detail": {
+      "damage_dice": "1d8",
+      "damage_type": "slashing",
+      "properties": ["Versatile (1d10)"],
+      "is_simple": false,
+      "is_martial": true
+    },
+    "armor_detail": null,
+    "source": "SRD 5.2 (CC-BY-4.0)",
+    "data": {}
+  },
+  {
+    "slug": "srd_chain-mail",
+    "name": "Chain Mail",
+    "category": "armor",
+    "rarity": null,
+    "cost_gp": 75,
+    "weight_lb": 55,
+    "requires_attunement": false,
+    "description": "Made of interlocking metal rings, chain mail includes a layer of quilted fabric worn underneath to prevent chafing.",
+    "weapon_detail": null,
+    "armor_detail": {
+      "category": "heavy",
+      "ac_base": 16,
+      "ac_display": "16",
+      "ac_add_dexmod": false,
+      "ac_cap_dexmod": null,
+      "grants_stealth_disadvantage": true,
+      "strength_score_required": 13
+    },
+    "source": "SRD 5.2 (CC-BY-4.0)",
+    "data": {}
+  },
+  {
+    "slug": "homebrew_lantern-of-embers",
+    "name": "Lantern of Embers",
+    "category": "wondrous-item",
+    "rarity": "uncommon",
+    "cost_gp": null,
+    "weight_lb": 2,
+    "requires_attunement": true,
+    "description": "Item homebrew inventado para o exemplo. While attuned, the lantern sheds bright light in a 30-foot radius and dim light for another 30 feet, and never needs fuel.",
+    "weapon_detail": null,
+    "armor_detail": null,
+    "source": "homebrew",
+    "data": {}
+  }
+]

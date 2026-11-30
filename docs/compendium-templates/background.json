@@ -1,0 +1,26 @@
+[
+  {
+    "slug": "acolyte",
+    "name": "Acolyte",
+    "ability_score_options": ["int", "wis", "cha"],
+    "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+    "origin_feat_slug": "magic-initiate-cleric",
+    "skill_proficiencies": ["insight", "religion"],
+    "tool_proficiencies": [{ "slug": "calligraphers-supplies" }],
+    "language_choices": 0,
+    "starting_equipment": [
+      {
+        "option": "A",
+        "items": [
+          { "slug": "srd_book", "quantity": 1 },
+          { "slug": "srd_clothes-travelers", "quantity": 1 }
+        ],
+        "gold_gp": 8
+      },
+      { "option": "B", "items": [], "gold_gp": 50 }
+    ],
+    "description": "Texto de lore opcional.",
+    "source": "SRD 5.2 (CC-BY-4.0)",
+    "data": {}
+  }
+]
