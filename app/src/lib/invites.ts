@@ -5,7 +5,7 @@ export type LoginErrorCode = 'not-invited' | 'revoked' | 'auth';
 export const INVITE_MESSAGES: Record<LoginErrorCode, string> = {
   'not-invited': 'This site is invite-only. Ask the game master to invite your Google email.',
   revoked: 'Your invite was removed, so you were signed out. Ask the game master if this is a mistake.',
-  auth: 'Sign-in failed. Please try again.',
+  auth: 'Could not sign in. Try again.',
 };
 
 export function isLoginErrorCode(value: string | null | undefined): value is LoginErrorCode {
@@ -26,12 +26,13 @@ export function normalizeInviteEmail(input: string): EmailResult {
 
 /**
  * Supabase reports a refused signup (our database gate raising an exception) as
- * error=server_error / "Database error saving new user" on the auth callback.
+ * error=server_error with "Database error saving new user" on the auth callback.
+ * Any other failure maps to the generic message.
  */
 export function loginErrorFromCallback(params: URLSearchParams): LoginErrorCode | null {
   const error = params.get('error');
   if (!error) return null;
   const description = (params.get('error_description') ?? '').toLowerCase();
-  if (error === 'server_error' || description.includes('saving new user')) return 'not-invited';
+  if (error === 'server_error' && description.includes('database error saving new user')) return 'not-invited';
   return 'auth';
 }

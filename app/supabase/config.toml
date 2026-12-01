@@ -221,6 +221,10 @@ web3 = 30
 [auth.email]
 # Allow/disallow the email provider. When false, users can't sign up or sign in with email.
 # To block new signups only, set enable_signup = false under [auth] instead.
+#
+# Local only: kept on because the E2E tests sign in with a password grant. In
+# production, Email and Phone must be OFF in the dashboard (Authentication ->
+# Sign In / Providers); the invite gate also refuses non-Google signups.
 enabled = true
 # If enabled, a user will be required to confirm any email change on both the old, and new email
 # addresses. If disabled, only the new email is required to confirm.

@@ -29,13 +29,13 @@ insert into public.site_invites (email) values
   ('dmb@example.test'),
   ('pb@example.test'),
   ('out@example.test');
-insert into auth.users (id, email) values
-  ('00000000-0000-0000-0000-0000000000e1', 'admin@example.test'),
-  ('00000000-0000-0000-0000-0000000000d1', 'dma@example.test'),
-  ('00000000-0000-0000-0000-0000000000a1', 'pa@example.test'),
-  ('00000000-0000-0000-0000-0000000000d2', 'dmb@example.test'),
-  ('00000000-0000-0000-0000-0000000000b1', 'pb@example.test'),
-  ('00000000-0000-0000-0000-0000000000f1', 'out@example.test');
+insert into auth.users (id, email, raw_app_meta_data) values
+  ('00000000-0000-0000-0000-0000000000e1', 'admin@example.test', '{"provider":"google"}'),
+  ('00000000-0000-0000-0000-0000000000d1', 'dma@example.test', '{"provider":"google"}'),
+  ('00000000-0000-0000-0000-0000000000a1', 'pa@example.test', '{"provider":"google"}'),
+  ('00000000-0000-0000-0000-0000000000d2', 'dmb@example.test', '{"provider":"google"}'),
+  ('00000000-0000-0000-0000-0000000000b1', 'pb@example.test', '{"provider":"google"}'),
+  ('00000000-0000-0000-0000-0000000000f1', 'out@example.test', '{"provider":"google"}');
 update public.profiles set is_site_admin = true where id = '00000000-0000-0000-0000-0000000000e1';
 
 insert into public.campaigns (id, name, dm_user_id) values

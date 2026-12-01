@@ -17,9 +17,9 @@ select plan(6);
 insert into public.site_invites (email) values
   ('dm@example.test'),
   ('owner@example.test');
-insert into auth.users (id, email) values
-  ('00000000-0000-0000-0000-0000000000d1', 'dm@example.test'),
-  ('00000000-0000-0000-0000-0000000000a1', 'owner@example.test');
+insert into auth.users (id, email, raw_app_meta_data) values
+  ('00000000-0000-0000-0000-0000000000d1', 'dm@example.test', '{"provider":"google"}'),
+  ('00000000-0000-0000-0000-0000000000a1', 'owner@example.test', '{"provider":"google"}');
 
 insert into public.campaigns (id, name, dm_user_id) values
   ('00000000-0000-0000-0000-0000000000c1', 'Campaign one', '00000000-0000-0000-0000-0000000000d1'),

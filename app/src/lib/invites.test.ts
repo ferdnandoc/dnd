@@ -21,7 +21,8 @@ describe('loginErrorFromCallback', () => {
       'error=server_error&error_code=unexpected_failure&error_description=Database+error+saving+new+user',
     );
     expect(loginErrorFromCallback(p)).toBe('not-invited');
-    expect(loginErrorFromCallback(new URLSearchParams('error=server_error'))).toBe('not-invited');
+    expect(loginErrorFromCallback(new URLSearchParams('error=server_error'))).toBe('auth');
+    expect(loginErrorFromCallback(new URLSearchParams('error=server_error&error_description=Boom'))).toBe('auth');
   });
   it('maps other provider errors to a generic failure', () => {
     expect(loginErrorFromCallback(new URLSearchParams('error=access_denied'))).toBe('auth');
@@ -30,6 +31,7 @@ describe('loginErrorFromCallback', () => {
     expect(loginErrorFromCallback(new URLSearchParams('code=abc'))).toBeNull();
   });
   it('has a message for every code', () => {
+    expect(INVITE_MESSAGES.auth).toBe('Could not sign in. Try again.');
     expect(INVITE_MESSAGES['not-invited']).toBe(
       'This site is invite-only. Ask the game master to invite your Google email.',
     );
