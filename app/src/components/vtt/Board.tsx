@@ -15,9 +15,24 @@ import {
   zoomAt,
   type View,
 } from '@/lib/boardView';
+import {
+  hideAll,
+  hideRect,
+  rectCellCount,
+  rectFromCells,
+  revealAll,
+  revealRect,
+  sameCells,
+  type CellRect,
+  type FogCell,
+} from '@/lib/fogArea';
 import { TokenView, type TokenCombatOverlay } from './TokenView';
 
 type FogMode = 'reveal' | 'hide' | null;
+type FogTool = 'brush' | 'area';
+type CellPos = { col: number; row: number };
+
+const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400';
 type Point = { x: number; y: number };
 
 function cellKey(col: number, row: number) {
@@ -35,6 +50,7 @@ export function Board({
   tokens,
   setTokens,
   isLive,
+  onTokenMoved,
   draggingIdRef,
   selectedId,
   onSelect,
@@ -51,6 +67,8 @@ export function Board({
   tokens: TokenRow[];
   setTokens: Dispatch<SetStateAction<TokenRow[]>>;
   isLive: boolean;
+  /** Called after a token move is saved, so players reload what they can see. */
+  onTokenMoved?: () => void;
   draggingIdRef: MutableRefObject<string | null>;
   selectedId: string | null;
   onSelect: (id: string | null) => void;
@@ -65,6 +83,13 @@ export function Board({
 }) {
   const supabase = useMemo(() => createClient(), []);
   const [fogMode, setFogMode] = useState<FogMode>(null);
+  const [fogTool, setFogTool] = useState<FogTool>('brush');
+  const [areaDrag, setAreaDrag] = useState<{ start: CellPos; current: CellPos } | null>(null);
+  const areaDragRef = useRef<{ id: number; start: CellPos; current: CellPos } | null>(null);
+  // One level of undo: the revealed list as it was before the last fog operation.
+  const [fogUndo, setFogUndo] = useState<FogCell[] | null>(null);
+  const [confirmHideAll, setConfirmHideAll] = useState(false);
+  const strokeBaseRef = useRef<FogCell[] | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [calibrating, setCalibrating] = useState(false);
   const [calibrationDrag, setCalibrationDrag] = useState<{ start: Point; current: Point } | null>(null);
@@ -75,6 +100,8 @@ export function Board({
 
   const viewportRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef(view);
+  // True once the user zooms or pans by hand: a resize then only re-clamps instead of re-fitting.
+  const userAdjustedRef = useRef(false);
   viewRef.current = view;
   // Active pointers on the viewport (viewport coords) and the gesture they form.
   const pointersRef = useRef<Map<number, Point>>(new Map());
@@ -136,6 +163,27 @@ export function Board({
     return () => window.removeEventListener('keydown', onKey);
   }, [placing]);
 
+  // Area drag: Escape cancels the rectangle in progress without changing the fog.
+  const areaActive = areaDrag !== null;
+  useEffect(() => {
+    if (!areaActive) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        areaDragRef.current = null;
+        setAreaDrag(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [areaActive]);
+
+  // The "Hide all" confirmation expires on its own.
+  useEffect(() => {
+    if (!confirmHideAll) return;
+    const t = setTimeout(() => setConfirmHideAll(false), 4000);
+    return () => clearTimeout(t);
+  }, [confirmHideAll]);
+
   const revealedSet = useMemo(
     () => new Set(map.fog_revealed_cells.map(([c, r]) => cellKey(c, r))),
     [map.fog_revealed_cells],
@@ -178,12 +226,14 @@ export function Board({
   const zoomBy = (factor: number, anchor?: Point) => {
     const size = viewportSize();
     const at = anchor ?? { x: size.width / 2, y: size.height / 2 };
+    userAdjustedRef.current = true;
     applyView(zoomAt(viewRef.current, viewRef.current.scale * factor, at));
   };
 
   const resetView = useCallback(() => {
     const r = viewportRef.current?.getBoundingClientRect();
     if (!r) return;
+    userAdjustedRef.current = false;
     applyView(fitView({ width: r.width, height: r.height }, { width: boardWidth, height: boardHeight }));
   }, [applyView, boardWidth, boardHeight]);
 
@@ -194,6 +244,21 @@ export function Board({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [naturalSize]);
 
+  // Keep the map fitted when the window, the chat dock or the side column
+  // changes the viewport size; after a manual zoom/pan only re-clamp.
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      if (userAdjustedRef.current) applyView(viewRef.current);
+      else applyView(fitView({ width: r.width, height: r.height }, { width: boardWidth, height: boardHeight }));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [applyView, boardWidth, boardHeight, naturalSize]);
+
   // Wheel zoom needs a non-passive listener to be able to preventDefault.
   useEffect(() => {
     const el = viewportRef.current;
@@ -203,6 +268,7 @@ export function Board({
       const r = el.getBoundingClientRect();
       const factor = wheelScaleFactor(e.deltaY, e.deltaMode);
       const anchor = { x: e.clientX - r.left, y: e.clientY - r.top };
+      userAdjustedRef.current = true;
       applyView(zoomAt(viewRef.current, viewRef.current.scale * factor, anchor));
     };
     el.addEventListener('wheel', onWheel, { passive: false });
@@ -211,6 +277,8 @@ export function Board({
 
   const cancelToolStroke = () => {
     paintingRef.current = false;
+    areaDragRef.current = null;
+    setAreaDrag(null);
     setCalibrationDrag(null);
   };
 
@@ -252,8 +320,10 @@ export function Board({
     if (g?.kind === 'pinch') {
       const a = pointersRef.current.get(g.ids[0]);
       const b = pointersRef.current.get(g.ids[1]);
+      userAdjustedRef.current = true;
       if (a && b) applyView(pinchView(g.startView, g.startA, g.startB, a, b));
     } else if (g?.kind === 'pan' && g.id === e.pointerId) {
+      userAdjustedRef.current = true;
       applyView(panBy(viewRef.current, p.x - g.last.x, p.y - g.last.y));
       g.last = p;
     }
@@ -303,6 +373,34 @@ export function Board({
     },
     [map.id, supabase],
   );
+
+  // Saves the whole list in ONE update (area edits, reveal/hide all, undo).
+  const persistFogNow = async (cells: FogCell[]) => {
+    if (saveFogTimeout.current) clearTimeout(saveFogTimeout.current);
+    saveFogTimeout.current = null;
+    const { error } = await supabase.from('maps').update({ fog_revealed_cells: cells }).eq('id', map.id);
+    if (error) setNotice('Could not save the fog.');
+  };
+
+  const commitFog = (next: FogCell[]) => {
+    if (sameCells(map.fog_revealed_cells, next)) return;
+    setNotice(null);
+    setFogUndo(map.fog_revealed_cells as FogCell[]);
+    setMap((prev) => ({ ...prev, fog_revealed_cells: next }));
+    void persistFogNow(next);
+  };
+
+  const undoFog = () => {
+    if (!fogUndo) return;
+    const prev = fogUndo;
+    setFogUndo(null);
+    setNotice(null);
+    setMap((m) => ({ ...m, fog_revealed_cells: prev }));
+    void persistFogNow(prev);
+  };
+
+  const areaRect = (drag: { start: CellPos; current: CellPos }): CellRect | null =>
+    rectFromCells(drag.start, drag.current, gridDims.cols, gridDims.rows);
 
   const applyFogCell = (col: number, row: number, mode: 'reveal' | 'hide') => {
     const key = cellKey(col, row);
@@ -370,8 +468,22 @@ export function Board({
       setCalibrationDrag({ start: point, current: point });
       return;
     }
+    if (isDm && fogMode && fogTool === 'area') {
+      if (e.button !== 0 || gridDims.cols <= 0) return;
+      const c = cellFromPoint(point);
+      const cell = clampToGrid(c.col, c.row);
+      areaDragRef.current = { id: e.pointerId, start: cell, current: cell };
+      setAreaDrag({ start: cell, current: cell });
+      try {
+        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      } catch {
+        /* capture is a nicety */
+      }
+      return;
+    }
     if (isDm && fogMode) {
       paintingRef.current = true;
+      strokeBaseRef.current = map.fog_revealed_cells as FogCell[];
       paintedCellsRef.current = new Set();
       const { col, row } = cellFromPoint(point);
       applyFogCell(col, row, fogMode);
@@ -383,6 +495,13 @@ export function Board({
     const point = pointFromEvent(e);
     if (isDm && calibrating && calibrationDrag) {
       setCalibrationDrag((prev) => (prev ? { ...prev, current: point } : prev));
+      return;
+    }
+    const ad = areaDragRef.current;
+    if (ad && ad.id === e.pointerId) {
+      const c = cellFromPoint(point);
+      ad.current = clampToGrid(c.col, c.row);
+      setAreaDrag({ start: ad.start, current: ad.current });
       return;
     }
     if (isDm && fogMode && paintingRef.current) {
@@ -402,7 +521,24 @@ export function Board({
       await finishCalibration(calibrationDrag.start, pointFromEvent(e));
       return;
     }
-    paintingRef.current = false;
+    const ad = areaDragRef.current;
+    if (ad && ad.id === e.pointerId) {
+      areaDragRef.current = null;
+      setAreaDrag(null);
+      const c = cellFromPoint(pointFromEvent(e));
+      const end = clampToGrid(c.col, c.row);
+      const rect = rectFromCells(ad.start, end, gridDims.cols, gridDims.rows);
+      if (rect && fogMode) {
+        commitFog(fogMode === 'reveal' ? revealRect(map.fog_revealed_cells, rect) : hideRect(map.fog_revealed_cells, rect));
+      }
+      return;
+    }
+    if (paintingRef.current) {
+      paintingRef.current = false;
+      const base = strokeBaseRef.current;
+      strokeBaseRef.current = null;
+      if (base && paintedCellsRef.current.size > 0 && !sameCells(base, map.fog_revealed_cells)) setFogUndo(base);
+    }
 
     if (draggingId) {
       const token = tokens.find((t) => t.id === draggingId);
@@ -412,7 +548,8 @@ export function Board({
       const { col, row } = clampToGrid(pointerCell.col, pointerCell.row);
       if (col === token.grid_col && row === token.grid_row) return;
       setTokens((prev) => prev.map((t) => (t.id === token.id ? { ...t, grid_col: col, grid_row: row } : t)));
-      await supabase.from('tokens').update({ grid_col: col, grid_row: row }).eq('id', token.id);
+      const { error } = await supabase.from('tokens').update({ grid_col: col, grid_row: row }).eq('id', token.id);
+      if (!error) onTokenMoved?.();
     }
   };
 
@@ -434,7 +571,8 @@ export function Board({
   const toggleVisibility = async (token: TokenRow) => {
     const visible_to_players = !token.visible_to_players;
     setTokens((prev) => prev.map((t) => (t.id === token.id ? { ...t, visible_to_players } : t)));
-    await supabase.from('tokens').update({ visible_to_players }).eq('id', token.id);
+    const { error } = await supabase.from('tokens').update({ visible_to_players }).eq('id', token.id);
+    if (!error) onTokenMoved?.();
   };
 
   const canDeleteToken = (token: TokenRow) => isDm || (token.owner_user_id === userId && !token.locked);
@@ -487,20 +625,21 @@ export function Board({
   }, [calibrationDrag]);
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-1.5 text-xs text-zinc-500">
-        <span className={`h-1.5 w-1.5 rounded-full ${isLive ? 'bg-emerald-500' : 'bg-zinc-600'}`} aria-hidden />
-        {isLive ? 'Live' : 'Connecting...'}
-      </div>
-      {isDm && (
-        <div className="flex flex-wrap items-center gap-2 text-sm">
+    <div className="flex h-full min-h-0 min-w-0 flex-col gap-2">
+      <div className="flex shrink-0 flex-wrap items-center gap-2 text-sm">
+        <div className="flex items-center gap-1.5 text-xs text-zinc-500">
+          <span className={`h-1.5 w-1.5 rounded-full ${isLive ? 'bg-emerald-500' : 'bg-zinc-600'}`} aria-hidden />
+          {isLive ? 'Live' : 'Connecting...'}
+        </div>
+        {isDm && (
+          <>
           <button
             onClick={() => {
               setCalibrating((v) => !v);
               setFogMode(null);
-              setCalibrationDrag(null);
+              cancelToolStroke();
             }}
-            className={`rounded px-3 py-1 ${calibrating ? 'bg-amber-600' : 'bg-zinc-800 hover:bg-zinc-700'}`}
+            className={`min-h-10 rounded px-3 py-1 ${focusRing} ${calibrating ? 'bg-amber-600' : 'bg-zinc-800 hover:bg-zinc-700'}`}
           >
             Calibrate grid (3×3)
           </button>
@@ -510,8 +649,10 @@ export function Board({
             onClick={() => {
               setFogMode(fogMode === 'reveal' ? null : 'reveal');
               setCalibrating(false);
+              cancelToolStroke();
             }}
-            className={`rounded px-3 py-1 ${fogMode === 'reveal' ? 'bg-emerald-600' : 'bg-zinc-800 hover:bg-zinc-700'}`}
+            aria-pressed={fogMode === 'reveal'}
+            className={`min-h-10 min-w-10 rounded px-3 py-1 ${focusRing} ${fogMode === 'reveal' ? 'bg-emerald-600' : 'bg-zinc-800 hover:bg-zinc-700'}`}
           >
             Reveal
           </button>
@@ -519,8 +660,10 @@ export function Board({
             onClick={() => {
               setFogMode(fogMode === 'hide' ? null : 'hide');
               setCalibrating(false);
+              cancelToolStroke();
             }}
-            className={`rounded px-3 py-1 ${fogMode === 'hide' ? 'bg-red-700' : 'bg-zinc-800 hover:bg-zinc-700'}`}
+            aria-pressed={fogMode === 'hide'}
+            className={`min-h-10 min-w-10 rounded px-3 py-1 ${focusRing} ${fogMode === 'hide' ? 'bg-red-700' : 'bg-zinc-800 hover:bg-zinc-700'}`}
           >
             Hide
           </button>
@@ -530,9 +673,64 @@ export function Board({
               cells over). Grid: {gridDims.cols}×{gridDims.rows} cells of {cellSize}px.
             </span>
           )}
-          {fogMode && <span className="text-xs text-zinc-500">Drag over the map to paint.</span>}
-        </div>
-      )}
+          {fogMode && (
+            <>
+              {(['brush', 'area'] as const).map((tool) => (
+                <button
+                  key={tool}
+                  type="button"
+                  onClick={() => {
+                    setFogTool(tool);
+                    cancelToolStroke();
+                  }}
+                  aria-pressed={fogTool === tool}
+                  className={`min-h-10 min-w-10 rounded px-3 py-1 ${focusRing} ${fogTool === tool ? 'bg-zinc-600' : 'bg-zinc-800 hover:bg-zinc-700'}`}
+                >
+                  {tool === 'brush' ? 'Brush' : 'Area'}
+                </button>
+              ))}
+              <span className="text-xs text-zinc-500">
+                {fogTool === 'area' ? `Drag a rectangle to ${fogMode} an area. Esc cancels.` : 'Drag over the map to paint.'}
+              </span>
+            </>
+          )}
+          <span className="text-zinc-600">|</span>
+          <button
+            type="button"
+            onClick={() => {
+              setConfirmHideAll(false);
+              commitFog(revealAll(gridDims.cols, gridDims.rows));
+            }}
+            disabled={gridDims.cols <= 0}
+            className={`min-h-10 min-w-10 rounded bg-zinc-800 px-3 py-1 hover:bg-zinc-700 disabled:opacity-40 ${focusRing}`}
+          >
+            Reveal all
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (!confirmHideAll) {
+                setConfirmHideAll(true);
+                return;
+              }
+              setConfirmHideAll(false);
+              commitFog(hideAll());
+            }}
+            className={`min-h-10 w-40 rounded px-3 py-1 ${focusRing} ${confirmHideAll ? 'bg-red-700' : 'bg-zinc-800 hover:bg-zinc-700'}`}
+          >
+            {confirmHideAll ? 'Confirm: hide all' : 'Hide all'}
+          </button>
+          <button
+            type="button"
+            onClick={undoFog}
+            disabled={!fogUndo}
+            className={`min-h-10 min-w-10 rounded bg-zinc-800 px-3 py-1 hover:bg-zinc-700 disabled:opacity-40 ${focusRing}`}
+          >
+            Undo
+          </button>
+          </>
+        )}
+      </div>
 
       {placing && (
         <p role="status" className="rounded bg-amber-900/40 px-3 py-2 text-sm text-amber-200">
@@ -547,16 +745,16 @@ export function Board({
       )}
 
       {!naturalSize ? (
-        <div className="flex h-64 items-center justify-center rounded-md border border-zinc-800 text-sm text-zinc-500">
+        <div className="flex min-h-0 flex-1 items-center justify-center rounded-md border border-zinc-800 text-sm text-zinc-500">
           Loading map...
         </div>
       ) : (
         <div
           ref={viewportRef}
-          className="relative overflow-hidden rounded-md border border-zinc-800"
+          className="relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-md border border-zinc-800"
           // touch-action none: one finger pans / paints / drags and two fingers
           // pinch, all handled here instead of the browser scrolling the page.
-          style={{ height: `min(${boardHeight}px, 75dvh)`, touchAction: 'none' }}
+          style={{ touchAction: 'none' }}
           onPointerDownCapture={onViewportPointerDownCapture}
           onPointerMoveCapture={onViewportPointerMoveCapture}
           onPointerUpCapture={onViewportPointerEndCapture}
@@ -568,7 +766,7 @@ export function Board({
             style={{
               width: boardWidth,
               height: boardHeight,
-              cursor: calibrating || placing ? 'crosshair' : undefined,
+              cursor: calibrating || placing || (fogMode && fogTool === 'area') ? 'crosshair' : undefined,
               touchAction: 'none',
               transform: `translate(${view.tx}px, ${view.ty}px) scale(${view.scale})`,
               transformOrigin: '0 0',
@@ -576,6 +774,10 @@ export function Board({
             onPointerDown={handleBoardPointerDown}
             onPointerMove={handleBoardPointerMove}
             onPointerUp={handleBoardPointerUp}
+            onPointerCancel={() => {
+              areaDragRef.current = null;
+              setAreaDrag(null);
+            }}
             onPointerLeave={() => {
               paintingRef.current = false;
             }}
@@ -656,6 +858,25 @@ export function Board({
               );
             })}
 
+            {/* area fog preview: the rectangle and its cell count */}
+            {areaDrag && fogMode && (() => {
+              const rect = areaRect(areaDrag);
+              if (!rect) return null;
+              const tl = pixelOfCell(rect.minCol, rect.minRow);
+              const w = (rect.maxCol - rect.minCol + 1) * cellSize;
+              const h = (rect.maxRow - rect.minRow + 1) * cellSize;
+              const color = fogMode === 'reveal' ? '#10b981' : '#ef4444';
+              const fs = 14 / view.scale;
+              return (
+                <svg className="pointer-events-none absolute inset-0" width={boardWidth} height={boardHeight}>
+                  <rect x={tl.x} y={tl.y} width={w} height={h} fill={color} fillOpacity={0.2} stroke={color} strokeWidth={2 / view.scale} />
+                  <text x={tl.x + 4 / view.scale} y={tl.y + fs + 2 / view.scale} fontSize={fs} fill="white" stroke="black" strokeWidth={3 / view.scale} paintOrder="stroke" data-testid="area-count">
+                    {rectCellCount(rect)}
+                  </text>
+                </svg>
+              );
+            })()}
+
             {/* calibration preview: the dragged rectangle subdivided into 3x3 so
                 the DM can line it up against the map's printed grid before releasing */}
             {calibrationRect && (
@@ -694,6 +915,16 @@ export function Board({
               </svg>
             )}
           </div>
+
+          {/* Lives over the map, not in the toolbar, so a changing line never resizes the viewport mid-drag. */}
+          {areaDrag && fogMode && areaRect(areaDrag) && (
+            <div
+              role="status"
+              className="pointer-events-none absolute left-2 top-2 rounded bg-zinc-900/90 px-2 py-1 text-sm"
+            >
+              {rectCellCount(areaRect(areaDrag)!)} cells. Release to {fogMode}, Esc to cancel.
+            </div>
+          )}
 
           <div data-no-pan className="absolute bottom-2 right-2 flex gap-1 text-lg">
             <button

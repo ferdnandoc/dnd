@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CONDITIONS } from '@/lib/combat';
 import { useEncounter } from '@/lib/useEncounter';
 import { createClient } from '@/lib/supabase/client';
@@ -25,6 +25,7 @@ export function MapTable({
   campaignId,
   mapImageUrl,
   tokenImageUrls,
+  dmTools,
 }: {
   map: MapRow;
   tokens: TokenRow[];
@@ -33,6 +34,8 @@ export function MapTable({
   campaignId: string;
   mapImageUrl: string;
   tokenImageUrls: Record<string, string>;
+  /** DM-only secondary forms (map settings, new token), kept in the side column. */
+  dmTools?: ReactNode;
 }) {
   const supabase = useMemo(() => createClient(), []);
   const [map, setMap] = useState(initialMap);
@@ -45,12 +48,31 @@ export function MapTable({
 
   const encounter = useEncounter({ supabase, mapId: map.id, campaignId, userId, isDm, tokens });
 
-  const isLive = useBoardSync({
+  // Replaces the token list with what RLS lets this user read now (players
+  // lose tokens under fog). A token being dragged keeps its local position.
+  const reloadTokens = useCallback(async () => {
+    const { data, error } = await supabase.from('tokens').select('*').eq('map_id', map.id).order('created_at');
+    if (error || !data) return;
+    const fresh = data as unknown as TokenRow[];
+    setTokens((prev) => {
+      const draggingId = draggingIdRef.current;
+      const local = draggingId ? prev.find((t) => t.id === draggingId) : undefined;
+      return local ? fresh.map((t) => (t.id === local.id ? { ...t, grid_col: local.grid_col, grid_row: local.grid_row } : t)) : fresh;
+    });
+  }, [supabase, map.id]);
+
+  const { isLive, notifyTokensChanged } = useBoardSync({
     supabase,
     mapId: map.id,
     draggingIdRef,
     setTokens,
     setMap,
+    isDm,
+    reloadTokens: () => {
+      void reloadTokens();
+      // A token entering/leaving the fog adds/removes its combatant for players.
+      if (!isDm) encounter.reload();
+    },
     onEncounterEvent: encounter.handleRealtime,
     onReconnect: encounter.reload,
   });
@@ -72,34 +94,48 @@ export function MapTable({
   const selectedCombatant = encounter.combatants.find((c) => c.tokenId === selectedId) ?? null;
   const hasTracker = isDm || encounter.encounter !== null;
 
+  const hasSide = hasTracker || !!dmTools;
+
+  // lg+: the board takes every pixel left of a fixed-width side column (17rem at lg, 20rem at xl, so a 1024 px tablet keeps the map above 60% of the width) and the
+  // full height left by the page header. Below lg: board first (a fixed share
+  // of the window height), side content stacked under it.
   return (
-    <div className={hasTracker ? 'flex flex-col gap-4 lg:grid lg:grid-cols-[1fr_20rem] lg:items-start' : ''}>
-      <Board
-      map={map}
-      setMap={setMap}
-      tokens={tokens}
-      setTokens={setTokens}
-      isLive={isLive}
-      draggingIdRef={draggingIdRef}
-      selectedId={selectedId}
-      onSelect={setSelectedId}
-      isDm={isDm}
-      userId={userId}
-      mapImageUrl={mapImageUrl}
-      tokenImageUrls={tokenImageUrls}
-      combatOverlay={combatOverlay}
-      placement={isDm ? placement : null}
-      onGridDims={setGridDims}
-    />
-      {hasTracker && (
-        <div className="space-y-3">
-          <InitiativeTracker
-            encounter={encounter}
-            isDm={isDm}
-            selectedTokenId={selectedId}
-            onSelectToken={setSelectedId}
-            onBuild={() => setBuilderOpen(true)}
-          />
+    <div
+      className={`grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-3 lg:grid-rows-[minmax(0,1fr)] ${
+        hasSide ? 'lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_20rem]' : ''
+      }`}
+    >
+      <div className="h-[70dvh] min-h-[20rem] min-w-0 lg:h-auto lg:min-h-0">
+        <Board
+          map={map}
+          setMap={setMap}
+          tokens={tokens}
+          setTokens={setTokens}
+          isLive={isLive}
+          onTokenMoved={notifyTokensChanged}
+          draggingIdRef={draggingIdRef}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          isDm={isDm}
+          userId={userId}
+          mapImageUrl={mapImageUrl}
+          tokenImageUrls={tokenImageUrls}
+          combatOverlay={combatOverlay}
+          placement={isDm ? placement : null}
+          onGridDims={setGridDims}
+        />
+      </div>
+      {hasSide && (
+        <div className="min-h-0 min-w-0 space-y-3 lg:overflow-y-auto lg:pr-1">
+          {hasTracker && (
+            <InitiativeTracker
+              encounter={encounter}
+              isDm={isDm}
+              selectedTokenId={selectedId}
+              onSelectToken={setSelectedId}
+              onBuild={() => setBuilderOpen(true)}
+            />
+          )}
           {isDm && builderOpen && (
             <EncounterBuilder
               supabase={supabase}
@@ -113,6 +149,14 @@ export function MapTable({
           )}
           {isDm && selectedCombatant && encounter.encounter && (
             <CombatantPanel key={selectedCombatant.id} encounter={encounter} combatant={selectedCombatant} />
+          )}
+          {dmTools && (
+            <details className="rounded-md border border-zinc-800">
+              <summary className="flex min-h-10 cursor-pointer items-center px-3 text-sm font-medium text-zinc-300 hover:bg-zinc-900">
+                Map settings and new token
+              </summary>
+              <div className="space-y-3 p-2">{dmTools}</div>
+            </details>
           )}
         </div>
       )}

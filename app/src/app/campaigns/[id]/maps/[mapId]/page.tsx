@@ -1,7 +1,6 @@
-import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { ChatPanel } from '@/components/chat/ChatPanel';
+import { MapPageShell } from '@/components/vtt/MapPageShell';
 import type { ChatMember } from '@/lib/chat';
 import { MapTable } from '@/components/vtt/MapTable';
 import { TokenCreateForm } from '@/components/TokenCreateForm';
@@ -92,38 +91,31 @@ export default async function MapPage({
   });
 
   return (
-    <main className="mx-auto max-w-5xl p-6 lg:mr-80">
-      <Link href={`/campaigns/${campaignId}`} className="text-sm text-zinc-500 hover:text-zinc-300">
-        ← Campaign
-      </Link>
-      <h1 className="mb-4 mt-2 text-xl font-semibold">{map.name}</h1>
-
-      <div className="mb-4">
-        <MapTable
-          map={map}
-          tokens={tokens}
-          isDm={isDm}
-          userId={user.id}
-          campaignId={campaignId}
-          mapImageUrl={mapImageUrl}
-          tokenImageUrls={tokenImageUrls}
-        />
-      </div>
-
-      {isDm && (
-        <div className="space-y-4">
-          <MapSettingsForm map={map} />
-          <TokenCreateForm
-            mapId={mapId}
-            campaignId={campaignId}
-            userId={user.id}
-            players={playerOptions}
-            monsterOptions={monsterOptions ?? []}
-            characterOptions={characterOptions}
-          />
-        </div>
-      )}
-      <ChatPanel campaignId={campaignId} userId={user.id} isDm={isDm} members={chatMembers} />
-    </main>
+    <MapPageShell campaignId={campaignId} userId={user.id} isDm={isDm} members={chatMembers} title={map.name}>
+      <MapTable
+        map={map}
+        tokens={tokens}
+        isDm={isDm}
+        userId={user.id}
+        campaignId={campaignId}
+        mapImageUrl={mapImageUrl}
+        tokenImageUrls={tokenImageUrls}
+        dmTools={
+          isDm ? (
+            <>
+              <MapSettingsForm map={map} />
+              <TokenCreateForm
+                mapId={mapId}
+                campaignId={campaignId}
+                userId={user.id}
+                players={playerOptions}
+                monsterOptions={monsterOptions ?? []}
+                characterOptions={characterOptions}
+              />
+            </>
+          ) : null
+        }
+      />
+    </MapPageShell>
   );
 }

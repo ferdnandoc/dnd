@@ -25,14 +25,15 @@ insert into auth.users (id, email) values
 insert into public.campaigns (id, name, dm_user_id) values
   ('00000000-0000-0000-0000-0000000000c2', 'Campaign two', '00000000-0000-0000-0000-0000000000d2');
 
-insert into public.maps (id, campaign_id, name, image_path, created_by) values
-  ('20000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-0000000000c1', 'Map four', 'm4.png',
+-- Fog off: these tests are about combat, not fog (see tokens_fog.test.sql).
+insert into public.maps (id, campaign_id, name, image_path, fog_enabled, created_by) values
+  ('20000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-0000000000c1', 'Map four', 'm4.png', false,
    '00000000-0000-0000-0000-0000000000d1'),
-  ('20000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-0000000000c1', 'Map five', 'm5.png',
+  ('20000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-0000000000c1', 'Map five', 'm5.png', false,
    '00000000-0000-0000-0000-0000000000d1'),
-  ('20000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-0000000000c1', 'Map two', 'm2.png',
+  ('20000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-0000000000c1', 'Map two', 'm2.png', false,
    '00000000-0000-0000-0000-0000000000d1'),
-  ('20000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-0000000000c1', 'Map three', 'm3.png',
+  ('20000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-0000000000c1', 'Map three', 'm3.png', false,
    '00000000-0000-0000-0000-0000000000d1');
 
 insert into public.compendium_monsters (slug, name, size, armor_class, hit_points)

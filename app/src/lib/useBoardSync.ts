@@ -1,8 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
+import { useCallback, useEffect, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { MapRow, TokenRow } from '@/lib/types';
+import { createCoalescer } from '@/lib/coalesce';
+import { boardEventsTopic, channelHasName, upsertToken } from '@/lib/tokenSync';
+
+const RELOAD_WAIT_MS = 300;
 
 export type EncounterTable = 'encounters' | 'encounter_combatants' | 'encounter_combatant_stats';
 export type EncounterRealtimeEvent = {
@@ -19,7 +23,12 @@ const ENCOUNTER_TABLES: EncounterTable[] = ['encounters', 'encounter_combatants'
  * changes made by the DM or other players arrive without a reload.
  * Encounter table events are handed to onEncounterEvent as they arrive (the
  * database already filters them by RLS); onReconnect fires on every
- * SUBSCRIBED after the first. Returns whether the channel is subscribed.
+ * SUBSCRIBED after the first.
+ *
+ * Players cannot read tokens under fog (RLS), so for them a map UPDATE (fog
+ * revealed) or a 'tokens-changed' broadcast (a token moved, possibly into the
+ * fog, where no UPDATE reaches them) schedules reloadTokens, debounced by
+ * 300 ms (one reload per burst). notifyTokensChanged() sends that broadcast.
  */
 export function useBoardSync({
   supabase,
@@ -27,6 +36,8 @@ export function useBoardSync({
   draggingIdRef,
   setTokens,
   setMap,
+  isDm,
+  reloadTokens,
   onEncounterEvent,
   onReconnect,
 }: {
@@ -37,20 +48,31 @@ export function useBoardSync({
   draggingIdRef: MutableRefObject<string | null>;
   setTokens: Dispatch<SetStateAction<TokenRow[]>>;
   setMap: Dispatch<SetStateAction<MapRow>>;
+  isDm: boolean;
+  reloadTokens: () => void;
   onEncounterEvent?: (e: EncounterRealtimeEvent) => void;
   onReconnect?: () => void;
-}): boolean {
+}): { isLive: boolean; notifyTokensChanged: () => void } {
   const [isLive, setIsLive] = useState(false);
   // Latest callbacks, so a new function identity does not resubscribe the channel.
   const onEncounterEventRef = useRef(onEncounterEvent);
   const onReconnectRef = useRef(onReconnect);
+  const reloadTokensRef = useRef(reloadTokens);
+  const eventsChannelRef = useRef<ReturnType<SupabaseClient['channel']> | null>(null);
+  const eventsSubscribedRef = useRef(false);
   useEffect(() => {
+    reloadTokensRef.current = reloadTokens;
     onEncounterEventRef.current = onEncounterEvent;
     onReconnectRef.current = onReconnect;
   });
 
   useEffect(() => {
     const removeToken = (removedId: string) => setTokens((prev) => prev.filter((t) => t.id !== removedId));
+
+    const reload = createCoalescer(() => reloadTokensRef.current(), RELOAD_WAIT_MS);
+    const scheduleReload = () => {
+      if (!isDm) reload.schedule();
+    };
 
     let subscribedCount = 0;
     let channel = supabase
@@ -67,7 +89,7 @@ export function useBoardSync({
           } else if (payload.eventType === 'UPDATE') {
             const updated = payload.new as unknown as TokenRow;
             if (updated.id === draggingIdRef.current) return; // don't fight an in-progress local drag
-            setTokens((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+            setTokens((prev) => upsertToken(prev, updated));
           } else if (payload.eventType === 'DELETE') {
             removeToken((payload.old as { id: string }).id);
           }
@@ -86,6 +108,7 @@ export function useBoardSync({
         (payload) => {
           const updated = payload.new as unknown as MapRow;
           setMap((prev) => ({ ...prev, ...updated }));
+          scheduleReload();
         },
       )
 
@@ -113,10 +136,50 @@ export function useBoardSync({
     });
 
     return () => {
+      reload.cancel();
       setIsLive(false);
       void supabase.removeChannel(channel);
     };
-  }, [mapId, supabase, draggingIdRef, setTokens, setMap]);
+  }, [mapId, supabase, draggingIdRef, setTokens, setMap, isDm]);
 
-  return isLive;
+  // Broadcast channel with a FIXED topic shared by the DM and every player of
+  // this map (the postgres_changes channel above has a per-client topic, so a
+  // broadcast sent there would never reach anyone else).
+  useEffect(() => {
+    const name = boardEventsTopic(mapId);
+    // A previous channel with this topic may still be 'leaving' (singleton
+    // client); drop it before creating ours.
+    for (const existing of supabase.getChannels()) {
+      if (channelHasName(existing.topic, name)) void supabase.removeChannel(existing);
+    }
+    const reload = createCoalescer(() => reloadTokensRef.current(), RELOAD_WAIT_MS);
+    const channel = supabase
+      .channel(name)
+      .on('broadcast', { event: 'tokens-changed' }, () => {
+        if (!isDm) reload.schedule();
+      });
+    eventsChannelRef.current = channel;
+    eventsSubscribedRef.current = false;
+    channel.subscribe((status) => {
+      if (eventsChannelRef.current !== channel) return;
+      eventsSubscribedRef.current = status === 'SUBSCRIBED';
+    });
+    return () => {
+      reload.cancel();
+      if (eventsChannelRef.current === channel) {
+        eventsChannelRef.current = null;
+        eventsSubscribedRef.current = false;
+      }
+      void supabase.removeChannel(channel);
+    };
+  }, [mapId, supabase, isDm]);
+
+  const notifyTokensChanged = useCallback(() => {
+    // Before SUBSCRIBED a send would fall back to HTTP; just skip: the next
+    // move notifies again and players resync on reconnect anyway.
+    if (!eventsSubscribedRef.current) return;
+    void eventsChannelRef.current?.send({ type: 'broadcast', event: 'tokens-changed', payload: {} });
+  }, []);
+
+  return { isLive, notifyTokensChanged };
 }
