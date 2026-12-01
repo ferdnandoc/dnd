@@ -32,12 +32,12 @@ export function MapPageShell({
   return (
     <CompendiumBridgeProvider>
     <main
-      className={`flex min-h-dvh min-w-0 flex-col gap-2 p-3 lg:h-dvh lg:overflow-hidden ${docked ? 'xl:mr-80' : ''}`}
+      className={`flex min-h-dvh min-w-0 flex-col gap-2 p-3 max-lg:pb-20 lg:h-dvh lg:overflow-hidden ${docked ? 'xl:mr-80' : ''}`}
     >
       <header className={`flex shrink-0 items-baseline gap-3 ${docked ? '' : 'xl:pr-28'}`}>
         <Link
           href={`/campaigns/${campaignId}`}
-          className="inline-flex min-h-10 items-center text-sm text-zinc-500 hover:text-zinc-300"
+          className="inline-flex min-h-10 items-center text-aux text-mist hover:text-bone"
         >
           ← Campaign
         </Link>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { controlPlacement, findFreeCell } from '@/lib/tokenPlacement';
+import { findFreeCell } from '@/lib/tokenPlacement';
 
 describe('findFreeCell', () => {
   const grid = { cols: 10, rows: 8 };
@@ -43,26 +43,5 @@ describe('findFreeCell', () => {
 
   it('handles an unknown grid', () => {
     expect(findFreeCell({ cols: 0, rows: 0 }, [])).toEqual({ col: 0, row: 0 });
-  });
-});
-
-describe('controlPlacement', () => {
-  const base = { viewportWidth: 400, viewportHeight: 300, controlsWidth: 128, controlsHeight: 44, tokenTop: 100, tokenBottom: 140 };
-
-  it('leaves controls alone when they fit', () => {
-    expect(controlPlacement({ ...base, centerX: 200 })).toEqual({ shiftX: 0, above: false });
-  });
-
-  it('shifts right at the left edge and left at the right edge', () => {
-    const left = controlPlacement({ ...base, centerX: 10 });
-    expect(left.shiftX).toBe(4 - (10 - 64));
-    expect(10 - 64 + left.shiftX).toBe(4);
-    const right = controlPlacement({ ...base, centerX: 395 });
-    expect(395 + 64 + right.shiftX).toBe(396);
-  });
-
-  it('moves above the token only when there is no room below but room above', () => {
-    expect(controlPlacement({ ...base, centerX: 200, tokenTop: 240, tokenBottom: 285 }).above).toBe(true);
-    expect(controlPlacement({ ...base, centerX: 200, tokenTop: 10, tokenBottom: 285 }).above).toBe(false);
   });
 });

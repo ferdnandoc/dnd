@@ -74,7 +74,8 @@ production, as a single file, after review).
 
 The look is dark and quiet: the map is the star, the interface steps back. Tokens live in
 `tailwind.config.ts`; screens are migrated from `zinc` to tokens a few at a time (done so far:
-login, welcome, campaigns, campaign, admin, invites, profile, token panel, combat).
+login, welcome, campaigns, campaign, admin, invites, profile, token panel, combat, the map
+toolbar and the Table/Compendium tabs).
 
 - **Colors.** `ink` (page), `slate` (panels, `slate-hover`), `bone` (text), `mist` (secondary
   text), `line` (subtle border) and `line-strong` (input border), `teal` (visible to everyone and
@@ -103,6 +104,23 @@ login, welcome, campaigns, campaign, admin, invites, profile, token panel, comba
   the middle, `findFreeCell` in `src/lib/tokenPlacement.ts`). Selecting a token opens a Token
   panel: everyone sees the facts; only the game master can edit (the database lets an owner move
   a token and nothing else, see `tokens_guard_owner_columns`). Hidden (GM layer) tokens use ember.
+- **Map toolbar** (`BoardToolbar.tsx`, wording and state rules in `src/lib/mapToolbar.ts`, pure and
+  tested). Three labelled groups that never change: Grid (Calibrate grid), Fog of war (Fog: On/Off
+  switch, Reveal area, Hide area, Brush, Reveal all, Hide all, Undo) and Zoom. Under them sits ONE
+  reserved hint line (`aria-live="polite"`), so turning a mode on never changes the height of the
+  toolbar or moves the map. **Mode rule:** a mode (Calibrate grid, Reveal area, Hide area) is a
+  pressed button (`aria-pressed`), only one at a time, and its hint says the effect on players
+  ("Drag over the map to reveal an area to players. Esc to stop."). Esc, the Stop button in the hint
+  line, or picking another tool leaves it. Esc first cancels a drag in progress, then the mode.
+  Changes that affect every player at once (Reveal all, Hide all) ask inline in the hint line
+  ("Reveal the whole map to players? Reveal / Cancel"; focus goes to Cancel, Esc cancels), never
+  `window.confirm`. Fog modes and the fog switch are ember (game master only); Calibrate grid and the
+  live dot are teal. Undo keeps the last 10 fog states on the client (`src/lib/fogHistory.ts`), is
+  `aria-disabled` with a reason in its title when empty, and a reload starts a new history. The
+  Fog switch writes the same column as the Map settings checkbox (`saveFogEnabled`). Below `md` the
+  game master groups hide behind a "Map tools" button (44 px targets) and close after a tool is picked;
+  zoom and the hint line stay visible. Token quick controls no longer float over the map (they covered
+  neighbouring tokens): selecting a token shows a ring and the Token panel has every action.
 - **Combat.** One vocabulary for the flow, in `src/lib/combatFlow.ts` (pure, tested): "Set up
   combat" (creates the combat in preparation), "Roll initiative" (progress "n of m rolled"),
   "Start round 1", "Next turn" and "Previous turn", "End combat" (asks to confirm, like "Remove
