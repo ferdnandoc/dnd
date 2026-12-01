@@ -32,7 +32,7 @@ export function SpellsBlock({
   const keys = [...groups.keys()].sort((a, b) => (a === 'unknown' ? 1 : b === 'unknown' ? -1 : a - b));
 
   return (
-    <section className="rounded-md border border-line bg-slate p-4">
+    <section className="panel p-4">
       <h2 className="mb-2 text-section">
         {sc ? `Spellcasting (${abilityName})` : 'Spellcasting'}
       </h2>

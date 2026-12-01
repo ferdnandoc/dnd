@@ -34,7 +34,7 @@ export default async function AdminInvitesPage() {
 
       <InviteForm userId={user.id} />
 
-      <ul className="mt-8 divide-y divide-line rounded-md border border-line bg-slate" data-testid="invite-list">
+      <ul className="mt-8 divide-y divide-line panel" data-testid="invite-list">
         {invites?.length ? (
           invites.map((invite) => {
             const profile = profileByEmail.get(invite.email);

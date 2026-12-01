@@ -145,7 +145,7 @@ export function CompendiumImportForm({ packs, userId }: { packs: CompendiumPackR
   };
 
   return (
-    <section className="space-y-4 rounded-md border border-line bg-slate p-4 text-aux" data-testid="import-form">
+    <section className="space-y-4 panel p-4 text-aux" data-testid="import-form">
       <h2 className="text-section">Import entries</h2>
       <div className="grid gap-3 sm:grid-cols-2">
         <PackSelect packs={packs} value={packId} onChange={setPackId} />

@@ -10,7 +10,7 @@ export const smallInputClass = `${compactInputClasses} w-16 text-center`;
 /** A titled group of the sheet form. The title is the region's accessible name. */
 export function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section aria-label={title} className="flex flex-col gap-3 rounded-md border border-line bg-slate p-4">
+    <section aria-label={title} className="flex flex-col gap-3 panel p-4">
       <div>
         <h2 className="text-section">{title}</h2>
         {hint && <p className="mt-0.5 max-w-measure text-aux text-mist">{hint}</p>}

@@ -62,7 +62,7 @@ export function MonsterStatblock({
 
   return (
     <section
-      className={`space-y-3 text-aux ${embedded ? 'lg:max-h-[28rem] lg:overflow-y-auto lg:pr-1' : 'rounded-md border border-line bg-slate p-3'}`}
+      className={`space-y-3 text-aux ${embedded ? 'lg:max-h-[28rem] lg:overflow-y-auto lg:pr-1' : 'panel p-3'}`}
       aria-label={`Statblock ${monster.name}`}
     >
       <div className="flex items-start justify-between gap-2">
