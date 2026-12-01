@@ -225,7 +225,6 @@ export function InitiativeTracker({
           </Button>
         </div>
       )}
-      {isDm && onBuild && <p className="text-aux text-mist">{BUILD_HELP}</p>}
 
       {confirmReroll && (
         <div role="alertdialog" aria-label="Confirm reroll" className="space-y-2 rounded-md border border-line-strong p-2">

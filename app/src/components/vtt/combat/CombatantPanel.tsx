@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { adjustDamage, previewDamage, previewHealing, HEALTH_BAND_LABEL, type DamageOverride } from '@/lib/combat';
 import { COMBAT_WORDS } from '@/lib/combatFlow';
 import type { CompendiumMonsterRow } from '@/lib/compendium';
@@ -57,6 +57,11 @@ export function CombatantPanel({
   const [message, setMessage] = useState<string | null>(null);
   const [statblockOpen, setStatblockOpen] = useState(true);
   const [confirmRemove, setConfirmRemove] = useState(false);
+  const rootRef = useRef<HTMLElement>(null);
+  // The panel mounts when a combatant is selected: bring it (and its statblock) into view.
+  useEffect(() => {
+    rootRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, []);
 
   const amount = parseAmount(dmg);
   const adjusted = amount === null ? null : adjustDamage(amount, dmgType || null, c.defenses, override);
@@ -79,7 +84,7 @@ export function CombatantPanel({
   const hasStatblock = !!monster && !c.unknownMonster;
 
   return (
-    <section className="min-w-0 space-y-3 rounded-md border border-line bg-slate p-3 text-aux" aria-label={`Combatant ${c.label}`}>
+    <section ref={rootRef} className="min-w-0 space-y-3 rounded-md border border-line bg-slate p-3 text-aux" aria-label={`Combatant ${c.label}`}>
       {/* Summary and quick damage */}
       <div className="space-y-2">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">

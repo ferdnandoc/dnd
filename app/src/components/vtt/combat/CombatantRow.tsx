@@ -51,7 +51,7 @@ export function CombatantRow({
         isCurrent ? 'border-teal border-l-4 bg-slate-hover' : selected ? 'border-line-strong bg-ink' : 'border-line bg-ink'
       }`}
     >
-      <div className="flex items-center gap-2 px-2 py-1">
+      <div className="flex items-center gap-2 px-2 pt-1">
         <span className="w-5 text-center text-teal" aria-hidden>
           {isCurrent ? '▶' : ''}
         </span>
@@ -73,32 +73,30 @@ export function CombatantRow({
           type="button"
           onClick={onSelect}
           aria-pressed={selected}
-          className="min-h-11 min-w-0 flex-1 rounded-md text-left"
+          className={`min-h-11 min-w-0 flex-1 rounded-md text-left font-medium ${down ? 'text-danger-soft' : 'text-bone'}`}
         >
-          <span className={`font-medium ${down ? 'text-danger-soft' : 'text-bone'}`}>
-            {c.label}
-            {c.isOwn ? ' (you)' : ''}
-          </span>
-          {isCurrent && <span className="ml-2 text-aux font-semibold text-teal">Current turn</span>}
-          <span className="block text-aux text-mist">
-            {c.hp ? (
-              <span className={`num ${monsterForGm ? 'text-ember' : ''}`}>
-                HP {c.hp.current}/{c.hp.max}
-                {c.hp.temp > 0 ? ` +${c.hp.temp}` : ''}
-              </span>
-            ) : c.healthBand ? (
-              <span className={down ? 'text-danger-soft' : ''}>{HEALTH_BAND_LABEL[c.healthBand]}</span>
-            ) : null}
-            {isDm && (
-              <span className="num">
-                {c.hp || c.healthBand ? '  ' : ''}AC {c.isPc ? '-' : (c.ac ?? '-')}
-              </span>
-            )}
-            {isDm && monsterForGm && c.healthBand && c.hp ? (
-              <span className={down ? 'ml-2 text-danger-soft' : 'ml-2'}>{HEALTH_BAND_LABEL[c.healthBand]}</span>
-            ) : null}
-          </span>
+          {c.label}
+          {c.isOwn ? ' (you)' : ''}
         </button>
+      </div>
+      <div className="flex items-center gap-2 pl-9 pr-2 pb-1 text-aux text-mist">
+        <p className="min-w-0 flex-1">
+          {isCurrent && <span className="mr-2 font-semibold text-teal">Current turn</span>}
+          {c.hp ? (
+            <span className={`num ${monsterForGm ? 'text-ember' : ''}`}>
+              HP {c.hp.current}/{c.hp.max}
+              {c.hp.temp > 0 ? ` +${c.hp.temp}` : ''}
+            </span>
+          ) : null}
+          {isDm && (
+            <span className="num">
+              {c.hp ? ' ' : ''}AC {c.isPc ? '-' : (c.ac ?? '-')}
+            </span>
+          )}
+          {c.healthBand && (!c.hp || monsterForGm) ? (
+            <span className={down ? 'ml-2 text-danger-soft' : 'ml-2'}>{HEALTH_BAND_LABEL[c.healthBand]}</span>
+          ) : null}
+        </p>
         {isDm && (
           <div className="flex gap-1">
             <button type="button" aria-label={`Move ${c.label} up`} title="Move up" className={moveBtn} disabled={!canMoveUp} onClick={() => onMove(-1)}>
@@ -111,7 +109,7 @@ export function CombatantRow({
         )}
       </div>
       {(c.conditions.length > 0 || c.exhaustion > 0 || c.unknownMonster || error) && (
-        <div className="flex flex-wrap items-center gap-1 px-2 pb-1 text-aux">
+        <div className="flex flex-wrap items-center gap-1 pl-9 pr-2 pb-1 text-aux">
           {c.conditions.map((k) => (
             <span key={k} className="rounded border border-line-strong px-1.5 py-0.5" title={CONDITIONS.find((x) => x.key === k)?.summary}>
               {CONDITIONS.find((x) => x.key === k)?.name ?? k}
