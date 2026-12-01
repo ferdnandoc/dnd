@@ -123,7 +123,7 @@ export function EntryDetail({
         {summary && <p className="mt-2 text-sm text-zinc-300">{summary}</p>}
       </header>
       {body}
-      {isSrd && <p className="mt-4 border-t border-zinc-800 pt-2 text-[11px] leading-snug text-zinc-400">{SRD_ATTRIBUTION}</p>}
+      {isSrd && <p className="mt-4 break-words border-t border-zinc-800 pt-2 text-[11px] leading-snug text-zinc-400">{SRD_ATTRIBUTION}</p>}
     </article>
   );
 }

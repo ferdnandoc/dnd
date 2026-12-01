@@ -11,7 +11,7 @@ export default function CreditsPage() {
         ← Compendium
       </Link>
       <h1 className="mb-4 mt-2 text-xl font-semibold">Credits</h1>
-      <p className="mb-4 text-sm leading-relaxed text-zinc-300">{SRD_ATTRIBUTION}</p>
+      <p className="mb-4 break-words text-sm leading-relaxed text-zinc-300">{SRD_ATTRIBUTION}</p>
       <p className="text-sm leading-relaxed text-zinc-300">This site is compatible with fifth edition (5E compatible).</p>
     </main>
   );
