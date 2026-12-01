@@ -38,8 +38,9 @@ values
   ('00000000-0000-0000-0000-0000000000b9', '00000000-0000-0000-0000-0000000000c2',
    '00000000-0000-0000-0000-0000000000d1', 'Other campaign hero', 10, 10, 0, '00000000-0000-0000-0000-0000000000d1');
 
-insert into public.maps (id, campaign_id, name, image_path, created_by) values
-  ('20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000c1', 'Map one', 'm1.png',
+-- Fog off: these tests are about combat, not fog (see tokens_fog.test.sql).
+insert into public.maps (id, campaign_id, name, image_path, fog_enabled, created_by) values
+  ('20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000c1', 'Map one', 'm1.png', false,
    '00000000-0000-0000-0000-0000000000d1');
 
 insert into public.compendium_monsters (slug, name, size, armor_class, hit_points, dex_score, damage_resistances)
