@@ -122,8 +122,8 @@ policies of those tables no longer say "any signed-in member".
 - Two fixed packs exist and cannot be deleted: `srd-5-2-1` (SRD 5.2.1,
   CC-BY-4.0, `public`) and `homebrew` (`own`, `public`). Existing rows whose
   `source` starts with `SRD` went to the SRD pack; everything else, and every
-  row inserted without a `pack_id` (the old `/admin/compendium` importer does
-  this), lands in `homebrew` until the phase C importer lets you choose.
+  row inserted without a `pack_id` lands in `homebrew`. The importer at
+  `/admin/compendium` always sends the pack you pick.
 - `visibility` is `public` (every signed-in user), `campaigns` (only members of
   the campaigns linked in `compendium_pack_campaigns`) or `private` (only the
   site admin). The site admin reads everything.
@@ -135,20 +135,25 @@ policies of those tables no longer say "any signed-in member".
   read that pack; a trigger on `tokens` raises `monster not available in this
   campaign` otherwise.
 
-Until phase C, the site admin creates a pack and links it to a campaign with
-SQL (SQL editor or `psql` as the owner role; the pack tables have no UI yet):
+The site admin manages packs at `/admin/compendium`, under **Packs**:
+
+1. `New pack` takes a slug, a name, the edition, the license, the visibility,
+   a slug prefix, the attribution and notes. The database rules above show up
+   as `Could not save. <reason>` (for example, a `personal-copy` pack that is
+   `public`, or without a prefix). Use license `own` or `cc-by-4.0` for content
+   that may live in the repository, and `personal-copy` for a book you own.
+2. Open the pack and, when its visibility is `campaigns`, use `Link campaign`
+   to choose which campaigns can read it (`Unlink` to stop). The two fixed
+   packs keep their license and prefix.
+3. `Export JSON` downloads one category of the pack in the format the importer
+   reads. Exports of `personal-copy` and `other` packs carry the notice
+   `Private content. Do not commit this file.`
+
+To move existing rows into a pack by hand, SQL still works (SQL editor or
+`psql` as the owner role), but the importer's `Move entries between packs`
+option does the same from the screen:
 
 ```sql
--- 1. the pack (use license 'own' or 'cc-by-4.0' for content that may live in
---    the repository; 'personal-copy' for a book you own, never public)
-insert into compendium_packs (slug, name, edition, license, visibility, slug_prefix)
-values ('my-book', 'My Book', '2024', 'personal-copy', 'campaigns', 'mybook_');
-
--- 2. link it to a campaign (repeat for each campaign that may read it)
-insert into compendium_pack_campaigns (pack_id, campaign_id)
-select id, '<campaign uuid>' from compendium_packs where slug = 'my-book';
-
--- 3. put existing rows in it (the typed tables; compendium_entries works the same)
 update compendium_monsters
    set pack_id = (select id from compendium_packs where slug = 'my-book')
  where slug in ('mybook_some_monster');
@@ -167,6 +172,36 @@ uses the typed tables listed above (`compendium_monsters`, `compendium_spells`,
 linked to the compendium). Unifying the sheet and the compendium is the
 natural next step once the guided Character Builder comes into play.
 
+
+### Importing into the compendium (phase C)
+
+`/admin/compendium` (site admin only) imports JSON into a pack in two steps.
+Nothing is written before you confirm.
+
+1. Pick the **Pack**, optionally a **Default category** (used by records that
+   have no `category` or `kind`), then paste JSON or choose a file. Accepted
+   shapes: an array, `{"monsters": [...]}`, `{"spells": [...]}`,
+   `{"items": [...]}`, or `{"pack": "...", "entries": [...]}` with mixed
+   categories. Limits: 10 MB and 5000 records per file.
+2. `Preview` reads the file in the browser, validates every record with the
+   strict Zod schemas in `src/lib/compendium/schemas/`, and compares it with
+   what is already in the database. It reports
+   `N new, N updates, N unchanged, N invalid, N conflicts, N warnings` and lists
+   the first 50 messages. `conflict` is a slug that lives in another pack
+   (tick `Move entries between packs` to move it); warnings are possible
+   duplicates (same name and edition) and relations to slugs that do not
+   exist. Invalid records are never written. A pack with a `slug_prefix`
+   requires every slug to start with it, and generates it when the record has
+   no slug.
+3. `Import N entries` writes `new` and `update` records in parts of up to 200
+   (fewer when the rows are large), one part after another, as the signed-in
+   admin (RLS lets only site admins write). If a part fails, the screen says
+   which one and how many entries were saved; fix the file and import again,
+   it is safe. Files of 1,400+ records (the SRD monsters and items) work the
+   same way, with no server upload involved.
+
+The format of each category and the checklist live in
+`docs/compendium-templates/README.md`.
 ## What's in the prototype
 
 - Google login, campaigns with DM/Player roles.
@@ -219,11 +254,12 @@ natural next step once the guided Character Builder comes into play.
   search; `/admin/compendium` for the site admin to import): monsters,
   spells, and items in their own tables (`compendium_monsters`,
   `compendium_spells`, `compendium_items`), not just raw Markdown anymore.
-  The admin pastes (or uploads a file with) a JSON array at a time — upsert
-  by `slug`, so reimporting doesn't create duplicates. The database already
+  The admin picks a **pack**, pastes (or uploads) a JSON file, checks a
+  **preview** and then confirms: upsert by `slug`, so reimporting doesn't
+  create duplicates (see "Importing" below). The database already
   ships with a broad subset of the **SRD 5.2 (CC-BY-4.0)** preloaded;
   `app/supabase/seed-data/*.json` has the full catalog (331 monsters, 339
-  spells, 333 items) ready to paste into this screen whenever you want to
+  spells, 333 items) ready to import into the SRD pack whenever you want to
   fill in the rest. The item seed was cleaned: the 107 plain-slug duplicates
   of `srd_*` items were removed. Importing through `/admin/compendium` is an
   upsert by slug and never deletes the plain duplicates; only the migration
