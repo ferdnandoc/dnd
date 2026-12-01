@@ -1,0 +1,120 @@
+{
+  "$schema": "./book.schema.json",
+  "format": "dnd-vtt-book",
+  "schema_version": 1,
+  "book": {
+    "slug": "homebrew_cripta-do-sino-livro",
+    "adventure": "homebrew_cripta-do-sino",
+    "title": "A Cripta do Sino Rachado - Livro do Mestre",
+    "edition": "2024",
+    "source": "HB",
+    "license": "own",
+    "attribution": "Texto homebrew de exemplo escrito do zero. Monstros, magias e itens citados pelo slug do SRD 5.2.1 (CC-BY-4.0).",
+    "version": "1.0.0"
+  },
+  "sections": [
+    {
+      "id": "cap-1-introducao",
+      "title": "Capítulo 1: Introdução",
+      "level": 1,
+      "blocks": [
+        {
+          "type": "markdown",
+          "md": "Há três noites o sino da capela abandonada de Vila Cinza toca sozinho à meia-noite. Quem escuta acorda com um gosto de terra na boca.\n\nEsta aventura é para **4 personagens de nível 1**. Ela tem duas cenas: [[scene:capela|Capela do Sino]] e [[scene:cripta|A Cripta]].\n\n### O que o mestre precisa saber\n\n- Um [[monster:ghoul|Ghoul]] se instalou na cripta e usa o sino para atrair vítimas.\n- O Irmão Tobias usa a magia [[spell:light|Light]] para iluminar a nave, mas tem medo de descer.\n- Uma [[item:srd_lantern-hooded|Hooded Lantern]] fica pendurada na entrada da sacristia."
+        },
+        {
+          "type": "markdown",
+          "md": "| Noite | O que acontece |\n|---|---|\n| 1 | O sino toca uma vez. |\n| 2 | O sino toca três vezes e um cão some. |\n| 3 | O sino toca sem parar até o amanhecer. |"
+        },
+        {
+          "type": "read_aloud",
+          "md": "A neblina cobre a estrada até a capela. Lá em cima, sem vento nenhum, o sino balança devagar.",
+          "shareable": true
+        }
+      ]
+    },
+    {
+      "id": "cap-1-ganchos",
+      "title": "Ganchos",
+      "level": 2,
+      "blocks": [
+        {
+          "type": "markdown",
+          "md": "1. O prefeito oferece 50 PO para calar o sino.\n2. Um dos personagens sonhou com a cripta.\n3. O Irmão Tobias pede ajuda na taverna."
+        }
+      ]
+    },
+    {
+      "id": "cap-2-capela",
+      "title": "Capítulo 2: A Capela",
+      "level": 1,
+      "scene": "capela",
+      "blocks": [
+        {
+          "type": "read_aloud",
+          "md": "Bancos quebrados apontam para um altar partido ao meio. O cheiro de vela velha se mistura ao de terra molhada.",
+          "shareable": true
+        },
+        {
+          "type": "markdown",
+          "md": "Dois [[monster:skeleton|Skeletons]] estão deitados entre os bancos da nave. Eles se levantam se alguém tocar no altar.\n\n_Dica de mesa:_ revele a nave inteira só quando o grupo passar da coluna central."
+        },
+        {
+          "type": "image",
+          "asset": "ilustracao-sino",
+          "caption": "O sino rachado visto da escada da torre.",
+          "shareable": true
+        }
+      ]
+    },
+    {
+      "id": "cap-2-alcapao",
+      "title": "O alçapão da sacristia",
+      "level": 2,
+      "scene": "capela",
+      "blocks": [
+        {
+          "type": "markdown",
+          "md": "O alçapão fica sob um tapete puído. Um teste de Inteligência (Investigação) CD 13 o encontra. Um [[item:srd_crowbar|Crowbar]] dá vantagem para abrir a tampa emperrada."
+        },
+        {
+          "type": "handout",
+          "key": "carta-do-abade",
+          "title": "Carta do abade",
+          "md": "_A quem achar esta carta:_ não toquem o sino. O que dorme embaixo dele acorda com o som.",
+          "asset": "handout-carta-abade",
+          "shareable": true
+        }
+      ]
+    },
+    {
+      "id": "cap-3-cripta",
+      "title": "Capítulo 3: A Cripta",
+      "level": 1,
+      "scene": "cripta",
+      "blocks": [
+        {
+          "type": "read_aloud",
+          "md": "A escada termina num corredor de nichos. No fundo, algo raspa a pedra num ritmo lento.",
+          "shareable": true
+        },
+        {
+          "type": "markdown",
+          "md": "Use o encontro [[encounter:emboscada-na-cripta|Emboscada na cripta]]. O [[monster:ghoul|Ghoul]] ataca primeiro quem carrega luz. Os [[monster:giant-rat|Giant Rats]] cercam o último da fila.\n\nQuem tocar o sino faz uma salvaguarda de Sabedoria CD 11 ou fica com a condição [[condition:frightened|Frightened]] até o fim do próximo turno."
+        }
+      ]
+    },
+    {
+      "id": "cap-3-desfecho",
+      "title": "Desfecho",
+      "level": 2,
+      "scene": "cripta",
+      "blocks": [
+        {
+          "type": "markdown",
+          "md": "Com o carnical derrotado, o sino para. No nicho do abade há uma [[item:potion-of-healing|Potion of Healing]] e 30 PO.\n\nSe o grupo fugiu, volte a [[section:cap-1-introducao|Introdução]] e avance uma noite na tabela."
+        }
+      ]
+    }
+  ]
+}
