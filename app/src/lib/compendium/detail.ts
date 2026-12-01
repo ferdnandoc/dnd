@@ -409,6 +409,163 @@ function describeClassOption(d: Rec, b: Builder) {
   b.section('Benefits', items(d.benefits))
 }
 
+// ---- World and DM categories (condition, disease, action, hazard, trap, ...) ----
+
+function saveText(v: unknown): string | null {
+  if (!isRec(v) || num(v.dc) === null || !str(v.ability)) return null
+  return `DC ${v.dc} ${abilityName(String(v.ability))} saving throw`
+}
+
+function damageText(v: unknown): string | null {
+  const parts = arr(v)
+    .map((x) => (isRec(x) && str(x.dice) ? `${x.dice}${str(x.type) ? ` ${x.type}` : ''}` : null))
+    .filter((p): p is string => p !== null)
+  return parts.length ? parts.join(', ') : null
+}
+
+function checkText(v: unknown): string | null {
+  if (!isRec(v) || !str(v.ability)) return null
+  const skill = str(v.skill)
+  const base = `${abilityName(String(v.ability))}${skill ? ` (${skillName(skill)})` : ''}`
+  return num(v.dc) !== null ? `${base} DC ${v.dc}` : base
+}
+
+function areaText(v: unknown): string | null {
+  if (!isRec(v) || !str(v.shape) || num(v.size_ft) === null) return null
+  return `${v.size_ft} ft ${String(v.shape)}`
+}
+
+function keyList(v: unknown): string | null {
+  const list = strs(v).map(humanize)
+  return list.length ? list.join(', ') : null
+}
+
+function mdField(b: Builder, label: string, v: unknown) {
+  const s = str(v)
+  if (s) b.field(label, s, { md: true })
+}
+
+function kindField(b: Builder, label: string, v: unknown) {
+  const s = str(v)
+  b.field(label, s ? humanize(s) : null)
+}
+
+function describeCondition(d: Rec, b: Builder) {
+  kindField(b, 'Kind', d.condition_kind)
+  mdField(b, 'Rules', d.rules_md)
+  b.section(
+    'Levels',
+    arr(d.levels)
+      .filter(isRec)
+      .map((l) => ({ name: `Level ${num(l.level) ?? '?'}`, desc: str(l.effect) ?? '' })),
+  )
+  mdField(b, 'Ends', d.ends_md)
+}
+
+function describeDisease(d: Rec, b: Builder) {
+  kindField(b, 'Kind', d.disease_kind)
+  mdField(b, 'Effect', d.effect_md)
+  b.field('Transmission', str(d.transmission))
+  b.field('Incubation', str(d.incubation))
+  b.field('Save', saveText(d.save))
+  mdField(b, 'Symptoms', d.symptoms_md)
+  b.field('Progression', str(d.progression))
+  b.field('Recovery', str(d.recovery))
+  mdField(b, 'Cure', d.cure_md)
+  b.field('Immunity after', str(d.immunity_after))
+}
+
+function describeAction(d: Rec, b: Builder) {
+  kindField(b, 'Action time', d.action_time)
+  mdField(b, 'Rules', d.rules_md)
+  b.field('Check', checkText(d.check))
+  b.field('Related conditions', keyList(d.related_conditions))
+  b.yes('Combat only', d.combat_only)
+}
+
+function describeHazard(d: Rec, b: Builder) {
+  kindField(b, 'Kind', d.hazard_kind)
+  mdField(b, 'Effect', d.effect_md)
+  b.field('Trigger', str(d.trigger))
+  b.field('Exposure', str(d.exposure))
+  kindField(b, 'Interval', d.interval)
+  b.field('Save', saveText(d.save))
+  b.field('Damage', damageText(d.damage))
+  b.field('Conditions', keyList(d.conditions))
+  if (num(d.exhaustion) !== null) b.field('Exhaustion', `${d.exhaustion} level${d.exhaustion === 1 ? '' : 's'}`)
+  b.field('Terrain', keyList(d.terrain))
+  b.field('Area', areaText(d.area))
+  if (isRec(d.detect) && str(d.detect.skill) && num(d.detect.dc) !== null) {
+    b.field('Detect', `${skillName(String(d.detect.skill))} DC ${d.detect.dc}`)
+  }
+  mdField(b, 'Mitigation', d.mitigation_md)
+}
+
+function levelRange(min: unknown, max: unknown): string | null {
+  const a = num(min)
+  const z = num(max)
+  if (a === null) return null
+  return z === null || z === a ? String(a) : `${a}-${z}`
+}
+
+function describeTrap(d: Rec, b: Builder) {
+  kindField(b, 'Severity', d.severity)
+  b.field('Levels', levelRange(d.level_min, d.level_max))
+  kindField(b, 'Nature', d.nature)
+  kindField(b, 'Complexity', d.complexity)
+  b.field('Trigger', str(d.trigger))
+  b.field('Duration', str(d.duration))
+  mdField(b, 'Effect', d.effect_md)
+  b.field('Save', saveText(d.save))
+  if (isRec(d.attack) && num(d.attack.bonus) !== null) {
+    const n = Number(d.attack.bonus)
+    b.field('Attack', `${n >= 0 ? '+' : ''}${n} to hit`)
+  }
+  b.field('Damage', damageText(d.damage))
+  b.field('Conditions', keyList(d.conditions))
+  b.field(
+    'Detect',
+    arr(d.detect)
+      .filter(isRec)
+      .map((x) => checkText(x))
+      .filter(Boolean)
+      .join('; '),
+  )
+  b.field(
+    'Disarm',
+    arr(d.disarm)
+      .filter(isRec)
+      .map((x) => [checkText(x), str(x.tool) ? `with ${slugToName(String(x.tool))}` : null, str(x.desc)].filter(Boolean).join(', '))
+      .filter(Boolean)
+      .join('; '),
+  )
+  b.field('Reset', str(d.reset))
+  if (isRec(d.set_the_trap)) {
+    const s = d.set_the_trap
+    const text = [checkText(s), str(s.tool) ? `with ${slugToName(String(s.tool))}` : null, str(s.time)].filter(Boolean).join(', ')
+    b.field('Set the trap', text)
+  }
+  b.field('Initiative', str(d.initiative))
+  mdField(b, 'Countermeasures', d.countermeasures_md)
+  mdField(b, 'Active elements', d.active_elements_md)
+  mdField(b, 'Dynamic elements', d.dynamic_elements_md)
+  b.section(
+    'Scaling',
+    arr(d.scaling)
+      .filter(isRec)
+      .map((s) => ({
+        name: `Levels ${levelRange(s.level_min, s.level_max) ?? '?'}`,
+        desc: [
+          num(s.dc) !== null ? `DC ${s.dc}` : null,
+          num(s.attack) !== null ? `attack ${Number(s.attack) >= 0 ? '+' : ''}${s.attack}` : null,
+          damageText(s.damage),
+        ]
+          .filter(Boolean)
+          .join(', '),
+      })),
+  )
+}
+
 const SECTION_KEYS = new Set(['benefits', 'features', 'traits'])
 
 // Keys another renderer already shows (tables and decks have their own detail).
@@ -446,6 +603,22 @@ function describeGeneric(category: EntryCategory, d: Rec, b: Builder) {
   }
 }
 
+// Categories with a describer of their own; their free-form `extra` block is shown after it.
+const OWN_VIEW = new Set<EntryCategory>([
+  'class',
+  'subclass',
+  'feat',
+  'background',
+  'species',
+  'language',
+  'class-option',
+  'condition',
+  'disease',
+  'action',
+  'hazard',
+  'trap',
+])
+
 export function describeEntry(category: EntryCategory, data: unknown): EntryView {
   const b = new Builder()
   const d: Rec = isRec(data) ? data : {}
@@ -472,11 +645,26 @@ export function describeEntry(category: EntryCategory, data: unknown): EntryView
       case 'class-option':
         describeClassOption(d, b)
         break
+      case 'condition':
+        describeCondition(d, b)
+        break
+      case 'disease':
+        describeDisease(d, b)
+        break
+      case 'action':
+        describeAction(d, b)
+        break
+      case 'hazard':
+        describeHazard(d, b)
+        break
+      case 'trap':
+        describeTrap(d, b)
+        break
       default:
         describeGeneric(category, d, b)
     }
     // The free-form block of the typed categories.
-    if (isRec(d.extra) && ['class', 'subclass', 'feat', 'background', 'species', 'language', 'class-option'].includes(category)) {
+    if (isRec(d.extra) && OWN_VIEW.has(category)) {
       for (const [k, v] of Object.entries(d.extra)) {
         const text = formatValue(v)
         if (text) b.field(labelOfKey(k), text)

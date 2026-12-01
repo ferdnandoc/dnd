@@ -2,20 +2,29 @@
   {
     "slug": "prone",
     "name": "Prone",
-    "kind": "condition",
-    "effects_text": [
-      "Seus únicos movimentos são rastejar ou gastar metade do deslocamento para se levantar.",
-      "Desvantagem em jogadas de ataque.",
-      "Ataques contra você têm vantagem se o atacante estiver a até 5 pés, senão desvantagem."
-    ],
-    "effects": [
-      { "type": "attack_roll_modifier", "applies_to": "self_attacks", "mode": "disadvantage" },
-      { "type": "attack_roll_modifier", "applies_to": "attacks_against_self", "mode": "advantage", "if": "attacker_within_5ft" },
-      { "type": "attack_roll_modifier", "applies_to": "attacks_against_self", "mode": "disadvantage", "if": "attacker_beyond_5ft" }
-    ],
-    "ends": "Levantar-se, gastando metade do deslocamento.",
+    "condition_key": "prone",
+    "condition_kind": "condition",
+    "summary": "Down on the ground: crawling only, attacks against you change with distance (resumido).",
+    "rules_md": "- Your only movement options are crawling or spending half your Speed to stand up.\n- You have Disadvantage on your attack rolls.\n- An attack roll against you has Advantage if the attacker is within 5 feet of you. Otherwise, it has Disadvantage.",
+    "effects": [{ "type": "note", "text": "Attack rolls against the creature depend on the attacker's distance." }],
+    "ends_md": "Standing up costs half your Speed.",
     "icon": "prone",
-    "source": "SRD 5.2 (CC-BY-4.0)",
-    "data": {}
+    "tags": ["movement"],
+    "source": "SRD 5.2.1 (resumido)"
+  },
+  {
+    "slug": "exhaustion",
+    "name": "Exhaustion",
+    "condition_key": "exhaustion",
+    "condition_kind": "condition",
+    "summary": "A stacking condition with ten levels (resumido).",
+    "rules_md": "Exhaustion is cumulative. Each level lowers your d20 results and your Speed. A creature that reaches the last level dies. A Long Rest removes one level.",
+    "levels": [
+      { "level": 1, "effect": "Small penalty to d20 tests and Speed." },
+      { "level": 2, "effect": "The penalty grows." },
+      { "level": 10, "effect": "Death." }
+    ],
+    "icon": "exhaustion",
+    "source": "SRD 5.2.1 (resumido)"
   }
 ]

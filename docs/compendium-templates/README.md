@@ -10,7 +10,7 @@ Estado de cada arquivo:
 | `spell.json` | existe, validado | `compendium_spells` |
 | `item.json` | existe, validado (arma, armadura, item mágico) | `compendium_items` |
 | `class.json`, `subclass.json`, `species.json`, `background.json`, `feat.json`, `character-option.json`, `class-option.json`, `language.json` | existem, validados (formato plano final) | `compendium_entries` |
-| `condition.json` | PROPOSTA, ainda sem schema (fase E) | `compendium_entries` |
+| `condition.json`, `disease.json`, `action.json`, `hazard.json`, `trap.json` | existem, validados (formato plano final) | `compendium_entries` |
 | `skill.json` | SUBSTITUÍDO: perícias continuam em `app/src/lib/dnd.ts`; fica só como referência | nenhuma |
 | `tool.json` | SUBSTITUÍDO: ferramenta é item `category: tools`, detalhe em `data.tool`; a E2 apaga | `compendium_items` |
 | `weapon-mastery.json` | SUBSTITUÍDO: vira `item-property` com `subtype: mastery`; a E2 apaga | `compendium_entries` |
@@ -19,7 +19,7 @@ Estado de cada arquivo:
 
 Os schemas de validação ficam em `app/src/lib/compendium/schemas/` e são a referência do formato: os modelos de monstro, magia e item e todo o seed passam neles (testes em `app/src/lib/compendium/`). O importador do painel valida cada registro com esses mesmos schemas antes de gravar (ver "Como usar").
 
-Os três primeiros e as oito categorias de personagem (classe, subclasse, espécie, antecedente, talento, opção de criação, opção de classe e idioma) são aceitos pelo painel `/admin/compendium`. As demais ainda não têm schema registrado: o painel as recusa com `Category not supported yet`.
+Os três primeiros e as oito categorias de personagem (classe, subclasse, espécie, antecedente, talento, opção de criação, opção de classe e idioma) e as de regras e mundo já com schema (condição, doença, ação, perigo e armadilha) são aceitos pelo painel `/admin/compendium`. As demais ainda não têm schema registrado: o painel as recusa com `Category not supported yet`.
 
 ## Como usar
 

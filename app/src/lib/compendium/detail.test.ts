@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { ENTRY_CATEGORIES } from './kinds'
 import { classProgressionTable, describeEntry, formatValue, labelOfKey, slugToName } from './detail'
 
 const tpl = (file: string): Record<string, unknown>[] =>
@@ -219,7 +220,7 @@ describe('describeEntry', () => {
   })
 
   it('falls back to labeled fields for any other category, without JSON', () => {
-    const v = describeEntry('trap', {
+    const v = describeEntry('deck', {
       severity: 'deadly',
       level_min: 5,
       effect_md: 'It **bites**.',
@@ -238,9 +239,103 @@ describe('describeEntry', () => {
     for (const f of v.fields) expect(f.value).not.toMatch(/[{}\[\]\"]/)
   })
 
+  it('describes a condition with exhaustion levels', () => {
+    const v = describeEntry('condition', {
+      condition_key: 'exhaustion',
+      condition_kind: 'condition',
+      rules_md: 'Stacks.',
+      levels: [
+        { level: 1, effect: 'Small penalty.' },
+        { level: 10, effect: 'Death.' },
+      ],
+      ends_md: 'Long Rest.',
+    })
+    const by = Object.fromEntries(v.fields.map((f) => [f.label, f]))
+    expect(by['Kind'].value).toBe('Condition')
+    expect(by['Rules'].md).toBe(true)
+    expect(by['Ends'].value).toBe('Long Rest.')
+    expect(v.sections[0].title).toBe('Levels')
+    expect(v.sections[0].items.map((i) => [i.name, i.desc])).toEqual([
+      ['Level 1', 'Small penalty.'],
+      ['Level 10', 'Death.'],
+    ])
+  })
+
+  it('describes a disease, an action and a hazard in plain text', () => {
+    const disease = describeEntry('disease', {
+      disease_kind: 'contagion',
+      effect_md: 'x',
+      save: { ability: 'con', dc: 15 },
+      cure_md: 'Ointment.',
+    })
+    const d = Object.fromEntries(disease.fields.map((f) => [f.label, f.value]))
+    expect(d['Kind']).toBe('Contagion')
+    expect(d['Save']).toBe('DC 15 Constitution saving throw')
+
+    const action = describeEntry('action', {
+      action_time: 'bonus-action',
+      rules_md: 'x',
+      check: { ability: 'dex', skill: 'stealth', dc: 15 },
+      related_conditions: ['hidden'],
+      combat_only: true,
+    })
+    const a = Object.fromEntries(action.fields.map((f) => [f.label, f.value]))
+    expect(a['Action time']).toBe('Bonus action')
+    expect(a['Check']).toBe('Dexterity (Stealth) DC 15')
+    expect(a['Related conditions']).toBe('Hidden')
+    expect(a['Combat only']).toBe('Yes')
+
+    const hazard = describeEntry('hazard', {
+      hazard_kind: 'environment',
+      effect_md: 'x',
+      interval: 'hour',
+      damage: [{ dice: '1d6', type: 'cold' }],
+      exhaustion: 1,
+      area: { shape: 'sphere', size_ft: 60 },
+      detect: { skill: 'survival', dc: 12 },
+    })
+    const h = Object.fromEntries(hazard.fields.map((f) => [f.label, f.value]))
+    expect(h['Damage']).toBe('1d6 cold')
+    expect(h['Exhaustion']).toBe('1 level')
+    expect(h['Area']).toBe('60 ft sphere')
+    expect(h['Detect']).toBe('Survival DC 12')
+    for (const f of [...disease.fields, ...action.fields, ...hazard.fields]) expect(f.value).not.toMatch(/[{}\[\]"]/)
+  })
+
+  it('describes a trap with levels, saves and scaling', () => {
+    const v = describeEntry('trap', {
+      severity: 'deadly',
+      level_min: 5,
+      level_max: 10,
+      trigger: 'Pressure plate.',
+      duration: 'Instantaneous',
+      effect_md: 'It **bites**.',
+      save: { ability: 'dex', dc: 13 },
+      attack: { bonus: 6 },
+      damage: [{ dice: '2d10', type: 'piercing' }],
+      detect: [{ action: 'search', ability: 'wis', skill: 'perception', dc: 13 }],
+      disarm: [{ ability: 'dex', tool: 'thieves-tools', dc: 15 }],
+      scaling: [{ level_min: 11, level_max: 16, dc: 15, damage: [{ dice: '4d10', type: 'piercing' }] }],
+      extra: { note: 'x y' },
+    })
+    const by = Object.fromEntries(v.fields.map((f) => [f.label, f]))
+    expect(by['Severity'].value).toBe('Deadly')
+    expect(by['Levels'].value).toBe('5-10')
+    expect(by['Effect'].md).toBe(true)
+    expect(by['Save'].value).toBe('DC 13 Dexterity saving throw')
+    expect(by['Attack'].value).toBe('+6 to hit')
+    expect(by['Damage'].value).toBe('2d10 piercing')
+    expect(by['Detect'].value).toBe('Wisdom (Perception) DC 13')
+    expect(by['Disarm'].value).toBe('Dexterity DC 15, with Thieves tools')
+    expect(by['Note'].value).toBe('x y')
+    expect(v.sections[0].items).toEqual([{ name: 'Levels 11-16', desc: 'DC 15, 4d10 piercing' }])
+  })
+
   it('never throws on odd data', () => {
-    for (const cat of ['class', 'feat', 'background', 'species', 'language', 'class-option', 'subclass', 'deck'] as const) {
-      expect(() => describeEntry(cat, { benefits: 5, traits: 'x', features: [null, 3], speed: [], skill_proficiencies: {} })).not.toThrow()
+    for (const cat of ENTRY_CATEGORIES) {
+      expect(() =>
+        describeEntry(cat, { benefits: 5, traits: 'x', features: [null, 3], speed: [], skill_proficiencies: {}, save: 5, damage: 'x', levels: 3, scaling: [null], detect: 'x', area: [], check: 3 }),
+      ).not.toThrow()
     }
   })
 })
