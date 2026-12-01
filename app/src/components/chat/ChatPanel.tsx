@@ -19,16 +19,16 @@ export function ChatPanel({
   userId: string;
   isDm: boolean;
   members: ChatMember[];
-  /** Reports whether the panel currently takes a column on the right (lg+ and open). */
+  /** Reports whether the panel currently takes a column on the right (xl+ and open). */
   onDockChange?: (docked: boolean) => void;
 }) {
   const { messages, status, hasMore, loadError, loadOlder, send, clear } = useCampaignChat(campaignId, userId);
   const [open, setOpen] = useState(true);
-  // False until mounted: below lg the drawer must start closed, but the server
+  // False until mounted: below xl the drawer must start closed, but the server
   // cannot know the screen size, so it stays hidden by CSS (not flashed) until
   // the first client effect has decided.
   const [ready, setReady] = useState(false);
-  const [isLg, setIsLg] = useState(true);
+  const [isXl, setIsLg] = useState(true);
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -36,10 +36,10 @@ export function ChatPanel({
   const sendingRef = useRef(false);
 
   // Read after mount so server and first client render agree (default open).
-  // lg and up: a docked sidebar that remembers its state. Below lg: an overlay
+  // xl and up: a docked sidebar that remembers its state. Below xl: an overlay
   // drawer that starts closed and never touches the saved preference.
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px)');
+    const mq = window.matchMedia('(min-width: 1280px)');
     let stored: string | null = null;
     try {
       stored = localStorage.getItem(STORAGE_KEY);
@@ -65,13 +65,13 @@ export function ChatPanel({
   }, []);
 
   useEffect(() => {
-    onDockChange?.(!ready || (isLg && open));
-  }, [ready, isLg, open, onDockChange]);
+    onDockChange?.(!ready || (isXl && open));
+  }, [ready, isXl, open, onDockChange]);
 
   function toggle() {
     const next = !open;
     setOpen(next);
-    if (!isLg) return;
+    if (!isXl) return;
     try {
       localStorage.setItem(STORAGE_KEY, String(next));
     } catch {
@@ -132,7 +132,7 @@ export function ChatPanel({
         type="button"
         onClick={toggle}
         aria-label="Open table log"
-        className={`fixed bottom-3 right-3 z-30 min-h-11 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-800 lg:bottom-auto lg:top-3 lg:min-h-0 ${ready ? '' : 'max-lg:hidden'}`}
+        className={`fixed bottom-3 right-3 z-30 min-h-11 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-800 xl:bottom-auto xl:top-3 xl:min-h-0 ${ready ? '' : 'max-xl:hidden'}`}
       >
         Table log
       </button>
@@ -143,14 +143,14 @@ export function ChatPanel({
 
   return (
     <>
-      {/* Below lg the panel is an overlay drawer: tapping the dimmed page closes it. */}
+      {/* Below xl the panel is an overlay drawer: tapping the dimmed page closes it. */}
       <div
-        className={`fixed inset-0 z-30 bg-black/60 lg:hidden ${ready ? '' : 'max-lg:hidden'}`}
+        className={`fixed inset-0 z-30 bg-black/60 xl:hidden ${ready ? '' : 'max-xl:hidden'}`}
         onClick={toggle}
         aria-hidden
       />
       <aside
-        className={`fixed right-0 top-0 z-40 flex h-dvh w-full max-w-sm flex-col border-l border-zinc-800 bg-zinc-950 lg:z-30 lg:h-dvh lg:w-80 lg:max-w-none ${ready ? '' : 'max-lg:hidden'}`}
+        className={`fixed right-0 top-0 z-40 flex h-dvh w-full max-w-sm flex-col border-l border-zinc-800 bg-zinc-950 xl:z-30 xl:h-dvh xl:w-80 xl:max-w-none ${ready ? '' : 'max-xl:hidden'}`}
       >
         <header className="flex items-center justify-between gap-2 border-b border-zinc-800 px-3 py-2">
           <div>
@@ -173,7 +173,7 @@ export function ChatPanel({
               type="button"
               onClick={toggle}
               aria-label="Close table log"
-              className="flex h-11 w-11 items-center justify-center rounded text-xl text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 lg:h-auto lg:w-auto lg:px-1.5 lg:text-base lg:text-zinc-500"
+              className="flex h-11 w-11 items-center justify-center rounded text-xl text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 xl:h-auto xl:w-auto xl:px-1.5 xl:text-base xl:text-zinc-500"
             >
               ✕
             </button>

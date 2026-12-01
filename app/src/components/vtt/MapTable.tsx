@@ -68,7 +68,11 @@ export function MapTable({
     setTokens,
     setMap,
     isDm,
-    reloadTokens: () => void reloadTokens(),
+    reloadTokens: () => {
+      void reloadTokens();
+      // A token entering/leaving the fog adds/removes its combatant for players.
+      if (!isDm) encounter.reload();
+    },
     onEncounterEvent: encounter.handleRealtime,
     onReconnect: encounter.reload,
   });
@@ -92,13 +96,13 @@ export function MapTable({
 
   const hasSide = hasTracker || !!dmTools;
 
-  // lg+: the board takes every pixel left of a fixed-width side column and the
+  // lg+: the board takes every pixel left of a fixed-width side column (17rem at lg, 20rem at xl, so a 1024 px tablet keeps the map above 60% of the width) and the
   // full height left by the page header. Below lg: board first (a fixed share
   // of the window height), side content stacked under it.
   return (
     <div
       className={`grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-3 lg:grid-rows-[minmax(0,1fr)] ${
-        hasSide ? 'lg:grid-cols-[minmax(0,1fr)_20rem]' : ''
+        hasSide ? 'lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_20rem]' : ''
       }`}
     >
       <div className="h-[70dvh] min-h-[20rem] min-w-0 lg:h-auto lg:min-h-0">
