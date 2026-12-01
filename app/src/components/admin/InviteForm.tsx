@@ -34,7 +34,7 @@ export function InviteForm({ userId }: { userId: string }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-2">
+    <form onSubmit={handleSubmit} noValidate className="space-y-2">
       <div className="flex gap-2">
         <input
           type="email"

@@ -33,6 +33,32 @@ on the login screen won't work.
    *Redirect URLs*.
 4. Done — `npm run dev` and Google login should work.
 
+## Access control (invite-only)
+
+Only invited Google emails can use the site, always as players. Only the owner
+(`is_site_admin`) creates campaigns and manages invites. Migration:
+`supabase/migrations/20261215120000_invite_only_access.sql` (apply it by hand to
+production, as a single file, after review).
+
+- **Invite someone:** sign in as the owner, open `/admin/invites` (also linked from
+  Admin and from the campaigns header), type the person's Google email and press
+  Invite. Emails are stored in lowercase. Then send them the campaign code (the
+  campaign UUID) so they can join as a player.
+- **Revoke someone:** remove the email on the same page (with confirmation). Their
+  next request signs them out (`/login?error=revoked`) and RLS hides every
+  campaign, member list and profile from them at once. Their characters and
+  memberships stay in the database; inviting the email again restores access.
+- **Not invited:** the Google sign-in is refused at account creation (database
+  trigger on `auth.users`) and the login page says "This site is invite-only".
+- **Safety nets:** the owner invite is seeded by the migration before the gate is
+  created, and the invite of a site admin cannot be deleted. Users can only edit
+  their own `display_name` in `profiles`.
+- **Emergency unlock** (keeps the rest): `insert into public.site_invites (email)
+  values ('fernandocardoso1009@gmail.com') on conflict do nothing;`
+- **Rollback:** the full SQL is in the header comment of the migration (drop the
+  gate trigger and functions, restore the previous `is_campaign_*` and policies,
+  drop `site_invites`). Run it as postgres, in that order.
+
 ## Data model (Supabase)
 
 Applied directly to the Supabase project and mirrored in `supabase/migrations/`
