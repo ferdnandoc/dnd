@@ -50,3 +50,73 @@ summary:focus-visible,
   outline: 2px solid #3fb6a8;
   outline-offset: 2px;
 }
+
+/* ---------- Identity: light in the fog ----------
+   The product's one idea is fog of war: a dark grid with a few lit cells. Entry pages (login,
+   campaigns, campaign) borrow it. The board and the sheets stay plain: there the map is the star. */
+
+/* Map grid that dissolves into fog, pinned to the top of a page. Sits behind the content. */
+.table-band {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: -10;
+  height: 22rem;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(63, 182, 168, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(63, 182, 168, 0.16) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 60% 100% at 50% 0%, #000 0%, transparent 100%);
+  mask-image: radial-gradient(ellipse 60% 100% at 50% 0%, #000 0%, transparent 100%);
+}
+
+@layer components {
+  /* Section title followed by a hairline that fills the row (no label, no number). */
+  .section-rule {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .section-rule::after {
+    content: '';
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(to right, #2a3340, transparent);
+  }
+
+  /* A row that is a link: a teal edge lights up like a selected token. */
+  .row-link {
+    position: relative;
+    transition: background-color 120ms;
+  }
+  .row-link::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: #3fb6a8;
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+  .row-link:hover::before,
+  .row-link:focus-visible::before {
+    opacity: 1;
+  }
+}
+
+/* The login reveal: lit cells fade in from the die outward, once. */
+@keyframes lit-cell {
+  from {
+    opacity: 0;
+  }
+}
+.lit-cell {
+  opacity: var(--o);
+  animation: lit-cell 900ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lit-cell {
+    animation: none;
+  }
+}

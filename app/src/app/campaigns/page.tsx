@@ -4,6 +4,8 @@ import { createClient } from '@/lib/supabase/server';
 import { CreateCampaignForm } from '@/components/CreateCampaignForm';
 import { JoinCampaignForm } from '@/components/JoinCampaignForm';
 import { SignOutButton } from '@/components/SignOutButton';
+import { TokenMark } from '@/components/brand/TokenMark';
+import { Wordmark } from '@/components/brand/Wordmark';
 
 const navLink = 'inline-flex min-h-11 items-center rounded-md px-2 text-aux text-mist hover:text-bone';
 
@@ -26,9 +28,11 @@ export default async function CampaignsPage() {
   const hasCampaigns = !!memberships?.length;
 
   return (
+    <>
+    <div aria-hidden className="table-band" />
     <main className="mx-auto max-w-2xl px-4 py-6 sm:px-6">
-      <header className="mb-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <h1 className="text-title">Your campaigns</h1>
+      <header className="mb-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <Wordmark className="text-bone" />
         <nav aria-label="Account and tools" className="-mx-2 flex w-full flex-wrap items-center gap-x-1 sm:mx-0 sm:w-auto">
           <Link href="/compendium" className={navLink}>
             Compendium
@@ -48,10 +52,11 @@ export default async function CampaignsPage() {
           </Link>
           <SignOutButton />
         </nav>
+        <h1 className="mt-6 w-full text-display">Your campaigns</h1>
       </header>
 
       {hasCampaigns && (
-        <ul className="mb-10 divide-y divide-line rounded-md border border-line bg-slate">
+        <ul className="mb-10 divide-y divide-line overflow-hidden rounded-md border border-line bg-slate/90">
           {memberships.map((m) => {
             const campaign = Array.isArray(m.campaigns) ? m.campaigns[0] : m.campaigns;
             if (!campaign) return null;
@@ -59,9 +64,10 @@ export default async function CampaignsPage() {
               <li key={campaign.id}>
                 <Link
                   href={`/campaigns/${campaign.id}`}
-                  className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 hover:bg-slate-hover"
+                  className="row-link flex min-h-16 items-center gap-4 px-4 py-3 hover:bg-slate-hover"
                 >
-                  <span className="min-w-0 break-words text-body">{campaign.name}</span>
+                  <TokenMark name={campaign.name} />
+                  <span className="min-w-0 flex-1 break-words font-display text-section">{campaign.name}</span>
                   <span className="shrink-0 text-aux text-mist">{m.role === 'dm' ? 'Game master' : 'Player'}</span>
                 </Link>
               </li>
@@ -107,5 +113,6 @@ export default async function CampaignsPage() {
         )}
       </section>
     </main>
+    </>
   );
 }
