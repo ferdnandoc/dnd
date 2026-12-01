@@ -38,6 +38,9 @@ export default async function CampaignsPage() {
               </Link>
             </>
           )}
+          <Link href="/profile" className="text-sm text-zinc-400 hover:text-zinc-100">
+            Profile
+          </Link>
           <SignOutButton />
         </div>
       </div>
