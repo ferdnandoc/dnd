@@ -445,6 +445,8 @@ Navegador: mestre e dois jogadores (humano e anão) num mapa escuro, conferindo 
 
 ## 14. Decisões que dependem do dono do projeto
 
+**Resolvido em 2026-12-01: o dono aceitou todas as recomendações (D1 a D13).** A coluna Recomendação vale como decisão. A F1 pode começar depois da F0.
+
 | # | Decisão | Opções | Recomendação |
 |---|---|---|---|
 | D1 | Névoa no banco e visão no cliente | (a) visão só visual; (b) cliente do mestre grava a memória; (c) visão no servidor; (d) névoa por jogador | (a) em F1 e F2, (b) opcional na F3 |

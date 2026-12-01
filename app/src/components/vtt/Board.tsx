@@ -28,7 +28,9 @@ import {
   type CellRect,
   type FogCell,
 } from '@/lib/fogArea';
+import { levelsFromFog } from '@/lib/visionRender';
 import { TokenView, type TokenCombatOverlay } from './TokenView';
+import { VisionLayer, type VisionPaint } from './VisionLayer';
 
 type FogMode = 'reveal' | 'hide' | null;
 type FogTool = 'brush' | 'area';
@@ -202,6 +204,16 @@ export function Board({
     () => new Set(map.fog_revealed_cells.map(([c, r]) => cellKey(c, r))),
     [map.fog_revealed_cells],
   );
+
+  // Hidden cells (1 = hidden) cover the whole grid. Players see opaque black;
+  // the DM sees the same cells at 0.55 so the map stays readable.
+  const fogPaint = useMemo<VisionPaint>(() => {
+    const none: VisionPaint = { black: null, memory: null, gray: null, dim: null, dmFog: null, lighting: null };
+    if (!map.fog_enabled) return none;
+    const revealed = levelsFromFog(gridDims.cols, gridDims.rows, map.fog_revealed_cells);
+    const hidden = revealed.map((v) => 1 - v);
+    return isDm ? { ...none, dmFog: hidden } : { ...none, black: hidden };
+  }, [map.fog_enabled, map.fog_revealed_cells, gridDims.cols, gridDims.rows, isDm]);
 
   const clampToGrid = (col: number, row: number) => ({
     col: Math.min(Math.max(col, 0), Math.max(gridDims.cols - 1, 0)),
@@ -841,30 +853,15 @@ export function Board({
               ))}
             </svg>
 
-            {/* fog of war */}
-            {map.fog_enabled && (
-              <div className="pointer-events-none absolute inset-0">
-                {Array.from({ length: gridDims.rows }).map((_, row) =>
-                  Array.from({ length: gridDims.cols }).map((_, col) => {
-                    if (revealedSet.has(cellKey(col, row))) return null;
-                    const { x, y } = pixelOfCell(col, row);
-                    return (
-                      <div
-                        key={cellKey(col, row)}
-                        className="absolute"
-                        style={{
-                          left: x,
-                          top: y,
-                          width: cellSize,
-                          height: cellSize,
-                          background: isDm ? 'rgba(0,0,0,0.55)' : 'black',
-                        }}
-                      />
-                    );
-                  }),
-                )}
-              </div>
-            )}
+            {/* fog of war: one SVG layer, below the tokens */}
+            <VisionLayer
+              cols={gridDims.cols}
+              rows={gridDims.rows}
+              cell={{ size: cellSize, offsetX, offsetY }}
+              width={boardWidth}
+              height={boardHeight}
+              paint={fogPaint}
+            />
 
             {visibleTokens.map((token) => {
               const { x, y } = pixelOfCell(token.grid_col, token.grid_row);
