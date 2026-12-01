@@ -4,3 +4,6 @@
 import '../registry'
 import './class'
 import './subclass'
+import './species'
+import './background'
+import './feat'

@@ -15,7 +15,7 @@ const cases = [
   { file: 'spell.json', schema: spellSchema },
   { file: 'item.json', schema: itemSchema },
   // Categories of the generic table: every template whose kind has a registered schema.
-  ...(['class', 'subclass'] as const).map(
+  ...(['class', 'subclass', 'species', 'background', 'feat'] as const).map(
     (kind) => ({ file: `${kind}.json`, schema: SCHEMAS[kind]! }),
   ),
 ]

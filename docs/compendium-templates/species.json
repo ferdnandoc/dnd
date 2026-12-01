@@ -3,32 +3,58 @@
     "slug": "dwarf",
     "name": "Dwarf",
     "creature_type": "humanoid",
-    "size_options": ["medium"],
-    "speed": { "walk": 30 },
-    "languages": { "fixed": ["common", "dwarvish"], "choose": 0 },
+    "size_options": [
+      "medium"
+    ],
+    "speed": {
+      "walk": 30
+    },
     "traits": [
       {
         "key": "darkvision",
         "name": "Darkvision",
-        "desc": "Enxerga no escuro a 120 pés (texto resumido, copie do SRD ao cadastrar).",
-        "effects": [{ "type": "sense", "sense": "darkvision", "range_ft": 120 }]
+        "desc": "Enxerga no escuro a 120 pes (resumido).",
+        "effects": [
+          {
+            "type": "sense",
+            "sense": "darkvision",
+            "range_ft": 120
+          }
+        ]
       },
       {
         "key": "dwarven-resilience",
         "name": "Dwarven Resilience",
-        "desc": "Resistência a dano de veneno e vantagem em salvaguardas contra o efeito envenenado.",
-        "effects": [{ "type": "damage_resistance", "damage_type": "poison" }]
+        "desc": "Resistencia a dano de veneno e vantagem em salvaguardas contra o efeito envenenado (resumido).",
+        "effects": [
+          {
+            "type": "resistance",
+            "damage_type": "poison"
+          }
+        ]
       },
       {
         "key": "dwarven-toughness",
         "name": "Dwarven Toughness",
-        "desc": "Máximo de pontos de vida aumenta em 1 por nível.",
-        "effects": [{ "type": "hp_per_level", "value": 1 }]
+        "desc": "O maximo de pontos de vida aumenta em 1 por nivel (resumido).",
+        "effects": [
+          {
+            "type": "hp-per-level",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "key": "stonecunning",
+        "name": "Stonecunning",
+        "desc": "Sentido sismico temporario ao usar uma acao bonus (resumido)."
       }
     ],
     "lineage_options": [],
+    "tags": [
+      "darkvision"
+    ],
     "description": "Texto de lore opcional.",
-    "source": "SRD 5.2 (CC-BY-4.0)",
-    "data": {}
+    "source": "SRD 5.2 (CC-BY-4.0)"
   }
 ]
