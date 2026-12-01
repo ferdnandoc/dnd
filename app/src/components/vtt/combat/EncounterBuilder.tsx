@@ -5,7 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '@/lib/database.types';
 import type { CompendiumMonsterRow } from '@/lib/compendium';
 import { tokenCellsForSize } from '@/lib/compendium';
-import { searchMonsters } from '@/lib/compendiumLookup';
+import { fetchMonstersBySlugs, searchMonsters } from '@/lib/compendiumLookup';
 import { averageHitPoints, cryptoRng, nextMonsterLabels, placeTokens, rollHitPoints } from '@/lib/combat';
 import type { TokenRow } from '@/lib/types';
 
@@ -41,6 +41,7 @@ export function EncounterBuilder({
   setPlacement,
   onClose,
   onCreated,
+  addRequest,
 }: {
   supabase: SupabaseClient<Database>;
   mapId: string;
@@ -49,6 +50,8 @@ export function EncounterBuilder({
   setPlacement: (p: { onCell: (col: number, row: number) => void; onCancel: () => void } | null) => void;
   onClose: () => void;
   onCreated: () => void;
+  /** A monster to put on the list as soon as the builder shows (from the compendium panel). Each request has its own `n`. */
+  addRequest?: { slug: string; n: number } | null;
 }) {
   const [query, setQuery] = useState('');
   const [maxCr, setMaxCr] = useState<number | null>(null);
@@ -90,6 +93,23 @@ export function EncounterBuilder({
       clearTimeout(timer);
     };
   }, [supabase, query, maxCr]);
+
+  const handledRequest = useRef(0);
+  useEffect(() => {
+    if (!addRequest || addRequest.n === handledRequest.current) return;
+    handledRequest.current = addRequest.n;
+    // No cancel flag: the request is marked handled above, and Strict Mode's
+    // first effect run must still finish its own add.
+    fetchMonstersBySlugs(supabase, [addRequest.slug])
+      .then((map) => {
+        const monster = map.get(addRequest.slug);
+        if (monster) addMonster(monster);
+        else setMessage('That monster is not available in this campaign.');
+      })
+      .catch(() => setMessage('Could not load that monster.'));
+    // addMonster only uses functional state updates
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [addRequest, supabase]);
 
   // Leaving the builder must never leave the board stuck in placement mode.
   useEffect(() => () => setPlacement(null), [setPlacement]);

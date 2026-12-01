@@ -202,6 +202,26 @@ Nothing is written before you confirm.
 
 The format of each category and the checklist live in
 `docs/compendium-templates/README.md`.
+### Browsing and searching the compendium (phase F)
+
+`/compendium` lists the 27 kinds by group (Character, Rules, Bestiary, Items and
+Spells, DM). Pick a kind, type in the search box (prefix match on name, Portuguese
+name, tags and summary, accents ignored, so `fire` finds `Fireball` and `bola`
+finds an entry with `name_pt` `Bola de Fogo`), and narrow with the filters of that
+kind (level, class, CR range, rarity, option type, and so on). The edition filter
+defaults to 5.5e (2024), is remembered in the browser, and can be set to all
+editions. Results come 50 per page. Classes show the 20-level table; feats,
+backgrounds, species, languages and the other categories show labeled fields.
+An entry whose data does not pass its schema shows "This entry has invalid data."
+(the site admin also sees the raw JSON). Entries from the SRD pack show the
+CC-BY-4.0 attribution; `/credits` has the full text.
+
+On the map page, the side column has a **Compendium** tab (players and DM):
+search every kind at once, read an entry, **Send to chat** (posts a
+`[[kind:slug|Name]]` link; clicking it in anyone's log opens the entry in their
+panel if their campaign can read that pack), and, for the DM, **Add to
+encounter** on a monster.
+
 ## What's in the prototype
 
 - Google login, campaigns with DM/Player roles.

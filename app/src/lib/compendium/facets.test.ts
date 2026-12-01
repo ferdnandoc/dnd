@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest'
+import { ENTRY_CATEGORIES, TYPED_KINDS } from './kinds'
+import { COMMON_FACETS, FACETS, facetsToFilters } from './facets'
+
+const ALL = [...TYPED_KINDS, ...ENTRY_CATEGORIES]
+
+describe('FACETS definitions', () => {
+  it('has an entry for every kind', () => {
+    for (const k of ALL) expect(FACETS[k], k).toBeDefined()
+  })
+  it('has unique keys per kind, also against the common facets', () => {
+    for (const k of ALL) {
+      const keys = [...COMMON_FACETS, ...FACETS[k]].map((f) => f.key)
+      expect(new Set(keys).size, k).toBe(keys.length)
+    }
+  })
+  it('gives every enum facet at least one option (except the dynamic pack list)', () => {
+    for (const k of ALL) {
+      for (const f of FACETS[k]) if (f.kind === 'enum') expect(f.options.length, `${k}.${f.key}`).toBeGreaterThan(0)
+    }
+  })
+  it('has no em-dash in labels', () => {
+    expect(JSON.stringify([FACETS, COMMON_FACETS])).not.toContain('\u2014')
+  })
+})
+
+describe('facetsToFilters', () => {
+  it('level 3 and class Wizard on spells', () => {
+    expect(facetsToFilters('spell', { level: '3', class: 'Wizard' })).toEqual([
+      { op: 'eq', column: 'level', value: 3 },
+      { op: 'contains', column: 'classes', value: ['Wizard'] },
+    ])
+  })
+  it('cantrips (level 0) are a real filter', () => {
+    expect(facetsToFilters('spell', { level: '0' })).toEqual([{ op: 'eq', column: 'level', value: 0 }])
+  })
+  it('CR range 1 to 5 on monsters', () => {
+    expect(facetsToFilters('monster', { cr: [1, 5] })).toEqual([
+      { op: 'gte', column: 'challenge_rating_decimal', value: 1 },
+      { op: 'lte', column: 'challenge_rating_decimal', value: 5 },
+    ])
+  })
+  it('a range that covers the whole scale gives no filter', () => {
+    expect(facetsToFilters('monster', { cr: [0, 30] })).toEqual([])
+  })
+  it('class option for warlock filters data.class_slugs', () => {
+    expect(facetsToFilters('class-option', { class: 'warlock' })).toEqual([
+      { op: 'contains', column: 'data', value: { class_slugs: ['warlock'] } },
+    ])
+  })
+  it('edition 2014 is a common facet', () => {
+    expect(facetsToFilters('feat', { edition: '2014' })).toEqual([{ op: 'eq', column: 'edition', value: '2014' }])
+  })
+  it('pack filters pack_id', () => {
+    expect(facetsToFilters('item', { pack: 'abc' })).toEqual([{ op: 'eq', column: 'pack_id', value: 'abc' }])
+  })
+  it('subclass by class uses parent_slug', () => {
+    expect(facetsToFilters('subclass', { class: 'wizard' })).toEqual([{ op: 'eq', column: 'parent_slug', value: 'wizard' }])
+  })
+  it('bool facets filter only when true', () => {
+    expect(facetsToFilters('spell', { ritual: true, concentration: false })).toEqual([
+      { op: 'eq', column: 'ritual', value: true },
+    ])
+  })
+  it('feat category uses subtype and minimum level a range on level', () => {
+    expect(facetsToFilters('feat', { category: 'origin', level: [4, 20] })).toEqual([
+      { op: 'eq', column: 'subtype', value: 'origin' },
+      { op: 'gte', column: 'level', value: 4 },
+    ])
+  })
+  it('empty values and unknown keys give no filter', () => {
+    expect(facetsToFilters('spell', { level: '', school: '', nope: 'x' })).toEqual([])
+  })
+  it('item attunement and rarity', () => {
+    expect(facetsToFilters('item', { rarity: 'rare', attunement: true })).toEqual([
+      { op: 'eq', column: 'rarity', value: 'rare' },
+      { op: 'eq', column: 'requires_attunement', value: true },
+    ])
+  })
+  it('ignores a value of the wrong shape', () => {
+    expect(facetsToFilters('monster', { cr: 'x' as never })).toEqual([])
+    expect(facetsToFilters('spell', { ritual: 'yes' as never })).toEqual([])
+  })
+})

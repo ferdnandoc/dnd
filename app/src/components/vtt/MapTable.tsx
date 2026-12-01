@@ -1,11 +1,13 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CONDITIONS } from '@/lib/combat';
 import { useEncounter } from '@/lib/useEncounter';
 import { createClient } from '@/lib/supabase/client';
 import type { MapRow, TokenRow } from '@/lib/types';
 import { useBoardSync } from '@/lib/useBoardSync';
+import { CompendiumPanel } from '@/components/compendium/CompendiumPanel';
+import { useCompendiumBridge } from '@/components/compendium/CompendiumBridge';
 import { Board } from './Board';
 import type { TokenCombatOverlay } from './TokenView';
 import { InitiativeTracker } from './combat/InitiativeTracker';
@@ -47,6 +49,32 @@ export function MapTable({
   const [statblockId, setStatblockId] = useState<string | null>(null);
   const [placement, setPlacement] = useState<{ onCell: (col: number, row: number) => void; onCancel: () => void } | null>(null);
   const [gridDims, setGridDims] = useState({ cols: 0, rows: 0 });
+
+  // Side column tabs: the table tools, and the compendium (mounted on first use, then kept so its search stays).
+  const bridge = useCompendiumBridge();
+  const [tab, setTab] = useState<'table' | 'compendium'>('table');
+  const [compendiumUsed, setCompendiumUsed] = useState(false);
+  const [addRequest, setAddRequest] = useState<{ slug: string; n: number } | null>(null);
+  const sideRef = useRef<HTMLDivElement>(null);
+  const request = bridge?.request ?? null;
+  useEffect(() => {
+    if (!request) return;
+    setTab('compendium');
+    setCompendiumUsed(true);
+    // Below lg the side column sits under the board: bring the entry into view.
+    sideRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, [request]);
+
+  function showTab(next: 'table' | 'compendium') {
+    setTab(next);
+    if (next === 'compendium') setCompendiumUsed(true);
+  }
+
+  function addToEncounter(slug: string) {
+    setTab('table');
+    setBuilderOpen(true);
+    setAddRequest((prev) => ({ slug, n: (prev?.n ?? 0) + 1 }));
+  }
 
   const encounter = useEncounter({ supabase, mapId: map.id, campaignId, userId, isDm, tokens });
 
@@ -98,7 +126,8 @@ export function MapTable({
   const statblockMonster = statblockCombatant?.monsterSlug ? encounter.monsters[statblockCombatant.monsterSlug] : null;
   const hasTracker = isDm || encounter.encounter !== null;
 
-  const hasSide = hasTracker || !!dmTools;
+  // The compendium tab is for everyone, so the side column is always there.
+  const hasSide = true;
 
   // lg+: the board takes every pixel left of a fixed-width side column (17rem at lg, 20rem at xl, so a 1024 px tablet keeps the map above 60% of the width) and the
   // full height left by the page header. Below lg: board first (a fixed share
@@ -130,53 +159,88 @@ export function MapTable({
         />
       </div>
       {hasSide && (
-        <div className="min-h-0 min-w-0 space-y-3 lg:overflow-y-auto lg:pr-1">
-          {hasTracker && (
-            <InitiativeTracker
-              encounter={encounter}
-              isDm={isDm}
-              selectedTokenId={selectedId}
-              onSelectToken={setSelectedId}
-              onBuild={() => setBuilderOpen(true)}
-            />
-          )}
-          {isDm && builderOpen && (
-            <EncounterBuilder
-              supabase={supabase}
-              mapId={map.id}
-              tokens={tokens}
-              gridDims={gridDims}
-              setPlacement={setPlacement}
-              onClose={() => setBuilderOpen(false)}
-              onCreated={encounter.reload}
-            />
-          )}
-          {isDm && selectedCombatant && encounter.encounter && (
-            <CombatantPanel
-              key={selectedCombatant.id}
-              encounter={encounter}
-              combatant={selectedCombatant}
-              statblockOpen={statblockId === selectedCombatant.id}
-              onToggleStatblock={() => setStatblockId((id) => (id === selectedCombatant.id ? null : selectedCombatant.id))}
-            />
-          )}
-          {isDm && statblockCombatant && statblockMonster && (
-            <MonsterStatblock
-              key={statblockCombatant.id}
-              monster={statblockMonster}
-              tokenLabel={statblockCombatant.label}
-              campaignId={campaignId}
-              onClose={() => setStatblockId(null)}
-            />
-          )}
-          {dmTools && (
-            <details className="rounded-md border border-zinc-800">
-              <summary className="flex min-h-10 cursor-pointer items-center px-3 text-sm font-medium text-zinc-300 hover:bg-zinc-900">
-                Map settings and new token
-              </summary>
-              <div className="space-y-3 p-2">{dmTools}</div>
-            </details>
-          )}
+        <div ref={sideRef} className="min-h-0 min-w-0 space-y-3 lg:overflow-y-auto lg:pr-1">
+          <div role="tablist" aria-label="Side panel" className="flex gap-1 rounded-md bg-zinc-900 p-1">
+            {(
+              [
+                ['table', 'Table'],
+                ['compendium', 'Compendium'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                id={`side-tab-${key}`}
+                aria-selected={tab === key}
+                aria-controls={`side-panel-${key}`}
+                tabIndex={tab === key ? 0 : -1}
+                onClick={() => showTab(key)}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') showTab(key === 'table' ? 'compendium' : 'table');
+                }}
+                className={`min-h-10 flex-1 rounded px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 ${
+                  tab === key ? 'bg-zinc-700 text-zinc-50' : 'text-zinc-300 hover:bg-zinc-800'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div role="tabpanel" id="side-panel-table" aria-labelledby="side-tab-table" hidden={tab !== 'table'} className="space-y-3">
+            {hasTracker && (
+              <InitiativeTracker
+                encounter={encounter}
+                isDm={isDm}
+                selectedTokenId={selectedId}
+                onSelectToken={setSelectedId}
+                onBuild={() => setBuilderOpen(true)}
+              />
+            )}
+            {isDm && builderOpen && (
+              <EncounterBuilder
+                supabase={supabase}
+                mapId={map.id}
+                tokens={tokens}
+                gridDims={gridDims}
+                setPlacement={setPlacement}
+                onClose={() => setBuilderOpen(false)}
+                onCreated={encounter.reload}
+                addRequest={addRequest}
+              />
+            )}
+            {isDm && selectedCombatant && encounter.encounter && (
+              <CombatantPanel
+                key={selectedCombatant.id}
+                encounter={encounter}
+                combatant={selectedCombatant}
+                statblockOpen={statblockId === selectedCombatant.id}
+                onToggleStatblock={() => setStatblockId((id) => (id === selectedCombatant.id ? null : selectedCombatant.id))}
+              />
+            )}
+            {isDm && statblockCombatant && statblockMonster && (
+              <MonsterStatblock
+                key={statblockCombatant.id}
+                monster={statblockMonster}
+                tokenLabel={statblockCombatant.label}
+                campaignId={campaignId}
+                onClose={() => setStatblockId(null)}
+              />
+            )}
+            {dmTools && (
+              <details className="rounded-md border border-zinc-800">
+                <summary className="flex min-h-10 cursor-pointer items-center px-3 text-sm font-medium text-zinc-300 hover:bg-zinc-900">
+                  Map settings and new token
+                </summary>
+                <div className="space-y-3 p-2">{dmTools}</div>
+              </details>
+            )}
+          </div>
+
+          <div role="tabpanel" id="side-panel-compendium" aria-labelledby="side-tab-compendium" hidden={tab !== 'compendium'}>
+            {compendiumUsed && <CompendiumPanel openRequest={request} isDm={isDm} onAddToEncounter={addToEncounter} />}
+          </div>
         </div>
       )}
     </div>

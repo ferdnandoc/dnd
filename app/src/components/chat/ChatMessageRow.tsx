@@ -1,6 +1,7 @@
 'use client';
 
 import type { ChatMember } from '@/lib/chat';
+import { splitChatLinks } from '@/lib/compendium/chatLinks';
 import type { ChatMessage } from '@/lib/types';
 import { RollResult } from './RollResult';
 
@@ -12,10 +13,13 @@ export function ChatMessageRow({
   message,
   members,
   userId,
+  onOpenEntry,
 }: {
   message: ChatMessage;
   members: ChatMember[];
   userId: string;
+  /** Opens a `[[kind:slug|Name]]` link; without it the link shows as plain text. */
+  onOpenEntry?: (kind: string, slug: string) => void;
 }) {
   const time = new Date(message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   let tag: string | null = null;
@@ -40,7 +44,26 @@ export function ChatMessageRow({
           <RollResult roll={message.roll} />
         </div>
       ) : (
-        <p className="mt-0.5 whitespace-pre-wrap break-words text-zinc-200">{message.body}</p>
+        <p className="mt-0.5 whitespace-pre-wrap break-words text-zinc-200">
+          {splitChatLinks(message.body).map((part, i) =>
+            part.t === 'text' ? (
+              part.v
+            ) : onOpenEntry ? (
+              <button
+                key={i}
+                type="button"
+                onClick={() => onOpenEntry(part.kind, part.slug)}
+                className="rounded font-medium text-indigo-300 underline decoration-dotted hover:text-indigo-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
+              >
+                {part.label}
+              </button>
+            ) : (
+              <span key={i} className="font-medium text-indigo-300">
+                {part.label}
+              </span>
+            ),
+          )}
+        </p>
       )}
     </li>
   );
