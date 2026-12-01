@@ -20,7 +20,7 @@ type Tables = Database["public"]["Tables"];
 type SpellRow = Tables["character_spells"]["Row"];
 type ItemRow = Tables["character_items"]["Row"];
 
-const ERR_SAVE = "Could not save. Try again.";
+const ERR_SAVE = "Could not save the change. Check your connection and try again.";
 const ERR_NO_SLOT = "No spell slot available at that level.";
 const ERR_ANNOUNCE = "Slot spent, but the message could not be posted.";
 

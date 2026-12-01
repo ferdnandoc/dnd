@@ -2,9 +2,11 @@
 
 import Link from 'next/link';
 import { useCallback, useState } from 'react';
+import { Button } from '@/components/ui/Button';
+import { buttonClasses } from '@/components/ui/styles';
 import type { CharacterRow } from '@/lib/types';
 import { useCharacter } from '@/lib/useCharacter';
-import { DISCARD_MESSAGE, EditForm } from './edit/EditForm';
+import { EditForm } from './edit/EditForm';
 import { PlayView } from './play/PlayView';
 
 export function CharacterSheet({
@@ -14,6 +16,7 @@ export function CharacterSheet({
   isDm,
   canDelete,
   players,
+  startInEdit = false,
 }: {
   character: CharacterRow;
   campaignId: string;
@@ -21,17 +24,18 @@ export function CharacterSheet({
   isDm: boolean;
   canDelete: boolean;
   players: { user_id: string; display_name: string }[];
+  startInEdit?: boolean;
 }) {
-  const [mode, setMode] = useState<'play' | 'edit'>('play');
-  const [dirty, setDirty] = useState(false);
+  const [mode, setMode] = useState<'play' | 'edit'>(startInEdit ? 'edit' : 'play');
+  const [, setDirty] = useState(false);
   const onDirtyChange = useCallback((d: boolean) => setDirty(d), []);
   const { character, status, deleted, save } = useCharacter(initial);
 
   if (deleted) {
     return (
-      <div className="rounded-md border border-zinc-800 p-6 text-center">
-        <p className="mb-2 text-sm text-zinc-300">This sheet was deleted.</p>
-        <Link href={`/campaigns/${campaignId}`} className="text-sm text-zinc-400 underline hover:text-zinc-200">
+      <div className="rounded-md border border-line bg-slate p-6 text-center">
+        <p className="mb-3 text-body">This sheet was deleted.</p>
+        <Link href={`/campaigns/${campaignId}`} className={buttonClasses('secondary')}>
           Back to campaign
         </Link>
       </div>
@@ -42,24 +46,18 @@ export function CharacterSheet({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5 text-xs text-zinc-400">
-          <span
-            className={`h-1.5 w-1.5 rounded-full ${status === 'live' ? 'bg-emerald-500' : 'bg-zinc-600'}`}
-            aria-hidden
-          />
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-1.5 text-aux text-mist" role="status">
+          <span className={`h-2 w-2 rounded-full ${status === 'live' ? 'bg-teal' : 'bg-line-strong'}`} aria-hidden />
           {label}
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            if (mode === 'play') return setMode('edit');
-            if (!dirty || window.confirm(DISCARD_MESSAGE)) setMode('play');
-          }}
-          className="rounded-md border border-zinc-700 px-3 py-1 text-sm hover:bg-zinc-800"
-        >
-          {mode === 'play' ? 'Edit' : 'Back to play'}
-        </button>
+        {mode === 'play' ? (
+          <Button variant="secondary" onClick={() => setMode('edit')}>
+            Edit sheet
+          </Button>
+        ) : (
+          <p className="text-aux font-semibold text-bone">Editing the sheet</p>
+        )}
       </div>
       {mode === 'play' ? (
         <PlayView character={character} campaignId={campaignId} userId={userId} save={save} />

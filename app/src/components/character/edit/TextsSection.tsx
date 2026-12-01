@@ -1,4 +1,6 @@
-import { Section, inputClass, labelClass, type SectionProps } from './fields';
+import { Field } from '@/components/ui/Field';
+import { inputClasses } from '@/components/ui/styles';
+import { Section, type SectionProps } from './fields';
 
 const TEXTS = [
   ['proficiencies_languages', 'Proficiencies & Languages', 2],
@@ -14,10 +16,9 @@ export function TextsSection({ form, set }: Pick<SectionProps, 'form' | 'set'>) 
   return (
     <Section title="Notes">
       {TEXTS.map(([key, label, rows]) => (
-        <label key={key} className={labelClass}>
-          {label}
-          <textarea value={form[key]} onChange={(e) => set(key, e.target.value)} rows={rows} className={inputClass} />
-        </label>
+        <Field key={key} label={label}>
+          {(p) => <textarea {...p} value={form[key]} onChange={(e) => set(key, e.target.value)} rows={rows} className={inputClasses} />}
+        </Field>
       ))}
     </Section>
   );

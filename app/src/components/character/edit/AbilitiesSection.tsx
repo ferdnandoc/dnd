@@ -1,9 +1,12 @@
 import { useState } from 'react';
+import { checkBoxClasses, checkRowClasses } from '@/components/ui/styles';
 import { ABILITIES, SKILLS, type AbilityKey } from '@/lib/dnd';
 import { IntInput } from './IntInput';
 import { AdjustInput, Section, signed, smallInputClass, type SectionProps } from './fields';
 
 type Props = SectionProps & { setAdjustment: (key: string, value: number) => void };
+
+const LEVEL_LABEL = { proficient: 'Proficient', expertise: 'Expertise' } as const;
 
 export function AbilitiesSection({ form, set, sheet, setAdjustment }: Props) {
   const [showAdjust, setShowAdjust] = useState(false);
@@ -28,30 +31,31 @@ export function AbilitiesSection({ form, set, sheet, setAdjustment }: Props) {
 
   return (
     <Section title="Abilities, Saves & Skills">
-      <label className="flex items-center gap-2 text-xs text-zinc-400">
-        <input type="checkbox" checked={showAdjust} onChange={(e) => setShowAdjust(e.target.checked)} />
-        Adjustments (extra bonus or penalty per roll, -20 to 20)
+      <label className={checkRowClasses}>
+        <input type="checkbox" className={checkBoxClasses} checked={showAdjust} onChange={(e) => setShowAdjust(e.target.checked)} />
+        Show adjustments (extra bonus or penalty per roll, -20 to 20)
       </label>
-      <div className="overflow-x-auto rounded-md border border-zinc-800">
-        <table className="w-full text-sm">
-          <thead className="bg-zinc-900 text-xs text-zinc-400">
+      <div className="overflow-x-auto rounded-md border border-line">
+        <table className="w-full text-aux">
+          <caption className="sr-only">Ability scores, checks and saving throws</caption>
+          <thead className="bg-ink text-mist">
             <tr>
-              <th className="px-3 py-2 text-left">Ability</th>
-              <th className="px-3 py-2">Score</th>
-              <th className="px-3 py-2">Check</th>
-              {showAdjust && <th className="px-3 py-2">Check adj.</th>}
-              <th className="px-3 py-2">Save prof.</th>
-              <th className="px-3 py-2">Save</th>
-              {showAdjust && <th className="px-3 py-2">Save adj.</th>}
+              <th scope="col" className="px-3 py-2 text-left font-semibold">Ability</th>
+              <th scope="col" className="px-3 py-2 font-semibold">Score</th>
+              <th scope="col" className="px-3 py-2 font-semibold">Check</th>
+              {showAdjust && <th scope="col" className="px-3 py-2 font-semibold">Check adj.</th>}
+              <th scope="col" className="px-3 py-2 font-semibold">Save prof.</th>
+              <th scope="col" className="px-3 py-2 font-semibold">Save</th>
+              {showAdjust && <th scope="col" className="px-3 py-2 font-semibold">Save adj.</th>}
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-800">
+          <tbody className="divide-y divide-line">
             {ABILITIES.map(({ key, label }) => {
               const a = sheet.abilities[key];
               const scoreKey = `${key}_score` as const;
               return (
                 <tr key={key}>
-                  <td className="px-3 py-1.5">{label}</td>
+                  <th scope="row" className="px-3 py-1.5 text-left font-normal text-bone">{label}</th>
                   <td className="px-3 py-1.5 text-center">
                     <IntInput
                       ariaLabel={`${label} score`}
@@ -63,7 +67,7 @@ export function AbilitiesSection({ form, set, sheet, setAdjustment }: Props) {
                       className={smallInputClass}
                     />
                   </td>
-                  <td className="px-3 py-1.5 text-center font-medium">{signed(a.check.total)}</td>
+                  <td className="num px-3 py-1.5 text-center font-semibold">{signed(a.check.total)}</td>
                   {showAdjust && (
                     <td className="px-3 py-1.5 text-center">
                       <AdjustInput label={`${label} check adjustment`} value={adj(`ability.${key}`)} onChange={(n) => setAdjustment(`ability.${key}`, n)} />
@@ -72,12 +76,13 @@ export function AbilitiesSection({ form, set, sheet, setAdjustment }: Props) {
                   <td className="px-3 py-1.5 text-center">
                     <input
                       type="checkbox"
+                      className={checkBoxClasses}
                       aria-label={`${label} saving throw proficiency`}
                       checked={form.saving_throw_proficiencies.includes(key)}
                       onChange={() => toggleSave(key)}
                     />
                   </td>
-                  <td className="px-3 py-1.5 text-center font-medium">{signed(a.save.total)}</td>
+                  <td className="num px-3 py-1.5 text-center font-semibold">{signed(a.save.total)}</td>
                   {showAdjust && (
                     <td className="px-3 py-1.5 text-center">
                       <AdjustInput label={`${label} save adjustment`} value={adj(`save.${key}`)} onChange={(n) => setAdjustment(`save.${key}`, n)} />
@@ -89,43 +94,45 @@ export function AbilitiesSection({ form, set, sheet, setAdjustment }: Props) {
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-zinc-400">Skills: click the dot to cycle none, proficient, expertise.</p>
-      <div className="overflow-hidden rounded-md border border-zinc-800">
-        <table className="w-full text-sm">
-          <tbody className="divide-y divide-zinc-800">
+      <p className="text-aux text-mist">Skills: press the button on each row to cycle none, proficient, expertise.</p>
+      <div className="overflow-x-auto rounded-md border border-line">
+        <table className="w-full text-aux">
+          <caption className="sr-only">Skills</caption>
+          <tbody className="divide-y divide-line">
             {SKILLS.map((skill) => {
               const level = form.skill_proficiencies[skill.key];
               return (
                 <tr key={skill.key}>
-                  <td className="px-3 py-1.5">
+                  <th scope="row" className="px-3 py-1 text-left font-normal text-bone">
+                    {skill.label} <span className="text-mist">({skill.ability})</span>
+                  </th>
+                  <td className="px-3 py-1">
                     <button
                       type="button"
                       onClick={() => cycleSkill(skill.key)}
-                      aria-label={`${skill.label} proficiency: ${level ?? 'none'}`}
-                      className={`mr-2 inline-block h-3 w-3 rounded-full border align-middle ${
-                        level === 'expertise'
-                          ? 'border-amber-400 bg-amber-400'
-                          : level === 'proficient'
-                            ? 'border-emerald-500 bg-emerald-500'
-                            : 'border-zinc-600'
+                      aria-label={`${skill.label} proficiency: ${level ? LEVEL_LABEL[level] : 'None'}`}
+                      className={`min-h-11 w-28 rounded-md border px-2 text-aux md:min-h-9 ${
+                        level ? 'border-teal bg-teal/15 font-semibold text-bone' : 'border-line-strong text-mist hover:bg-slate-hover'
                       }`}
-                      title={level ?? 'none'}
-                    />
-                    {skill.label} <span className="text-xs text-zinc-400">({skill.ability})</span>
+                    >
+                      {level ? LEVEL_LABEL[level] : 'None'}
+                    </button>
                   </td>
                   {showAdjust && (
-                    <td className="px-3 py-1.5 text-right">
+                    <td className="px-3 py-1 text-right">
                       <AdjustInput label={`${skill.label} adjustment`} value={adj(`skill.${skill.key}`)} onChange={(n) => setAdjustment(`skill.${skill.key}`, n)} />
                     </td>
                   )}
-                  <td className="px-3 py-1.5 text-right font-medium">{signed(sheet.skills[skill.key].total)}</td>
+                  <td className="num px-3 py-1 text-right font-semibold">{signed(sheet.skills[skill.key].total)}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-zinc-400">Passive Perception: {sheet.passivePerception}</p>
+      <p className="text-aux text-mist">
+        Passive Perception: <span className="num text-bone">{sheet.passivePerception}</span>
+      </p>
     </Section>
   );
 }
