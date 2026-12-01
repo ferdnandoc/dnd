@@ -21,7 +21,7 @@ describe('ui class recipes', () => {
     expect(inputClasses).toContain('min-h-11');
     expect(selectClasses).toContain('select-chevron');
     expect(compactInputClasses).toContain('min-h-11');
-    expect(fileInputClasses).toContain('file:min-h-11');
+    expect(fileInputClasses).toContain('file:h-11');
   });
   it('never uses ember (reserved for the game master layer) in shared components', () => {
     for (const v of ['primary', 'secondary', 'danger'] as const) expect(buttonClasses(v)).not.toContain('ember');

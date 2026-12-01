@@ -70,7 +70,7 @@ export default async function AdminCompendiumPage() {
 
         <section className="space-y-3" data-testid="packs">
           <div className="flex items-center justify-between">
-            <h2 className="font-medium text-bone">Packs</h2>
+            <h2 className="text-section">Packs</h2>
           </div>
           <PackForm userId={user.id} />
           {packs.map((pack) => (

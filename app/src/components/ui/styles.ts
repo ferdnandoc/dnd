@@ -52,8 +52,8 @@ export const compactSelectClasses = `${compactInputClasses} select-chevron`;
 
 /** Native file picker styled with tokens; the button part keeps a 44 px target. */
 export const fileInputClasses =
-  'block w-full min-w-0 cursor-pointer text-aux text-mist file:mr-3 file:min-h-11 file:cursor-pointer ' +
-  'file:rounded-md file:border file:border-line-strong file:bg-slate file:px-4 file:py-2 file:text-aux ' +
+  'block h-12 w-full min-w-0 cursor-pointer text-aux text-mist file:mr-3 file:h-11 file:cursor-pointer file:align-middle ' +
+  'file:rounded-md file:border file:border-line-strong file:bg-slate file:px-4 file:py-0 file:text-aux ' +
   'file:font-semibold file:text-bone hover:file:bg-slate-hover';
 
 /** Checkbox row: label text next to a teal box, 44 px high. */
