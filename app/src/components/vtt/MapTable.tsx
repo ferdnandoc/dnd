@@ -23,7 +23,8 @@ import type { TokenCombatOverlay } from './TokenView';
 import { InitiativeTracker } from './combat/InitiativeTracker';
 import { CombatantPanel } from './combat/CombatantPanel';
 import { EncounterBuilder } from './combat/EncounterBuilder';
-import { MonsterStatblock } from './combat/MonsterStatblock';
+import { hiddenMonsterTokenIds } from '@/lib/combatFlow';
+import { setTokenVisibility } from '@/lib/tokenActions';
 
 /**
  * Owns the state of the map page (map row, tokens, selection) so that
@@ -61,7 +62,6 @@ export function MapTable({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const draggingIdRef = useRef<string | null>(null);
   const [builderOpen, setBuilderOpen] = useState(false);
-  const [statblockId, setStatblockId] = useState<string | null>(null);
   const [placement, setPlacement] = useState<{ onCell: (col: number, row: number) => void; onCancel: () => void; message?: string } | null>(null);
   const [gridDims, setGridDims] = useState({ cols: 0, rows: 0 });
   const [addOpen, setAddOpen] = useState(false);
@@ -190,8 +190,21 @@ export function MapTable({
 
   const selectedToken = tokens.find((t) => t.id === selectedId) ?? null;
   const selectedCombatant = encounter.combatants.find((c) => c.tokenId === selectedId) ?? null;
-  const statblockCombatant = encounter.combatants.find((c) => c.id === statblockId) ?? null;
-  const statblockMonster = statblockCombatant?.monsterSlug ? encounter.monsters[statblockCombatant.monsterSlug] : null;
+  const selectedMonster = selectedCombatant?.monsterSlug ? (encounter.monsters[selectedCombatant.monsterSlug] ?? null) : null;
+  const hiddenMonsterIds = isDm ? hiddenMonsterTokenIds(encounter.combatants, tokens) : [];
+
+  // Makes every hidden monster of the fight visible, with the same write the token panel uses.
+  async function revealAllMonsters(): Promise<{ revealed: number; failed: number }> {
+    const ids = hiddenMonsterTokenIds(encounter.combatants, tokensRef.current);
+    setTokens((prev) => prev.map((t) => (ids.includes(t.id) ? { ...t, visible_to_players: true } : t)));
+    const results = await Promise.all(ids.map((id) => setTokenVisibility(supabase, id, true)));
+    const failedIds = ids.filter((_, i) => results[i].error);
+    if (failedIds.length > 0) {
+      setTokens((prev) => prev.map((t) => (failedIds.includes(t.id) ? { ...t, visible_to_players: false } : t)));
+    }
+    if (failedIds.length < ids.length) notifyTokensChanged();
+    return { revealed: ids.length - failedIds.length, failed: failedIds.length };
+  }
   const hasTracker = isDm || encounter.encounter !== null;
 
   // The compendium tab is for everyone, so the side column is always there.
@@ -329,6 +342,8 @@ export function MapTable({
                 selectedTokenId={selectedId}
                 onSelectToken={setSelectedId}
                 onBuild={() => setBuilderOpen(true)}
+                hiddenMonsters={hiddenMonsterIds.length}
+                onRevealAll={revealAllMonsters}
               />
             )}
             {isDm && builderOpen && (
@@ -341,6 +356,7 @@ export function MapTable({
                 onClose={() => setBuilderOpen(false)}
                 onCreated={encounter.reload}
                 addRequest={addRequest}
+                isAdmin={dmTools?.isAdmin ?? false}
               />
             )}
             {isDm && selectedCombatant && encounter.encounter && (
@@ -348,17 +364,8 @@ export function MapTable({
                 key={selectedCombatant.id}
                 encounter={encounter}
                 combatant={selectedCombatant}
-                statblockOpen={statblockId === selectedCombatant.id}
-                onToggleStatblock={() => setStatblockId((id) => (id === selectedCombatant.id ? null : selectedCombatant.id))}
-              />
-            )}
-            {isDm && statblockCombatant && statblockMonster && (
-              <MonsterStatblock
-                key={statblockCombatant.id}
-                monster={statblockMonster}
-                tokenLabel={statblockCombatant.label}
+                monster={selectedMonster}
                 campaignId={campaignId}
-                onClose={() => setStatblockId(null)}
               />
             )}
             {dmTools && (
