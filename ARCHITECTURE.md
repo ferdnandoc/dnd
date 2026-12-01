@@ -99,10 +99,27 @@ remover o convite corta o acesso aos dados, e o `proxy.ts` encerra a sessão
 entram em campanhas como player. O trigger de cadastro só aceita
 `provider = 'google'` (Email e Phone devem ficar desligados no dashboard, passo
 manual do dono). O admin sempre passa em `has_site_invite()` e o convite dele não
-pode ser removido (trigger). Usuários só editam o `display_name` do próprio
-perfil e leem só o próprio perfil, o do admin e o de quem divide campanha com eles
+pode ser removido (trigger). Usuários não editam `profiles` direto (ver Nomes de usuário) e leem só o próprio perfil, o do admin e o de quem divide campanha com eles
 (`shares_campaign_with`). As políticas de dono em `characters`, `tokens` e filhas
 também exigem convite, para um convite revogado não editar os próprios objetos.
+
+Nomes de usuário (migração `20261216120000_usernames.sql`): `profiles.display_name`
+é o nome de usuário mostrado em todo o site no lugar do email, único sem diferenciar
+caixa nem espaços das pontas (índice único em `lower(btrim(display_name))`; acentos
+NÃO são dobrados). Regras: 3 a 24 caracteres, letras latinas (com acento), números,
+espaço, hífen e underscore, sem `@`, sem espaços nas pontas ou duplos, reservados
+(`admin`, `dm`, `gm`, `system`, `moderator`, `mestre`, `narrador`, `everyone`, `all`).
+`handle_new_user()` nunca usa o email: gera um nome provisório livre de colisão
+(`full_name` saneado, com sufixo do id se já existir, ou `player-<id>`) com
+`username_set = false`. A RPC `choose_username(p_name)` (SECURITY DEFINER, exige
+convite) é o único caminho de escrita (o UPDATE direto de `display_name` foi
+revogado) e devolve erros estáveis `invalid_username`, `username_reserved`,
+`username_taken`. `is_username_available(p_name)` só devolve boolean (sem
+email, só para convidados) para a validação ao vivo. `session_state()` devolve
+`{invited, username_set}` numa chamada só, usada pelo `proxy.ts`, que manda quem
+ainda não escolheu para `/welcome` (com `next` validado contra open redirect). A
+troca depois da primeira entrada fica em `/profile`, que também mostra o email do
+próprio usuário (só ele).
 
 ## 4. Tempo real
 
