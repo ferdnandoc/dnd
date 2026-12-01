@@ -1,0 +1,206 @@
+{
+  "$schema": "./adventure.schema.json",
+  "format": "dnd-vtt-adventure",
+  "schema_version": 1,
+  "adventure": {
+    "slug": "homebrew_cripta-do-sino",
+    "title": "A Cripta do Sino Rachado",
+    "edition": "2024",
+    "source": "HB",
+    "license": "own",
+    "attribution": "Aventura homebrew de exemplo escrita do zero para o formato de pacote. Monstros por slug do SRD 5.2.1 (CC-BY-4.0).",
+    "version": "1.0.0",
+    "summary": "Uma capela abandonada esconde uma cripta onde um carnical guarda o sino rachado que tirou o sono da vila.",
+    "levels": { "min": 1, "max": 2 },
+    "starting_scene": "capela",
+    "compendium_prefixes": [""],
+    "converter": { "name": "gerador-exemplo", "version": "0.1.0" }
+  },
+  "assets": [
+    {
+      "id": "map-capela",
+      "path": "images/maps/capela.webp",
+      "media_type": "image/webp",
+      "width": 1400,
+      "height": 1000,
+      "use": "map"
+    },
+    {
+      "id": "map-cripta",
+      "path": "images/maps/cripta-players.webp",
+      "media_type": "image/webp",
+      "width": 1050,
+      "height": 840,
+      "use": "map"
+    },
+    {
+      "id": "map-cripta-gm",
+      "path": "images/maps/cripta-gm.webp",
+      "media_type": "image/webp",
+      "width": 1050,
+      "height": 840,
+      "use": "gm-map"
+    },
+    {
+      "id": "token-tobias",
+      "path": "images/tokens/irmao-tobias.png",
+      "media_type": "image/png",
+      "width": 280,
+      "height": 280,
+      "use": "token"
+    },
+    {
+      "id": "ilustracao-sino",
+      "path": "images/book/sino-rachado.jpg",
+      "media_type": "image/jpeg",
+      "width": 900,
+      "height": 600,
+      "use": "book-image"
+    },
+    {
+      "id": "handout-carta-abade",
+      "path": "images/handouts/carta-do-abade.jpg",
+      "media_type": "image/jpeg",
+      "width": 800,
+      "height": 1100,
+      "use": "handout"
+    }
+  ],
+  "scenes": [
+    {
+      "key": "capela",
+      "name": "Capela do Sino",
+      "map": { "asset": "map-capela" },
+      "grid": {
+        "type": "square",
+        "cell_size_px": 70,
+        "offset_x_px": 0,
+        "offset_y_px": 0,
+        "cols": 20,
+        "rows": 15
+      },
+      "fog": {
+        "enabled": true,
+        "revealed_rects": [[0, 10, 5, 14]]
+      },
+      "lighting": { "ambient": "dim" },
+      "notes": {
+        "intro_md": "Os personagens entram pela porta lateral, no canto inferior esquerdo. O **Irmao Tobias** espera por eles com uma lanterna.",
+        "purpose_md": "Apresentar o problema (o sino toca sozinho a noite) e levar o grupo ate o alcapao da sacristia.",
+        "outcomes_md": "- O grupo acha o alcapao: va para [[scene:cripta|A Cripta]].\n- O grupo acorda os esqueletos da nave: combate curto, sem encontro preparado."
+      },
+      "book_section": "cap-2-capela",
+      "pins": [
+        {
+          "key": "altar",
+          "name": "Altar partido",
+          "cell": [10, 2],
+          "note_md": "Teste de Sabedoria (Religiao) CD 12 revela o simbolo do abade."
+        },
+        {
+          "key": "alcapao",
+          "name": "Alcapao da sacristia",
+          "cell": [16, 12],
+          "note_md": "Escondido sob um tapete. Investigacao CD 13.",
+          "book_section": "cap-2-alcapao"
+        }
+      ],
+      "tokens": [
+        {
+          "key": "irmao-tobias",
+          "kind": "npc",
+          "monster_slug": "priest-acolyte",
+          "label": "Irmao Tobias",
+          "color": "#3b82f6",
+          "positions": [[3, 11]],
+          "visible_to_players": true,
+          "gm_note": "Sabe do alcapao mas tem medo de descer. Pede ajuda sem contar tudo.",
+          "image": "token-tobias"
+        },
+        {
+          "key": "esqueletos-nave",
+          "kind": "monster",
+          "monster_slug": "skeleton",
+          "label": "Esqueleto",
+          "positions": [[10, 4], [12, 4]],
+          "gm_note": "Levantam se alguem tocar no altar."
+        }
+      ]
+    },
+    {
+      "key": "cripta",
+      "name": "A Cripta",
+      "map": { "asset": "map-cripta", "gm_asset": "map-cripta-gm" },
+      "grid": {
+        "type": "square",
+        "cell_size_px": 70,
+        "offset_x_px": 35,
+        "offset_y_px": 0,
+        "cols": 15,
+        "rows": 12
+      },
+      "fog": {
+        "enabled": true,
+        "revealed_cells": [[0, 5], [0, 6]]
+      },
+      "lighting": { "ambient": "dark" },
+      "notes": {
+        "intro_md": "A escada da sacristia desce ate a borda oeste da cripta. Escuridao total.",
+        "purpose_md": "Combate principal e a revelacao do sino rachado.",
+        "outcomes_md": "Com o carnical derrotado, o sino para de tocar. Leia [[section:cap-3-desfecho|Desfecho]]."
+      },
+      "book_section": "cap-3-cripta",
+      "pins": [
+        {
+          "key": "sino",
+          "name": "Sino rachado",
+          "cell": [12, 9]
+        }
+      ],
+      "tokens": [
+        {
+          "key": "carnical",
+          "kind": "monster",
+          "monster_slug": "ghoul",
+          "label": "Carnical",
+          "positions": [[7, 5]],
+          "gm_note": "Ataca quem segurar luz primeiro."
+        },
+        {
+          "key": "ratos",
+          "kind": "monster",
+          "monster_slug": "giant-rat",
+          "label": "Rato gigante",
+          "positions": [[2, 2], [3, 2], [2, 3]]
+        },
+        {
+          "key": "sino-rachado",
+          "kind": "custom",
+          "label": "Sino rachado",
+          "size": "medium",
+          "color": "#a3a3a3",
+          "positions": [[12, 9]],
+          "gm_note": "Objeto. Tocar o sino causa a condicao Frightened ate o fim do proximo turno (salvaguarda de Sabedoria CD 11)."
+        }
+      ]
+    }
+  ],
+  "encounters": [
+    {
+      "key": "emboscada-na-cripta",
+      "name": "Emboscada na cripta",
+      "scene": "cripta",
+      "difficulty": "Moderada para 4 personagens de nivel 1 (estimativa do autor)",
+      "tokens": ["carnical", "ratos"],
+      "reinforcements": [
+        {
+          "monster_slug": "zombie",
+          "label": "Zumbi",
+          "positions": [[13, 1]]
+        }
+      ],
+      "notes_md": "O zumbi so entra na segunda rodada, saindo do nicho nordeste.",
+      "book_section": "cap-3-cripta"
+    }
+  ]
+}
