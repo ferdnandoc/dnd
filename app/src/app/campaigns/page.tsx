@@ -80,7 +80,7 @@ export default async function CampaignsPage() {
           </h2>
           {!hasCampaigns && (
             <p className="mb-4 max-w-measure text-body text-mist">
-              Name it, and you land on the campaign page. From there you invite your players.
+              Name it and you land on its page, where you invite your players.
             </p>
           )}
           <CreateCampaignForm userId={user.id} />

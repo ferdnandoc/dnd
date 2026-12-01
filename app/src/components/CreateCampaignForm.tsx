@@ -24,19 +24,21 @@ export function CreateCampaignForm({ userId }: { userId: string }) {
 
     setPending(true);
     const supabase = createClient();
-    const { data, error: insertError } = await supabase
+    // The id is generated here instead of read back with insert().select(): the row only
+    // becomes visible to its creator once the database adds the DM membership, so a
+    // RETURNING read is refused by RLS.
+    const id = crypto.randomUUID();
+    const { error: insertError } = await supabase
       .from('campaigns')
-      .insert({ name: name.trim(), dm_user_id: userId })
-      .select('id')
-      .single();
+      .insert({ id, name: name.trim(), dm_user_id: userId });
 
-    if (insertError || !data) {
+    if (insertError) {
       setPending(false);
       setError(CREATE_CAMPAIGN_ERROR);
       return;
     }
     // Keep the button busy while the next page loads.
-    router.push(`/campaigns/${data.id}`);
+    router.push(`/campaigns/${id}`);
   };
 
   return (

@@ -56,7 +56,7 @@ export function CreateCharacterForm({
         value={name}
         onChange={(e) => setName(e.target.value)}
         placeholder="Character name"
-        className="flex-1 min-w-0 rounded-md border border-line-strong bg-ink px-3 py-2 text-body text-bone placeholder:text-mist"
+        className="min-w-[10rem] flex-1 rounded-md border border-line-strong bg-ink px-3 py-2 text-body text-bone placeholder:text-mist"
       />
       {isDm && (
         <select
