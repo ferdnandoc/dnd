@@ -42,24 +42,24 @@ export default async function AdminCompendiumPage() {
   const counts = kindCounts.filter(([, n]) => n > 0);
 
   return (
-    <main className="mx-auto max-w-3xl p-6">
-      <Link href="/admin" className="text-sm text-zinc-400 hover:text-zinc-300">
+    <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
+      <Link href="/admin" className="text-aux text-mist hover:text-bone">
         ← Admin
       </Link>
       <h1 className="mb-1 mt-2 text-xl font-semibold">Structured compendium</h1>
-      <p className="mb-6 text-xs text-zinc-400">
+      <p className="mb-6 text-aux text-mist">
         Entries are grouped in packs. Pick a pack, load a JSON file, check the preview and confirm. Records with a{' '}
         <code>slug</code> that already exists in the same pack are updated, not duplicated. See{' '}
-        <Link href="/compendium" className="underline hover:text-zinc-300">
+        <Link href="/compendium" className="underline hover:text-bone">
           /compendium
         </Link>{' '}
         to browse what&apos;s already loaded.
       </p>
 
-      <div className="mb-6 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-400" data-testid="kind-counts">
+      <div className="mb-6 flex flex-wrap gap-x-4 gap-y-1 text-aux text-mist" data-testid="kind-counts">
         {counts.map(([kind, n]) => (
           <span key={kind}>
-            {KIND_LABEL[kind]}: <span className="text-zinc-300">{n}</span>
+            {KIND_LABEL[kind]}: <span className="text-bone">{n}</span>
           </span>
         ))}
         {counts.length === 0 && <span>No entries yet.</span>}
@@ -70,14 +70,14 @@ export default async function AdminCompendiumPage() {
 
         <section className="space-y-3" data-testid="packs">
           <div className="flex items-center justify-between">
-            <h2 className="font-medium text-zinc-300">Packs</h2>
+            <h2 className="font-medium text-bone">Packs</h2>
           </div>
           <PackForm userId={user.id} />
           {packs.map((pack) => (
-            <details key={pack.id} className="rounded-md border border-zinc-800 p-3 text-sm" data-testid={`pack-${pack.slug}`}>
-              <summary className="cursor-pointer text-zinc-300">
+            <details key={pack.id} className="rounded-md border border-line bg-slate p-3 text-aux" data-testid={`pack-${pack.slug}`}>
+              <summary className="cursor-pointer text-bone">
                 {pack.name}{' '}
-                <span className="text-xs text-zinc-400">
+                <span className="text-aux text-mist">
                   ({pack.slug}, {pack.license}, {pack.visibility}
                   {pack.slug_prefix ? `, prefix ${pack.slug_prefix}` : ''})
                 </span>
@@ -88,7 +88,7 @@ export default async function AdminCompendiumPage() {
                 {pack.visibility === 'campaigns' ? (
                   <PackCampaigns packId={pack.id} linkedIds={linkedTo(pack.id)} campaigns={campaigns} />
                 ) : (
-                  <p className="text-xs text-zinc-400">Campaigns can read this pack only when its visibility is campaigns.</p>
+                  <p className="text-aux text-mist">Campaigns can read this pack only when its visibility is campaigns.</p>
                 )}
               </div>
             </details>

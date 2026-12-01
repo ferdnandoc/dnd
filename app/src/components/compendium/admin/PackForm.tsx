@@ -1,8 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { Button } from '@/components/ui/Button';
+import { Field } from '@/components/ui/Field';
+import { Notice } from '@/components/ui/Notice';
+import { checkBoxClasses, checkRowClasses, inputClasses, selectClasses } from '@/components/ui/styles';
+import { describeFailureNow } from '@/lib/formMessages';
 import type { CompendiumPackRow } from '@/lib/compendium';
 import {
   EDITIONS,
@@ -16,7 +21,6 @@ import {
   type PackVisibility,
 } from '@/lib/compendium/kinds';
 
-const FIELD = 'mt-1 block w-full rounded-md border border-zinc-700 bg-zinc-900 px-2 py-2 text-sm text-zinc-200 disabled:opacity-50';
 
 // Friendlier text for the database checks an admin is most likely to hit.
 const CHECK_HINTS: [string, string][] = [
@@ -28,7 +32,7 @@ const CHECK_HINTS: [string, string][] = [
 
 export function saveErrorText(message: string): string {
   const hint = CHECK_HINTS.find(([name]) => message.includes(name));
-  return `Could not save. ${hint ? hint[1] : message}`;
+  return hint ? `Could not save the pack. ${hint[1]}` : describeFailureNow({ message }, 'save the pack');
 }
 
 /** Create a pack (`New pack`) or edit one. The two fixed packs keep their license. */
@@ -51,11 +55,14 @@ export function PackForm({ pack, userId }: { pack?: CompendiumPackRow; userId: s
 
   const canBeInRepo = license === 'cc-by-4.0' || license === 'own';
 
+  // Any edit makes the "Saved" state stale.
+  useEffect(() => setSaved(false), [name, edition, license, visibility, prefix, attribution, notes, inRepo]);
+
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="rounded-md border border-zinc-700 px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-800">
+      <Button variant="secondary" onClick={() => setOpen(true)}>
         New pack
-      </button>
+      </Button>
     );
   }
 
@@ -93,84 +100,81 @@ export function PackForm({ pack, userId }: { pack?: CompendiumPackRow; userId: s
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3 rounded-md border border-zinc-800 p-3 text-sm" data-testid={pack ? `pack-form-${pack.slug}` : 'pack-form-new'}>
-      {!pack && <p className="font-medium text-zinc-300">New pack</p>}
+    <form onSubmit={handleSubmit} className="space-y-3 rounded-md border border-line bg-slate p-3 text-aux" data-testid={pack ? `pack-form-${pack.slug}` : 'pack-form-new'}>
+      {!pack && <h3 className="text-section">New pack</h3>}
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-xs text-zinc-400">
-          Slug
-          <input value={slug} onChange={(e) => setSlug(e.target.value)} disabled={!!pack} required placeholder="phb-2024" className={FIELD} />
-        </label>
-        <label className="block text-xs text-zinc-400">
-          Name
-          <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} className={FIELD} />
-        </label>
-        <label className="block text-xs text-zinc-400">
-          Edition
-          <select value={edition} onChange={(e) => setEdition(e.target.value as Edition)} className={FIELD}>
-            {EDITIONS.map((v) => (
-              <option key={v} value={v}>
-                {EDITION_LABEL[v]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block text-xs text-zinc-400">
-          License
-          <select value={license} onChange={(e) => setLicense(e.target.value as PackLicense)} disabled={fixed} className={FIELD}>
-            {PACK_LICENSES.map((v) => (
-              <option key={v} value={v}>
-                {v}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block text-xs text-zinc-400">
-          Visibility
-          <select value={visibility} onChange={(e) => setVisibility(e.target.value as PackVisibility)} className={FIELD}>
-            {PACK_VISIBILITIES.map((v) => (
-              <option key={v} value={v}>
-                {v}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block text-xs text-zinc-400">
-          Slug prefix
-          <input value={prefix} onChange={(e) => setPrefix(e.target.value)} disabled={fixed} placeholder="phb24_" maxLength={16} className={FIELD} />
-        </label>
+        <Field label="Slug" hint={pack ? 'The slug cannot change.' : 'Lowercase, used in links and imports.'}>
+          {(p) => <input {...p} value={slug} onChange={(e) => setSlug(e.target.value)} disabled={!!pack} required placeholder="phb-2024" className={inputClasses} />}
+        </Field>
+        <Field label="Name">
+          {(p) => <input {...p} value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} className={inputClasses} />}
+        </Field>
+        <Field label="Edition">
+          {(p) => (
+            <select {...p} value={edition} onChange={(e) => setEdition(e.target.value as Edition)} className={selectClasses}>
+              {EDITIONS.map((v) => (
+                <option key={v} value={v}>
+                  {EDITION_LABEL[v]}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
+        <Field label="License">
+          {(p) => (
+            <select {...p} value={license} onChange={(e) => setLicense(e.target.value as PackLicense)} disabled={fixed} className={selectClasses}>
+              {PACK_LICENSES.map((v) => (
+                <option key={v} value={v}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
+        <Field label="Visibility">
+          {(p) => (
+            <select {...p} value={visibility} onChange={(e) => setVisibility(e.target.value as PackVisibility)} className={selectClasses}>
+              {PACK_VISIBILITIES.map((v) => (
+                <option key={v} value={v}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
+        <Field label="Slug prefix">
+          {(p) => <input {...p} value={prefix} onChange={(e) => setPrefix(e.target.value)} disabled={fixed} placeholder="phb24_" maxLength={16} className={inputClasses} />}
+        </Field>
       </div>
-      <label className="block text-xs text-zinc-400">
-        Attribution
-        <textarea value={attribution} onChange={(e) => setAttribution(e.target.value)} rows={2} maxLength={1000} className={FIELD} />
-      </label>
-      <label className="block text-xs text-zinc-400">
-        Notes
-        <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} maxLength={2000} className={FIELD} />
-      </label>
+      <Field label="Attribution">
+        {(p) => <textarea {...p} value={attribution} onChange={(e) => setAttribution(e.target.value)} rows={2} maxLength={1000} className={inputClasses} />}
+      </Field>
+      <Field label="Notes">
+        {(p) => <textarea {...p} value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} maxLength={2000} className={inputClasses} />}
+      </Field>
       {canBeInRepo && (
-        <label className="flex items-center gap-2 text-xs text-zinc-300">
-          <input type="checkbox" checked={inRepo} onChange={(e) => setInRepo(e.target.checked)} disabled={fixed} />
+        <label className={checkRowClasses}>
+          <input type="checkbox" className={checkBoxClasses} checked={inRepo} onChange={(e) => setInRepo(e.target.checked)} disabled={fixed} />
           Content of this pack may be committed to the repository
         </label>
       )}
       {(license === 'personal-copy' || license === 'other') && (
-        <p className="text-xs text-amber-300">Private content. It needs a slug prefix, can never be public and must not be committed.</p>
+        <Notice>Private content. It needs a slug prefix, can never be public and must not be committed.</Notice>
       )}
-      <div className="flex items-center gap-3">
-        <button type="submit" disabled={pending} className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500 disabled:opacity-50">
-          {pending ? 'Saving...' : pack ? 'Save pack' : 'Create pack'}
-        </button>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" loading={pending} disabled={!pending && !!pack && saved}>
+          {pending ? 'Saving...' : pack ? (saved ? 'Saved' : 'Save pack') : 'Create pack'}
+        </Button>
         {!pack && (
-          <button type="button" onClick={() => setOpen(false)} className="text-xs text-zinc-400 hover:text-zinc-200">
+          <Button variant="secondary" onClick={() => setOpen(false)}>
             Cancel
-          </button>
+          </Button>
         )}
-        {saved && <span className="text-xs text-emerald-400">Saved.</span>}
       </div>
       {error && (
-        <p role="alert" className="text-xs text-red-400" data-testid="pack-error">
+        <Notice tone="error" data-testid="pack-error">
           {error}
-        </p>
+        </Notice>
       )}
     </form>
   );
