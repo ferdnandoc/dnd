@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { ENTRY_CATEGORIES } from './kinds'
-import { classProgressionTable, describeEntry, formatValue, labelOfKey, slugToName } from './detail'
+import { classProgressionTable, describeEntry, describeItemData, describeSpellData, formatValue, labelOfKey, slugToName } from './detail'
 
 const tpl = (file: string): Record<string, unknown>[] =>
   JSON.parse(readFileSync(join(__dirname, '../../../../docs/compendium-templates', file), 'utf8'))
@@ -465,6 +465,52 @@ describe('describeEntry', () => {
     for (const f of [...deity.fields, ...cult.fields, ...boon.fields, ...gift.fields, ...facility.fields, ...psionic.fields]) {
       expect(f.value).not.toMatch(/[{}\[\]"]/)
     }
+  })
+
+  it('describes the structured data of a magic item and a tool', () => {
+    const v = describeItemData({
+      magic: {
+        bonus: 2,
+        charges: { max: 7, recharge: 'dawn', recharge_dice: '1d6+1' },
+        spells: [{ slug: 'fireball', charges: 3 }],
+        cursed: true,
+        variant_of: 'srd_weapon',
+      },
+      tool: { ability: 'dex', utilize_md: 'Pick a lock.', craft: ['srd_lock'] },
+      other: 'x',
+    })
+    const by = Object.fromEntries(v.fields.map((f) => [f.label, f]))
+    expect(by['Bonus'].value).toBe('+2')
+    expect(by['Charges'].value).toBe('7 (recharges at dawn, regains 1d6+1)')
+    expect(by['Spells'].value).toBe('Fireball (3 charges)')
+    expect(by['Spells'].refs).toEqual([{ kind: 'spell', slug: 'fireball', label: 'Fireball' }])
+    expect(by['Cursed'].value).toBe('Yes')
+    expect(by['Variant of'].refs?.[0]).toMatchObject({ kind: 'item', slug: 'srd_weapon' })
+    expect(by['Tool ability'].value).toBe('Dexterity')
+    expect(by['Utilize'].md).toBe(true)
+    expect(by['Craft'].refs?.[0].slug).toBe('srd_lock')
+    expect(describeItemData(null).fields).toEqual([])
+    expect(describeItemData({ magic: 5, tool: [] }).fields).toEqual([])
+    expect(describeItemData({ magic: { charges: { max: 3, recharge: 'none' } } }).fields[0].value).toBe('3 (does not recharge)')
+  })
+
+  it('describes the structured data of a spell', () => {
+    const v = describeSpellData({
+      area: { shape: 'sphere', size_ft: 20 },
+      save_ability: 'dex',
+      attack: 'ranged',
+      damage: [{ dice: '8d6', type: 'fire' }],
+      scaling: { kind: 'slot', dice: '1d6' },
+    })
+    expect(Object.fromEntries(v.fields.map((f) => [f.label, f.value]))).toEqual({
+      Area: '20 ft sphere',
+      'Saving throw': 'Dexterity saving throw',
+      Attack: 'Ranged spell attack',
+      Damage: '8d6 fire',
+      Scaling: '1d6 more per slot level above',
+    })
+    expect(describeSpellData({}).fields).toEqual([])
+    expect(describeSpellData('x').fields).toEqual([])
   })
 
   it('never throws on odd data', () => {

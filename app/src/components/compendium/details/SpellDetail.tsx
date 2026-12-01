@@ -1,6 +1,8 @@
 'use client';
 
+import { useMemo } from 'react';
 import type { CompendiumSpellRow } from '@/lib/compendium';
+import { describeSpellData } from '@/lib/compendium/detail';
 import { CompendiumMarkdown } from '../CompendiumMarkdown';
 import { Line, type DetailProps } from './shared';
 
@@ -9,6 +11,7 @@ function cap(s: string | null): string {
 }
 
 export function SpellDetail({ spell, onLink }: { spell: CompendiumSpellRow } & DetailProps) {
+  const extra = useMemo(() => describeSpellData(spell.data), [spell.data]);
   const level = spell.level === 0 ? 'Cantrip' : `Level ${spell.level}`;
   const components = [spell.verbal && 'V', spell.somatic && 'S', spell.material && 'M'].filter(Boolean).join(', ');
   return (
@@ -26,6 +29,11 @@ export function SpellDetail({ spell, onLink }: { spell: CompendiumSpellRow } & D
         <Line label="Ritual">{spell.ritual ? 'Yes' : null}</Line>
         <Line label="Classes">{spell.classes.join(', ')}</Line>
         <Line label="Damage types">{spell.damage_types.join(', ')}</Line>
+        {extra.fields.map((f) => (
+          <Line key={f.label} label={f.label}>
+            {f.value}
+          </Line>
+        ))}
       </div>
       {spell.description && <CompendiumMarkdown source={spell.description} onLink={onLink} />}
       {spell.higher_levels && (

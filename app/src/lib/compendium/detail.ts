@@ -776,6 +776,74 @@ function describePsionic(d: Rec, b: Builder) {
   b.section('Benefits', items(d.benefits))
 }
 
+/** Readable fields of the structured `data` of an item: magic properties and tool details. */
+export function describeItemData(data: unknown): EntryView {
+  const b = new Builder()
+  try {
+    const d: Rec = isRec(data) ? data : {}
+    if (isRec(d.magic)) {
+      const m = d.magic
+      if (num(m.bonus) !== null) b.field('Bonus', `+${m.bonus}`)
+      if (isRec(m.charges) && num(m.charges.max) !== null) {
+        const c = m.charges
+        const recharge = str(c.recharge)
+        const bits = [
+          recharge === 'none' ? 'does not recharge' : recharge === 'short' || recharge === 'long' ? `recharges on a ${recharge} rest` : recharge ? `recharges at ${recharge}` : null,
+          str(c.recharge_dice) ? `regains ${c.recharge_dice}` : null,
+        ].filter(Boolean)
+        b.field('Charges', `${c.max}${bits.length ? ` (${bits.join(', ')})` : ''}`)
+      }
+      b.field('Attunement requirement', str(m.attunement_requirement))
+      const spells = arr(m.spells).filter(isRec).filter((s) => str(s.slug))
+      if (spells.length) {
+        b.field(
+          'Spells',
+          spells
+            .map((s) => `${slugToName(String(s.slug))}${num(s.charges) !== null ? ` (${s.charges} charges)` : ''}${num(s.level) !== null ? ` (level ${s.level})` : ''}`)
+            .join(', '),
+          { refs: spells.map((s) => refOf('spell', String(s.slug))) },
+        )
+      }
+      b.yes('Cursed', m.cursed)
+      b.yes('Sentient', m.sentient)
+      b.yes('Consumable', m.consumable)
+      const variant = str(m.variant_of)
+      if (variant) b.field('Variant of', slugToName(variant), { refs: [refOf('item', variant)] })
+    }
+    if (isRec(d.tool)) {
+      const t = d.tool
+      const ability = str(t.ability)
+      b.field('Tool ability', ability ? abilityName(ability) : null)
+      mdField(b, 'Utilize', t.utilize_md)
+      const craft = strs(t.craft)
+      if (craft.length) b.field('Craft', craft.map(slugToName).join(', '), { refs: craft.map((s) => refOf('item', s)) })
+    }
+  } catch {
+    // Odd data never breaks the screen.
+  }
+  return b.view()
+}
+
+/** Readable fields of the structured `data` of a spell: area, save, attack, damage and scaling. */
+export function describeSpellData(data: unknown): EntryView {
+  const b = new Builder()
+  try {
+    const d: Rec = isRec(data) ? data : {}
+    b.field('Area', areaText(d.area))
+    const save = str(d.save_ability)
+    b.field('Saving throw', save ? `${abilityName(save)} saving throw` : null)
+    const attack = str(d.attack)
+    b.field('Attack', attack ? `${humanize(attack)} spell attack` : null)
+    b.field('Damage', damageText(d.damage))
+    if (isRec(d.scaling) && str(d.scaling.kind) && str(d.scaling.dice)) {
+      b.field('Scaling', d.scaling.kind === 'cantrip' ? `${d.scaling.dice} more at higher character levels` : `${d.scaling.dice} more per slot level above`)
+    }
+  } catch {
+    // Odd data never breaks the screen.
+  }
+  return b.view()
+}
+
 const SECTION_KEYS = new Set(['benefits', 'features', 'traits'])
 
 // Keys another renderer already shows (tables and decks have their own detail).

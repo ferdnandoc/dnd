@@ -74,6 +74,25 @@ export function collectReferences(kind: CompendiumKind, record: Record<string, u
     out.push({ path: 'weapon_detail.mastery', kind: 'item-property', slug: record.weapon_detail.mastery })
   }
 
+  if (kind === 'item' && isPlainObject(record.data)) {
+    const { magic, tool } = record.data
+    if (isPlainObject(magic)) {
+      if (Array.isArray(magic.spells)) {
+        magic.spells.forEach((s, i) => {
+          if (isPlainObject(s) && typeof s.slug === 'string') {
+            out.push({ path: `data.magic.spells.${i}.slug`, kind: 'spell', slug: s.slug })
+          }
+        })
+      }
+      if (typeof magic.variant_of === 'string') {
+        out.push({ path: 'data.magic.variant_of', kind: 'item', slug: magic.variant_of })
+      }
+    }
+    if (isPlainObject(tool)) {
+      slugList(tool.craft).forEach((slug, i) => out.push({ path: `data.tool.craft.${i}`, kind: 'item', slug }))
+    }
+  }
+
   if (kind === 'cult') {
     if (typeof record.deity_slug === 'string') out.push({ path: 'deity_slug', kind: 'deity', slug: record.deity_slug })
     if (typeof record.hooks_table === 'string') out.push({ path: 'hooks_table', kind: 'table', slug: record.hooks_table })

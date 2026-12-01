@@ -53,6 +53,18 @@ describe('collectReferences', () => {
       { path: 'class_slugs.0', kind: 'class', slug: 'wizard' },
     ])
   })
+  it('reads the spells, variants and crafted items of an item', () => {
+    expect(
+      collectReferences('item', {
+        data: { magic: { spells: [{ slug: 'fireball' }, { slug: 3 }], variant_of: 'srd_weapon' }, tool: { craft: ['srd_lock'] } },
+      }).map((r) => `${r.path} ${r.kind}:${r.slug}`),
+    ).toEqual([
+      'data.magic.spells.0.slug spell:fireball',
+      'data.magic.variant_of item:srd_weapon',
+      'data.tool.craft.0 item:srd_lock',
+    ])
+    expect(collectReferences('item', { data: 'x' })).toEqual([])
+  })
   it('ignores records without references and malformed values', () => {
     expect(collectReferences('spell', { name: 'x' })).toEqual([])
     expect(collectReferences('subclass', { class_slug: 3, granted_spells: 'x' })).toEqual([])
