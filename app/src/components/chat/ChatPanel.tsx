@@ -13,11 +13,14 @@ export function ChatPanel({
   userId,
   isDm,
   members,
+  onDockChange,
 }: {
   campaignId: string;
   userId: string;
   isDm: boolean;
   members: ChatMember[];
+  /** Reports whether the panel currently takes a column on the right (lg+ and open). */
+  onDockChange?: (docked: boolean) => void;
 }) {
   const { messages, status, hasMore, loadError, loadOlder, send, clear } = useCampaignChat(campaignId, userId);
   const [open, setOpen] = useState(true);
@@ -60,6 +63,10 @@ export function ChatPanel({
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, []);
+
+  useEffect(() => {
+    onDockChange?.(!ready || (isLg && open));
+  }, [ready, isLg, open, onDockChange]);
 
   function toggle() {
     const next = !open;
@@ -143,7 +150,7 @@ export function ChatPanel({
         aria-hidden
       />
       <aside
-        className={`fixed right-0 top-0 z-40 flex h-dvh w-full max-w-sm flex-col border-l border-zinc-800 bg-zinc-950 lg:z-30 lg:h-screen lg:w-80 lg:max-w-none ${ready ? '' : 'max-lg:hidden'}`}
+        className={`fixed right-0 top-0 z-40 flex h-dvh w-full max-w-sm flex-col border-l border-zinc-800 bg-zinc-950 lg:z-30 lg:h-dvh lg:w-80 lg:max-w-none ${ready ? '' : 'max-lg:hidden'}`}
       >
         <header className="flex items-center justify-between gap-2 border-b border-zinc-800 px-3 py-2">
           <div>

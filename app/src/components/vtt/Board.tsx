@@ -78,6 +78,8 @@ export function Board({
 
   const viewportRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef(view);
+  // True once the user zooms or pans by hand: a resize then only re-clamps instead of re-fitting.
+  const userAdjustedRef = useRef(false);
   viewRef.current = view;
   // Active pointers on the viewport (viewport coords) and the gesture they form.
   const pointersRef = useRef<Map<number, Point>>(new Map());
@@ -181,12 +183,14 @@ export function Board({
   const zoomBy = (factor: number, anchor?: Point) => {
     const size = viewportSize();
     const at = anchor ?? { x: size.width / 2, y: size.height / 2 };
+    userAdjustedRef.current = true;
     applyView(zoomAt(viewRef.current, viewRef.current.scale * factor, at));
   };
 
   const resetView = useCallback(() => {
     const r = viewportRef.current?.getBoundingClientRect();
     if (!r) return;
+    userAdjustedRef.current = false;
     applyView(fitView({ width: r.width, height: r.height }, { width: boardWidth, height: boardHeight }));
   }, [applyView, boardWidth, boardHeight]);
 
@@ -197,6 +201,21 @@ export function Board({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [naturalSize]);
 
+  // Keep the map fitted when the window, the chat dock or the side column
+  // changes the viewport size; after a manual zoom/pan only re-clamp.
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      if (userAdjustedRef.current) applyView(viewRef.current);
+      else applyView(fitView({ width: r.width, height: r.height }, { width: boardWidth, height: boardHeight }));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [applyView, boardWidth, boardHeight, naturalSize]);
+
   // Wheel zoom needs a non-passive listener to be able to preventDefault.
   useEffect(() => {
     const el = viewportRef.current;
@@ -206,6 +225,7 @@ export function Board({
       const r = el.getBoundingClientRect();
       const factor = wheelScaleFactor(e.deltaY, e.deltaMode);
       const anchor = { x: e.clientX - r.left, y: e.clientY - r.top };
+      userAdjustedRef.current = true;
       applyView(zoomAt(viewRef.current, viewRef.current.scale * factor, anchor));
     };
     el.addEventListener('wheel', onWheel, { passive: false });
@@ -255,8 +275,10 @@ export function Board({
     if (g?.kind === 'pinch') {
       const a = pointersRef.current.get(g.ids[0]);
       const b = pointersRef.current.get(g.ids[1]);
+      userAdjustedRef.current = true;
       if (a && b) applyView(pinchView(g.startView, g.startA, g.startB, a, b));
     } else if (g?.kind === 'pan' && g.id === e.pointerId) {
+      userAdjustedRef.current = true;
       applyView(panBy(viewRef.current, p.x - g.last.x, p.y - g.last.y));
       g.last = p;
     }
@@ -491,20 +513,21 @@ export function Board({
   }, [calibrationDrag]);
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-1.5 text-xs text-zinc-500">
-        <span className={`h-1.5 w-1.5 rounded-full ${isLive ? 'bg-emerald-500' : 'bg-zinc-600'}`} aria-hidden />
-        {isLive ? 'Live' : 'Connecting...'}
-      </div>
-      {isDm && (
-        <div className="flex flex-wrap items-center gap-2 text-sm">
+    <div className="flex h-full min-h-0 min-w-0 flex-col gap-2">
+      <div className="flex shrink-0 flex-wrap items-center gap-2 text-sm">
+        <div className="flex items-center gap-1.5 text-xs text-zinc-500">
+          <span className={`h-1.5 w-1.5 rounded-full ${isLive ? 'bg-emerald-500' : 'bg-zinc-600'}`} aria-hidden />
+          {isLive ? 'Live' : 'Connecting...'}
+        </div>
+        {isDm && (
+          <>
           <button
             onClick={() => {
               setCalibrating((v) => !v);
               setFogMode(null);
               setCalibrationDrag(null);
             }}
-            className={`rounded px-3 py-1 ${calibrating ? 'bg-amber-600' : 'bg-zinc-800 hover:bg-zinc-700'}`}
+            className={`min-h-10 rounded px-3 py-1 ${calibrating ? 'bg-amber-600' : 'bg-zinc-800 hover:bg-zinc-700'}`}
           >
             Calibrate grid (3×3)
           </button>
@@ -515,7 +538,7 @@ export function Board({
               setFogMode(fogMode === 'reveal' ? null : 'reveal');
               setCalibrating(false);
             }}
-            className={`rounded px-3 py-1 ${fogMode === 'reveal' ? 'bg-emerald-600' : 'bg-zinc-800 hover:bg-zinc-700'}`}
+            className={`min-h-10 rounded px-3 py-1 ${fogMode === 'reveal' ? 'bg-emerald-600' : 'bg-zinc-800 hover:bg-zinc-700'}`}
           >
             Reveal
           </button>
@@ -524,7 +547,7 @@ export function Board({
               setFogMode(fogMode === 'hide' ? null : 'hide');
               setCalibrating(false);
             }}
-            className={`rounded px-3 py-1 ${fogMode === 'hide' ? 'bg-red-700' : 'bg-zinc-800 hover:bg-zinc-700'}`}
+            className={`min-h-10 rounded px-3 py-1 ${fogMode === 'hide' ? 'bg-red-700' : 'bg-zinc-800 hover:bg-zinc-700'}`}
           >
             Hide
           </button>
@@ -535,8 +558,9 @@ export function Board({
             </span>
           )}
           {fogMode && <span className="text-xs text-zinc-500">Drag over the map to paint.</span>}
-        </div>
-      )}
+          </>
+        )}
+      </div>
 
       {placing && (
         <p role="status" className="rounded bg-amber-900/40 px-3 py-2 text-sm text-amber-200">
@@ -551,16 +575,16 @@ export function Board({
       )}
 
       {!naturalSize ? (
-        <div className="flex h-64 items-center justify-center rounded-md border border-zinc-800 text-sm text-zinc-500">
+        <div className="flex min-h-0 flex-1 items-center justify-center rounded-md border border-zinc-800 text-sm text-zinc-500">
           Loading map...
         </div>
       ) : (
         <div
           ref={viewportRef}
-          className="relative overflow-hidden rounded-md border border-zinc-800"
+          className="relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-md border border-zinc-800"
           // touch-action none: one finger pans / paints / drags and two fingers
           // pinch, all handled here instead of the browser scrolling the page.
-          style={{ height: `min(${boardHeight}px, 75dvh)`, touchAction: 'none' }}
+          style={{ touchAction: 'none' }}
           onPointerDownCapture={onViewportPointerDownCapture}
           onPointerMoveCapture={onViewportPointerMoveCapture}
           onPointerUpCapture={onViewportPointerEndCapture}
