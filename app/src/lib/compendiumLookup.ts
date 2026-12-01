@@ -1,6 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
-import type { CompendiumItemRow, CompendiumSpellRow } from "@/lib/compendium";
+import type {
+  CompendiumItemRow,
+  CompendiumMonsterRow,
+  CompendiumSpellRow,
+} from "@/lib/compendium";
 
 export const SPELL_CLASSES = [
   "Bard",
@@ -37,6 +41,21 @@ export async function fetchSpellsBySlugs(
   return map;
 }
 
+export async function fetchMonstersBySlugs(
+  supabase: Client,
+  slugs: string[],
+): Promise<Map<string, CompendiumMonsterRow>> {
+  const map = new Map<string, CompendiumMonsterRow>();
+  if (slugs.length === 0) return map;
+  const { data, error } = await supabase
+    .from("compendium_monsters")
+    .select("*")
+    .in("slug", slugs);
+  if (error) throw error;
+  for (const row of data ?? []) map.set(row.slug, row);
+  return map;
+}
+
 export async function fetchItemsBySlugs(
   supabase: Client,
   slugs: string[],
@@ -64,6 +83,18 @@ export async function searchSpells(
     .order("level")
     .order("name")
     .limit(SEARCH_LIMIT);
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function searchMonsters(
+  supabase: Client,
+  f: { query: string; maxCr: number | null },
+): Promise<CompendiumMonsterRow[]> {
+  let q = supabase.from("compendium_monsters").select("*");
+  if (f.query.trim()) q = q.ilike("name", likePattern(f.query));
+  if (f.maxCr !== null) q = q.lte("challenge_rating_decimal", f.maxCr);
+  const { data, error } = await q.order("name").limit(SEARCH_LIMIT);
   if (error) throw error;
   return data ?? [];
 }
