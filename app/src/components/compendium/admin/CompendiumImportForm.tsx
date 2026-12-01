@@ -235,7 +235,7 @@ export function CompendiumImportForm({ packs, userId }: { packs: CompendiumPackR
             />
           </div>
           <p>
-            {progress.done}/{progress.total} parts saved
+            {progress.total === 0 ? 'Starting...' : `${progress.done}/${progress.total} parts saved`}
           </p>
         </div>
       )}

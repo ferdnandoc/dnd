@@ -24,8 +24,10 @@ export function rowsToExport(kind: CompendiumKind, rows: Record<string, unknown>
   return rows.map((row) => {
     const out: Record<string, unknown> = {}
     if (typed) {
+      // `kind` tells the importer which table the record belongs to (items already use `category` for something else).
+      out.kind = kind
       for (const [k, v] of Object.entries(row)) {
-        if (DROPPED.has(k) || isEmpty(v)) continue
+        if (DROPPED.has(k) || k === 'kind' || isEmpty(v)) continue
         if (k === 'data' && isPlainObject(v) && Object.keys(v).length === 0) continue
         out[k] = v
       }

@@ -43,6 +43,7 @@ describe('rowsToExport', () => {
     })
     expect(plan.records[0].errors).toEqual([])
     expect(plan.records[0].status).toBe('unchanged')
+    expect(exported[0]).toMatchObject({ kind: 'spell' })
     expect(exported[0]).not.toHaveProperty('id')
     expect(exported[0]).not.toHaveProperty('pack_id')
     expect(exported[0]).not.toHaveProperty('created_by')
@@ -72,6 +73,15 @@ describe('rowsToExport', () => {
     const { records } = extractRecords(JSON.stringify([{ ...rec, level: 2 }]), 10, 'spell')
     const plan = planImport({ records, pack, existing: [existing], allowMove: false, userId: 'u', now: NOW })
     expect(plan.records[0].status).toBe('update')
+  })
+})
+
+describe('export of a typed kind is self-describing', () => {
+  it('an item keeps its own category and still imports as an item', () => {
+    const [rec] = rowsToExport('item', [{ slug: 'homebrew_sword', name: 'Sword', category: 'weapon', id: 'x' }])
+    expect(rec).toMatchObject({ kind: 'item', category: 'weapon' })
+    const { records } = extractRecords(JSON.stringify({ entries: [rec] }), 100, null)
+    expect(records[0].kind).toBe('item')
   })
 })
 
