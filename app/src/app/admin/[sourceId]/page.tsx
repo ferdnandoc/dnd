@@ -25,11 +25,11 @@ export default async function AdminSourcePage({ params }: { params: Promise<{ so
   const content = await file.text();
 
   return (
-    <main className="mx-auto max-w-4xl p-6">
-      <Link href="/admin" className="text-sm text-zinc-400 hover:text-zinc-300">
-        ← Compendium
+    <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
+      <Link href="/admin" className="inline-flex min-h-11 items-center text-aux text-mist hover:text-bone">
+        Back to admin
       </Link>
-      <h1 className="mb-4 mt-2 text-xl font-semibold">{source.name}</h1>
+      <h1 className="mb-4 text-title">{source.name}</h1>
 
       <AdminSourceEditor source={source} initialContent={content} />
     </main>

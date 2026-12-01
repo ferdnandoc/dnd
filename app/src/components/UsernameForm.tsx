@@ -92,7 +92,7 @@ export function UsernameForm({
 
   const takenMessage = availability === 'taken' && !error ? 'That username is taken. Try another one, for example add a number.' : null;
   const problem = shownError ?? takenMessage;
-  const submitLabel = mode === 'welcome' ? 'Save username and continue' : 'Save changes';
+  const submitLabel = mode === 'welcome' ? 'Save username and continue' : saved ? 'Saved' : 'Save changes';
   const disabled = pending || !result.ok || unchanged || availability === 'taken';
 
   return (
