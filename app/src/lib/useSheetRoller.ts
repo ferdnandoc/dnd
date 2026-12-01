@@ -11,10 +11,14 @@ export type RollOutcome = { key: string; roll: RollPayload } | { key: string; er
 const ERR_ROLL = 'Could not roll. Try again.';
 const LAST_MS = 4000;
 
-export function useSheetRoller(campaignId: string, characterName: string) {
+export function useSheetRoller(
+  campaignId: string,
+  characterName: string,
+  opts?: { initialSecret?: boolean },
+) {
   const supabase = useMemo(() => createClient(), []);
   const [mode, setMode] = useState<RollMode>('normal');
-  const [secret, setSecret] = useState(false);
+  const [secret, setSecret] = useState(opts?.initialSecret ?? false);
   const [pending, setPending] = useState(false);
   const [last, setLast] = useState<RollOutcome | null>(null);
 
