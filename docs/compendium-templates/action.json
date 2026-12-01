@@ -1,0 +1,21 @@
+[
+  {
+    "slug": "dash",
+    "name": "Dash",
+    "action_time": "action",
+    "summary": "Gain extra movement this turn equal to your Speed (resumido).",
+    "rules_md": "When you take the Dash action, you gain extra movement for the current turn equal to your Speed after applying any modifiers. With a Speed of 30 feet, Dash lets you move up to 60 feet.",
+    "combat_only": true,
+    "related_conditions": [],
+    "source": "SRD 5.2.1 (resumido)"
+  },
+  {
+    "slug": "hide",
+    "name": "Hide",
+    "action_time": "action",
+    "summary": "Try to avoid notice with a Dexterity (Stealth) check (resumido).",
+    "rules_md": "Make a Dexterity (Stealth) check to become hidden. You must have cover or be heavily obscured, and the result sets the DC for others to find you.",
+    "check": { "ability": "dex", "skill": "stealth", "dc": 15 },
+    "source": "SRD 5.2.1 (resumido)"
+  }
+]

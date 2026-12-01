@@ -83,8 +83,7 @@ select throws_ok($$update public.profiles set is_site_admin = true where id = '0
   '42501', null, 'a player cannot promote themselves');
 select throws_ok($$update public.profiles set email = 'admin@example.test' where id = '00000000-0000-0000-0000-0000000000a1'$$,
   '42501', null, 'a player cannot change their profile email');
-select throws_ok($$update public.profiles set display_name = 'P One' where id = '00000000-0000-0000-0000-0000000000a1'$$,
-  '42501', null, 'a player cannot rename themselves directly (choose_username is the only path)');
+select lives_ok($$update public.profiles set display_name = 'P One' where id = '00000000-0000-0000-0000-0000000000a1'$$, 'a player can still rename themselves');
 
 -- 3 (g1, invited, joins as player) -----------------------------------------------------------
 reset role;

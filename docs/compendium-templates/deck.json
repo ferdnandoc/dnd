@@ -1,0 +1,21 @@
+[
+  {
+    "slug": "homebrew_wayfarers-deck",
+    "name": "Wayfarer's Deck",
+    "summary": "A small deck of six travel omens, drawn once per journey.",
+    "rarity": "rare",
+    "draw_die": "1d6",
+    "draw_rules_md": "Draw one card at the start of a journey. The card's effect lasts until the next dawn, then the card returns to the deck.",
+    "cards": [
+      { "key": "lantern", "name": "The Lantern", "effect_md": "You and your companions can see 30 feet farther in dim light." },
+      { "key": "anchor", "name": "The Anchor", "effect_md": "Nothing can push you or move you against your will." },
+      { "key": "thorn", "name": "The Thorn", "effect_md": "The first creature to hit you takes 1d6 piercing damage." },
+      { "key": "door", "name": "The Door", "effect_md": "Once, you can open any ordinary door or lid as a free action." },
+      { "key": "feather", "name": "The Feather", "effect_md": "You take no damage from falls of up to 30 feet." },
+      { "key": "coin", "name": "The Coin", "effect_md": "You gain a 10 gp debt to a stranger who will find you." }
+    ],
+    "variants": [{ "key": "short", "name": "Short draw", "card_keys": ["lantern", "anchor", "feather"] }],
+    "tags": ["omen"],
+    "source": "homebrew"
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "slug": "homebrew_signal-tower",
+    "name": "Signal Tower",
+    "facility_kind": "special",
+    "level": 5,
+    "space": "roomy",
+    "summary": "A tall tower with mirrors and flags that watches the roads.",
+    "desc_md": "A narrow tower with a lamp room at the top. A signaler keeps watch day and night and warns the bastion of visitors.",
+    "prerequisite": "Level 5 character",
+    "hirelings": 2,
+    "orders": ["maintain", "research"],
+    "order_options": [
+      { "order": "research", "name": "Chart the Roads", "desc": "The signaler maps nearby trails and reports rumors.", "time_days": 7, "cost_gp": 50 },
+      { "order": "maintain", "name": "Polish the Mirrors", "desc": "Keeps the tower ready.", "time_days": 7 }
+    ],
+    "enlarge": { "to_space": "vast", "cost_gp": 500, "time_days": 14 },
+    "benefits": [{ "key": "early-warning", "name": "Early Warning", "desc": "Your bastion is never surprised by visitors who arrive by road." }],
+    "source": "homebrew"
+  },
+  {
+    "slug": "homebrew_root-cellar",
+    "name": "Root Cellar",
+    "facility_kind": "basic",
+    "level": 0,
+    "space": "cramped",
+    "desc_md": "A cool storage room dug below the kitchen.",
+    "source": "homebrew"
+  }
+]

@@ -5,7 +5,13 @@ import { describeEntry, formatValue } from '@/lib/compendium/detail';
 import { CompendiumMarkdown } from '../CompendiumMarkdown';
 import { FieldList, SectionTitle, linkButton, type DetailProps } from './shared';
 
-type Row = { min: number | null; max: number | null; text: string; ref: { kind: string; slug: string } | null };
+type Row = {
+  min: number | null;
+  max: number | null;
+  text: string;
+  cells: string[] | null;
+  ref: { kind: string; slug: string } | null;
+};
 
 function rows(data: Record<string, unknown>): Row[] {
   if (!Array.isArray(data.entries)) return [];
@@ -17,6 +23,7 @@ function rows(data: Record<string, unknown>): Row[] {
         min: typeof e.min === 'number' ? e.min : null,
         max: typeof e.max === 'number' ? e.max : null,
         text: typeof e.text === 'string' ? e.text : formatValue(e.text),
+        cells: Array.isArray(e.cells) ? e.cells.map((c) => formatValue(c)) : null,
         ref: ref && typeof ref.kind === 'string' && typeof ref.slug === 'string' ? { kind: ref.kind, slug: ref.slug } : null,
       };
     });
@@ -37,6 +44,8 @@ export function TableDetail({
   const view = useMemo(() => describeEntry('table', d), [d]);
   const list = useMemo(() => rows(d), [d]);
   const dice = typeof d.dice === 'string' ? d.dice : null;
+  const columns = Array.isArray(d.columns) ? d.columns.filter((c): c is string => typeof c === 'string') : [];
+  const grid = columns.length > 0 && list.some((r) => r.cells !== null);
   const rollLabel = typeof d.roll_label === 'string' && d.roll_label ? d.roll_label : 'Result';
   return (
     <div className="space-y-3">
@@ -52,31 +61,59 @@ export function TableDetail({
             <table className="w-full border-collapse text-left text-xs">
               <thead className="bg-zinc-900">
                 <tr>
-                  <th scope="col" className="whitespace-nowrap border-b border-zinc-700 px-2 py-1.5 font-semibold text-zinc-100">
-                    {dice ?? 'Value'}
-                  </th>
-                  <th scope="col" className="border-b border-zinc-700 px-2 py-1.5 font-semibold text-zinc-100">
-                    {rollLabel}
-                  </th>
+                  {(dice || !grid) && (
+                    <th scope="col" className="whitespace-nowrap border-b border-zinc-700 px-2 py-1.5 font-semibold text-zinc-100">
+                      {dice ?? 'Value'}
+                    </th>
+                  )}
+                  {grid ? (
+                    columns.map((c, i) => (
+                      <th key={i} scope="col" className="border-b border-zinc-700 px-2 py-1.5 font-semibold text-zinc-100">
+                        {c}
+                      </th>
+                    ))
+                  ) : (
+                    <th scope="col" className="border-b border-zinc-700 px-2 py-1.5 font-semibold text-zinc-100">
+                      {rollLabel}
+                    </th>
+                  )}
                 </tr>
               </thead>
               <tbody>
                 {list.map((r, i) => (
                   <tr key={i} className="odd:bg-zinc-950 even:bg-zinc-900/40">
-                    <th scope="row" className="whitespace-nowrap border-b border-zinc-800 px-2 py-1 font-medium text-zinc-200">
-                      {range(r)}
-                    </th>
-                    <td className="border-b border-zinc-800 px-2 py-1 text-zinc-300">
-                      {r.text}
-                      {r.ref && onOpen && (
-                        <>
-                          {' '}
-                          <button type="button" onClick={() => onOpen(r.ref!.kind, r.ref!.slug)} className={linkButton}>
-                            Open
-                          </button>
-                        </>
-                      )}
-                    </td>
+                    {(dice || !grid) && (
+                      <th scope="row" className="whitespace-nowrap border-b border-zinc-800 px-2 py-1 font-medium text-zinc-200">
+                        {range(r)}
+                      </th>
+                    )}
+                    {grid ? (
+                      columns.map((_, j) => (
+                        <td key={j} className="border-b border-zinc-800 px-2 py-1 text-zinc-300">
+                          {r.cells?.[j] ?? (j === 0 ? r.text : '')}
+                          {j === 0 && r.ref && onOpen && (
+                            <>
+                              {' '}
+                              <button type="button" onClick={() => onOpen(r.ref!.kind, r.ref!.slug)} className={linkButton}>
+                                Open
+                              </button>
+                            </>
+                          )}
+                        </td>
+                      ))
+                    ) : (
+                      <td className="border-b border-zinc-800 px-2 py-1 text-zinc-300">
+                        {r.text}
+                        {r.ref && onOpen && (
+                          <>
+                            {' '}
+                            <button type="button" onClick={() => onOpen(r.ref!.kind, r.ref!.slug)} className={linkButton}>
+                              Open
+                            </button>
+                          </>
+                        )}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

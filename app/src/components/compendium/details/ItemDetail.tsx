@@ -1,9 +1,10 @@
 'use client';
 
 import type { CompendiumItemRow } from '@/lib/compendium';
-import { formatValue, labelOfKey } from '@/lib/compendium/detail';
+import { useMemo } from 'react';
+import { describeItemData, formatValue, labelOfKey } from '@/lib/compendium/detail';
 import { CompendiumMarkdown } from '../CompendiumMarkdown';
-import { Line, SectionTitle, type DetailProps } from './shared';
+import { FieldList, Line, SectionTitle, type DetailProps } from './shared';
 
 function detailLines(v: unknown): { label: string; value: string }[] {
   if (typeof v !== 'object' || v === null || Array.isArray(v)) return [];
@@ -31,7 +32,8 @@ function Detail({ title, value }: { title: string; value: unknown }) {
   );
 }
 
-export function ItemDetail({ item, onLink }: { item: CompendiumItemRow } & DetailProps) {
+export function ItemDetail({ item, onLink, onOpen }: { item: CompendiumItemRow } & DetailProps) {
+  const extra = useMemo(() => describeItemData(item.data), [item.data]);
   return (
     <div className="space-y-2 text-sm text-zinc-300">
       <div className="space-y-0.5">
@@ -44,6 +46,12 @@ export function ItemDetail({ item, onLink }: { item: CompendiumItemRow } & Detai
       {item.description && <CompendiumMarkdown source={item.description} onLink={onLink} />}
       <Detail title="Weapon" value={item.weapon_detail} />
       <Detail title="Armor" value={item.armor_detail} />
+      {extra.fields.length > 0 && (
+        <section aria-label="Magic and tool details">
+          <SectionTitle>Details</SectionTitle>
+          <FieldList fields={extra.fields} onLink={onLink} onOpen={onOpen} />
+        </section>
+      )}
     </div>
   );
 }

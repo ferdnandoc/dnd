@@ -16,7 +16,7 @@ export default async function AdminInvitesPage() {
 
   const [{ data: invites }, { data: profiles }] = await Promise.all([
     supabase.from('site_invites').select('email, created_at').order('created_at', { ascending: false }),
-    supabase.rpc('admin_list_profiles'),
+    supabase.from('profiles').select('email, display_name, is_site_admin'),
   ]);
   const profileByEmail = new Map((profiles ?? []).map((p) => [p.email.trim().toLowerCase(), p]));
 

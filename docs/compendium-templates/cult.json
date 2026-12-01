@@ -1,0 +1,23 @@
+[
+  {
+    "slug": "homebrew_order-of-the-hollow-lantern",
+    "name": "Order of the Hollow Lantern",
+    "cult_kind": "other",
+    "summary": "A smugglers' brotherhood that worships a lamp with no flame.",
+    "goals_md": "Collect lamps from every port and light them all at once on a night they call the Bright Tide, which they believe will blind their enemies' ships.",
+    "typical_members": "Lamplighters, dockside smugglers and a few disgraced harbor guards.",
+    "patron": "The Hollow Flame, a spirit nobody has seen",
+    "alignment": "chaotic neutral",
+    "ranks": [
+      { "name": "Wick", "desc": "A new member who carries messages." },
+      { "name": "Lantern", "desc": "Runs a cell of five to ten wicks." },
+      { "name": "Beacon", "desc": "Leads the order in a single port city." }
+    ],
+    "signs": "A hand cupped around a flame that is not there; the greeting 'Keep it dark.'",
+    "rituals_md": "Members blow out a candle together and sit in silence for one full minute.",
+    "lairs_md": "Back rooms of chandlers' shops and old lighthouse cellars.",
+    "boon_slugs": ["homebrew_ember-pact"],
+    "tags": ["smugglers"],
+    "source": "homebrew"
+  }
+]

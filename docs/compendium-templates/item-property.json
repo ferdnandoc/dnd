@@ -1,0 +1,18 @@
+[
+  {
+    "slug": "topple",
+    "name": "Topple",
+    "property_kind": "mastery",
+    "summary": "A hit can knock the target prone (resumido).",
+    "rules_md": "If you hit a creature with this weapon, you can force it to make a Constitution saving throw (DC 8 plus your attack ability modifier and Proficiency Bonus). On a failure, the creature has the Prone condition. You need Weapon Mastery with the weapon to use this.",
+    "tags": ["mastery"],
+    "source": "SRD 5.2.1 (resumido)"
+  },
+  {
+    "slug": "finesse",
+    "name": "Finesse",
+    "property_kind": "property",
+    "rules_md": "When making an attack with a Finesse weapon, you use your choice of Strength or Dexterity modifier for the attack and damage rolls.",
+    "source": "SRD 5.2.1 (resumido)"
+  }
+]

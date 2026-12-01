@@ -1,7 +1,27 @@
 import { z } from 'zod'
-import { entryCommonShape } from './base'
+import { abilitySchema, damageSchema, diceSchema, entryCommonShape } from './base'
 
 const nullableText = z.string().nullable().optional()
+
+/**
+ * `data` keeps accepting any key, but the structured ones are checked when present:
+ * area of effect, saving throw, attack kind, damage and how it scales.
+ */
+export const spellDataSchema = z
+  .object({
+    area: z
+      .object({
+        shape: z.enum(['cone', 'cube', 'cylinder', 'emanation', 'line', 'sphere']),
+        size_ft: z.number().min(0).max(100000),
+      })
+      .strict()
+      .optional(),
+    save_ability: abilitySchema.optional(),
+    attack: z.enum(['melee', 'ranged']).optional(),
+    damage: z.array(damageSchema).max(20).optional(),
+    scaling: z.object({ kind: z.enum(['cantrip', 'slot']), dice: diceSchema }).strict().optional(),
+  })
+  .passthrough()
 
 export const spellSchema = z
   .object({
@@ -21,6 +41,7 @@ export const spellSchema = z
     damage_types: z.array(z.string()).optional(),
     description: z.string().max(100000).nullable().optional(),
     higher_levels: nullableText,
+    data: spellDataSchema.optional(),
   })
   .strict()
   .superRefine((s, ctx) => {

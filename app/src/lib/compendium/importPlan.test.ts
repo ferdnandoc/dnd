@@ -12,7 +12,7 @@ import {
   type PackInfo,
 } from './importPlan'
 import { HOMEBREW_PACK_ID, SRD_PACK_ID } from './kinds'
-import { registerKind, toRow } from './registry'
+import { SCHEMAS, registerKind, toRow } from './registry'
 import { entryCommonShape } from './schemas/base'
 
 registerKind('feat', z.object({ ...entryCommonShape, description: z.string().optional() }).strict())
@@ -128,9 +128,16 @@ describe('planImport', () => {
     expect(p.records[0].errors).toEqual(['Unknown category'])
   })
   it('marks a category without schema as not supported yet', () => {
-    const { records } = ex(JSON.stringify([{ name: 'X', category: 'trap' }]))
-    const p = planImport({ records, pack: srd, existing: [], allowMove: false, userId: 'u', now: NOW })
-    expect(p.records[0].errors).toEqual(['Category not supported yet'])
+    // Every category has a schema by now: take one away for the test.
+    const saved = SCHEMAS.psionic
+    delete SCHEMAS.psionic
+    try {
+      const { records } = ex(JSON.stringify([{ name: 'X', category: 'psionic' }]))
+      const p = planImport({ records, pack: srd, existing: [], allowMove: false, userId: 'u', now: NOW })
+      expect(p.records[0].errors).toEqual(['Category not supported yet'])
+    } finally {
+      SCHEMAS.psionic = saved
+    }
   })
   it('requires a name', () => {
     const p = plan([{ level: 1 }, { name: '   ' }])
