@@ -11,6 +11,7 @@ import type { TokenCombatOverlay } from './TokenView';
 import { InitiativeTracker } from './combat/InitiativeTracker';
 import { CombatantPanel } from './combat/CombatantPanel';
 import { EncounterBuilder } from './combat/EncounterBuilder';
+import { MonsterStatblock } from './combat/MonsterStatblock';
 
 /**
  * Owns the state of the map page (map row, tokens, selection) so that
@@ -43,6 +44,7 @@ export function MapTable({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const draggingIdRef = useRef<string | null>(null);
   const [builderOpen, setBuilderOpen] = useState(false);
+  const [statblockId, setStatblockId] = useState<string | null>(null);
   const [placement, setPlacement] = useState<{ onCell: (col: number, row: number) => void; onCancel: () => void } | null>(null);
   const [gridDims, setGridDims] = useState({ cols: 0, rows: 0 });
 
@@ -92,6 +94,8 @@ export function MapTable({
   }, [encounter.combatants, encounter.encounter, isDm]);
 
   const selectedCombatant = encounter.combatants.find((c) => c.tokenId === selectedId) ?? null;
+  const statblockCombatant = encounter.combatants.find((c) => c.id === statblockId) ?? null;
+  const statblockMonster = statblockCombatant?.monsterSlug ? encounter.monsters[statblockCombatant.monsterSlug] : null;
   const hasTracker = isDm || encounter.encounter !== null;
 
   const hasSide = hasTracker || !!dmTools;
@@ -148,7 +152,22 @@ export function MapTable({
             />
           )}
           {isDm && selectedCombatant && encounter.encounter && (
-            <CombatantPanel key={selectedCombatant.id} encounter={encounter} combatant={selectedCombatant} />
+            <CombatantPanel
+              key={selectedCombatant.id}
+              encounter={encounter}
+              combatant={selectedCombatant}
+              statblockOpen={statblockId === selectedCombatant.id}
+              onToggleStatblock={() => setStatblockId((id) => (id === selectedCombatant.id ? null : selectedCombatant.id))}
+            />
+          )}
+          {isDm && statblockCombatant && statblockMonster && (
+            <MonsterStatblock
+              key={statblockCombatant.id}
+              monster={statblockMonster}
+              tokenLabel={statblockCombatant.label}
+              campaignId={campaignId}
+              onClose={() => setStatblockId(null)}
+            />
           )}
           {dmTools && (
             <details className="rounded-md border border-zinc-800">
