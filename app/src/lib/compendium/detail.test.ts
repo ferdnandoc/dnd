@@ -386,6 +386,87 @@ describe('describeEntry', () => {
     ])
   })
 
+  it('describes the world categories of the DM in plain text', () => {
+    const deity = describeEntry('deity', {
+      pantheon: 'Tidewatch Pantheon',
+      alignment: 'neutral good',
+      domains: ['tempest', 'life'],
+      rank: 'greater',
+      titles: ['A', 'B'],
+    })
+    const d = Object.fromEntries(deity.fields.map((f) => [f.label, f.value]))
+    expect(d['Domains']).toBe('Tempest, Life')
+    expect(d['Rank']).toBe('Greater')
+    expect(d['Titles']).toBe('A, B')
+
+    const cult = describeEntry('cult', {
+      goals_md: 'Rule **all**.',
+      typical_members: 'Smugglers',
+      deity_slug: 'homebrew_ilvara',
+      boon_slugs: ['homebrew_ember-pact'],
+      ranks: [{ name: 'Wick', desc: 'New.' }],
+      hooks_table: 'homebrew_hooks',
+    })
+    const c = Object.fromEntries(cult.fields.map((f) => [f.label, f]))
+    expect(c['Goals'].md).toBe(true)
+    expect(c['Deity'].refs).toEqual([{ kind: 'deity', slug: 'homebrew_ilvara', label: 'Ilvara' }])
+    expect(c['Boons'].refs?.[0]).toMatchObject({ kind: 'boon', slug: 'homebrew_ember-pact' })
+    expect(c['Hooks table'].refs?.[0].kind).toBe('table')
+    expect(cult.sections[0]).toEqual({ title: 'Ranks', items: [{ name: 'Wick', desc: 'New.' }] })
+
+    const boon = describeEntry('boon', {
+      boon_kind: 'fiendish',
+      granted_by: 'A spirit',
+      benefits: [{ key: 'a', name: 'Ember', desc: 'Fire.', uses: { count: 1, recharge: 'long' } }],
+      drawbacks_md: 'Cold.',
+    })
+    expect(boon.fields.find((f) => f.label === 'Kind')?.value).toBe('Fiendish')
+    expect(boon.fields.find((f) => f.label === 'Drawbacks')?.md).toBe(true)
+    expect(boon.sections[0].items[0]).toMatchObject({ name: 'Ember', meta: '1 use, recharges on long rest' })
+
+    const gift = describeEntry('gift', {
+      gift_kind: 'mark-of-prestige',
+      rarity: 'rare',
+      uses: { count: 1, then: 'vanishes' },
+      benefits: [{ key: 'a', name: 'Steady', desc: 'x' }],
+    })
+    const g = Object.fromEntries(gift.fields.map((f) => [f.label, f.value]))
+    expect(g['Kind']).toBe('Mark of prestige')
+    expect(g['Uses']).toBe('1, then it vanishes')
+
+    const facility = describeEntry('bastion-facility', {
+      facility_kind: 'special',
+      level: 5,
+      space: 'roomy',
+      orders: ['maintain', 'research'],
+      desc_md: 'A tower.',
+      enlarge: { to_space: 'vast', cost_gp: 500, time_days: 14 },
+      order_options: [{ order: 'research', name: 'Chart', desc: 'Maps.', time_days: 7, cost_gp: 50 }],
+    })
+    const f = Object.fromEntries(facility.fields.map((x) => [x.label, x.value]))
+    expect(f['Level']).toBe('5')
+    expect(f['Orders']).toBe('Maintain, Research')
+    expect(f['Enlarge']).toBe('to vast, 500 gp, 14 days')
+    expect(facility.sections[0].items[0].meta).toBe('Research, 7 days, 50 gp')
+    expect(describeEntry('bastion-facility', { level: 0 }).fields[0].value).toBe('Basic')
+
+    const psionic = describeEntry('psionic', {
+      psionic_kind: 'discipline',
+      order: 'quiet-flame',
+      class_slugs: ['wizard'],
+      psi_limit: 3,
+      modes: [{ name: 'Glow', cost: { resource: 'psi-points', amount: 1 }, duration: '1 minute', concentration: true, desc: 'x' }],
+    })
+    const p = Object.fromEntries(psionic.fields.map((x) => [x.label, x]))
+    expect(p['Order'].value).toBe('Quiet flame')
+    expect(p['Classes'].refs?.[0]).toMatchObject({ kind: 'class', slug: 'wizard' })
+    expect(psionic.sections[0].items[0].meta).toBe('1 psi points, 1 minute, concentration')
+
+    for (const f of [...deity.fields, ...cult.fields, ...boon.fields, ...gift.fields, ...facility.fields, ...psionic.fields]) {
+      expect(f.value).not.toMatch(/[{}\[\]"]/)
+    }
+  })
+
   it('never throws on odd data', () => {
     for (const cat of ENTRY_CATEGORIES) {
       expect(() =>

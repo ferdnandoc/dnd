@@ -13,12 +13,13 @@ Estado de cada arquivo:
 | `condition.json`, `disease.json`, `action.json`, `hazard.json`, `trap.json` | existem, validados (formato plano final) | `compendium_entries` |
 | `skill.json` | SUBSTITUÍDO: perícias continuam em `app/src/lib/dnd.ts`; fica só como referência | nenhuma |
 | `object.json`, `vehicle.json`, `item-property.json`, `table.json`, `deck.json` | existem, validados (formato plano final) | `compendium_entries` |
+| `deity.json`, `cult.json`, `boon.json`, `gift.json`, `bastion-facility.json`, `psionic.json` | existem, validados; exemplos homebrew escritos do zero (slugs `homebrew_...`) | `compendium_entries` |
 | (apagados na E2) `tool.json`, `weapon-mastery.json`, `rollable-table.json` | ferramenta é item `category: tools` com `data.tool`; maestria é `item-property` com `property_kind: mastery`; tabela rolável é `table` | `compendium_items` e `compendium_entries` |
 | `encounter-template.json`, `journal-page.json` | PROPOSTA, ficam para o 5.6 (não são compêndio global) | nenhuma |
 
 Os schemas de validação ficam em `app/src/lib/compendium/schemas/` e são a referência do formato: os modelos de monstro, magia e item e todo o seed passam neles (testes em `app/src/lib/compendium/`). O importador do painel valida cada registro com esses mesmos schemas antes de gravar (ver "Como usar").
 
-Os três primeiros e as oito categorias de personagem (classe, subclasse, espécie, antecedente, talento, opção de criação, opção de classe e idioma) e as de regras e mundo já com schema (condição, doença, ação, perigo, armadilha, objeto, veículo, propriedade de item, tabela e baralho) são aceitos pelo painel `/admin/compendium`. As demais ainda não têm schema registrado: o painel as recusa com `Category not supported yet`.
+Os três primeiros e as oito categorias de personagem (classe, subclasse, espécie, antecedente, talento, opção de criação, opção de classe e idioma) e as de regras e mundo já com schema (condição, doença, ação, perigo, armadilha, objeto, veículo, propriedade de item, tabela, baralho, deidade, culto, dádiva, recompensa, bastião e psiônico) são aceitos pelo painel `/admin/compendium`. Todas as 24 categorias da tabela genérica têm schema registrado; uma categoria sem schema seria recusada com `Category not supported yet`.
 
 ## Como usar
 

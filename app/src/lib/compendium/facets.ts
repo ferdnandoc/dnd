@@ -238,7 +238,7 @@ export const FACETS: Record<CompendiumKind, FacetDef[]> = {
     subtype('Kind', ['environment', 'dungeon', 'planar', 'glossary']),
     dataScalar('interval', 'Interval', ['turn', 'minute', 'hour', 'day']),
   ],
-  deity: [],
+  deity: [dataScalar('rank', 'Rank', ['greater', 'intermediate', 'lesser', 'quasi'])],
   cult: [subtype('Kind', ['religious', 'elemental', 'demonic', 'other'])],
   boon: [subtype('Kind', ['demonic', 'fiendish', 'celestial', 'fey', 'elemental', 'other'])],
   gift: [
@@ -249,7 +249,18 @@ export const FACETS: Record<CompendiumKind, FacetDef[]> = {
   table: [subtype('Kind', ['random', 'reference'])],
   'item-property': [subtype('Kind', ['property', 'mastery'])],
   vehicle: [subtype('Kind', ['water', 'air', 'land', 'other'])],
-  'bastion-facility': [subtype('Kind', ['basic', 'special']), minLevel('Level', 0, 20)],
+  'bastion-facility': [
+    subtype('Kind', ['basic', 'special']),
+    minLevel('Level', 0, 20),
+    dataScalar('space', 'Space', ['cramped', 'roomy', 'vast']),
+    {
+      key: 'order',
+      label: 'Order',
+      kind: 'enum',
+      dataPath: 'orders',
+      options: opts(['craft', 'empower', 'harvest', 'maintain', 'recruit', 'research', 'trade']),
+    },
+  ],
   psionic: [subtype('Kind', ['discipline', 'talent', 'power'])],
 }
 

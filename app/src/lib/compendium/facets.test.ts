@@ -37,6 +37,17 @@ describe('facetsToFilters on world categories', () => {
       { op: 'contains', column: 'data', value: { interval: 'hour' } },
     ])
   })
+  it('bastion facilities by order (list) and space (scalar)', () => {
+    expect(facetsToFilters('bastion-facility', { order: 'trade', space: 'vast' })).toEqual([
+      { op: 'contains', column: 'data', value: { space: 'vast' } },
+      { op: 'contains', column: 'data', value: { orders: ['trade'] } },
+    ])
+  })
+  it('deity by rank', () => {
+    expect(facetsToFilters('deity', { rank: 'greater' })).toEqual([
+      { op: 'contains', column: 'data', value: { rank: 'greater' } },
+    ])
+  })
   it('combat-only actions filter data.combat_only', () => {
     expect(facetsToFilters('action', { combat_only: true })).toEqual([
       { op: 'contains', column: 'data', value: { combat_only: true } },

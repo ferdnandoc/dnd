@@ -654,6 +654,128 @@ function describeDeck(d: Rec, b: Builder) {
   if (item) b.field('Item', slugToName(item), { refs: [refOf('item', item)] })
 }
 
+function describeDeity(d: Rec, b: Builder) {
+  b.field('Pantheon', str(d.pantheon))
+  b.field('Alignment', str(d.alignment))
+  b.field('Domains', keyList(d.domains))
+  kindField(b, 'Rank', d.rank)
+  b.field('Symbol', str(d.symbol))
+  b.field('Province', str(d.province))
+  b.field('Titles', strs(d.titles).join(', '))
+  b.field('Worshipers', str(d.worshipers))
+  b.field('Holy days', str(d.holy_days))
+}
+
+function refField(b: Builder, label: string, kind: string, slugs: string[]) {
+  if (slugs.length) b.field(label, slugs.map(slugToName).join(', '), { refs: slugs.map((s) => refOf(kind, s)) })
+}
+
+function describeCult(d: Rec, b: Builder) {
+  kindField(b, 'Kind', d.cult_kind)
+  mdField(b, 'Goals', d.goals_md)
+  b.field('Typical members', str(d.typical_members))
+  const deity = str(d.deity_slug)
+  if (deity) refField(b, 'Deity', 'deity', [deity])
+  b.field('Patron', str(d.patron))
+  b.field('Alignment', str(d.alignment))
+  b.field('Signs', str(d.signs))
+  mdField(b, 'Rituals', d.rituals_md)
+  mdField(b, 'Lairs', d.lairs_md)
+  const table = str(d.hooks_table)
+  if (table) refField(b, 'Hooks table', 'table', [table])
+  refField(b, 'Boons', 'boon', strs(d.boon_slugs))
+  b.section(
+    'Ranks',
+    arr(d.ranks)
+      .filter(isRec)
+      .filter((r) => str(r.name))
+      .map((r) => ({ name: String(r.name), desc: str(r.desc) ?? '' })),
+  )
+}
+
+function describeBoon(d: Rec, b: Builder) {
+  kindField(b, 'Kind', d.boon_kind)
+  b.field('Granted by', str(d.granted_by))
+  b.field('Duration', str(d.duration))
+  mdField(b, 'Requirements', d.requirements_md)
+  mdField(b, 'Drawbacks', d.drawbacks_md)
+  mdField(b, 'Revocation', d.revocation_md)
+  b.section('Benefits', items(d.benefits))
+}
+
+function describeGift(d: Rec, b: Builder) {
+  kindField(b, 'Kind', d.gift_kind)
+  kindField(b, 'Rarity', d.rarity)
+  b.field('Granted by', str(d.granted_by))
+  if (isRec(d.uses) && num(d.uses.count) !== null) {
+    const then = str(d.uses.then)
+    b.field('Uses', `${d.uses.count}${then ? `, then ${then === 'vanishes' ? 'it vanishes' : 'it recharges'}` : ''}`)
+  }
+  b.field('Duration', str(d.duration))
+  b.section('Benefits', items(d.benefits))
+}
+
+function describeBastionFacility(d: Rec, b: Builder) {
+  kindField(b, 'Kind', d.facility_kind)
+  if (num(d.level) !== null) b.field('Level', d.level === 0 ? 'Basic' : String(d.level))
+  kindField(b, 'Space', d.space)
+  b.field('Prerequisite', str(d.prerequisite))
+  if (num(d.hirelings) !== null) b.field('Hirelings', String(d.hirelings))
+  b.field('Orders', keyList(d.orders))
+  if (isRec(d.enlarge) && str(d.enlarge.to_space)) {
+    const e = d.enlarge
+    b.field(
+      'Enlarge',
+      [`to ${e.to_space}`, num(e.cost_gp) !== null ? `${e.cost_gp} gp` : null, num(e.time_days) !== null ? `${e.time_days} days` : null]
+        .filter(Boolean)
+        .join(', '),
+    )
+  }
+  mdField(b, 'Description', d.desc_md)
+  b.section(
+    'Order options',
+    arr(d.order_options)
+      .filter(isRec)
+      .filter((o) => str(o.name))
+      .map((o) => ({
+        name: String(o.name),
+        desc: str(o.desc) ?? '',
+        meta: [
+          str(o.order) ? humanize(String(o.order)) : null,
+          num(o.time_days) !== null ? `${o.time_days} days` : null,
+          num(o.cost_gp) !== null ? `${o.cost_gp} gp` : null,
+        ]
+          .filter(Boolean)
+          .join(', '),
+      })),
+  )
+  b.section('Benefits', items(d.benefits))
+}
+
+function describePsionic(d: Rec, b: Builder) {
+  kindField(b, 'Kind', d.psionic_kind)
+  b.field('Order', str(d.order) ? humanize(String(d.order)) : null)
+  b.field('Prerequisite', str(d.prerequisite))
+  refField(b, 'Classes', 'class', strs(d.class_slugs))
+  if (num(d.psi_limit) !== null) b.field('Psi limit', String(d.psi_limit))
+  mdField(b, 'Focus', d.focus_md)
+  b.section(
+    'Modes',
+    arr(d.modes)
+      .filter(isRec)
+      .filter((m) => str(m.name))
+      .map((m) => {
+        const cost = isRec(m.cost) && num(m.cost.amount) !== null ? `${m.cost.amount} ${String(m.cost.resource ?? '').replace(/-/g, ' ')}` : null
+        return {
+          name: String(m.name),
+          desc: str(m.desc) ?? '',
+          meta: [cost, str(m.duration), m.concentration === true ? 'concentration' : null].filter(Boolean).join(', '),
+        }
+      }),
+  )
+  b.section('Benefits', items(d.benefits))
+}
+
 const SECTION_KEYS = new Set(['benefits', 'features', 'traits'])
 
 // Keys another renderer already shows (tables and decks have their own detail).
@@ -709,6 +831,12 @@ const OWN_VIEW = new Set<EntryCategory>([
   'vehicle',
   'item-property',
   'deck',
+  'deity',
+  'cult',
+  'boon',
+  'gift',
+  'bastion-facility',
+  'psionic',
 ])
 
 export function describeEntry(category: EntryCategory, data: unknown): EntryView {
@@ -763,6 +891,24 @@ export function describeEntry(category: EntryCategory, data: unknown): EntryView
         break
       case 'deck':
         describeDeck(d, b)
+        break
+      case 'deity':
+        describeDeity(d, b)
+        break
+      case 'cult':
+        describeCult(d, b)
+        break
+      case 'boon':
+        describeBoon(d, b)
+        break
+      case 'gift':
+        describeGift(d, b)
+        break
+      case 'bastion-facility':
+        describeBastionFacility(d, b)
+        break
+      case 'psionic':
+        describePsionic(d, b)
         break
       default:
         describeGeneric(category, d, b)

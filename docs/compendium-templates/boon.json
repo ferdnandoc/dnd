@@ -1,0 +1,22 @@
+[
+  {
+    "slug": "homebrew_ember-pact",
+    "name": "Ember Pact",
+    "boon_kind": "fiendish",
+    "summary": "A bargain with a cinder spirit: fire answers you, but warmth fades from you.",
+    "granted_by": "A cinder spirit that lives in extinguished hearths",
+    "benefits": [
+      {
+        "key": "ember-hand",
+        "name": "Ember Hand",
+        "desc": "As an action, you light or put out any flame within 30 feet. Once per Long Rest, you can add 1d6 fire damage to a weapon hit."
+      }
+    ],
+    "requirements_md": "You must sit by a cold hearth for a full night and speak the spirit's name.",
+    "drawbacks_md": "You never feel warm. You have Disadvantage on saving throws against cold effects.",
+    "duration": "Until broken",
+    "revocation_md": "The pact ends if you relight a hearth with a flame you did not bring yourself.",
+    "effects": [{ "type": "note", "text": "Tracked by the DM; the sheet lists it as a feature." }],
+    "source": "homebrew"
+  }
+]

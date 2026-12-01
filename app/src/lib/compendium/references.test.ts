@@ -45,6 +45,14 @@ describe('collectReferences', () => {
       }),
     ).toEqual([{ path: 'entries.1.ref', kind: 'monster', slug: 'goblin-warrior' }])
   })
+  it('reads the links of a cult and the classes of a psionic', () => {
+    expect(
+      collectReferences('cult', { deity_slug: 'd', hooks_table: 't', boon_slugs: ['b1', 'b2'] }).map((r) => `${r.kind}:${r.slug}`),
+    ).toEqual(['deity:d', 'table:t', 'boon:b1', 'boon:b2'])
+    expect(collectReferences('psionic', { class_slugs: ['wizard'] })).toEqual([
+      { path: 'class_slugs.0', kind: 'class', slug: 'wizard' },
+    ])
+  })
   it('ignores records without references and malformed values', () => {
     expect(collectReferences('spell', { name: 'x' })).toEqual([])
     expect(collectReferences('subclass', { class_slug: 3, granted_spells: 'x' })).toEqual([])
