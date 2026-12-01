@@ -14,7 +14,12 @@ type Refine<T, R> = Omit<T, keyof R> & R;
 export type Profile = Tables['profiles']['Row'];
 export type Campaign = Tables['campaigns']['Row'];
 export type CampaignMember = Refine<Tables['campaign_members']['Row'], { role: CampaignRole }>;
-export type MapRow = Refine<Tables['maps']['Row'], { fog_revealed_cells: [number, number][] }>;
+export type AmbientLight = 'bright' | 'dim' | 'dark';
+export type VisionMode = 'manual' | 'dynamic';
+export type MapRow = Refine<
+  Tables['maps']['Row'],
+  { fog_revealed_cells: [number, number][]; ambient_light: AmbientLight; vision_mode: VisionMode }
+>;
 export type TokenRow = Refine<Tables['tokens']['Row'], { kind: TokenKind }>;
 export type CharacterRow = Tables['characters']['Row'];
 export type CompendiumSourceRow = Refine<Tables['compendium_sources']['Row'], { kind: CompendiumSourceKind }>;
