@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import type { MapRow, TokenRow } from '@/lib/types';
+import { gridDimsFor } from '@/lib/gridDims';
+import { shouldPersistTokenMove, type DragOrigin } from '@/lib/tokenDrag';
 import {
   MAX_SCALE,
   MIN_SCALE,
@@ -113,6 +115,8 @@ export function Board({
 
   const boardRef = useRef<HTMLDivElement>(null);
   const paintingRef = useRef(false);
+  // Cell the token occupied when the drag started (pointermove rewrites the state as it goes).
+  const dragOriginRef = useRef<DragOrigin | null>(null);
   const paintedCellsRef = useRef<Set<string>>(new Set());
   const saveFogTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
@@ -139,10 +143,7 @@ export function Board({
   // offset + the image's real size rather than trusted from stale DB values.
   const gridDims = useMemo(() => {
     if (!naturalSize) return { cols: 0, rows: 0 };
-    return {
-      cols: Math.max(0, Math.floor((naturalSize.width - offsetX) / cellSize)),
-      rows: Math.max(0, Math.floor((naturalSize.height - offsetY) / cellSize)),
-    };
+    return gridDimsFor(naturalSize.width, naturalSize.height, cellSize, offsetX, offsetY);
   }, [naturalSize, offsetX, offsetY, cellSize]);
 
   useEffect(() => {
@@ -176,6 +177,19 @@ export function Board({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [areaActive]);
+
+  // Token drag: Escape aborts it and puts the token back where it started.
+  const tokenDragActive = draggingId !== null;
+  const cancelTokenDragRef = useRef<() => void>(() => {});
+  cancelTokenDragRef.current = () => cancelTokenDrag();
+  useEffect(() => {
+    if (!tokenDragActive) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') cancelTokenDragRef.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [tokenDragActive]);
 
   // The "Hide all" confirmation expires on its own.
   useEffect(() => {
@@ -432,8 +446,9 @@ export function Board({
     const originY = Math.min(start.y, end.y);
     const newOffsetX = Math.round(phaseOf(originX, newCellSize));
     const newOffsetY = Math.round(phaseOf(originY, newCellSize));
-    const newCols = Math.max(1, Math.floor((naturalSize.width - newOffsetX) / newCellSize));
-    const newRows = Math.max(1, Math.floor((naturalSize.height - newOffsetY) / newCellSize));
+    const dims = gridDimsFor(naturalSize.width, naturalSize.height, newCellSize, newOffsetX, newOffsetY);
+    const newCols = Math.max(1, dims.cols);
+    const newRows = Math.max(1, dims.rows);
 
     setMap((prev) => ({
       ...prev,
@@ -541,16 +556,38 @@ export function Board({
     }
 
     if (draggingId) {
+      const origin = dragOriginRef.current?.id === draggingId ? dragOriginRef.current : null;
+      dragOriginRef.current = null;
       const token = tokens.find((t) => t.id === draggingId);
       setDraggingId(null);
       if (!token) return;
       const pointerCell = cellFromPoint(pointFromEvent(e));
       const { col, row } = clampToGrid(pointerCell.col, pointerCell.row);
-      if (col === token.grid_col && row === token.grid_row) return;
+      if (!shouldPersistTokenMove(origin, { col, row })) {
+        // Dropped back on the origin: make sure the state is exactly there.
+        if (origin) revertToken(origin);
+        return;
+      }
       setTokens((prev) => prev.map((t) => (t.id === token.id ? { ...t, grid_col: col, grid_row: row } : t)));
       const { error } = await supabase.from('tokens').update({ grid_col: col, grid_row: row }).eq('id', token.id);
-      if (!error) onTokenMoved?.();
+      if (error) {
+        if (origin) revertToken(origin);
+        setNotice('Could not move the token.');
+        return;
+      }
+      onTokenMoved?.();
     }
+  };
+
+  const revertToken = (origin: DragOrigin) =>
+    setTokens((prev) => prev.map((t) => (t.id === origin.id ? { ...t, grid_col: origin.col, grid_row: origin.row } : t)));
+
+  // Abort a token drag (pointercancel / Escape): put the token back on its origin cell.
+  const cancelTokenDrag = () => {
+    const origin = dragOriginRef.current;
+    dragOriginRef.current = null;
+    if (origin) revertToken(origin);
+    setDraggingId(null);
   };
 
   const canDragToken = (token: TokenRow) => isDm || (token.owner_user_id === userId && !token.locked);
@@ -559,6 +596,7 @@ export function Board({
     if (calibrating || fogMode || pinching() || placementRef.current) return; // those modes own the board while active
     e.stopPropagation();
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    dragOriginRef.current = { id: token.id, col: token.grid_col, row: token.grid_row };
     setDraggingId(token.id);
   };
 
@@ -777,6 +815,7 @@ export function Board({
             onPointerCancel={() => {
               areaDragRef.current = null;
               setAreaDrag(null);
+              cancelTokenDrag();
             }}
             onPointerLeave={() => {
               paintingRef.current = false;

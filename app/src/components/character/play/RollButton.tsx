@@ -17,7 +17,7 @@ export function MathLine({ c, show, signed = true }: { c: Computed; show: boolea
   return text ? <div className="text-[11px] text-zinc-400">{text}</div> : null;
 }
 
-function OutcomeDice({ roll }: { roll: RollPayload }) {
+export function OutcomeDice({ roll }: { roll: RollPayload }) {
   const dice = roll.terms.filter((t) => t.type === 'dice');
   return (
     <>

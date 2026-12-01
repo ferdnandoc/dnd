@@ -34,9 +34,13 @@ function parseAmount(text: string): number | null {
 export function CombatantPanel({
   encounter,
   combatant: c,
+  statblockOpen,
+  onToggleStatblock,
 }: {
   encounter: ReturnType<typeof useEncounter>;
   combatant: CombatantView;
+  statblockOpen: boolean;
+  onToggleStatblock: () => void;
 }) {
   const [dmg, setDmg] = useState('');
   const [dmgType, setDmgType] = useState('');
@@ -166,6 +170,11 @@ export function CombatantPanel({
         onExhaustion={(n) => void run(() => encounter.setExhaustion(c.id, n))}
       />
       <div className="flex flex-wrap items-center gap-2">
+        {c.monsterSlug && !c.unknownMonster && (
+          <button type="button" className={btn} aria-expanded={statblockOpen} onClick={onToggleStatblock}>
+            Statblock
+          </button>
+        )}
         <button
           type="button"
           className={`${btn} text-red-300`}

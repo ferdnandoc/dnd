@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { gridDimsFor } from '@/lib/gridDims';
 
 const DEFAULT_CELL_SIZE_PX = 64;
 
@@ -62,8 +63,9 @@ export function MapUploadForm({ campaignId, userId }: { campaignId: string; user
     let gridRows: number | undefined;
     try {
       const { width, height } = await readImageSize(file);
-      gridCols = Math.max(1, Math.round(width / DEFAULT_CELL_SIZE_PX));
-      gridRows = Math.max(1, Math.round(height / DEFAULT_CELL_SIZE_PX));
+      const dims = gridDimsFor(width, height, DEFAULT_CELL_SIZE_PX);
+      gridCols = Math.max(1, dims.cols);
+      gridRows = Math.max(1, dims.rows);
     } catch {
       // fall back to the table defaults - calibration still fixes it up
     }

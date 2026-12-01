@@ -327,5 +327,5 @@ export function useEncounter({
     [supabase, mapId, campaignId, ensureRefs, clear, load],
   );
 
-  return { encounter, combatants, hiddenTurn, rolling, error, rowErrors, handleRealtime, reload, ...actions };
+  return { encounter, combatants, monsters, hiddenTurn, rolling, error, rowErrors, handleRealtime, reload, ...actions };
 }
