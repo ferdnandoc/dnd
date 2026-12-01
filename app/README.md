@@ -81,6 +81,15 @@ toolbar, the Table/Compendium tabs, the character sheet and the admin forms).
   text), `line` (subtle border) and `line-strong` (input border), `teal` (visible to everyone and
   the primary action), `danger` (fills; use `danger-soft` for error text). Text on `ink` and
   `slate` is at least 4.5:1 for every text token (ratios are in the config comment).
+- **Identity: light in the fog.** The one idea is fog of war, as in the logo (a d20 with one lit
+  face): a dark grid with a few lit cells. Entry pages (login, welcome, campaigns, campaign) use
+  it and nothing else does, so the board and the sheets stay plain. Pieces: `.table-band` (grid
+  that fades out at the top of a page, `<div aria-hidden className="table-band" />` before
+  `<main>`), `LitGrid` (the login hero, reveals once, off under reduced motion), `Wordmark` and
+  `DieMark`, `TokenMark` (a campaign as a round token with a monogram), `.section-rule` (title
+  plus hairline) and `.row-link` (teal edge on hover, like a selected token), `text-display` for
+  the one big title per entry page, and `fog` and `glow` colors (decoration only). Ember stays
+  reserved for the game master.
 - **Ember is only for the game master.** `ember` marks what players must never see: the hidden
   layer, monster HP, fog. Never use it for decoration or for a generic warning.
 - **Type.** Titles use Bricolage Grotesque (`font-display`, applied to h1 to h3), reading text uses
