@@ -132,3 +132,18 @@ describe('fetchEntry and friends', () => {
     expect(calls).toEqual([['from', 'compendium_packs'], ['select', '*'], ['order', 'name']])
   })
 })
+
+describe('fetchSubclasses', () => {
+  it('lists the subclasses of a class by name', async () => {
+    const { fetchSubclasses } = await import('./query')
+    const { client, calls } = fakeClient({ data: [{ slug: 'champion', name: 'Champion' }], error: null })
+    expect(await fetchSubclasses(client, 'fighter')).toEqual([{ slug: 'champion', name: 'Champion' }])
+    expect(calls).toEqual([
+      ['from', 'compendium_entries'],
+      ['select', 'slug, name'],
+      ['eq', 'category', 'subclass'],
+      ['eq', 'parent_slug', 'fighter'],
+      ['order', 'name'],
+    ])
+  })
+})

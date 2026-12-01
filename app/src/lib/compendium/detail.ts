@@ -1,0 +1,510 @@
+import { ABILITIES, SKILLS } from '@/lib/dnd'
+import type { EntryCategory } from './kinds'
+
+/**
+ * Pure helpers that turn the `data` of a stored entry into labeled fields and
+ * feature sections for the browser. They never throw on odd data: a value of
+ * the wrong shape is skipped.
+ */
+
+export type Ref = { kind: string; slug: string; label: string }
+export type DetailField = { label: string; value: string; md?: boolean; refs?: Ref[] }
+export type DetailItem = { name: string; desc: string; level?: number; meta?: string }
+export type DetailSection = { title: string; items: DetailItem[] }
+export type EntryView = { fields: DetailField[]; sections: DetailSection[] }
+
+type Rec = Record<string, unknown>
+
+function isRec(v: unknown): v is Rec {
+  return typeof v === 'object' && v !== null && !Array.isArray(v)
+}
+function arr(v: unknown): unknown[] {
+  return Array.isArray(v) ? v : []
+}
+function str(v: unknown): string | null {
+  return typeof v === 'string' && v.trim() !== '' ? v : null
+}
+function num(v: unknown): number | null {
+  return typeof v === 'number' && Number.isFinite(v) ? v : null
+}
+function strs(v: unknown): string[] {
+  return arr(v).filter((s): s is string => typeof s === 'string' && s !== '')
+}
+
+function humanize(v: string): string {
+  const s = v.replace(/[-_]+/g, ' ').trim()
+  return s.charAt(0).toUpperCase() + s.slice(1)
+}
+
+/** Label of a data key: underscores become spaces and the first letter is capitalized. */
+export function labelOfKey(key: string): string {
+  return humanize(key)
+}
+
+/** Readable name of a slug: `srd_chain-mail` gives `Chain mail`. */
+export function slugToName(slug: string): string {
+  return humanize(slug.replace(/^[a-z0-9]+_(?=[a-z0-9])/, ''))
+}
+
+const ABILITY_NAME = Object.fromEntries(ABILITIES.map((a) => [a.key, a.label]))
+const SKILL_NAME = Object.fromEntries(SKILLS.map((s) => [s.key, s.label]))
+
+function abilityName(k: string): string {
+  return ABILITY_NAME[k] ?? humanize(k)
+}
+function skillName(k: string): string {
+  return SKILL_NAME[k] ?? humanize(k)
+}
+
+function scalarText(v: unknown): string | null {
+  if (typeof v === 'string') return v
+  if (typeof v === 'number' && Number.isFinite(v)) return String(v)
+  if (typeof v === 'boolean') return v ? 'Yes' : 'No'
+  return null
+}
+
+/** Readable text for any value (never JSON). */
+export function formatValue(v: unknown): string {
+  const s = scalarText(v)
+  if (s !== null) return s
+  if (Array.isArray(v)) {
+    const parts = v.map(formatValue).filter((p) => p !== '')
+    return parts.join(v.some((x) => isRec(x) || Array.isArray(x)) ? '; ' : ', ')
+  }
+  if (isRec(v)) {
+    return Object.entries(v)
+      .map(([k, inner]) => {
+        const text = formatValue(inner)
+        if (text === '') return ''
+        return scalarText(inner) !== null ? `${labelOfKey(k)} ${text}` : `${labelOfKey(k)}: ${text}`
+      })
+      .filter((p) => p !== '')
+      .join(', ')
+  }
+  return ''
+}
+
+function items(v: unknown): DetailItem[] {
+  const out: DetailItem[] = []
+  for (const f of arr(v)) {
+    if (!isRec(f)) continue
+    const name = str(f.name)
+    if (!name) continue
+    const item: DetailItem = { name, desc: typeof f.desc === 'string' ? f.desc : '' }
+    const level = num(f.level)
+    if (level !== null) item.level = level
+    if (isRec(f.uses)) {
+      const u = f.uses
+      const bits = [
+        num(u.count) !== null ? `${u.count} use${u.count === 1 ? '' : 's'}` : str(u.formula),
+        str(u.recharge) ? `recharges on ${u.recharge === 'short' || u.recharge === 'long' ? `${u.recharge} rest` : u.recharge}` : null,
+      ].filter(Boolean)
+      if (bits.length) item.meta = bits.join(', ')
+    }
+    out.push(item)
+  }
+  return out
+}
+
+function byLevel(list: DetailItem[]): DetailItem[] {
+  return list
+    .map((it, i) => ({ it, i }))
+    .sort((a, b) => (a.it.level ?? 0) - (b.it.level ?? 0) || a.i - b.i)
+    .map((x) => x.it)
+}
+
+function refOf(kind: string, slug: string): Ref {
+  return { kind, slug, label: slugToName(slug) }
+}
+
+function equipmentText(v: unknown): string | null {
+  const parts: string[] = []
+  for (const opt of arr(v)) {
+    if (!isRec(opt)) continue
+    const things = arr(opt.items)
+      .filter(isRec)
+      .map((it) => {
+        const slug = str(it.slug)
+        if (!slug) return null
+        const q = num(it.quantity)
+        return q !== null && q > 1 ? `${slugToName(slug)} x${q}` : slugToName(slug)
+      })
+      .filter((x): x is string => x !== null)
+    const gold = num(opt.gold_gp)
+    if (gold !== null) things.push(`${gold} gp`)
+    const label = str(opt.option)
+    if (things.length || label) parts.push(`${label ? `${label}: ` : ''}${things.join(', ')}`.trim())
+  }
+  return parts.length ? parts.join('; ') : null
+}
+
+function toolText(v: unknown): string | null {
+  if (!isRec(v)) return null
+  const slug = str(v.slug)
+  if (slug) return slugToName(slug)
+  const n = num(v.choose)
+  if (n !== null) {
+    const from = strs(v.from).map(slugToName)
+    return `Choose ${n}${from.length ? `: ${from.join(', ')}` : ''}`
+  }
+  return null
+}
+
+function speedText(v: unknown): string | null {
+  if (!isRec(v)) return null
+  const parts = Object.entries(v)
+    .filter(([, n]) => typeof n === 'number')
+    .map(([k, n]) => `${humanize(k)} ${n} ft.`)
+  return parts.length ? parts.join(', ') : null
+}
+
+class Builder {
+  fields: DetailField[] = []
+  sections: DetailSection[] = []
+  field(label: string, value: string | null | undefined, extra?: Partial<DetailField>) {
+    if (value === null || value === undefined || value === '') return
+    this.fields.push({ label, value, ...extra })
+  }
+  yes(label: string, v: unknown) {
+    if (v === true) this.field(label, 'Yes')
+  }
+  section(title: string, list: DetailItem[]) {
+    if (list.length) this.sections.push({ title, items: list })
+  }
+  view(): EntryView {
+    return { fields: this.fields, sections: this.sections }
+  }
+}
+
+function abilityScoreIncrease(v: unknown): string | null {
+  if (!isRec(v)) return null
+  const options = strs(v.options).map(abilityName)
+  if (options.length === 0) return null
+  const amount = num(v.amount)
+  const max = num(v.max)
+  return `${options.join(' or ')}${amount !== null ? ` +${amount}` : ''}${max !== null ? ` (max ${max})` : ''}`
+}
+
+function featPrereqRule(v: unknown): string | null {
+  if (!isRec(v)) return null
+  const bits: string[] = []
+  if (num(v.level) !== null) bits.push(`Level ${v.level}+`)
+  if (isRec(v.abilities)) {
+    for (const [k, n] of Object.entries(v.abilities)) if (typeof n === 'number') bits.push(`${abilityName(k)} ${n}+`)
+  }
+  strs(v.feats).forEach((s) => bits.push(slugToName(s)))
+  if (str(v.class_feature)) bits.push(String(v.class_feature))
+  if (v.spellcasting === true) bits.push('Spellcasting')
+  if (str(v.proficiency)) bits.push(String(v.proficiency))
+  return bits.length ? bits.join(', ') : null
+}
+
+function describeClass(d: Rec, b: Builder) {
+  const hit = num(d.hit_die)
+  b.field('Hit die', hit !== null ? `d${hit}` : null)
+  b.field('Primary abilities', strs(d.primary_abilities).map(abilityName).join(', '))
+  b.field('Saving throws', strs(d.saving_throw_proficiencies).map(abilityName).join(', '))
+  if (isRec(d.skill_choices)) {
+    const n = num(d.skill_choices.count)
+    const from = strs(d.skill_choices.from).map(skillName)
+    if (n !== null) b.field('Skills', `Choose ${n}${from.length ? ` from ${from.join(', ')}` : ''}`)
+  }
+  b.field('Armor', strs(d.armor_proficiencies).map(humanize).join(', '))
+  b.field('Weapons', strs(d.weapon_proficiencies).map(humanize).join(', '))
+  const tools = arr(d.tool_proficiencies).map(toolText).filter(Boolean)
+  b.field('Tools', tools.join('; '))
+  b.field('Starting equipment', equipmentText(d.starting_equipment))
+  const sub = num(d.subclass_level)
+  b.field('Subclass', sub !== null ? `Choose at level ${sub}` : null)
+  if (isRec(d.spellcasting)) {
+    const s = d.spellcasting
+    const bits = [
+      str(s.ability) ? `${abilityName(String(s.ability))} spellcasting` : null,
+      str(s.kind) ? `${humanize(String(s.kind))} spells` : null,
+      str(s.spell_list) ? `${humanize(String(s.spell_list))} list` : null,
+      s.ritual_casting === true ? 'ritual casting' : null,
+      str(s.focus) ? `focus: ${s.focus}` : null,
+    ].filter(Boolean)
+    b.field('Spellcasting', bits.join(', '))
+  }
+  if (isRec(d.multiclass)) {
+    const pre = isRec(d.multiclass.prerequisites)
+      ? Object.entries(d.multiclass.prerequisites)
+          .filter(([, n]) => typeof n === 'number')
+          .map(([k, n]) => `${abilityName(k)} ${n}`)
+          .join(', ')
+      : ''
+    b.field('Multiclassing', pre ? `Requires ${pre}` : null)
+  }
+
+  // Features by the level they arrive: own `level`, else the first progression row that lists them.
+  const first: Record<string, number> = {}
+  for (const row of arr(d.progression)) {
+    if (!isRec(row)) continue
+    const lvl = num(row.level)
+    if (lvl === null) continue
+    for (const k of strs(row.features)) if (!(k in first)) first[k] = lvl
+  }
+  const feats = arr(d.features)
+    .filter(isRec)
+    .map((f) => {
+      const [it] = items([f])
+      if (!it) return null
+      const key = str(f.key)
+      if (it.level === undefined && key && key in first) it.level = first[key]
+      return it
+    })
+    .filter((x): x is DetailItem => x !== null)
+  b.section('Class features', byLevel(feats))
+}
+
+const ORDINAL = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th']
+
+/** The 20-level table of a class, from `progression`, `columns`, `columns_labels` and the spellcasting arrays. */
+export function classProgressionTable(d: Rec): { columns: string[]; rows: string[][] } | null {
+  const prog = arr(d.progression).filter(isRec)
+  if (prog.length === 0) return null
+
+  const names: Record<string, string> = {}
+  for (const f of arr(d.features)) {
+    if (isRec(f) && str(f.key) && str(f.name)) names[String(f.key)] = String(f.name)
+  }
+  const labels = isRec(d.columns_labels) ? d.columns_labels : {}
+
+  const colKeys: string[] = []
+  for (const row of prog) {
+    if (isRec(row.columns)) for (const k of Object.keys(row.columns)) if (!colKeys.includes(k)) colKeys.push(k)
+  }
+  const colLabels = colKeys.map((k) => (typeof labels[k] === 'string' ? (labels[k] as string) : labelOfKey(k)))
+
+  // Spellcasting columns, unless the class already lists one with the same name.
+  const taken = new Set([...colKeys, ...colLabels].map((s) => s.toLowerCase().replace(/[\s_-]+/g, '')))
+  const spell: { label: string; at: (i: number) => string }[] = []
+  const sc = isRec(d.spellcasting) ? d.spellcasting : null
+  const level20 = (v: unknown): number[] | null => (Array.isArray(v) && v.length === 20 && v.every((n) => typeof n === 'number') ? (v as number[]) : null)
+  const addSpell = (label: string, values: number[] | null, hideZero = false) => {
+    if (!values) return
+    if (taken.has(label.toLowerCase().replace(/[\s_-]+/g, ''))) return
+    if (values.every((n) => n === 0)) return
+    spell.push({ label, at: (i) => (hideZero && values[i] === 0 ? '-' : String(values[i])) })
+  }
+  if (sc) {
+    addSpell('Cantrips', level20(sc.cantrips_known))
+    addSpell('Prepared Spells', level20(sc.prepared_spells))
+    addSpell('Spells Known', level20(sc.spells_known))
+    if (isRec(sc.slots)) {
+      for (let n = 1; n <= 9; n++) addSpell(ORDINAL[n - 1], level20(sc.slots[String(n)]), true)
+    }
+    addSpell('Spell Slots', level20(sc.pact_slots))
+    addSpell('Slot Level', level20(sc.pact_slot_level))
+  }
+
+  const columns = ['Level', 'Proficiency Bonus', 'Class Features', ...colLabels, ...spell.map((s) => s.label)]
+  const rows = prog.map((row, i) => {
+    const pb = num(row.proficiency_bonus)
+    const feats = strs(row.features).map((k) => names[k] ?? labelOfKey(k))
+    const cols = isRec(row.columns) ? row.columns : {}
+    return [
+      String(num(row.level) ?? i + 1),
+      pb !== null ? `+${pb}` : '-',
+      feats.length ? feats.join(', ') : '-',
+      ...colKeys.map((k) => {
+        const v = cols[k]
+        return v === null || v === undefined || v === '' ? '-' : (scalarText(v) ?? '-')
+      }),
+      ...spell.map((s) => s.at(i)),
+    ]
+  })
+  return { columns, rows }
+}
+
+function describeSubclass(d: Rec, b: Builder) {
+  const cls = str(d.class_slug)
+  if (cls) b.field('Class', cls, { refs: [refOf('class', cls)] })
+  const granted = arr(d.granted_spells)
+    .filter(isRec)
+    .map((g) => `Level ${g.level}: ${strs(g.spell_slugs).map(slugToName).join(', ')}`)
+  b.field('Granted spells', granted.join('; '))
+  b.section('Features', byLevel(items(d.features)))
+}
+
+function describeFeat(d: Rec, b: Builder) {
+  const cat = str(d.feat_category)
+  b.field('Category', cat ? humanize(cat) : null)
+  b.field('Prerequisite', str(d.prerequisite) ?? featPrereqRule(d.prerequisite_rule))
+  b.yes('Repeatable', d.repeatable)
+  b.field('Ability score increase', abilityScoreIncrease(d.ability_score_increase))
+  b.section('Benefits', items(d.benefits))
+}
+
+function describeBackground(d: Rec, b: Builder) {
+  b.field('Skill proficiencies', strs(d.skill_proficiencies).map(skillName).join(', '))
+  b.field('Ability scores', strs(d.ability_score_options).map(abilityName).join(', '))
+  b.field('Ability score rule', str(d.ability_score_rule))
+  const feat = str(d.origin_feat_slug)
+  if (feat) b.field('Origin feat', feat, { refs: [refOf('feat', feat)] })
+  b.field('Tool proficiency', toolText(d.tool_proficiency))
+  b.field('Tool proficiencies', arr(d.tool_proficiencies).map(toolText).filter(Boolean).join('; '))
+  if (isRec(d.languages) && num(d.languages.choose) !== null) b.field('Languages', `Choose ${d.languages.choose}`)
+  b.field('Starting equipment', equipmentText(d.starting_equipment))
+  if (isRec(d.feature)) b.section('Feature', items([d.feature]))
+}
+
+function describeSpecies(d: Rec, b: Builder) {
+  const type = str(d.creature_type)
+  b.field('Creature type', type ? humanize(type) : null)
+  const sizes = strs(d.size_options).map(humanize)
+  b.field('Size', sizes.join(' or '))
+  b.field('Speed', speedText(d.speed))
+  b.field('Lifespan', str(d.lifespan))
+  if (isRec(d.languages)) {
+    const fixed = strs(d.languages.fixed).map(slugToName)
+    const choose = num(d.languages.choose)
+    const bits = [...fixed, choose ? `choose ${choose}` : null].filter(Boolean)
+    b.field('Languages', bits.join(', '))
+  }
+  if (isRec(d.ability_score_increase)) {
+    const bits = Object.entries(d.ability_score_increase)
+      .filter(([, n]) => typeof n === 'number')
+      .map(([k, n]) => `${abilityName(k)} +${n}`)
+    b.field('Ability score increase', bits.join(', '))
+  }
+  b.section('Traits', items(d.traits))
+  for (const l of arr(d.lineage_options)) {
+    if (!isRec(l) || !str(l.name)) continue
+    b.section(`Lineage: ${l.name}`, items(l.traits))
+  }
+}
+
+function describeLanguage(d: Rec, b: Builder) {
+  const r = str(d.language_rarity)
+  b.field('Rarity', r ? humanize(r) : null)
+  b.field('Typical speakers', str(d.typical_speakers))
+  b.field('Script', str(d.script))
+  b.field('Origin', str(d.origin))
+  b.field('Dialects', strs(d.dialects).join(', '))
+  b.yes('Sign language', d.sign_language)
+}
+
+function describeClassOption(d: Rec, b: Builder) {
+  const kind = str(d.option_kind)
+  b.field('Option type', kind ? humanize(kind) : null)
+  const classes = strs(d.class_slugs)
+  if (classes.length) b.field('Classes', classes.join(', '), { refs: classes.map((s) => refOf('class', s)) })
+  const rule = isRec(d.prerequisite_rule)
+    ? [
+        num(d.prerequisite_rule.level) !== null ? `Level ${d.prerequisite_rule.level}+` : null,
+        num(d.prerequisite_rule.class_level) !== null ? `Class level ${d.prerequisite_rule.class_level}+` : null,
+        str(d.prerequisite_rule.feature),
+        str(d.prerequisite_rule.pact) ? `${d.prerequisite_rule.pact}` : null,
+      ]
+        .filter(Boolean)
+        .join(', ')
+    : null
+  b.field('Prerequisite', str(d.prerequisite) ?? (rule || null))
+  b.yes('Repeatable', d.repeatable)
+  if (isRec(d.cost) && num(d.cost.amount) !== null && str(d.cost.resource)) {
+    b.field('Cost', `${d.cost.amount} ${String(d.cost.resource).replace(/-/g, ' ')}`)
+  }
+  b.section('Benefits', items(d.benefits))
+}
+
+const SECTION_KEYS = new Set(['benefits', 'features', 'traits'])
+
+// Keys another renderer already shows (tables and decks have their own detail).
+const SKIP: Partial<Record<EntryCategory, string[]>> = {
+  table: ['entries', 'dice', 'columns'],
+  deck: ['cards', 'variants'],
+}
+
+function describeGeneric(category: EntryCategory, d: Rec, b: Builder) {
+  const skip = new Set(['description', 'description_md', ...(SKIP[category] ?? [])])
+  const put = (key: string, v: unknown) => {
+    if (v === null || v === undefined) return
+    const md = key.endsWith('_md')
+    const label = labelOfKey(md ? key.slice(0, -3) : key)
+    if (SECTION_KEYS.has(key) && items(v).length) {
+      b.section(label, items(v))
+      return
+    }
+    if (typeof v === 'string' && !md && /^[a-z]+([-_][a-z]+)*$/.test(v) && v.length <= 30) {
+      b.field(label, humanize(v))
+      return
+    }
+    const text = formatValue(v)
+    if (md) b.field(label, text, { md: true })
+    else if (v === false) return
+    else b.field(label, text)
+  }
+  for (const [k, v] of Object.entries(d)) {
+    if (skip.has(k)) continue
+    if (k === 'extra' && isRec(v)) {
+      for (const [ek, ev] of Object.entries(v)) put(ek, ev)
+      continue
+    }
+    put(k, v)
+  }
+}
+
+export function describeEntry(category: EntryCategory, data: unknown): EntryView {
+  const b = new Builder()
+  const d: Rec = isRec(data) ? data : {}
+  try {
+    switch (category) {
+      case 'class':
+        describeClass(d, b)
+        break
+      case 'subclass':
+        describeSubclass(d, b)
+        break
+      case 'feat':
+        describeFeat(d, b)
+        break
+      case 'background':
+        describeBackground(d, b)
+        break
+      case 'species':
+        describeSpecies(d, b)
+        break
+      case 'language':
+        describeLanguage(d, b)
+        break
+      case 'class-option':
+        describeClassOption(d, b)
+        break
+      default:
+        describeGeneric(category, d, b)
+    }
+    // The free-form block of the typed categories.
+    if (isRec(d.extra) && ['class', 'subclass', 'feat', 'background', 'species', 'language', 'class-option'].includes(category)) {
+      for (const [k, v] of Object.entries(d.extra)) {
+        const text = formatValue(v)
+        if (text) b.field(labelOfKey(k), text)
+      }
+    }
+  } catch {
+    // Odd data never breaks the screen: show what was built so far.
+  }
+  return b.view()
+}
+
+/** One line under the name of a result: level and school, CR and type, rarity, and so on. */
+export function rowSubtitle(kind: string, row: Record<string, unknown>): string {
+  const bits: (string | null)[] = []
+  if (kind === 'monster') {
+    bits.push(str(row.size) ? humanize(String(row.size)) : null, str(row.creature_type) ? String(row.creature_type) : null)
+    const cr = str(row.challenge_rating)
+    if (cr) bits.push(`CR ${cr}`)
+  } else if (kind === 'spell') {
+    const level = num(row.level)
+    bits.push(level === null ? null : level === 0 ? 'Cantrip' : `Level ${level}`, str(row.school) ? humanize(String(row.school)) : null)
+  } else if (kind === 'item') {
+    bits.push(str(row.category) ? humanize(String(row.category)) : null, str(row.rarity) ? humanize(String(row.rarity)) : null)
+  } else {
+    bits.push(str(row.subtype) ? humanize(String(row.subtype)) : null)
+    const level = num(row.level)
+    if (level !== null && level > 0) bits.push(`Level ${level}`)
+    if (str(row.rarity)) bits.push(humanize(String(row.rarity)))
+  }
+  return bits.filter(Boolean).join(' - ')
+}

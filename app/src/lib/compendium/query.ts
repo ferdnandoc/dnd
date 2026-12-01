@@ -97,3 +97,14 @@ export async function fetchPacks(supabase: Client): Promise<CompendiumPackRow[]>
   if (error) throw error
   return (data ?? []) as CompendiumPackRow[]
 }
+
+/** Subclasses of a class (rows of the generic table, by `parent_slug`). */
+export async function fetchSubclasses(supabase: Client, classSlug: string): Promise<{ slug: string; name: string }[]> {
+  const { data, error } = await from(supabase, 'compendium_entries')
+    .select('slug, name')
+    .eq('category', 'subclass')
+    .eq('parent_slug', classSlug)
+    .order('name')
+  if (error) throw error
+  return (data ?? []) as { slug: string; name: string }[]
+}
