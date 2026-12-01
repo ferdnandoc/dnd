@@ -51,7 +51,7 @@ export function CreateCharacterForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-wrap gap-2">
+    <form id="create-character" onSubmit={handleSubmit} className="flex flex-wrap gap-2">
       <input
         value={name}
         onChange={(e) => setName(e.target.value)}

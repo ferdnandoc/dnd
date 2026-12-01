@@ -91,7 +91,7 @@ export function MapUploadForm({ campaignId, userId }: { campaignId: string; user
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-2 rounded-md border border-line bg-slate p-4">
+    <form id="add-map" onSubmit={handleSubmit} className="space-y-2 rounded-md border border-line bg-slate p-4">
       <p className="text-aux font-semibold text-bone">Add map</p>
       <input
         value={name}
