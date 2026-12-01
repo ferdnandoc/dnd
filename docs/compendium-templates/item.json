@@ -13,7 +13,8 @@
       "damage_type": "slashing",
       "properties": ["Versatile (1d10)"],
       "is_simple": false,
-      "is_martial": true
+      "is_martial": true,
+      "mastery": "sap"
     },
     "armor_detail": null,
     "source": "SRD 5.2 (CC-BY-4.0)",
@@ -53,6 +54,34 @@
     "weapon_detail": null,
     "armor_detail": null,
     "source": "homebrew",
-    "data": {}
+    "data": {
+      "magic": {
+        "charges": { "max": 3, "recharge": "dawn", "recharge_dice": "1d3" },
+        "attunement_requirement": "by a creature that can cast a cantrip",
+        "spells": [{ "slug": "fire-bolt", "charges": 1 }],
+        "cursed": false,
+        "consumable": false
+      }
+    }
+  },
+  {
+    "slug": "homebrew_locksmiths-kit",
+    "name": "Locksmith's Kit",
+    "category": "tools",
+    "rarity": null,
+    "cost_gp": 25,
+    "weight_lb": 1,
+    "requires_attunement": false,
+    "description": "A small roll of picks and tension wrenches.",
+    "weapon_detail": null,
+    "armor_detail": null,
+    "source": "homebrew",
+    "data": {
+      "tool": {
+        "ability": "dex",
+        "utilize_md": "Pick a lock (DC 15) or disarm a simple mechanical trap.",
+        "craft": ["srd_lock"]
+      }
+    }
   }
 ]

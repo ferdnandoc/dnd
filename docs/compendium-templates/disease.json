@@ -1,0 +1,18 @@
+[
+  {
+    "slug": "sight-rot",
+    "name": "Sight Rot",
+    "disease_kind": "disease",
+    "summary": "A creeping infection that ends in blindness (resumido).",
+    "effect_md": "An infected creature suffers a growing penalty to attack rolls and ability checks that rely on sight. At the last stage it is Blinded until cured.",
+    "transmission": "Contaminated water.",
+    "incubation": "One day.",
+    "save": { "ability": "con", "dc": 15 },
+    "symptoms_md": "Blurred vision, then bleeding from the eyes.",
+    "progression": "Each Long Rest the penalty grows by 1.",
+    "recovery": "A cure applied to the eyes.",
+    "cure_md": "A rare flower ointment applied three times over three days.",
+    "immunity_after": "None.",
+    "source": "SRD 5.2.1 (resumido)"
+  }
+]

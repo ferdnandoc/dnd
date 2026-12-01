@@ -1,0 +1,28 @@
+[
+  {
+    "slug": "strong-wind",
+    "name": "Strong Wind",
+    "hazard_kind": "environment",
+    "summary": "Wind that spoils ranged attacks and grounds fliers (resumido).",
+    "effect_md": "A strong wind imposes Disadvantage on ranged attack rolls and on hearing-based Perception checks. It puts out open flames and disperses fog. Flying nonmagically is nearly impossible, and a flier must land by the end of its turn or fall.",
+    "exposure": "While in the wind",
+    "interval": "turn",
+    "terrain": ["open", "mountain"],
+    "mitigation_md": "Shelter, or a wall, blocks the wind.",
+    "source": "SRD 5.2.1 (resumido)"
+  },
+  {
+    "slug": "extreme-cold",
+    "name": "Extreme Cold",
+    "hazard_kind": "environment",
+    "effect_md": "Each hour without protection, a creature must succeed on a saving throw or gain a level of Exhaustion.",
+    "exposure": "each hour",
+    "interval": "hour",
+    "save": { "ability": "con", "dc": 10 },
+    "exhaustion": 1,
+    "conditions": ["exhaustion"],
+    "area": { "shape": "sphere", "size_ft": 60 },
+    "detect": { "skill": "survival", "dc": 12 },
+    "source": "SRD 5.2.1 (resumido)"
+  }
+]

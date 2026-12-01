@@ -1,0 +1,28 @@
+[
+  {
+    "slug": "falling-net",
+    "name": "Falling Net",
+    "severity": "nuisance",
+    "level_min": 1,
+    "level_max": 4,
+    "summary": "A tripwire drops a weighted net (resumido).",
+    "trigger": "A creature steps on a hidden tripwire.",
+    "duration": "Instantaneous",
+    "effect_md": "A net falls on creatures in a 10-foot square. Each must succeed on a Dexterity saving throw or be Restrained until freed.",
+    "nature": "mechanical",
+    "complexity": "simple",
+    "save": { "ability": "dex", "dc": 10 },
+    "conditions": ["restrained"],
+    "detect": [{ "action": "search", "ability": "wis", "skill": "perception", "dc": 10 }],
+    "disarm": [{ "ability": "dex", "tool": "thieves-tools", "dc": 10, "desc": "Cut the wire." }],
+    "reset": "Re-hang the net (1 minute).",
+    "scaling": [
+      { "level_min": 5, "level_max": 10, "dc": 13 },
+      { "level_min": 11, "level_max": 16, "dc": 15 },
+      { "level_min": 17, "level_max": 20, "dc": 17 }
+    ],
+    "countermeasures_md": "Cutting the net frees a creature.",
+    "set_the_trap": { "tool": "thieves-tools", "ability": "dex", "skill": "sleight_of_hand", "dc": 12, "time": "10 minutes" },
+    "source": "SRD 5.2.1 (resumido)"
+  }
+]

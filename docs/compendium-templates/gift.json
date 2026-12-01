@@ -1,0 +1,20 @@
+[
+  {
+    "slug": "homebrew_harbor-blessing",
+    "name": "Harbor Blessing",
+    "gift_kind": "blessing",
+    "rarity": "uncommon",
+    "summary": "A priest's blessing that guards one journey by water.",
+    "granted_by": "A priest of a sea goddess",
+    "benefits": [
+      {
+        "key": "steady-deck",
+        "name": "Steady Deck",
+        "desc": "For the length of one voyage you cannot be knocked prone by waves, and you have Advantage on saving throws against being swept overboard."
+      }
+    ],
+    "uses": { "count": 1, "then": "vanishes" },
+    "duration": "One voyage",
+    "source": "homebrew"
+  }
+]

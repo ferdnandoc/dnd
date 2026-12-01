@@ -1,0 +1,28 @@
+[
+  {
+    "slug": "homebrew_mind-lantern",
+    "name": "Mind Lantern",
+    "psionic_kind": "discipline",
+    "summary": "Shapes a small glow of thought that lights the minds of nearby allies.",
+    "order": "quiet-flame",
+    "focus_md": "You focus on a single steady thought while the glow burns.",
+    "psi_limit": 3,
+    "class_slugs": ["wizard"],
+    "prerequisite": "Level 3",
+    "modes": [
+      {
+        "name": "Soft Glow",
+        "cost": { "resource": "psi-points", "amount": 1 },
+        "duration": "1 minute",
+        "concentration": true,
+        "desc": "A dim glow floats near you. Allies within 10 feet add 1d4 to Wisdom saving throws."
+      },
+      {
+        "name": "Bright Flash",
+        "cost": { "resource": "psi-points", "amount": 3 },
+        "desc": "Creatures within 15 feet of you make a Wisdom saving throw or have the Blinded condition until the end of their next turn."
+      }
+    ],
+    "source": "homebrew"
+  }
+]

@@ -1,0 +1,41 @@
+[
+  {
+    "slug": "homebrew_reinforced-iron-door",
+    "name": "Reinforced Iron Door",
+    "object_kind": "structure",
+    "object_size": "large",
+    "summary": "A barred door of riveted iron plates, built to stop a siege party.",
+    "armor_class": 19,
+    "hit_points": { "dice": "5d10", "average": 27 },
+    "substance": "iron",
+    "resilience": "resilient",
+    "damage_threshold": 5,
+    "damage_vulnerabilities": ["thunder"],
+    "condition_immunities": ["frightened"],
+    "description": "The door is barred from the far side. Picking the lock does not open the bar.",
+    "tags": ["door", "dungeon"],
+    "source": "homebrew"
+  },
+  {
+    "slug": "homebrew_wall-ballista",
+    "name": "Wall Ballista",
+    "object_kind": "siege-equipment",
+    "object_size": "large",
+    "armor_class": 15,
+    "hit_points": 50,
+    "substance": "wood",
+    "crew": 2,
+    "actions": [
+      {
+        "name": "Bolt",
+        "desc": "Ranged Attack Roll: +6, range 120/480 ft. Hit: 16 (3d10) piercing damage.",
+        "kind": "attack",
+        "attack_type": "ranged",
+        "attack_bonus": 6,
+        "range_ft": { "normal": 120, "long": 480 },
+        "damage": [{ "dice": "3d10", "type": "piercing" }]
+      }
+    ],
+    "source": "homebrew"
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "slug": "sailing-ship",
+    "name": "Sailing Ship",
+    "vehicle_kind": "water",
+    "summary": "A large sea-going vessel with a deck, a hold and sails (resumido).",
+    "speed": { "mph": 2 },
+    "armor_class": 15,
+    "hit_points": 300,
+    "damage_threshold": 15,
+    "crew": 20,
+    "passengers": 20,
+    "cargo_tons": 100,
+    "dimensions": { "length_ft": 120, "width_ft": 20 },
+    "token_size": { "cells": 20 },
+    "travel_pace": 48,
+    "cost_gp": 10000,
+    "item_slug": "srd_sailing-ship",
+    "relations": [{ "type": "item", "kind": "item", "slug": "srd_sailing-ship" }],
+    "components": [
+      { "name": "Hull", "count": 1, "armor_class": 15, "hit_points": 300, "damage_threshold": 15 }
+    ],
+    "tags": ["ship"],
+    "source": "SRD 5.2.1 (resumido)"
+  }
+]

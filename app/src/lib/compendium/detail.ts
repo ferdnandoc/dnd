@@ -409,6 +409,441 @@ function describeClassOption(d: Rec, b: Builder) {
   b.section('Benefits', items(d.benefits))
 }
 
+// ---- World and DM categories (condition, disease, action, hazard, trap, ...) ----
+
+function saveText(v: unknown): string | null {
+  if (!isRec(v) || num(v.dc) === null || !str(v.ability)) return null
+  return `DC ${v.dc} ${abilityName(String(v.ability))} saving throw`
+}
+
+function damageText(v: unknown): string | null {
+  const parts = arr(v)
+    .map((x) => (isRec(x) && str(x.dice) ? `${x.dice}${str(x.type) ? ` ${x.type}` : ''}` : null))
+    .filter((p): p is string => p !== null)
+  return parts.length ? parts.join(', ') : null
+}
+
+function checkText(v: unknown): string | null {
+  if (!isRec(v) || !str(v.ability)) return null
+  const skill = str(v.skill)
+  const base = `${abilityName(String(v.ability))}${skill ? ` (${skillName(skill)})` : ''}`
+  return num(v.dc) !== null ? `${base} DC ${v.dc}` : base
+}
+
+function areaText(v: unknown): string | null {
+  if (!isRec(v) || !str(v.shape) || num(v.size_ft) === null) return null
+  return `${v.size_ft} ft ${String(v.shape)}`
+}
+
+function keyList(v: unknown): string | null {
+  const list = strs(v).map(humanize)
+  return list.length ? list.join(', ') : null
+}
+
+function mdField(b: Builder, label: string, v: unknown) {
+  const s = str(v)
+  if (s) b.field(label, s, { md: true })
+}
+
+function kindField(b: Builder, label: string, v: unknown) {
+  const s = str(v)
+  b.field(label, s ? humanize(s) : null)
+}
+
+function describeCondition(d: Rec, b: Builder) {
+  kindField(b, 'Kind', d.condition_kind)
+  mdField(b, 'Rules', d.rules_md)
+  b.section(
+    'Levels',
+    arr(d.levels)
+      .filter(isRec)
+      .map((l) => ({ name: `Level ${num(l.level) ?? '?'}`, desc: str(l.effect) ?? '' })),
+  )
+  mdField(b, 'Ends', d.ends_md)
+}
+
+function describeDisease(d: Rec, b: Builder) {
+  kindField(b, 'Kind', d.disease_kind)
+  mdField(b, 'Effect', d.effect_md)
+  b.field('Transmission', str(d.transmission))
+  b.field('Incubation', str(d.incubation))
+  b.field('Save', saveText(d.save))
+  mdField(b, 'Symptoms', d.symptoms_md)
+  b.field('Progression', str(d.progression))
+  b.field('Recovery', str(d.recovery))
+  mdField(b, 'Cure', d.cure_md)
+  b.field('Immunity after', str(d.immunity_after))
+}
+
+function describeAction(d: Rec, b: Builder) {
+  kindField(b, 'Action time', d.action_time)
+  mdField(b, 'Rules', d.rules_md)
+  b.field('Check', checkText(d.check))
+  b.field('Related conditions', keyList(d.related_conditions))
+  b.yes('Combat only', d.combat_only)
+}
+
+function describeHazard(d: Rec, b: Builder) {
+  kindField(b, 'Kind', d.hazard_kind)
+  mdField(b, 'Effect', d.effect_md)
+  b.field('Trigger', str(d.trigger))
+  b.field('Exposure', str(d.exposure))
+  kindField(b, 'Interval', d.interval)
+  b.field('Save', saveText(d.save))
+  b.field('Damage', damageText(d.damage))
+  b.field('Conditions', keyList(d.conditions))
+  if (num(d.exhaustion) !== null) b.field('Exhaustion', `${d.exhaustion} level${d.exhaustion === 1 ? '' : 's'}`)
+  b.field('Terrain', keyList(d.terrain))
+  b.field('Area', areaText(d.area))
+  if (isRec(d.detect) && str(d.detect.skill) && num(d.detect.dc) !== null) {
+    b.field('Detect', `${skillName(String(d.detect.skill))} DC ${d.detect.dc}`)
+  }
+  mdField(b, 'Mitigation', d.mitigation_md)
+}
+
+function levelRange(min: unknown, max: unknown): string | null {
+  const a = num(min)
+  const z = num(max)
+  if (a === null) return null
+  return z === null || z === a ? String(a) : `${a}-${z}`
+}
+
+function describeTrap(d: Rec, b: Builder) {
+  kindField(b, 'Severity', d.severity)
+  b.field('Levels', levelRange(d.level_min, d.level_max))
+  kindField(b, 'Nature', d.nature)
+  kindField(b, 'Complexity', d.complexity)
+  b.field('Trigger', str(d.trigger))
+  b.field('Duration', str(d.duration))
+  mdField(b, 'Effect', d.effect_md)
+  b.field('Save', saveText(d.save))
+  if (isRec(d.attack) && num(d.attack.bonus) !== null) {
+    const n = Number(d.attack.bonus)
+    b.field('Attack', `${n >= 0 ? '+' : ''}${n} to hit`)
+  }
+  b.field('Damage', damageText(d.damage))
+  b.field('Conditions', keyList(d.conditions))
+  b.field(
+    'Detect',
+    arr(d.detect)
+      .filter(isRec)
+      .map((x) => checkText(x))
+      .filter(Boolean)
+      .join('; '),
+  )
+  b.field(
+    'Disarm',
+    arr(d.disarm)
+      .filter(isRec)
+      .map((x) => [checkText(x), str(x.tool) ? `with ${slugToName(String(x.tool))}` : null, str(x.desc)].filter(Boolean).join(', '))
+      .filter(Boolean)
+      .join('; '),
+  )
+  b.field('Reset', str(d.reset))
+  if (isRec(d.set_the_trap)) {
+    const s = d.set_the_trap
+    const text = [checkText(s), str(s.tool) ? `with ${slugToName(String(s.tool))}` : null, str(s.time)].filter(Boolean).join(', ')
+    b.field('Set the trap', text)
+  }
+  b.field('Initiative', str(d.initiative))
+  mdField(b, 'Countermeasures', d.countermeasures_md)
+  mdField(b, 'Active elements', d.active_elements_md)
+  mdField(b, 'Dynamic elements', d.dynamic_elements_md)
+  b.section(
+    'Scaling',
+    arr(d.scaling)
+      .filter(isRec)
+      .map((s) => ({
+        name: `Levels ${levelRange(s.level_min, s.level_max) ?? '?'}`,
+        desc: [
+          num(s.dc) !== null ? `DC ${s.dc}` : null,
+          num(s.attack) !== null ? `attack ${Number(s.attack) >= 0 ? '+' : ''}${s.attack}` : null,
+          damageText(s.damage),
+        ]
+          .filter(Boolean)
+          .join(', '),
+      })),
+  )
+}
+
+function hitPointsText(v: unknown): string | null {
+  if (num(v) !== null) return String(v)
+  if (isRec(v) && num(v.average) !== null) return str(v.dice) ? `${v.average} (${v.dice})` : String(v.average)
+  return null
+}
+
+function wordList(v: unknown): string | null {
+  const list = strs(v)
+  return list.length ? list.join(', ') : null
+}
+
+function describeObject(d: Rec, b: Builder) {
+  kindField(b, 'Kind', d.object_kind)
+  kindField(b, 'Size', d.object_size)
+  if (num(d.armor_class) !== null) b.field('Armor class', String(d.armor_class))
+  b.field('Hit points', hitPointsText(d.hit_points))
+  kindField(b, 'Substance', d.substance)
+  kindField(b, 'Resilience', d.resilience)
+  if (num(d.damage_threshold) !== null) b.field('Damage threshold', String(d.damage_threshold))
+  b.field('Damage immunities', wordList(d.damage_immunities))
+  b.field('Damage resistances', wordList(d.damage_resistances))
+  b.field('Damage vulnerabilities', wordList(d.damage_vulnerabilities))
+  b.field('Condition immunities', wordList(d.condition_immunities))
+  if (num(d.crew) !== null) b.field('Crew', String(d.crew))
+  b.section('Actions', items(d.actions))
+}
+
+function describeVehicle(d: Rec, b: Builder) {
+  kindField(b, 'Kind', d.vehicle_kind)
+  if (isRec(d.speed)) {
+    const s = d.speed
+    const bits = [
+      num(s.mph) !== null ? `${s.mph} mph` : null,
+      num(s.walk_ft) !== null ? `walk ${s.walk_ft} ft` : null,
+      num(s.fly_ft) !== null ? `fly ${s.fly_ft} ft` : null,
+      num(s.swim_ft) !== null ? `swim ${s.swim_ft} ft` : null,
+    ].filter(Boolean)
+    b.field('Speed', bits.join(', '))
+  }
+  if (num(d.armor_class) !== null) b.field('Armor class', String(d.armor_class))
+  b.field('Hit points', hitPointsText(d.hit_points))
+  if (num(d.damage_threshold) !== null) b.field('Damage threshold', String(d.damage_threshold))
+  if (num(d.crew) !== null) b.field('Crew', String(d.crew))
+  if (num(d.passengers) !== null) b.field('Passengers', String(d.passengers))
+  if (num(d.cargo_tons) !== null) b.field('Cargo', `${d.cargo_tons} ${d.cargo_tons === 1 ? 'ton' : 'tons'}`)
+  if (isRec(d.dimensions) && num(d.dimensions.length_ft) !== null && num(d.dimensions.width_ft) !== null) {
+    b.field('Dimensions', `${d.dimensions.length_ft} ft by ${d.dimensions.width_ft} ft`)
+  }
+  if (isRec(d.token_size) && num(d.token_size.cells) !== null) b.field('Token size', `${d.token_size.cells} cells`)
+  else kindField(b, 'Token size', d.token_size)
+  if (num(d.travel_pace) !== null) b.field('Travel pace', `${d.travel_pace} miles per day`)
+  if (num(d.cost_gp) !== null) b.field('Cost', `${d.cost_gp} gp`)
+  const item = str(d.item_slug)
+  if (item) b.field('Item', slugToName(item), { refs: [refOf('item', item)] })
+  b.field('Damage immunities', wordList(d.damage_immunities))
+  b.field('Condition immunities', wordList(d.condition_immunities))
+  b.section(
+    'Components',
+    arr(d.components)
+      .filter(isRec)
+      .filter((c) => str(c.name))
+      .map((c) => ({
+        name: `${c.name}${num(c.count) !== null && Number(c.count) > 1 ? ` x${c.count}` : ''}`,
+        desc: [
+          num(c.armor_class) !== null ? `AC ${c.armor_class}` : null,
+          hitPointsText(c.hit_points) ? `HP ${hitPointsText(c.hit_points)}` : null,
+          num(c.damage_threshold) !== null ? `damage threshold ${c.damage_threshold}` : null,
+          str(c.speed),
+        ]
+          .filter(Boolean)
+          .join(', '),
+      })),
+  )
+  b.section('Actions', items(d.actions))
+}
+
+function describeItemProperty(d: Rec, b: Builder) {
+  kindField(b, 'Kind', d.property_kind)
+  mdField(b, 'Rules', d.rules_md)
+}
+
+function describeDeck(d: Rec, b: Builder) {
+  kindField(b, 'Rarity', d.rarity)
+  b.field('Draw die', str(d.draw_die))
+  const item = str(d.item_slug)
+  if (item) b.field('Item', slugToName(item), { refs: [refOf('item', item)] })
+}
+
+function describeDeity(d: Rec, b: Builder) {
+  b.field('Pantheon', str(d.pantheon))
+  b.field('Alignment', str(d.alignment))
+  b.field('Domains', keyList(d.domains))
+  kindField(b, 'Rank', d.rank)
+  b.field('Symbol', str(d.symbol))
+  b.field('Province', str(d.province))
+  b.field('Titles', strs(d.titles).join(', '))
+  b.field('Worshipers', str(d.worshipers))
+  b.field('Holy days', str(d.holy_days))
+}
+
+function refField(b: Builder, label: string, kind: string, slugs: string[]) {
+  if (slugs.length) b.field(label, slugs.map(slugToName).join(', '), { refs: slugs.map((s) => refOf(kind, s)) })
+}
+
+function describeCult(d: Rec, b: Builder) {
+  kindField(b, 'Kind', d.cult_kind)
+  mdField(b, 'Goals', d.goals_md)
+  b.field('Typical members', str(d.typical_members))
+  const deity = str(d.deity_slug)
+  if (deity) refField(b, 'Deity', 'deity', [deity])
+  b.field('Patron', str(d.patron))
+  b.field('Alignment', str(d.alignment))
+  b.field('Signs', str(d.signs))
+  mdField(b, 'Rituals', d.rituals_md)
+  mdField(b, 'Lairs', d.lairs_md)
+  const table = str(d.hooks_table)
+  if (table) refField(b, 'Hooks table', 'table', [table])
+  refField(b, 'Boons', 'boon', strs(d.boon_slugs))
+  b.section(
+    'Ranks',
+    arr(d.ranks)
+      .filter(isRec)
+      .filter((r) => str(r.name))
+      .map((r) => ({ name: String(r.name), desc: str(r.desc) ?? '' })),
+  )
+}
+
+function describeBoon(d: Rec, b: Builder) {
+  kindField(b, 'Kind', d.boon_kind)
+  b.field('Granted by', str(d.granted_by))
+  b.field('Duration', str(d.duration))
+  mdField(b, 'Requirements', d.requirements_md)
+  mdField(b, 'Drawbacks', d.drawbacks_md)
+  mdField(b, 'Revocation', d.revocation_md)
+  b.section('Benefits', items(d.benefits))
+}
+
+function describeGift(d: Rec, b: Builder) {
+  kindField(b, 'Kind', d.gift_kind)
+  kindField(b, 'Rarity', d.rarity)
+  b.field('Granted by', str(d.granted_by))
+  if (isRec(d.uses) && num(d.uses.count) !== null) {
+    const then = str(d.uses.then)
+    b.field('Uses', `${d.uses.count}${then ? `, then ${then === 'vanishes' ? 'it vanishes' : 'it recharges'}` : ''}`)
+  }
+  b.field('Duration', str(d.duration))
+  b.section('Benefits', items(d.benefits))
+}
+
+function describeBastionFacility(d: Rec, b: Builder) {
+  kindField(b, 'Kind', d.facility_kind)
+  if (num(d.level) !== null) b.field('Level', d.level === 0 ? 'Basic' : String(d.level))
+  kindField(b, 'Space', d.space)
+  b.field('Prerequisite', str(d.prerequisite))
+  if (num(d.hirelings) !== null) b.field('Hirelings', String(d.hirelings))
+  b.field('Orders', keyList(d.orders))
+  if (isRec(d.enlarge) && str(d.enlarge.to_space)) {
+    const e = d.enlarge
+    b.field(
+      'Enlarge',
+      [`to ${e.to_space}`, num(e.cost_gp) !== null ? `${e.cost_gp} gp` : null, num(e.time_days) !== null ? `${e.time_days} days` : null]
+        .filter(Boolean)
+        .join(', '),
+    )
+  }
+  mdField(b, 'Description', d.desc_md)
+  b.section(
+    'Order options',
+    arr(d.order_options)
+      .filter(isRec)
+      .filter((o) => str(o.name))
+      .map((o) => ({
+        name: String(o.name),
+        desc: str(o.desc) ?? '',
+        meta: [
+          str(o.order) ? humanize(String(o.order)) : null,
+          num(o.time_days) !== null ? `${o.time_days} days` : null,
+          num(o.cost_gp) !== null ? `${o.cost_gp} gp` : null,
+        ]
+          .filter(Boolean)
+          .join(', '),
+      })),
+  )
+  b.section('Benefits', items(d.benefits))
+}
+
+function describePsionic(d: Rec, b: Builder) {
+  kindField(b, 'Kind', d.psionic_kind)
+  b.field('Order', str(d.order) ? humanize(String(d.order)) : null)
+  b.field('Prerequisite', str(d.prerequisite))
+  refField(b, 'Classes', 'class', strs(d.class_slugs))
+  if (num(d.psi_limit) !== null) b.field('Psi limit', String(d.psi_limit))
+  mdField(b, 'Focus', d.focus_md)
+  b.section(
+    'Modes',
+    arr(d.modes)
+      .filter(isRec)
+      .filter((m) => str(m.name))
+      .map((m) => {
+        const cost = isRec(m.cost) && num(m.cost.amount) !== null ? `${m.cost.amount} ${String(m.cost.resource ?? '').replace(/-/g, ' ')}` : null
+        return {
+          name: String(m.name),
+          desc: str(m.desc) ?? '',
+          meta: [cost, str(m.duration), m.concentration === true ? 'concentration' : null].filter(Boolean).join(', '),
+        }
+      }),
+  )
+  b.section('Benefits', items(d.benefits))
+}
+
+/** Readable fields of the structured `data` of an item: magic properties and tool details. */
+export function describeItemData(data: unknown): EntryView {
+  const b = new Builder()
+  try {
+    const d: Rec = isRec(data) ? data : {}
+    if (isRec(d.magic)) {
+      const m = d.magic
+      if (num(m.bonus) !== null) b.field('Bonus', `+${m.bonus}`)
+      if (isRec(m.charges) && num(m.charges.max) !== null) {
+        const c = m.charges
+        const recharge = str(c.recharge)
+        const bits = [
+          recharge === 'none' ? 'does not recharge' : recharge === 'short' || recharge === 'long' ? `recharges on a ${recharge} rest` : recharge ? `recharges at ${recharge}` : null,
+          str(c.recharge_dice) ? `regains ${c.recharge_dice}` : null,
+        ].filter(Boolean)
+        b.field('Charges', `${c.max}${bits.length ? ` (${bits.join(', ')})` : ''}`)
+      }
+      b.field('Attunement requirement', str(m.attunement_requirement))
+      const spells = arr(m.spells).filter(isRec).filter((s) => str(s.slug))
+      if (spells.length) {
+        b.field(
+          'Spells',
+          spells
+            .map((s) => `${slugToName(String(s.slug))}${num(s.charges) !== null ? ` (${s.charges} charges)` : ''}${num(s.level) !== null ? ` (level ${s.level})` : ''}`)
+            .join(', '),
+          { refs: spells.map((s) => refOf('spell', String(s.slug))) },
+        )
+      }
+      b.yes('Cursed', m.cursed)
+      b.yes('Sentient', m.sentient)
+      b.yes('Consumable', m.consumable)
+      const variant = str(m.variant_of)
+      if (variant) b.field('Variant of', slugToName(variant), { refs: [refOf('item', variant)] })
+    }
+    if (isRec(d.tool)) {
+      const t = d.tool
+      const ability = str(t.ability)
+      b.field('Tool ability', ability ? abilityName(ability) : null)
+      mdField(b, 'Utilize', t.utilize_md)
+      const craft = strs(t.craft)
+      if (craft.length) b.field('Craft', craft.map(slugToName).join(', '), { refs: craft.map((s) => refOf('item', s)) })
+    }
+  } catch {
+    // Odd data never breaks the screen.
+  }
+  return b.view()
+}
+
+/** Readable fields of the structured `data` of a spell: area, save, attack, damage and scaling. */
+export function describeSpellData(data: unknown): EntryView {
+  const b = new Builder()
+  try {
+    const d: Rec = isRec(data) ? data : {}
+    b.field('Area', areaText(d.area))
+    const save = str(d.save_ability)
+    b.field('Saving throw', save ? `${abilityName(save)} saving throw` : null)
+    const attack = str(d.attack)
+    b.field('Attack', attack ? `${humanize(attack)} spell attack` : null)
+    b.field('Damage', damageText(d.damage))
+    if (isRec(d.scaling) && str(d.scaling.kind) && str(d.scaling.dice)) {
+      b.field('Scaling', d.scaling.kind === 'cantrip' ? `${d.scaling.dice} more at higher character levels` : `${d.scaling.dice} more per slot level above`)
+    }
+  } catch {
+    // Odd data never breaks the screen.
+  }
+  return b.view()
+}
+
 const SECTION_KEYS = new Set(['benefits', 'features', 'traits'])
 
 // Keys another renderer already shows (tables and decks have their own detail).
@@ -446,6 +881,32 @@ function describeGeneric(category: EntryCategory, d: Rec, b: Builder) {
   }
 }
 
+// Categories with a describer of their own; their free-form `extra` block is shown after it.
+const OWN_VIEW = new Set<EntryCategory>([
+  'class',
+  'subclass',
+  'feat',
+  'background',
+  'species',
+  'language',
+  'class-option',
+  'condition',
+  'disease',
+  'action',
+  'hazard',
+  'trap',
+  'object',
+  'vehicle',
+  'item-property',
+  'deck',
+  'deity',
+  'cult',
+  'boon',
+  'gift',
+  'bastion-facility',
+  'psionic',
+])
+
 export function describeEntry(category: EntryCategory, data: unknown): EntryView {
   const b = new Builder()
   const d: Rec = isRec(data) ? data : {}
@@ -472,11 +933,56 @@ export function describeEntry(category: EntryCategory, data: unknown): EntryView
       case 'class-option':
         describeClassOption(d, b)
         break
+      case 'condition':
+        describeCondition(d, b)
+        break
+      case 'disease':
+        describeDisease(d, b)
+        break
+      case 'action':
+        describeAction(d, b)
+        break
+      case 'hazard':
+        describeHazard(d, b)
+        break
+      case 'trap':
+        describeTrap(d, b)
+        break
+      case 'object':
+        describeObject(d, b)
+        break
+      case 'vehicle':
+        describeVehicle(d, b)
+        break
+      case 'item-property':
+        describeItemProperty(d, b)
+        break
+      case 'deck':
+        describeDeck(d, b)
+        break
+      case 'deity':
+        describeDeity(d, b)
+        break
+      case 'cult':
+        describeCult(d, b)
+        break
+      case 'boon':
+        describeBoon(d, b)
+        break
+      case 'gift':
+        describeGift(d, b)
+        break
+      case 'bastion-facility':
+        describeBastionFacility(d, b)
+        break
+      case 'psionic':
+        describePsionic(d, b)
+        break
       default:
         describeGeneric(category, d, b)
     }
     // The free-form block of the typed categories.
-    if (isRec(d.extra) && ['class', 'subclass', 'feat', 'background', 'species', 'language', 'class-option'].includes(category)) {
+    if (isRec(d.extra) && OWN_VIEW.has(category)) {
       for (const [k, v] of Object.entries(d.extra)) {
         const text = formatValue(v)
         if (text) b.field(labelOfKey(k), text)

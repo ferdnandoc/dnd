@@ -11,6 +11,8 @@ export type FacetDef =
       column?: string
       dataPath?: string
       array?: boolean
+      /** With `dataPath`: the value in `data` is a single string, not a list. */
+      scalar?: boolean
       /** The option values are numbers in the database (level, ...). */
       numeric?: boolean
       options: Option[]
@@ -88,6 +90,16 @@ const minLevel = (label: string, min: number, max: number): FacetDef => ({
 })
 
 const classSlugOptions = opts(CLASS_SLUGS)
+
+/** Facet on a single string stored in `data` (not a list). */
+const dataScalar = (key: string, label: string, values: readonly string[], dataPath = key): FacetDef => ({
+  key,
+  label,
+  kind: 'enum',
+  dataPath,
+  scalar: true,
+  options: opts(values),
+})
 
 /** Facets every kind has. The `pack` options are filled by the screen from the packs it can read. */
 export const COMMON_FACETS: FacetDef[] = [
@@ -212,11 +224,21 @@ export const FACETS: Record<CompendiumKind, FacetDef[]> = {
   language: [subtype('Rarity', ['standard', 'rare', 'secret'])],
   condition: [subtype('Kind', ['condition', 'status'])],
   disease: [subtype('Kind', ['disease', 'contagion', 'curse', 'madness'])],
-  action: [subtype('Action time', ['action', 'bonus-action', 'reaction', 'free', 'none'])],
+  action: [
+    subtype('Action time', ['action', 'bonus-action', 'reaction', 'free', 'none']),
+    { key: 'combat_only', label: 'Combat only', kind: 'bool', dataPath: 'combat_only' },
+  ],
   object: [subtype('Kind', ['object', 'siege-equipment', 'furniture', 'structure'])],
-  trap: [subtype('Severity', ['nuisance', 'setback', 'dangerous', 'deadly']), minLevel('Level', 1, 20)],
-  hazard: [subtype('Kind', ['environment', 'dungeon', 'planar', 'glossary'])],
-  deity: [],
+  trap: [
+    subtype('Severity', ['nuisance', 'setback', 'dangerous', 'deadly']),
+    minLevel('Level', 1, 20),
+    dataScalar('nature', 'Nature', ['mechanical', 'magical']),
+  ],
+  hazard: [
+    subtype('Kind', ['environment', 'dungeon', 'planar', 'glossary']),
+    dataScalar('interval', 'Interval', ['turn', 'minute', 'hour', 'day']),
+  ],
+  deity: [dataScalar('rank', 'Rank', ['greater', 'intermediate', 'lesser', 'quasi'])],
   cult: [subtype('Kind', ['religious', 'elemental', 'demonic', 'other'])],
   boon: [subtype('Kind', ['demonic', 'fiendish', 'celestial', 'fey', 'elemental', 'other'])],
   gift: [
@@ -227,7 +249,18 @@ export const FACETS: Record<CompendiumKind, FacetDef[]> = {
   table: [subtype('Kind', ['random', 'reference'])],
   'item-property': [subtype('Kind', ['property', 'mastery'])],
   vehicle: [subtype('Kind', ['water', 'air', 'land', 'other'])],
-  'bastion-facility': [subtype('Kind', ['basic', 'special']), minLevel('Level', 0, 20)],
+  'bastion-facility': [
+    subtype('Kind', ['basic', 'special']),
+    minLevel('Level', 0, 20),
+    dataScalar('space', 'Space', ['cramped', 'roomy', 'vast']),
+    {
+      key: 'order',
+      label: 'Order',
+      kind: 'enum',
+      dataPath: 'orders',
+      options: opts(['craft', 'empower', 'harvest', 'maintain', 'recruit', 'research', 'trade']),
+    },
+  ],
   psionic: [subtype('Kind', ['discipline', 'talent', 'power'])],
 }
 
@@ -269,7 +302,7 @@ export function facetsToFilters(kind: CompendiumKind, values: Record<string, Fac
     // enum
     if (typeof v !== 'string' || v === '') continue
     if (def.dataPath) {
-      out.push({ op: 'contains', column: 'data', value: { [def.dataPath]: [v] } })
+      out.push({ op: 'contains', column: 'data', value: { [def.dataPath]: def.scalar ? v : [v] } })
     } else if (def.column) {
       if (def.array) out.push({ op: 'contains', column: def.column, value: [v] })
       else if (def.numeric) {

@@ -74,6 +74,43 @@ export function collectReferences(kind: CompendiumKind, record: Record<string, u
     out.push({ path: 'weapon_detail.mastery', kind: 'item-property', slug: record.weapon_detail.mastery })
   }
 
+  if (kind === 'item' && isPlainObject(record.data)) {
+    const { magic, tool } = record.data
+    if (isPlainObject(magic)) {
+      if (Array.isArray(magic.spells)) {
+        magic.spells.forEach((s, i) => {
+          if (isPlainObject(s) && typeof s.slug === 'string') {
+            out.push({ path: `data.magic.spells.${i}.slug`, kind: 'spell', slug: s.slug })
+          }
+        })
+      }
+      if (typeof magic.variant_of === 'string') {
+        out.push({ path: 'data.magic.variant_of', kind: 'item', slug: magic.variant_of })
+      }
+    }
+    if (isPlainObject(tool)) {
+      slugList(tool.craft).forEach((slug, i) => out.push({ path: `data.tool.craft.${i}`, kind: 'item', slug }))
+    }
+  }
+
+  if (kind === 'cult') {
+    if (typeof record.deity_slug === 'string') out.push({ path: 'deity_slug', kind: 'deity', slug: record.deity_slug })
+    if (typeof record.hooks_table === 'string') out.push({ path: 'hooks_table', kind: 'table', slug: record.hooks_table })
+    slugList(record.boon_slugs).forEach((slug, i) => out.push({ path: `boon_slugs.${i}`, kind: 'boon', slug }))
+  }
+
+  if (kind === 'psionic') {
+    slugList(record.class_slugs).forEach((slug, i) => out.push({ path: `class_slugs.${i}`, kind: 'class', slug }))
+  }
+
+  if (kind === 'table' && Array.isArray(record.entries)) {
+    record.entries.forEach((e, i) => {
+      if (isPlainObject(e) && isPlainObject(e.ref) && isKind(e.ref.kind) && typeof e.ref.slug === 'string') {
+        out.push({ path: `entries.${i}.ref`, kind: e.ref.kind, slug: e.ref.slug })
+      }
+    })
+  }
+
   if ((kind === 'deck' || kind === 'vehicle') && typeof record.item_slug === 'string') {
     out.push({ path: 'item_slug', kind: 'item', slug: record.item_slug })
   }

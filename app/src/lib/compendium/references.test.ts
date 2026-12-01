@@ -38,6 +38,33 @@ describe('collectReferences', () => {
     expect(collectReferences('deck', { item_slug: 'deck-of-many-things' })[0].kind).toBe('item')
     expect(collectReferences('vehicle', { item_slug: 'srd_rowboat' })[0].kind).toBe('item')
   })
+  it('reads the refs of table rows', () => {
+    expect(
+      collectReferences('table', {
+        entries: [{ min: 1, max: 1, text: 'a' }, { min: 2, max: 2, text: 'b', ref: { kind: 'monster', slug: 'goblin-warrior' } }, 7],
+      }),
+    ).toEqual([{ path: 'entries.1.ref', kind: 'monster', slug: 'goblin-warrior' }])
+  })
+  it('reads the links of a cult and the classes of a psionic', () => {
+    expect(
+      collectReferences('cult', { deity_slug: 'd', hooks_table: 't', boon_slugs: ['b1', 'b2'] }).map((r) => `${r.kind}:${r.slug}`),
+    ).toEqual(['deity:d', 'table:t', 'boon:b1', 'boon:b2'])
+    expect(collectReferences('psionic', { class_slugs: ['wizard'] })).toEqual([
+      { path: 'class_slugs.0', kind: 'class', slug: 'wizard' },
+    ])
+  })
+  it('reads the spells, variants and crafted items of an item', () => {
+    expect(
+      collectReferences('item', {
+        data: { magic: { spells: [{ slug: 'fireball' }, { slug: 3 }], variant_of: 'srd_weapon' }, tool: { craft: ['srd_lock'] } },
+      }).map((r) => `${r.path} ${r.kind}:${r.slug}`),
+    ).toEqual([
+      'data.magic.spells.0.slug spell:fireball',
+      'data.magic.variant_of item:srd_weapon',
+      'data.tool.craft.0 item:srd_lock',
+    ])
+    expect(collectReferences('item', { data: 'x' })).toEqual([])
+  })
   it('ignores records without references and malformed values', () => {
     expect(collectReferences('spell', { name: 'x' })).toEqual([])
     expect(collectReferences('subclass', { class_slug: 3, granted_spells: 'x' })).toEqual([])

@@ -1,0 +1,19 @@
+[
+  {
+    "slug": "homebrew_ilvara-tide-mother",
+    "name": "Ilvara, the Tide Mother",
+    "pantheon": "Tidewatch Pantheon",
+    "alignment": "neutral good",
+    "domains": ["tempest", "life"],
+    "rank": "greater",
+    "symbol": "A silver wave inside a ring of rope",
+    "province": "Harbors, safe passage and drowned sailors",
+    "titles": ["Keeper of the Last Light", "Mother of Calm Water"],
+    "worshipers": "Fishers, pilots, dockworkers and the families who wait ashore.",
+    "holy_days": "The first new moon of spring, when the fleets leave port.",
+    "summary": "A homebrew sea goddess who watches over harbors and those who wait for ships.",
+    "tags": ["tempest", "life"],
+    "relations": [],
+    "source": "homebrew"
+  }
+]

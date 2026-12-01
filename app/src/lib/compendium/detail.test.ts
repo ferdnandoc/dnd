@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { classProgressionTable, describeEntry, formatValue, labelOfKey, slugToName } from './detail'
+import { ENTRY_CATEGORIES } from './kinds'
+import { classProgressionTable, describeEntry, describeItemData, describeSpellData, formatValue, labelOfKey, slugToName } from './detail'
 
 const tpl = (file: string): Record<string, unknown>[] =>
   JSON.parse(readFileSync(join(__dirname, '../../../../docs/compendium-templates', file), 'utf8'))
@@ -219,7 +220,7 @@ describe('describeEntry', () => {
   })
 
   it('falls back to labeled fields for any other category, without JSON', () => {
-    const v = describeEntry('trap', {
+    const v = describeEntry('table', {
       severity: 'deadly',
       level_min: 5,
       effect_md: 'It **bites**.',
@@ -238,9 +239,285 @@ describe('describeEntry', () => {
     for (const f of v.fields) expect(f.value).not.toMatch(/[{}\[\]\"]/)
   })
 
+  it('describes a condition with exhaustion levels', () => {
+    const v = describeEntry('condition', {
+      condition_key: 'exhaustion',
+      condition_kind: 'condition',
+      rules_md: 'Stacks.',
+      levels: [
+        { level: 1, effect: 'Small penalty.' },
+        { level: 10, effect: 'Death.' },
+      ],
+      ends_md: 'Long Rest.',
+    })
+    const by = Object.fromEntries(v.fields.map((f) => [f.label, f]))
+    expect(by['Kind'].value).toBe('Condition')
+    expect(by['Rules'].md).toBe(true)
+    expect(by['Ends'].value).toBe('Long Rest.')
+    expect(v.sections[0].title).toBe('Levels')
+    expect(v.sections[0].items.map((i) => [i.name, i.desc])).toEqual([
+      ['Level 1', 'Small penalty.'],
+      ['Level 10', 'Death.'],
+    ])
+  })
+
+  it('describes a disease, an action and a hazard in plain text', () => {
+    const disease = describeEntry('disease', {
+      disease_kind: 'contagion',
+      effect_md: 'x',
+      save: { ability: 'con', dc: 15 },
+      cure_md: 'Ointment.',
+    })
+    const d = Object.fromEntries(disease.fields.map((f) => [f.label, f.value]))
+    expect(d['Kind']).toBe('Contagion')
+    expect(d['Save']).toBe('DC 15 Constitution saving throw')
+
+    const action = describeEntry('action', {
+      action_time: 'bonus-action',
+      rules_md: 'x',
+      check: { ability: 'dex', skill: 'stealth', dc: 15 },
+      related_conditions: ['hidden'],
+      combat_only: true,
+    })
+    const a = Object.fromEntries(action.fields.map((f) => [f.label, f.value]))
+    expect(a['Action time']).toBe('Bonus action')
+    expect(a['Check']).toBe('Dexterity (Stealth) DC 15')
+    expect(a['Related conditions']).toBe('Hidden')
+    expect(a['Combat only']).toBe('Yes')
+
+    const hazard = describeEntry('hazard', {
+      hazard_kind: 'environment',
+      effect_md: 'x',
+      interval: 'hour',
+      damage: [{ dice: '1d6', type: 'cold' }],
+      exhaustion: 1,
+      area: { shape: 'sphere', size_ft: 60 },
+      detect: { skill: 'survival', dc: 12 },
+    })
+    const h = Object.fromEntries(hazard.fields.map((f) => [f.label, f.value]))
+    expect(h['Damage']).toBe('1d6 cold')
+    expect(h['Exhaustion']).toBe('1 level')
+    expect(h['Area']).toBe('60 ft sphere')
+    expect(h['Detect']).toBe('Survival DC 12')
+    for (const f of [...disease.fields, ...action.fields, ...hazard.fields]) expect(f.value).not.toMatch(/[{}\[\]"]/)
+  })
+
+  it('describes a trap with levels, saves and scaling', () => {
+    const v = describeEntry('trap', {
+      severity: 'deadly',
+      level_min: 5,
+      level_max: 10,
+      trigger: 'Pressure plate.',
+      duration: 'Instantaneous',
+      effect_md: 'It **bites**.',
+      save: { ability: 'dex', dc: 13 },
+      attack: { bonus: 6 },
+      damage: [{ dice: '2d10', type: 'piercing' }],
+      detect: [{ action: 'search', ability: 'wis', skill: 'perception', dc: 13 }],
+      disarm: [{ ability: 'dex', tool: 'thieves-tools', dc: 15 }],
+      scaling: [{ level_min: 11, level_max: 16, dc: 15, damage: [{ dice: '4d10', type: 'piercing' }] }],
+      extra: { note: 'x y' },
+    })
+    const by = Object.fromEntries(v.fields.map((f) => [f.label, f]))
+    expect(by['Severity'].value).toBe('Deadly')
+    expect(by['Levels'].value).toBe('5-10')
+    expect(by['Effect'].md).toBe(true)
+    expect(by['Save'].value).toBe('DC 13 Dexterity saving throw')
+    expect(by['Attack'].value).toBe('+6 to hit')
+    expect(by['Damage'].value).toBe('2d10 piercing')
+    expect(by['Detect'].value).toBe('Wisdom (Perception) DC 13')
+    expect(by['Disarm'].value).toBe('Dexterity DC 15, with Thieves tools')
+    expect(by['Note'].value).toBe('x y')
+    expect(v.sections[0].items).toEqual([{ name: 'Levels 11-16', desc: 'DC 15, 4d10 piercing' }])
+  })
+
+  it('describes an object, a vehicle, a property and a deck', () => {
+    const obj = describeEntry('object', {
+      object_kind: 'structure',
+      object_size: 'large',
+      armor_class: 19,
+      hit_points: { dice: '5d10', average: 27 },
+      damage_threshold: 5,
+      damage_immunities: ['poison', 'psychic'],
+      actions: [{ name: 'Bolt', desc: 'Hits hard.' }],
+    })
+    const o = Object.fromEntries(obj.fields.map((f) => [f.label, f.value]))
+    expect(o['Size']).toBe('Large')
+    expect(o['Armor class']).toBe('19')
+    expect(o['Hit points']).toBe('27 (5d10)')
+    expect(o['Damage immunities']).toBe('poison, psychic')
+    expect(obj.sections[0]).toEqual({ title: 'Actions', items: [{ name: 'Bolt', desc: 'Hits hard.' }] })
+
+    const veh = describeEntry('vehicle', {
+      vehicle_kind: 'water',
+      speed: { mph: 2 },
+      armor_class: 15,
+      hit_points: 300,
+      crew: 20,
+      passengers: 20,
+      cargo_tons: 100,
+      dimensions: { length_ft: 120, width_ft: 20 },
+      token_size: { cells: 20 },
+      travel_pace: 48,
+      cost_gp: 10000,
+      item_slug: 'srd_sailing-ship',
+      components: [{ name: 'Hull', armor_class: 15, hit_points: 300, damage_threshold: 15 }],
+    })
+    const v = Object.fromEntries(veh.fields.map((f) => [f.label, f]))
+    expect(v['Speed'].value).toBe('2 mph')
+    expect(v['Cargo'].value).toBe('100 tons')
+    expect(v['Dimensions'].value).toBe('120 ft by 20 ft')
+    expect(v['Token size'].value).toBe('20 cells')
+    expect(v['Travel pace'].value).toBe('48 miles per day')
+    expect(v['Item'].value).toBe('Sailing ship')
+    expect(v['Item'].refs).toEqual([{ kind: 'item', slug: 'srd_sailing-ship', label: 'Sailing ship' }])
+    expect(veh.sections[0].items).toEqual([{ name: 'Hull', desc: 'AC 15, HP 300, damage threshold 15' }])
+
+    const prop = describeEntry('item-property', { property_kind: 'mastery', rules_md: 'Knock prone.' })
+    expect(prop.fields).toEqual([
+      { label: 'Kind', value: 'Mastery' },
+      { label: 'Rules', value: 'Knock prone.', md: true },
+    ])
+
+    const deck = describeEntry('deck', { rarity: 'rare', draw_die: '1d6', cards: [{ key: 'a', name: 'A' }] })
+    expect(deck.fields.map((f) => [f.label, f.value])).toEqual([
+      ['Rarity', 'Rare'],
+      ['Draw die', '1d6'],
+    ])
+  })
+
+  it('describes the world categories of the DM in plain text', () => {
+    const deity = describeEntry('deity', {
+      pantheon: 'Tidewatch Pantheon',
+      alignment: 'neutral good',
+      domains: ['tempest', 'life'],
+      rank: 'greater',
+      titles: ['A', 'B'],
+    })
+    const d = Object.fromEntries(deity.fields.map((f) => [f.label, f.value]))
+    expect(d['Domains']).toBe('Tempest, Life')
+    expect(d['Rank']).toBe('Greater')
+    expect(d['Titles']).toBe('A, B')
+
+    const cult = describeEntry('cult', {
+      goals_md: 'Rule **all**.',
+      typical_members: 'Smugglers',
+      deity_slug: 'homebrew_ilvara',
+      boon_slugs: ['homebrew_ember-pact'],
+      ranks: [{ name: 'Wick', desc: 'New.' }],
+      hooks_table: 'homebrew_hooks',
+    })
+    const c = Object.fromEntries(cult.fields.map((f) => [f.label, f]))
+    expect(c['Goals'].md).toBe(true)
+    expect(c['Deity'].refs).toEqual([{ kind: 'deity', slug: 'homebrew_ilvara', label: 'Ilvara' }])
+    expect(c['Boons'].refs?.[0]).toMatchObject({ kind: 'boon', slug: 'homebrew_ember-pact' })
+    expect(c['Hooks table'].refs?.[0].kind).toBe('table')
+    expect(cult.sections[0]).toEqual({ title: 'Ranks', items: [{ name: 'Wick', desc: 'New.' }] })
+
+    const boon = describeEntry('boon', {
+      boon_kind: 'fiendish',
+      granted_by: 'A spirit',
+      benefits: [{ key: 'a', name: 'Ember', desc: 'Fire.', uses: { count: 1, recharge: 'long' } }],
+      drawbacks_md: 'Cold.',
+    })
+    expect(boon.fields.find((f) => f.label === 'Kind')?.value).toBe('Fiendish')
+    expect(boon.fields.find((f) => f.label === 'Drawbacks')?.md).toBe(true)
+    expect(boon.sections[0].items[0]).toMatchObject({ name: 'Ember', meta: '1 use, recharges on long rest' })
+
+    const gift = describeEntry('gift', {
+      gift_kind: 'mark-of-prestige',
+      rarity: 'rare',
+      uses: { count: 1, then: 'vanishes' },
+      benefits: [{ key: 'a', name: 'Steady', desc: 'x' }],
+    })
+    const g = Object.fromEntries(gift.fields.map((f) => [f.label, f.value]))
+    expect(g['Kind']).toBe('Mark of prestige')
+    expect(g['Uses']).toBe('1, then it vanishes')
+
+    const facility = describeEntry('bastion-facility', {
+      facility_kind: 'special',
+      level: 5,
+      space: 'roomy',
+      orders: ['maintain', 'research'],
+      desc_md: 'A tower.',
+      enlarge: { to_space: 'vast', cost_gp: 500, time_days: 14 },
+      order_options: [{ order: 'research', name: 'Chart', desc: 'Maps.', time_days: 7, cost_gp: 50 }],
+    })
+    const f = Object.fromEntries(facility.fields.map((x) => [x.label, x.value]))
+    expect(f['Level']).toBe('5')
+    expect(f['Orders']).toBe('Maintain, Research')
+    expect(f['Enlarge']).toBe('to vast, 500 gp, 14 days')
+    expect(facility.sections[0].items[0].meta).toBe('Research, 7 days, 50 gp')
+    expect(describeEntry('bastion-facility', { level: 0 }).fields[0].value).toBe('Basic')
+
+    const psionic = describeEntry('psionic', {
+      psionic_kind: 'discipline',
+      order: 'quiet-flame',
+      class_slugs: ['wizard'],
+      psi_limit: 3,
+      modes: [{ name: 'Glow', cost: { resource: 'psi-points', amount: 1 }, duration: '1 minute', concentration: true, desc: 'x' }],
+    })
+    const p = Object.fromEntries(psionic.fields.map((x) => [x.label, x]))
+    expect(p['Order'].value).toBe('Quiet flame')
+    expect(p['Classes'].refs?.[0]).toMatchObject({ kind: 'class', slug: 'wizard' })
+    expect(psionic.sections[0].items[0].meta).toBe('1 psi points, 1 minute, concentration')
+
+    for (const f of [...deity.fields, ...cult.fields, ...boon.fields, ...gift.fields, ...facility.fields, ...psionic.fields]) {
+      expect(f.value).not.toMatch(/[{}\[\]"]/)
+    }
+  })
+
+  it('describes the structured data of a magic item and a tool', () => {
+    const v = describeItemData({
+      magic: {
+        bonus: 2,
+        charges: { max: 7, recharge: 'dawn', recharge_dice: '1d6+1' },
+        spells: [{ slug: 'fireball', charges: 3 }],
+        cursed: true,
+        variant_of: 'srd_weapon',
+      },
+      tool: { ability: 'dex', utilize_md: 'Pick a lock.', craft: ['srd_lock'] },
+      other: 'x',
+    })
+    const by = Object.fromEntries(v.fields.map((f) => [f.label, f]))
+    expect(by['Bonus'].value).toBe('+2')
+    expect(by['Charges'].value).toBe('7 (recharges at dawn, regains 1d6+1)')
+    expect(by['Spells'].value).toBe('Fireball (3 charges)')
+    expect(by['Spells'].refs).toEqual([{ kind: 'spell', slug: 'fireball', label: 'Fireball' }])
+    expect(by['Cursed'].value).toBe('Yes')
+    expect(by['Variant of'].refs?.[0]).toMatchObject({ kind: 'item', slug: 'srd_weapon' })
+    expect(by['Tool ability'].value).toBe('Dexterity')
+    expect(by['Utilize'].md).toBe(true)
+    expect(by['Craft'].refs?.[0].slug).toBe('srd_lock')
+    expect(describeItemData(null).fields).toEqual([])
+    expect(describeItemData({ magic: 5, tool: [] }).fields).toEqual([])
+    expect(describeItemData({ magic: { charges: { max: 3, recharge: 'none' } } }).fields[0].value).toBe('3 (does not recharge)')
+  })
+
+  it('describes the structured data of a spell', () => {
+    const v = describeSpellData({
+      area: { shape: 'sphere', size_ft: 20 },
+      save_ability: 'dex',
+      attack: 'ranged',
+      damage: [{ dice: '8d6', type: 'fire' }],
+      scaling: { kind: 'slot', dice: '1d6' },
+    })
+    expect(Object.fromEntries(v.fields.map((f) => [f.label, f.value]))).toEqual({
+      Area: '20 ft sphere',
+      'Saving throw': 'Dexterity saving throw',
+      Attack: 'Ranged spell attack',
+      Damage: '8d6 fire',
+      Scaling: '1d6 more per slot level above',
+    })
+    expect(describeSpellData({}).fields).toEqual([])
+    expect(describeSpellData('x').fields).toEqual([])
+  })
+
   it('never throws on odd data', () => {
-    for (const cat of ['class', 'feat', 'background', 'species', 'language', 'class-option', 'subclass', 'deck'] as const) {
-      expect(() => describeEntry(cat, { benefits: 5, traits: 'x', features: [null, 3], speed: [], skill_proficiencies: {} })).not.toThrow()
+    for (const cat of ENTRY_CATEGORIES) {
+      expect(() =>
+        describeEntry(cat, { benefits: 5, traits: 'x', features: [null, 3], speed: [], skill_proficiencies: {}, save: 5, damage: 'x', levels: 3, scaling: [null], detect: 'x', area: [], check: 3 }),
+      ).not.toThrow()
     }
   })
 })
