@@ -80,7 +80,7 @@ export const itemDataSchema = z
   .object({ magic: magicSchema.optional(), tool: toolSchema.optional() })
   .passthrough()
 
-/** Categories that can carry a rarity: the magical ones, weapons and armor. */
+/** Categories that can carry a rarity: the magical ones, weapons, armor, and gear that has magic versions. */
 export const RARITY_CATEGORIES = [
   'wondrous-item',
   'potion',
@@ -92,6 +92,9 @@ export const RARITY_CATEGORIES = [
   'weapon',
   'armor',
   'shield',
+  'tools',
+  'spellcasting-focus',
+  'ammunition',
 ] as const
 
 export const itemSchema = z

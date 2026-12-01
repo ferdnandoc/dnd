@@ -107,12 +107,12 @@ describe('itemSchema', () => {
       expect(ok({ name: 'X', category: 'weapon', weapon_detail: { range: { long: 320 } } })).toBe(false)
       expect(ok({ name: 'X', category: 'weapon', weapon_detail: { range: null } })).toBe(true)
     })
-    it('a rarity needs a magical category, a weapon or an armor', () => {
-      for (const c of ['wondrous-item', 'potion', 'ring', 'rod', 'scroll', 'staff', 'wand', 'weapon', 'armor']) {
+    it('a rarity needs a magical category, weapon, armor or gear with magic versions', () => {
+      for (const c of ['wondrous-item', 'potion', 'ring', 'rod', 'scroll', 'staff', 'wand', 'weapon', 'armor', 'shield', 'tools', 'spellcasting-focus', 'ammunition']) {
         expect(ok({ name: 'X', category: c, rarity: 'rare' }), c).toBe(true)
       }
       expect(ok({ name: 'X', category: 'adventuring-gear', rarity: 'rare' })).toBe(false)
-      expect(ok({ name: 'X', category: 'tools', rarity: 'common' })).toBe(false)
+      expect(ok({ name: 'X', category: 'gear', rarity: 'common' })).toBe(false)
       expect(ok({ name: 'X', rarity: 'rare' })).toBe(false)
       expect(ok({ name: 'X', category: null, rarity: 'rare' })).toBe(false)
     })
