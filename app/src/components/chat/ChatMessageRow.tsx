@@ -1,6 +1,7 @@
 'use client';
 
 import type { ChatMember } from '@/lib/chat';
+import { GM_ROLL_TAG } from '@/lib/combatFlow';
 import { splitChatLinks } from '@/lib/compendium/chatLinks';
 import type { ChatMessage } from '@/lib/types';
 import { RollResult } from './RollResult';
@@ -23,7 +24,7 @@ export function ChatMessageRow({
 }) {
   const time = new Date(message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   let tag: string | null = null;
-  if (message.visibility === 'gm') tag = 'Secret roll';
+  if (message.visibility === 'gm') tag = GM_ROLL_TAG;
   else if (message.visibility === 'whisper') {
     tag =
       message.author_user_id === userId
@@ -37,7 +38,7 @@ export function ChatMessageRow({
         <span className="truncate font-medium text-zinc-300">{nameOf(message.author_user_id, members)}</span>
         <span className="shrink-0 text-xs text-zinc-400">{time}</span>
       </div>
-      {tag && <div className="text-xs italic text-amber-400">{tag}</div>}
+      {tag && <div className={`text-xs italic ${message.visibility === 'gm' ? 'text-ember' : 'text-mist'}`}>{tag}</div>}
       {message.kind === 'roll' && message.roll ? (
         <div className="mt-0.5">
           {message.body && <div className="text-xs text-zinc-400">{message.body}</div>}
