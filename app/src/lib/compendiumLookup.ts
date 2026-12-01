@@ -110,3 +110,6 @@ export async function searchItems(
   if (error) throw error;
   return data ?? [];
 }
+
+// Faceted search, index search and single-entry reads live in lib/compendium/query.
+export { PAGE_SIZE, fetchEntriesBySlugs, fetchEntry, fetchPacks, searchIndex, searchKind } from "./compendium/query";
