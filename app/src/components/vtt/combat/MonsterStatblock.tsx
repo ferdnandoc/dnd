@@ -19,7 +19,7 @@ function Line({ label, value }: { label: string; value: string | null | undefine
   if (!value) return null;
   return (
     <p>
-      <span className="font-semibold text-zinc-200">{label}</span> {value}
+      <span className="font-semibold text-bone">{label}</span> {value}
     </p>
   );
 }
@@ -33,11 +33,14 @@ export function MonsterStatblock({
   tokenLabel,
   campaignId,
   onClose,
+  embedded = false,
 }: {
   monster: CompendiumMonsterRow;
   tokenLabel: string;
   campaignId: string;
   onClose: () => void;
+  /** Inside the combatant panel: no frame of its own and no Close button (the panel hides it). */
+  embedded?: boolean;
 }) {
   const roller = useSheetRoller(campaignId, tokenLabel, { initialSecret: true });
   const traits = useMemo(() => parseMonsterActions(monster.traits), [monster.traits]);
@@ -58,35 +61,36 @@ export function MonsterStatblock({
   };
 
   return (
-    <section className="space-y-3 rounded border border-zinc-800 bg-zinc-900 p-3 text-sm" aria-label={`Statblock ${monster.name}`}>
+    <section
+      className={`space-y-3 text-aux ${embedded ? 'lg:max-h-[28rem] lg:overflow-y-auto lg:pr-1' : 'rounded-md border border-line bg-slate p-3'}`}
+      aria-label={`Statblock ${monster.name}`}
+    >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 className="font-semibold">{monster.name}</h3>
-          <p className="text-xs capitalize text-zinc-400">{[monster.size, type, monster.alignment].filter(Boolean).join(', ')}</p>
+          <h4 className="font-display text-body font-semibold">{monster.name}</h4>
+          <p className="capitalize text-mist">{[monster.size, type, monster.alignment].filter(Boolean).join(', ')}</p>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="min-h-10 shrink-0 rounded bg-zinc-800 px-3 text-xs hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
-        >
-          Close
-        </button>
+        {!embedded && (
+          <button type="button" onClick={onClose} className="min-h-11 shrink-0 rounded-md border border-line-strong px-3 hover:bg-slate-hover">
+            Close
+          </button>
+        )}
       </div>
 
-      <div className="space-y-0.5 text-zinc-300">
+      <div className="space-y-0.5 text-bone">
         <Line label="AC" value={monster.armor_class === null ? '' : `${monster.armor_class}${monster.armor_detail ? ` (${monster.armor_detail})` : ''}`} />
         <Line label="HP" value={hp} />
         <Line label="Speed" value={speedText(monster.speed)} />
       </div>
-      <dl className="grid grid-cols-3 gap-1 text-center text-xs">
+      <dl className="grid grid-cols-3 gap-1 text-center">
         {ABILITIES.map((a) => (
-          <div key={a.key} className="rounded bg-zinc-800 py-1">
-            <dt className="font-semibold text-zinc-200">{a.label.slice(0, 3).toUpperCase()}</dt>
-            <dd className="tabular-nums text-zinc-300">{abilityLine(scores[a.key])}</dd>
+          <div key={a.key} className="rounded-md border border-line bg-ink py-1">
+            <dt className="font-semibold text-bone">{a.label.slice(0, 3).toUpperCase()}</dt>
+            <dd className="num text-bone">{abilityLine(scores[a.key])}</dd>
           </div>
         ))}
       </dl>
-      <div className="space-y-0.5 text-zinc-300">
+      <div className="space-y-0.5 text-bone">
         <Line label="Saving Throws" value={savesText(monster.saving_throws)} />
         <Line label="Skills" value={skillsText(monster.skills)} />
         <Line label="Vulnerabilities" value={list(monster.damage_vulnerabilities)} />
@@ -98,7 +102,7 @@ export function MonsterStatblock({
         <Line label="CR" value={monster.challenge_rating ? `${monster.challenge_rating}${monster.xp !== null ? ` (${monster.xp} XP)` : ''}` : ''} />
       </div>
 
-      <div className="space-y-2 rounded-md border border-zinc-800 p-2" aria-label="Roll settings">
+      <div className="space-y-2 rounded-md border border-line p-2" aria-label="Roll settings">
         <div className="flex flex-wrap gap-1" role="group" aria-label="Roll mode">
           {MODES.map(({ mode, label }) => (
             <button
@@ -106,28 +110,30 @@ export function MonsterStatblock({
               type="button"
               aria-pressed={roller.mode === mode}
               onClick={() => roller.setMode(mode)}
-              className={`min-h-10 rounded px-2 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 ${
-                roller.mode === mode ? 'bg-zinc-100 text-zinc-900' : 'bg-zinc-800 hover:bg-zinc-700'
+              className={`min-h-11 rounded-md border px-3 ${
+                roller.mode === mode ? 'border-teal bg-teal font-semibold text-ink' : 'border-line-strong bg-slate hover:bg-slate-hover'
               }`}
             >
               {label}
             </button>
           ))}
         </div>
-        <label className="flex min-h-10 items-center gap-2">
+        <label className="flex min-h-11 items-center gap-2">
           <input type="checkbox" className="size-5" checked={!roller.secret} onChange={(e) => roller.setSecret(!e.target.checked)} />
           <span>Roll in the open</span>
         </label>
-        <p className="text-xs text-zinc-400">{roller.secret ? 'Only you see these rolls.' : 'Everyone at the table sees these rolls.'}</p>
+        <p className={roller.secret ? 'text-ember' : 'text-mist'}>
+          {roller.secret ? 'GM rolls: only you see these.' : 'Everyone at the table sees these rolls.'}
+        </p>
       </div>
 
       {traits.length > 0 && (
         <div className="space-y-1">
-          <h4 className="font-semibold text-zinc-200">Traits</h4>
+          <h5 className="font-semibold text-bone">Traits</h5>
           <ul className="space-y-1">
             {traits.map((t, i) => (
-              <li key={i} className="text-zinc-300">
-                <strong className="font-semibold text-zinc-100">{t.name}.</strong> {t.desc}
+              <li key={i} className="text-bone">
+                <strong className="font-semibold text-bone">{t.name}.</strong> {t.desc}
               </li>
             ))}
           </ul>
@@ -137,7 +143,7 @@ export function MonsterStatblock({
         (s) =>
           s.items.length > 0 && (
             <div key={s.title} className="space-y-1">
-              <h4 className="font-semibold text-zinc-200">{s.title}</h4>
+              <h5 className="font-semibold text-bone">{s.title}</h5>
               <ul className="space-y-1.5">
                 {s.items.map((a, i) => (
                   <ActionRow key={i} action={a} index={i} slug={`${monster.slug}.${s.title.toLowerCase().replace(/\s+/g, '_')}`} roller={roller} />
