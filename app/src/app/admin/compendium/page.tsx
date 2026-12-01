@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { ExportButton } from '@/components/compendium/admin/ExportButton';
 import { CompendiumImportForm } from '@/components/compendium/admin/CompendiumImportForm';
 import { PackCampaigns } from '@/components/compendium/admin/PackCampaigns';
 import { PackForm } from '@/components/compendium/admin/PackForm';
@@ -83,6 +84,7 @@ export default async function AdminCompendiumPage() {
               </summary>
               <div className="mt-3 space-y-4">
                 <PackForm pack={pack} userId={user.id} />
+                <ExportButton pack={pack} />
                 {pack.visibility === 'campaigns' ? (
                   <PackCampaigns packId={pack.id} linkedIds={linkedTo(pack.id)} campaigns={campaigns} />
                 ) : (
