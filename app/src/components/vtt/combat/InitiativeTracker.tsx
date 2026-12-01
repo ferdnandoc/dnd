@@ -11,11 +11,13 @@ export function InitiativeTracker({
   isDm,
   selectedTokenId,
   onSelectToken,
+  onBuild,
 }: {
   encounter: ReturnType<typeof useEncounter>;
   isDm: boolean;
   selectedTokenId: string | null;
   onSelectToken: (tokenId: string) => void;
+  onBuild?: () => void;
 }) {
   const { encounter: enc, combatants, rolling } = encounter;
   const [busy, setBusy] = useState(false);
@@ -36,6 +38,11 @@ export function InitiativeTracker({
         <button type="button" className={btn} disabled={busy} onClick={() => void run(encounter.start)}>
           Start combat
         </button>
+        {onBuild && (
+          <button type="button" className={`${btn} ml-2`} onClick={onBuild}>
+            Build encounter
+          </button>
+        )}
         {(message || encounter.error) && <p className="text-xs text-red-400">{message ?? encounter.error}</p>}
       </div>
     );
@@ -104,6 +111,11 @@ export function InitiativeTracker({
           >
             Add selected token
           </button>
+          {onBuild && (
+            <button type="button" className={btn} onClick={onBuild}>
+              Build encounter
+            </button>
+          )}
           <button
             type="button"
             className={`${btn} text-red-300`}

@@ -1,6 +1,7 @@
 // Pure combat rules: conditions, health bands, initiative, turn order and
 // damage adjustment. No I/O, so every rule has a unit test. See
 // docs/superpowers/specs/2026-11-30-combate-design.md, section 5.
+import { parseDiceExpression } from '@/lib/dice';
 import { abilityModifier } from '@/lib/dnd';
 export { applyDamage as previewDamage, applyHealing as previewHealing } from '@/lib/sheet';
 
@@ -206,4 +207,84 @@ export function adjustDamage(
   if (resist) return { amount: Math.floor(base / 2), applied: 'resisted' };
   if (vulnerable) return { amount: base * 2, applied: 'vulnerable' };
   return { amount: base, applied: 'normal' };
+}
+
+// Monster hit points, placement and labels (encounter builder) --------------------
+
+export type Rng = () => number; // [0, 1)
+
+export const cryptoRng: Rng = () => {
+  const buf = new Uint32Array(1);
+  crypto.getRandomValues(buf);
+  return buf[0] / 0x100000000;
+};
+
+export function averageHitPoints(m: { hit_points: number | null }): number | null {
+  return m.hit_points !== null && m.hit_points >= 1 ? m.hit_points : null;
+}
+
+export function rollHitPoints(hitDice: string | null, fallback: number | null, rng: Rng): number | null {
+  if (hitDice === null) return fallback;
+  const parsed = parseDiceExpression(hitDice);
+  if (!parsed.ok || parsed.label !== '') return fallback;
+  let total = 0;
+  for (const term of parsed.terms) {
+    if (term.type === 'const') {
+      total += term.sign * term.value;
+      continue;
+    }
+    if (term.keep) return fallback;
+    let sum = 0;
+    for (let i = 0; i < term.count; i++) sum += 1 + Math.floor(rng() * term.sides);
+    total += term.sign * sum;
+  }
+  return Math.max(1, Math.min(10000, total));
+}
+
+const PLACEMENT_MAX_RING = 10;
+
+export function placeTokens(args: {
+  origin: { col: number; row: number };
+  count: number;
+  sizeCells: number;
+  gridCols: number;
+  gridRows: number;
+  occupied: { col: number; row: number; sizeCells: number }[];
+}): { col: number; row: number }[] {
+  const { origin, count, gridCols, gridRows } = args;
+  const footprint = (sizeCells: number) => Math.max(1, Math.ceil(sizeCells));
+  const k = footprint(args.sizeCells);
+  const taken: { col: number; row: number; k: number }[] = args.occupied.map((o) => ({
+    col: o.col,
+    row: o.row,
+    k: footprint(o.sizeCells),
+  }));
+  const fits = (col: number, row: number) => {
+    if (col < 0 || row < 0 || col + k > gridCols || row + k > gridRows) return false;
+    return !taken.some((t) => col < t.col + t.k && t.col < col + k && row < t.row + t.k && t.row < row + k);
+  };
+
+  const placed: { col: number; row: number }[] = [];
+  for (let ring = 0; ring <= PLACEMENT_MAX_RING && placed.length < count; ring++) {
+    for (let row = origin.row - ring; row <= origin.row + ring && placed.length < count; row++) {
+      for (let col = origin.col - ring; col <= origin.col + ring && placed.length < count; col++) {
+        if (Math.max(Math.abs(col - origin.col), Math.abs(row - origin.row)) !== ring) continue;
+        if (!fits(col, row)) continue;
+        placed.push({ col, row });
+        taken.push({ col, row, k });
+      }
+    }
+  }
+  return placed;
+}
+
+export function nextMonsterLabels(baseName: string, count: number, existingLabels: string[]): string[] {
+  let highest = 0;
+  for (const label of existingLabels) {
+    if (label === baseName) continue;
+    if (!label.startsWith(`${baseName} `)) continue;
+    const suffix = label.slice(baseName.length + 1);
+    if (/^\d+$/.test(suffix)) highest = Math.max(highest, Number(suffix));
+  }
+  return Array.from({ length: count }, (_, i) => `${baseName} ${highest + i + 1}`);
 }

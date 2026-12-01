@@ -1134,6 +1134,7 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      add_encounter_monsters: { Args: { p_map_id: string; p_monsters: Json }; Returns: string[] };
       clear_chat_log: { Args: { p_campaign_id: string }; Returns: undefined };
       combat_apply_damage: { Args: { p_amount: number; p_combatant_id: string }; Returns: Json };
       combat_apply_healing: { Args: { p_amount: number; p_combatant_id: string }; Returns: Json };

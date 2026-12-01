@@ -5,6 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/database.types';
 import type { CharacterRow, CombatantRow, CombatantStatsRow, EncounterRow, TokenRow } from '@/lib/types';
 import type { CompendiumMonsterRow } from '@/lib/compendium';
+import { fetchMonstersBySlugs } from '@/lib/compendiumLookup';
 import type { EncounterRealtimeEvent } from '@/lib/useBoardSync';
 import { combatHealthBand, parseConditions, type HealthBand } from '@/lib/combat';
 import { createEncounterActions, type CombatantView } from '@/lib/encounterActions';
@@ -91,15 +92,12 @@ export function useEncounter({
         }
       }
       if (slugs.length > 0) {
-        const { data } = await supabase.from('compendium_monsters').select('*').in('slug', slugs);
-        if (data) {
-          setMonsters((prev) => {
-            const next = { ...prev };
-            for (const s of slugs) next[s] = null;
-            for (const m of data as unknown as CompendiumMonsterRow[]) next[m.slug] = m;
-            return next;
-          });
-        }
+        const found = await fetchMonstersBySlugs(supabase, slugs);
+        setMonsters((prev) => {
+          const next = { ...prev };
+          for (const s of slugs) next[s] = found.get(s) ?? null;
+          return next;
+        });
       }
     },
     [supabase, isDm],

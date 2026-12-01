@@ -43,6 +43,8 @@ export function Board({
   mapImageUrl,
   tokenImageUrls,
   combatOverlay,
+  placement,
+  onGridDims,
 }: {
   map: MapRow;
   setMap: Dispatch<SetStateAction<MapRow>>;
@@ -57,6 +59,9 @@ export function Board({
   mapImageUrl: string;
   tokenImageUrls: Record<string, string>;
   combatOverlay?: Record<string, TokenCombatOverlay>;
+  /** While set, a tap on the board (not a pan) calls onCell and no other mode reacts. */
+  placement?: { onCell: (col: number, row: number) => void; onCancel: () => void } | null;
+  onGridDims?: (dims: { cols: number; rows: number }) => void;
 }) {
   const supabase = useMemo(() => createClient(), []);
   const [fogMode, setFogMode] = useState<FogMode>(null);
@@ -112,6 +117,24 @@ export function Board({
       rows: Math.max(0, Math.floor((naturalSize.height - offsetY) / cellSize)),
     };
   }, [naturalSize, offsetX, offsetY, cellSize]);
+
+  useEffect(() => {
+    onGridDims?.(gridDims);
+  }, [gridDims, onGridDims]);
+
+  // Placement mode: Escape cancels. The latest callback is read through a ref.
+  const placementRef = useRef(placement ?? null);
+  placementRef.current = placement ?? null;
+  const tapRef = useRef<{ id: number; start: Point; moved: boolean } | null>(null);
+  const placing = !!placement;
+  useEffect(() => {
+    if (!placing) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') placementRef.current?.onCancel();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [placing]);
 
   const revealedSet = useMemo(
     () => new Set(map.fog_revealed_cells.map(([c, r]) => cellKey(c, r))),
@@ -205,7 +228,10 @@ export function Board({
     }
     if (pointersRef.current.size > 2) return;
     const middleButton = e.pointerType === 'mouse' && e.button === 1;
-    const toolActive = calibrating || !!fogMode;
+    if (placementRef.current && !onControl && pointersRef.current.size === 1 && e.button === 0) {
+      tapRef.current = { id: e.pointerId, start: p, moved: false };
+    }
+    const toolActive = (calibrating || !!fogMode) && !placementRef.current;
     if (!onControl && (middleButton || !toolActive) && (e.button === 0 || middleButton)) {
       if (middleButton) e.preventDefault();
       gestureRef.current = { kind: 'pan', id: e.pointerId, last: p };
@@ -220,6 +246,8 @@ export function Board({
     if (!pointersRef.current.has(e.pointerId)) return;
     const p = viewportPoint(e.clientX, e.clientY);
     pointersRef.current.set(e.pointerId, p);
+    const tap = tapRef.current;
+    if (tap && tap.id === e.pointerId && Math.hypot(p.x - tap.start.x, p.y - tap.start.y) > 8) tap.moved = true;
     const g = gestureRef.current;
     if (g?.kind === 'pinch') {
       const a = pointersRef.current.get(g.ids[0]);
@@ -232,6 +260,16 @@ export function Board({
   };
 
   const onViewportPointerEndCapture = (e: React.PointerEvent) => {
+    const tap = tapRef.current;
+    if (tap && tap.id === e.pointerId) {
+      tapRef.current = null;
+      if (e.type === 'pointerup' && !tap.moved && pointersRef.current.size === 1 && placementRef.current) {
+        const c = cellFromPoint(pointFromEvent(e));
+        const { col, row } = clampToGrid(c.col, c.row);
+        if (gridDims.cols > 0 && gridDims.rows > 0) placementRef.current.onCell(col, row);
+      }
+    }
+    if (pointersRef.current.size > 1) tapRef.current = null;
     pointersRef.current.delete(e.pointerId);
     const g = gestureRef.current;
     if (g?.kind === 'pinch') {
@@ -325,7 +363,7 @@ export function Board({
   // only one of these is ever active at a time.
 
   const handleBoardPointerDown = (e: React.PointerEvent) => {
-    if (pinching()) return;
+    if (pinching() || placementRef.current) return;
     onSelect(null);
     const point = pointFromEvent(e);
     if (isDm && calibrating) {
@@ -381,7 +419,7 @@ export function Board({
   const canDragToken = (token: TokenRow) => isDm || (token.owner_user_id === userId && !token.locked);
 
   const handleTokenPointerDown = (token: TokenRow) => (e: React.PointerEvent) => {
-    if (calibrating || fogMode || pinching()) return; // those modes own the board while active
+    if (calibrating || fogMode || pinching() || placementRef.current) return; // those modes own the board while active
     e.stopPropagation();
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
     setDraggingId(token.id);
@@ -496,6 +534,12 @@ export function Board({
         </div>
       )}
 
+      {placing && (
+        <p role="status" className="rounded bg-amber-900/40 px-3 py-2 text-sm text-amber-200">
+          Click a cell to place the monsters. Esc to cancel.
+        </p>
+      )}
+
       {notice && (
         <p role="alert" className="text-sm text-red-400">
           {notice}
@@ -524,7 +568,7 @@ export function Board({
             style={{
               width: boardWidth,
               height: boardHeight,
-              cursor: calibrating ? 'crosshair' : undefined,
+              cursor: calibrating || placing ? 'crosshair' : undefined,
               touchAction: 'none',
               transform: `translate(${view.tx}px, ${view.ty}px) scale(${view.scale})`,
               transformOrigin: '0 0',
