@@ -1136,3 +1136,18 @@ Mestre põe um navio (pegada quadrada), uma porta e uma armadilha; abre combate;
 5. G (PR, migração), se o dono confirmar D13.
 
 Fase H (unificar as três tabelas) não tem tarefas: a spec recomenda não fazer (D2).
+
+## Fila: importar monstros e itens dos livros do dono (pacote privado)
+
+Origem: pacote `compendio_34_livros_importacao_v2.zip` enviado pelo dono (1.434 monstros, 1.350 itens, mais talentos, espécies, antecedentes, condições, idiomas, perícias, ferramentas, maestrias; conteúdo 5etools de livros comerciais).
+
+Regras (spec, D11 e seção de licenças):
+- O conteúdo NÃO entra no repositório: nem em `seed-data`, nem em teste, nem em fixture, nem em `docs/`. O zip fica só no ambiente do dono.
+- Entra só pelo painel `/admin/compendium` (importador com preview, fase C), num pacote `license = personal-copy`, `visibility = private` ou `campaigns` (nunca `public`, o banco recusa), com `slug_prefix` obrigatório (ex.: `xmm_`, `xdmg_`) para não colidir com o SRD.
+- Sem arte. O campo `source` de cada registro vira a atribuição interna.
+
+Pré-requisitos e ordem:
+1. Fase B em produção (migrações de pacotes) com autorização do dono.
+2. Fase C: importador escolhe o pacote de destino, valida com o schema estrito, mostra preview e avisa de duplicata por nome e slug.
+3. Importar `monsters.json` e `items.json` (já validados, 0 erros nos schemas estritos segundo o README do zip) no pacote privado ligado à campanha do grupo; conferir por amostra (statblock, ações roláveis, item na ficha).
+4. Depois: talentos, espécies, antecedentes etc., na fase D, quando os schemas dessas categorias existirem.
