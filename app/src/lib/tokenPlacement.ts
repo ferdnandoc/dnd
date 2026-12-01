@@ -1,4 +1,4 @@
-/** Pure helpers to place new tokens without stacking them and to keep token controls on screen. */
+/** Pure helpers to place new tokens without stacking them. */
 
 export type Footprint = { col: number; row: number; size: number };
 
@@ -40,32 +40,4 @@ export function findFreeCell(
     if (!occupied.some((o) => overlaps({ col: c.col, row: c.row, size }, o))) return { col: c.col, row: c.row };
   }
   return middle;
-}
-
-/**
- * Where the quick controls under a token go so they stay inside the viewport (all in screen px).
- * `shiftX` moves them sideways; `above` puts them over the token when there is no room below.
- */
-export function controlPlacement(args: {
-  centerX: number;
-  tokenTop: number;
-  tokenBottom: number;
-  viewportWidth: number;
-  viewportHeight: number;
-  controlsWidth: number;
-  controlsHeight: number;
-  margin?: number;
-}): { shiftX: number; above: boolean } {
-  const { centerX, tokenTop, tokenBottom, viewportWidth, viewportHeight, controlsWidth, controlsHeight } = args;
-  const margin = args.margin ?? 4;
-  let shiftX = 0;
-  if (controlsWidth + margin * 2 <= viewportWidth) {
-    const left = centerX - controlsWidth / 2;
-    const right = centerX + controlsWidth / 2;
-    if (left < margin) shiftX = margin - left;
-    else if (right > viewportWidth - margin) shiftX = viewportWidth - margin - right;
-  }
-  const noRoomBelow = tokenBottom + controlsHeight > viewportHeight - margin;
-  const roomAbove = tokenTop - controlsHeight >= margin;
-  return { shiftX, above: noRoomBelow && roomAbove };
 }
