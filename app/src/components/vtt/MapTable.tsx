@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CONDITIONS } from '@/lib/combat';
 import { useEncounter } from '@/lib/useEncounter';
 import { createClient } from '@/lib/supabase/client';
@@ -9,6 +9,14 @@ import { useBoardSync } from '@/lib/useBoardSync';
 import { CompendiumPanel } from '@/components/compendium/CompendiumPanel';
 import { useCompendiumBridge } from '@/components/compendium/CompendiumBridge';
 import { MapBanners, PlayerBlankNotice } from './MapBanners';
+import { TokenPanel } from './TokenPanel';
+import { TokenCreateForm, type CompendiumMonsterOption, type NewTokenDraft } from '@/components/TokenCreateForm';
+import { MapSettingsForm } from '@/components/MapSettingsForm';
+import { Button } from '@/components/ui/Button';
+import { Notice } from '@/components/ui/Notice';
+import { TOKEN_ERRORS } from '@/lib/tokenActions';
+import { findFreeCell } from '@/lib/tokenPlacement';
+import { tokenCellsForSize } from '@/lib/compendium';
 import { mapBanners } from '@/lib/firstSession';
 import { Board } from './Board';
 import type { TokenCombatOverlay } from './TokenView';
@@ -39,8 +47,13 @@ export function MapTable({
   campaignId: string;
   mapImageUrl: string;
   tokenImageUrls: Record<string, string>;
-  /** DM-only secondary forms (map settings, new token), kept in the side column. */
-  dmTools?: ReactNode;
+  /** Game master data for the new-token form and the owner pickers. */
+  dmTools?: {
+    isAdmin: boolean;
+    players: { user_id: string; display_name: string }[];
+    monsterOptions: CompendiumMonsterOption[];
+    characterOptions: { id: string; name: string; owner_user_id: string }[];
+  } | null;
 }) {
   const supabase = useMemo(() => createClient(), []);
   const [map, setMap] = useState(initialMap);
@@ -49,9 +62,14 @@ export function MapTable({
   const draggingIdRef = useRef<string | null>(null);
   const [builderOpen, setBuilderOpen] = useState(false);
   const [statblockId, setStatblockId] = useState<string | null>(null);
-  const [placement, setPlacement] = useState<{ onCell: (col: number, row: number) => void; onCancel: () => void } | null>(null);
+  const [placement, setPlacement] = useState<{ onCell: (col: number, row: number) => void; onCancel: () => void; message?: string } | null>(null);
   const [gridDims, setGridDims] = useState({ cols: 0, rows: 0 });
-  const [toolsOpen, setToolsOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [message, setMessage] = useState<{ tone: 'success' | 'error'; text: string; forId?: string } | null>(null);
+  const tokensRef = useRef(tokens);
+  tokensRef.current = tokens;
+  const boardRef = useRef<HTMLDivElement>(null);
   const [fogRequest, setFogRequest] = useState(0);
   const banners = mapBanners({
     isDm,
@@ -117,6 +135,45 @@ export function MapTable({
     onReconnect: encounter.reload,
   });
 
+  const insertToken = async (draft: NewTokenDraft, col: number, row: number) => {
+    setPlacement(null);
+    const { data, error } = await supabase
+      .from('tokens')
+      .insert({ ...draft, map_id: map.id, campaign_id: campaignId, created_by: userId, grid_col: col, grid_row: row })
+      .select('*')
+      .single();
+    if (error || !data) {
+      if (draft.image_path) void supabase.storage.from('tokens').remove([draft.image_path]);
+      setMessage({ tone: 'error', text: TOKEN_ERRORS.add });
+      return;
+    }
+    const created = data as unknown as TokenRow;
+    setTokens((prev) => (prev.some((t) => t.id === created.id) ? prev : [...prev, created]));
+    setSelectedId(created.id);
+    setMessage({ tone: 'success', text: `${created.label} added`, forId: created.id });
+    notifyTokensChanged();
+  };
+
+  // "Add to map": the next click on a cell places the token. Esc puts it on the free cell nearest the middle.
+  const placeDraft = (draft: NewTokenDraft) => {
+    setAddOpen(false);
+    setMessage(null);
+    const size = tokenCellsForSize(draft.creature_size);
+    setPlacement({
+      message: `Click a cell to place ${draft.label}. Esc to cancel.`,
+      onCell: (col, row) => void insertToken(draft, col, row),
+      onCancel: () => {
+        const free = findFreeCell(
+          gridDims,
+          tokensRef.current.map((t) => ({ col: t.grid_col, row: t.grid_row, size: t.size_cells })),
+          size,
+        );
+        void insertToken(draft, free.col, free.row);
+      },
+    });
+    boardRef.current?.scrollIntoView({ block: 'start' });
+  };
+
   const combatOverlay = useMemo(() => {
     const out: Record<string, TokenCombatOverlay> = {};
     const currentId = encounter.encounter?.current_combatant_id;
@@ -131,6 +188,7 @@ export function MapTable({
     return out;
   }, [encounter.combatants, encounter.encounter, isDm]);
 
+  const selectedToken = tokens.find((t) => t.id === selectedId) ?? null;
   const selectedCombatant = encounter.combatants.find((c) => c.tokenId === selectedId) ?? null;
   const statblockCombatant = encounter.combatants.find((c) => c.id === statblockId) ?? null;
   const statblockMonster = statblockCombatant?.monsterSlug ? encounter.monsters[statblockCombatant.monsterSlug] : null;
@@ -157,9 +215,9 @@ export function MapTable({
             revealedCells={map.fog_revealed_cells.length}
             onAddTokens={() => {
               setTab('table');
-              setToolsOpen(true);
+              setAddOpen(true);
               requestAnimationFrame(() => {
-                const el = sideRef.current?.querySelector<HTMLElement>('#new-token-tools');
+                const el = sideRef.current?.querySelector<HTMLElement>('#token-add-panel');
                 el?.scrollIntoView({ block: 'nearest' });
                 el?.querySelector<HTMLElement>('input,select')?.focus({ preventScroll: true });
               });
@@ -171,7 +229,7 @@ export function MapTable({
             }}
           />
         )}
-        <div className="relative h-[70dvh] min-h-[20rem] min-w-0 flex-1 lg:h-auto lg:min-h-0">
+        <div ref={boardRef} className="relative h-[70dvh] min-h-[20rem] min-w-0 flex-1 lg:h-auto lg:min-h-0">
         <Board
           map={map}
           setMap={setMap}
@@ -225,6 +283,45 @@ export function MapTable({
           </div>
 
           <div role="tabpanel" id="side-panel-table" aria-labelledby="side-tab-table" hidden={tab !== 'table'} className="space-y-3">
+            {dmTools && (
+              <div className="space-y-3">
+                <Button
+                  aria-expanded={addOpen}
+                  aria-controls="token-add-panel"
+                  onClick={() => {
+                    setAddOpen((o) => !o);
+                    setMessage(null);
+                  }}
+                  className="w-full"
+                >
+                  {addOpen ? 'Close' : 'Add token'}
+                </Button>
+                {addOpen && (
+                  <div id="token-add-panel">
+                    <TokenCreateForm
+                      campaignId={campaignId}
+                      isAdmin={dmTools.isAdmin}
+                      players={dmTools.players}
+                      monsterOptions={dmTools.monsterOptions}
+                      characterOptions={dmTools.characterOptions}
+                      onSubmit={placeDraft}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+            {message && (!message.forId || message.forId === selectedId) && <Notice tone={message.tone}>{message.text}</Notice>}
+            {selectedToken && !(isDm && selectedCombatant && encounter.encounter) && (
+              <TokenPanel
+                token={selectedToken}
+                isDm={isDm}
+                players={dmTools?.players ?? []}
+                supabase={supabase}
+                setTokens={setTokens}
+                onDeleted={() => setSelectedId(null)}
+                onTokenChanged={notifyTokensChanged}
+              />
+            )}
             {hasTracker && (
               <InitiativeTracker
                 encounter={encounter}
@@ -266,15 +363,16 @@ export function MapTable({
             )}
             {dmTools && (
               <details
-                id="new-token-tools"
-                open={toolsOpen}
-                onToggle={(e) => setToolsOpen(e.currentTarget.open)}
-                className="rounded-md border border-zinc-800"
+                open={settingsOpen}
+                onToggle={(e) => setSettingsOpen(e.currentTarget.open)}
+                className="rounded-md border border-line bg-slate"
               >
-                <summary className="flex min-h-10 cursor-pointer items-center px-3 text-sm font-medium text-zinc-300 hover:bg-zinc-900">
-                  Map settings and new token
+                <summary className="flex min-h-11 cursor-pointer items-center px-3 text-aux font-semibold hover:bg-slate-hover">
+                  Map settings
                 </summary>
-                <div className="space-y-3 p-2">{dmTools}</div>
+                <div className="p-2">
+                  <MapSettingsForm map={map} />
+                </div>
               </details>
             )}
           </div>

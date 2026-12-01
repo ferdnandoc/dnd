@@ -98,6 +98,11 @@ login, welcome, campaigns, campaign, admin, invites, profile).
   ready" and can be dismissed (remembered in `localStorage`). On the map, `MapBanners` shows tips
   and the fog warning to the game master and the player sees why the map is black. Parts that
   are only for the game master (fog) use `ember` through local classes, not the shared ui/.
+- **Tokens.** "Add token" is a primary button in the Table panel (not hidden in a details). After
+  "Add to map" the board asks for a click on a cell (Esc puts the token on the free cell nearest
+  the middle, `findFreeCell` in `src/lib/tokenPlacement.ts`). Selecting a token opens a Token
+  panel: everyone sees the facts; only the game master can edit (the database lets an owner move
+  a token and nothing else, see `tokens_guard_owner_columns`). Hidden (GM layer) tokens use ember.
 - **Movement** only answers an action (opening, copying, confirming). No entrance animations,
   decorative gradients, uppercase "eyebrow" labels or arrows on buttons.
 - **Words.** English, sentence case, one verb for the whole flow ("Save changes", then

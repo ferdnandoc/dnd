@@ -3,8 +3,6 @@ import { createClient } from '@/lib/supabase/server';
 import { MapPageShell } from '@/components/vtt/MapPageShell';
 import type { ChatMember } from '@/lib/chat';
 import { MapTable } from '@/components/vtt/MapTable';
-import { TokenCreateForm } from '@/components/TokenCreateForm';
-import { MapSettingsForm } from '@/components/MapSettingsForm';
 import type { MapRow, TokenRow } from '@/lib/types';
 
 export default async function MapPage({
@@ -50,6 +48,11 @@ export default async function MapPage({
     const profile = Array.isArray(p.profiles) ? p.profiles[0] : p.profiles;
     return { user_id: p.user_id, display_name: profile?.display_name ?? 'Player' };
   });
+
+  const { data: me } = isDm
+    ? await supabase.from('profiles').select('is_site_admin').eq('id', user.id).single()
+    : { data: null };
+  const isAdmin = !!me?.is_site_admin;
 
   const { data: monsterOptions } = isDm
     ? await supabase.from('compendium_monsters').select('slug, name, size').order('name')
@@ -101,19 +104,14 @@ export default async function MapPage({
         mapImageUrl={mapImageUrl}
         tokenImageUrls={tokenImageUrls}
         dmTools={
-          isDm ? (
-            <>
-              <MapSettingsForm map={map} />
-              <TokenCreateForm
-                mapId={mapId}
-                campaignId={campaignId}
-                userId={user.id}
-                players={playerOptions}
-                monsterOptions={monsterOptions ?? []}
-                characterOptions={characterOptions}
-              />
-            </>
-          ) : null
+          isDm
+            ? {
+                isAdmin,
+                players: playerOptions,
+                monsterOptions: monsterOptions ?? [],
+                characterOptions,
+              }
+            : null
         }
       />
     </MapPageShell>
