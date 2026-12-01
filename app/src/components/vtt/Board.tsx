@@ -65,6 +65,7 @@ export function Board({
   combatOverlay,
   placement,
   onGridDims,
+  fogRequest = 0,
 }: {
   map: MapRow;
   setMap: Dispatch<SetStateAction<MapRow>>;
@@ -84,10 +85,15 @@ export function Board({
   /** While set, a tap on the board (not a pan) calls onCell and no other mode reacts. */
   placement?: { onCell: (col: number, row: number) => void; onCancel: () => void } | null;
   onGridDims?: (dims: { cols: number; rows: number }) => void;
+  /** Increments when the page asks the board to start painting reveal (the tips strip). */
+  fogRequest?: number;
 }) {
   const supabase = useMemo(() => createClient(), []);
   const [fogMode, setFogMode] = useState<FogMode>(null);
   const [fogTool, setFogTool] = useState<FogTool>('brush');
+  useEffect(() => {
+    if (isDm && fogRequest > 0) setFogMode('reveal');
+  }, [fogRequest, isDm]);
   const [areaDrag, setAreaDrag] = useState<{ start: CellPos; current: CellPos } | null>(null);
   const areaDragRef = useRef<{ id: number; start: CellPos; current: CellPos } | null>(null);
   // One level of undo: the revealed list as it was before the last fog operation.
@@ -393,8 +399,10 @@ export function Board({
   const persistFog = useCallback(
     (cells: [number, number][]) => {
       if (saveFogTimeout.current) clearTimeout(saveFogTimeout.current);
-      saveFogTimeout.current = setTimeout(() => {
-        void supabase.from('maps').update({ fog_revealed_cells: cells }).eq('id', map.id);
+      saveFogTimeout.current = setTimeout(async () => {
+        // The query builder is lazy: it only sends the request once awaited.
+        const { error } = await supabase.from('maps').update({ fog_revealed_cells: cells }).eq('id', map.id);
+        if (error) setNotice('Could not save the fog.');
       }, 600);
     },
     [map.id, supabase],

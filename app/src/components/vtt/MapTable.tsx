@@ -8,6 +8,8 @@ import type { MapRow, TokenRow } from '@/lib/types';
 import { useBoardSync } from '@/lib/useBoardSync';
 import { CompendiumPanel } from '@/components/compendium/CompendiumPanel';
 import { useCompendiumBridge } from '@/components/compendium/CompendiumBridge';
+import { MapBanners, PlayerBlankNotice } from './MapBanners';
+import { mapBanners } from '@/lib/firstSession';
 import { Board } from './Board';
 import type { TokenCombatOverlay } from './TokenView';
 import { InitiativeTracker } from './combat/InitiativeTracker';
@@ -49,6 +51,14 @@ export function MapTable({
   const [statblockId, setStatblockId] = useState<string | null>(null);
   const [placement, setPlacement] = useState<{ onCell: (col: number, row: number) => void; onCancel: () => void } | null>(null);
   const [gridDims, setGridDims] = useState({ cols: 0, rows: 0 });
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [fogRequest, setFogRequest] = useState(0);
+  const banners = mapBanners({
+    isDm,
+    tokens: tokens.length,
+    fogEnabled: map.fog_enabled,
+    revealedCells: map.fog_revealed_cells.length,
+  });
 
   // Side column tabs: the table tools, and the compendium (mounted on first use, then kept so its search stays).
   const bridge = useCompendiumBridge();
@@ -138,7 +148,30 @@ export function MapTable({
         hasSide ? 'lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_20rem]' : ''
       }`}
     >
-      <div className="h-[70dvh] min-h-[20rem] min-w-0 lg:h-auto lg:min-h-0">
+      <div className="flex min-w-0 flex-col gap-2 lg:min-h-0">
+        {isDm && (
+          <MapBanners
+            mapId={map.id}
+            tokens={tokens.length}
+            fogEnabled={map.fog_enabled}
+            revealedCells={map.fog_revealed_cells.length}
+            onAddTokens={() => {
+              setTab('table');
+              setToolsOpen(true);
+              requestAnimationFrame(() => {
+                const el = sideRef.current?.querySelector<HTMLElement>('#new-token-tools');
+                el?.scrollIntoView({ block: 'nearest' });
+                el?.querySelector<HTMLElement>('input,select')?.focus({ preventScroll: true });
+              });
+            }}
+            onReveal={() => setFogRequest((n) => n + 1)}
+            onStartCombat={() => {
+              setTab('table');
+              requestAnimationFrame(() => document.getElementById('start-combat-button')?.focus());
+            }}
+          />
+        )}
+        <div className="relative h-[70dvh] min-h-[20rem] min-w-0 flex-1 lg:h-auto lg:min-h-0">
         <Board
           map={map}
           setMap={setMap}
@@ -156,7 +189,10 @@ export function MapTable({
           combatOverlay={combatOverlay}
           placement={isDm ? placement : null}
           onGridDims={setGridDims}
+          fogRequest={fogRequest}
         />
+        {banners.playerBlank && <PlayerBlankNotice />}
+        </div>
       </div>
       {hasSide && (
         <div ref={sideRef} className="min-h-0 min-w-0 space-y-3 lg:overflow-y-auto lg:pr-1">
@@ -229,7 +265,12 @@ export function MapTable({
               />
             )}
             {dmTools && (
-              <details className="rounded-md border border-zinc-800">
+              <details
+                id="new-token-tools"
+                open={toolsOpen}
+                onToggle={(e) => setToolsOpen(e.currentTarget.open)}
+                className="rounded-md border border-zinc-800"
+              >
                 <summary className="flex min-h-10 cursor-pointer items-center px-3 text-sm font-medium text-zinc-300 hover:bg-zinc-900">
                   Map settings and new token
                 </summary>

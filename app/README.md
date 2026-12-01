@@ -91,6 +91,13 @@ login, welcome, campaigns, campaign, admin, invites, profile).
   (info, success, error; errors are `role="alert"`), `CopyButton` (shows "Copied" for 2 s and
   falls back to a selectable field). Class recipes are in `ui/styles.ts` for links that look
   like buttons. Touch targets are at least 44 px.
+- **Next step rail.** `FirstSessionChecklist` (game master only, top of the campaign page) is the
+  one highlighted element: the next pending step with one button, the rest as a compact list. The
+  state comes from `deriveFirstSession` in `src/lib/firstSession.ts` (pure, tested); the page
+  only reads the counts. When map, sheets, tokens and reveal are done it becomes "You are
+  ready" and can be dismissed (remembered in `localStorage`). On the map, `MapBanners` shows tips
+  and the fog warning to the game master and the player sees why the map is black. Parts that
+  are only for the game master (fog) use `ember` through local classes, not the shared ui/.
 - **Movement** only answers an action (opening, copying, confirming). No entrance animations,
   decorative gradients, uppercase "eyebrow" labels or arrows on buttons.
 - **Words.** English, sentence case, one verb for the whole flow ("Save changes", then

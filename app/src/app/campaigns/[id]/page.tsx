@@ -7,6 +7,9 @@ import { MapUploadForm } from '@/components/MapUploadForm';
 import { DeleteMapButton } from '@/components/DeleteMapButton';
 import { CreateCharacterForm } from '@/components/CreateCharacterForm';
 import { InvitePlayers } from '@/components/InvitePlayers';
+import { AnchorButton } from '@/components/ui/AnchorButton';
+import { FirstSessionChecklist } from '@/components/FirstSessionChecklist';
+import { deriveFirstSession } from '@/lib/firstSession';
 
 export default async function CampaignPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -27,7 +30,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
     .single();
   const isDm = membership?.role === 'dm';
 
-  const { data: me } = await supabase.from('profiles').select('is_site_admin').eq('id', user.id).single();
+  const { data: me } = await supabase.from('profiles').select('is_site_admin, username_set').eq('id', user.id).single();
   const isAdmin = !!me?.is_site_admin;
 
   const { data: maps } = await supabase
@@ -67,6 +70,53 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
     };
   });
 
+  // Game master only: counts for the "Next step" rail (RLS already lets the DM read all of this).
+  let firstSession = null;
+  if (isDm) {
+    const latestMap = maps?.[0] ?? null;
+    const [invitesRes, tokensRes, encounterRes] = await Promise.all([
+      isAdmin && user.email
+        ? supabase.from('site_invites').select('email', { count: 'exact', head: true }).neq('email', user.email.toLowerCase())
+        : Promise.resolve(null),
+      latestMap
+        ? supabase.from('tokens').select('id', { count: 'exact', head: true }).eq('map_id', latestMap.id)
+        : Promise.resolve(null),
+      latestMap
+        ? supabase.from('encounters').select('id, round').eq('map_id', latestMap.id).eq('status', 'active').limit(1)
+        : Promise.resolve(null),
+    ]);
+    const activeEncounter = encounterRes?.data?.[0] ?? null;
+    let combatants = 0;
+    if (activeEncounter) {
+      const { count } = await supabase
+        .from('encounter_combatants')
+        .select('id', { count: 'exact', head: true })
+        .eq('encounter_id', activeEncounter.id);
+      combatants = count ?? 0;
+    }
+    const revealed = latestMap && Array.isArray(latestMap.fog_revealed_cells) ? latestMap.fog_revealed_cells.length : 0;
+    firstSession = deriveFirstSession(id, {
+      usernameSet: !!me?.username_set,
+      invitedOthers: invitesRes ? (invitesRes.count ?? 0) : null,
+      players: playerOptions.length,
+      maps: maps?.length ?? 0,
+      map: latestMap
+        ? {
+            id: latestMap.id,
+            gridCellSizePx: latestMap.grid_cell_size_px,
+            gridOffsetXPx: latestMap.grid_offset_x_px,
+            gridOffsetYPx: latestMap.grid_offset_y_px,
+            fogEnabled: latestMap.fog_enabled,
+            revealedCells: revealed,
+            tokens: tokensRes?.count ?? 0,
+          }
+        : null,
+      ownedCharacters: (characters ?? []).filter((c) => c.owner_user_id).length,
+      unownedCharacters: (characters ?? []).filter((c) => !c.owner_user_id).length,
+      encounter: activeEncounter ? { round: activeEncounter.round, combatants } : null,
+    });
+  }
+
   return (
     <main className="mx-auto max-w-2xl px-4 py-6 pb-24 sm:px-6 lg:mr-80 lg:pb-6">
       <Link href="/campaigns" className="inline-flex min-h-11 items-center text-aux text-mist hover:text-bone">
@@ -76,6 +126,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
         <h1 className="min-w-0 break-words text-title">{campaign.name}</h1>
         <span className="text-aux text-mist">{isDm ? 'Game master' : 'Player'}</span>
       </div>
+      {firstSession && <FirstSessionChecklist campaignId={id} session={firstSession} />}
       {isDm && <InvitePlayers campaignId={id} campaignName={campaign.name} isAdmin={isAdmin} />}
 
       <h2 className="mb-2 text-section">Maps</h2>
@@ -100,7 +151,16 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
             </li>
           ))
         ) : (
-          <li className="px-4 py-6 text-center text-aux text-mist">No maps yet.</li>
+          <li className="px-4 py-6 text-center text-aux text-mist">
+            {isDm ? (
+              <>
+                <p className="mb-3">No maps yet. Upload an image of your scene below.</p>
+                <AnchorButton href="#add-map">Upload a map</AnchorButton>
+              </>
+            ) : (
+              'No maps yet. Your game master will add one.'
+            )}
+          </li>
         )}
       </ul>
 
@@ -148,7 +208,14 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
           })
         ) : (
           <li className="px-4 py-6 text-center text-aux text-mist">
-            {isDm ? 'No character sheets yet.' : 'You don’t have a character sheet in this campaign yet.'}
+            {isDm ? (
+              <>
+                <p className="mb-3">No character sheets yet. Create one for each player.</p>
+                <AnchorButton href="#create-character">Create character</AnchorButton>
+              </>
+            ) : (
+              'You don’t have a character sheet yet. Ask your game master, or create yours below.'
+            )}
           </li>
         )}
       </ul>
