@@ -53,7 +53,7 @@ production, as a single file, after review).
 - **Safety nets:** the owner invite is seeded by the migration before the gate is
   created (the migration aborts if any site admin has no invite), a site admin
   always passes `has_site_invite()` and their invite row cannot be deleted. Users
-  can only edit their own `display_name` in `profiles`, and read only their own
+  cannot update `profiles` directly (usernames change through `choose_username`), and read only their own
   profile, the admin's view of all, and people who share a campaign with them.
 - **Only Google can sign up:** the signup trigger also requires
   `raw_app_meta_data->>'provider' = 'google'`. GoTrue fills it before the insert
@@ -69,6 +69,100 @@ production, as a single file, after review).
 - **Rollback:** the full SQL is in the header comment of the migration (drop the
   gate trigger and functions, restore the previous `is_campaign_*` and policies,
   drop `site_invites`). Run it as postgres, in that order.
+
+## Usernames
+
+Every user picks a username on first entry; it replaces the email everywhere other
+people can see (chat, sheets, rosters, tokens). Migration:
+`supabase/migrations/20261216120000_usernames.sql` (apply by hand to production after
+review, after the invite-only migration). The username is stored in
+`profiles.display_name`.
+
+- **Rules** (enforced by the database, mirrored in `src/lib/username.ts`): 3 to 24
+  characters after trimming and collapsing repeated spaces; only A-Z, a-z, digits,
+  space, hyphen, underscore and the Latin-1 letters U+00C0 to U+00FF (without the
+  multiplication and division signs), so no Cyrillic, Greek, dotless i or other
+  lookalikes; no `@`; not reserved (`admin`, `dm`, `gm`, `system`, `moderator`,
+  `mestre`, `narrador`, `everyone`, `all`). Reserved names are compared after
+  `username_fold()` (lower case, accents mapped to ASCII with an explicit table that
+  is identical in SQL and in `src/lib/username.ts`), so "Admin" with an accent is
+  reserved too. One list of test vectors (`src/lib/username.vectors.json`) runs in
+  vitest and, through a generated file, in pgTAP.
+- **Uniqueness:** case-insensitive and ignoring outer spaces, via a unique index on
+  `lower(btrim(display_name))`. Accents are NOT folded: "Jose" and the accented
+  "José" are different names (owner decision). The chat uses names for whispers, so
+  they must be unique. Future alternative: use `username_fold(display_name)` as the
+  unique key so accent variants collide too (check for existing duplicates first).
+- **First entry:** signup (`handle_new_user`) never uses the email. It creates a
+  provisional name (cleaned Google name, with an id suffix on collision, or
+  `player-xxxxxx`) and `username_set = false`. The proxy sends such users to
+  `/welcome` for every page except `/welcome`, `/login` and `/auth`; there is no skip.
+  After choosing, they go back to the page they wanted (`next` is accepted only if it
+  is an internal path).
+- **Changing it:** `/profile` (link in the campaigns header) shows the current
+  name and the account email (only to the owner of the account), and lets the user
+  pick a new name. Success shows "Username updated".
+- **Only path:** `choose_username(p_name)` (RPC, invited users only). Direct
+  `UPDATE` on `profiles` is revoked for everyone but the database owner. Errors come
+  back as `invalid_username` (hint `has_at_sign`, `bad_chars`, `too_short`,
+  `too_long`), `username_reserved` and `username_taken`.
+- **Availability check:** `is_username_available(p_name)` returns only true or false
+  (never an email or an owner) and is callable only by invited users. It does reveal
+  that a name exists; accepted because names are not secret and the site is invite-only.
+- **Existing profiles** get `username_set = true` when their current name already
+  follows the rules and is unique; otherwise (email used as name, odd characters,
+  duplicates) they get a provisional name and are asked to choose. The repair is
+  `repair_usernames()` (called by the migration, not by clients, no backup table
+  because the old values would be e-mails). It is covered by pgTAP.
+- **Signup safety:** `handle_new_user` retries on name collisions and, if anything at
+  all fails while generating a name, falls back to `player-<17 hex of the id>`, so a
+  name problem never blocks a Google signup. The concurrent-signup race (two signups
+  with the same Google name at the same moment) was checked by hand with two open
+  transactions (second one got `Race Name-<suffix>`); pgTAP cannot run it.
+- **Deploy order:** apply the migrations first, then the app. Rollback order: revert the
+  app first, then the SQL. If `session_state()` is missing or fails, the proxy falls
+  back to `has_site_invite()` (the invite gate keeps working, the username redirect is
+  skipped).
+- **Rollback** (run as postgres; the full SQL is in the migration header):
+  ```sql
+  begin;
+  drop function public.choose_username(text);
+  drop function public.is_username_available(text);
+  drop function public.session_state();
+  drop index public.profiles_username_unique;
+  create or replace function public.handle_new_user() returns trigger
+    language plpgsql security definer set search_path = public as $f$
+    begin
+      insert into public.profiles (id, email, display_name)
+      values (new.id, new.email, coalesce(new.raw_user_meta_data->>'full_name', new.email));
+      return new;
+    end; $f$;
+  drop function public.provisional_username(text, uuid);
+  drop function public.repair_usernames();
+  drop function public.username_fold(text);
+  drop function public.username_problem(text);
+  drop function public.normalize_username(text);
+  alter table public.profiles drop column username_set;
+  commit;
+  ```
+  After a rollback also revert the app (the proxy calls `session_state()`).
+
+## Profile e-mails are not readable through the API
+
+Migration `supabase/migrations/20261216130000_hide_profile_emails.sql`. Before it, any
+invited user could read the e-mail of every campaign mate by querying `profiles`
+directly. Now `email` has no SELECT grant for `anon` or `authenticated` (not even the
+site admin): `authenticated` has column-level SELECT on `id, display_name,
+username_set, is_site_admin, created_at` only.
+
+- Each user sees their own e-mail on `/profile`, taken from the auth session.
+- The site admin lists e-mails through `admin_list_profiles()` (SECURITY DEFINER,
+  refuses non-admins with 42501), used by `/admin/invites`.
+- **A new column on `profiles` needs an explicit grant**
+  (`grant select (new_column) on public.profiles to authenticated;`), and
+  `select *` on `profiles` from the client fails with 42501.
+- Rollback: SQL in the migration header (drop the function, restore table SELECT).
+  Roll back the app first (the new invites page calls the function).
 
 ## Data model (Supabase)
 
