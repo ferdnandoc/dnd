@@ -1,5 +1,6 @@
 import { GoogleLoginButton } from '@/components/GoogleLoginButton';
-import { INVITE_MESSAGES, isLoginErrorCode } from '@/lib/invites';
+import { Notice } from '@/components/ui/Notice';
+import { INVITE_MESSAGES, isLoginErrorCode, loginButtonLabel } from '@/lib/invites';
 
 export default async function LoginPage({
   searchParams,
@@ -10,17 +11,18 @@ export default async function LoginPage({
   const code = isLoginErrorCode(error) ? error : null;
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 p-6">
-      <div className="text-center">
-        <h1 className="text-2xl font-semibold">D&D VTT</h1>
-        <p className="mt-1 text-zinc-400">Sign in with the Google account the game master invited.</p>
+    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 px-4 py-10">
+      <div>
+        <h1 className="text-title">D&D VTT</h1>
+        <p className="mt-2 text-body text-mist">Sign in with the Google account the game master invited.</p>
       </div>
       {code && (
-        <div role="alert" data-testid="login-error" className="max-w-sm rounded-md border border-red-900 bg-red-950/40 p-4 text-center text-sm text-red-200">
-          <p>{INVITE_MESSAGES[code]}</p>
-        </div>
+        <Notice tone="error" data-testid="login-error">
+          {INVITE_MESSAGES[code]}
+        </Notice>
       )}
-      <GoogleLoginButton label={code ? 'Back to sign in' : 'Sign in with Google'} />
+      <GoogleLoginButton label={loginButtonLabel(code)} />
+      <p className="text-aux text-mist">No invite yet? Send your Google email to your game master.</p>
     </main>
   );
 }

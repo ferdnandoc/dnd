@@ -21,10 +21,10 @@ export default async function WelcomePage({
   if (profile?.username_set) redirect(destination);
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-6 p-6">
+    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-6 px-4 py-10">
       <div>
-        <h1 className="text-2xl font-semibold">Choose your username</h1>
-        <p className="mt-2 text-sm text-zinc-400">
+        <h1 className="text-title">Choose your username</h1>
+        <p className="mt-2 max-w-measure text-body text-mist">
           This is the name other players and the game master see in chat, character sheets and on the map. Your email stays private.
           You can change it later from your profile.
         </p>

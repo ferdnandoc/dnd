@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { INVITE_MESSAGES, loginErrorFromCallback, normalizeInviteEmail } from '@/lib/invites';
+import { INVITE_MESSAGES, loginButtonLabel, loginErrorFromCallback, normalizeInviteEmail } from '@/lib/invites';
 
 describe('normalizeInviteEmail', () => {
   it('trims and lowercases', () => {
@@ -31,10 +31,19 @@ describe('loginErrorFromCallback', () => {
     expect(loginErrorFromCallback(new URLSearchParams('code=abc'))).toBeNull();
   });
   it('has a message for every code', () => {
-    expect(INVITE_MESSAGES.auth).toBe('Could not sign in. Try again.');
+    expect(INVITE_MESSAGES.auth).toMatch(/did not finish/);
     expect(INVITE_MESSAGES['not-invited']).toBe(
-      'This site is invite-only. Ask the game master to invite your Google email.',
+      'This site is invite-only. Ask your game master to invite the Google email you just used, then sign in again.',
     );
     expect(INVITE_MESSAGES.revoked).toMatch(/removed/i);
+  });
+});
+
+describe('loginButtonLabel', () => {
+  it('names the next action for each state', () => {
+    expect(loginButtonLabel(null)).toBe('Sign in with Google');
+    expect(loginButtonLabel('not-invited')).toBe('Try another Google account');
+    expect(loginButtonLabel('revoked')).toBe('Try another Google account');
+    expect(loginButtonLabel('auth')).toBe('Try again');
   });
 });
