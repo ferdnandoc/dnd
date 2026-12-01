@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { CompendiumImportForm } from '@/components/compendium/admin/CompendiumImportForm';
+import { PackCampaigns } from '@/components/compendium/admin/PackCampaigns';
+import { PackForm } from '@/components/compendium/admin/PackForm';
 import type { CompendiumPackRow } from '@/lib/compendium';
 import { ENTRY_CATEGORIES, KIND_LABEL, TYPED_KINDS, tableOf, type CompendiumKind } from '@/lib/compendium/kinds';
 
@@ -17,8 +19,10 @@ export default async function AdminCompendiumPage() {
   const { data: profile } = await supabase.from('profiles').select('is_site_admin').eq('id', user.id).single();
   if (!profile?.is_site_admin) redirect('/campaigns');
 
-  const [{ data: packRows }, kindCounts] = await Promise.all([
+  const [{ data: packRows }, { data: linkRows }, { data: campaignRows }, kindCounts] = await Promise.all([
     supabase.from('compendium_packs').select('*').order('name'),
+    supabase.from('compendium_pack_campaigns').select('pack_id, campaign_id'),
+    supabase.from('campaigns').select('id, name').order('name'),
     // Three typed tables, and the generic table grouped by category.
     Promise.all(
       ALL_KINDS.map(async (kind) => {
@@ -32,6 +36,8 @@ export default async function AdminCompendiumPage() {
     ),
   ]);
   const packs = (packRows ?? []) as unknown as CompendiumPackRow[];
+  const campaigns = campaignRows ?? [];
+  const linkedTo = (packId: string) => (linkRows ?? []).filter((l) => l.pack_id === packId).map((l) => l.campaign_id);
   const counts = kindCounts.filter(([, n]) => n > 0);
 
   return (
@@ -60,6 +66,32 @@ export default async function AdminCompendiumPage() {
 
       <div className="space-y-6">
         <CompendiumImportForm packs={packs} userId={user.id} />
+
+        <section className="space-y-3" data-testid="packs">
+          <div className="flex items-center justify-between">
+            <h2 className="font-medium text-zinc-300">Packs</h2>
+          </div>
+          <PackForm userId={user.id} />
+          {packs.map((pack) => (
+            <details key={pack.id} className="rounded-md border border-zinc-800 p-3 text-sm" data-testid={`pack-${pack.slug}`}>
+              <summary className="cursor-pointer text-zinc-300">
+                {pack.name}{' '}
+                <span className="text-xs text-zinc-400">
+                  ({pack.slug}, {pack.license}, {pack.visibility}
+                  {pack.slug_prefix ? `, prefix ${pack.slug_prefix}` : ''})
+                </span>
+              </summary>
+              <div className="mt-3 space-y-4">
+                <PackForm pack={pack} userId={user.id} />
+                {pack.visibility === 'campaigns' ? (
+                  <PackCampaigns packId={pack.id} linkedIds={linkedTo(pack.id)} campaigns={campaigns} />
+                ) : (
+                  <p className="text-xs text-zinc-400">Campaigns can read this pack only when its visibility is campaigns.</p>
+                )}
+              </div>
+            </details>
+          ))}
+        </section>
       </div>
     </main>
   );
