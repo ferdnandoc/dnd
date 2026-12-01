@@ -112,6 +112,18 @@ chegam a todos os inscritos na tabela.
   chama `notifyTokensChanged()`, que envia esse `broadcast` no mesmo canal
   depois de gravar com sucesso. O `broadcast` não carrega dados: só avisa que
   é hora de reler, e a RLS decide o que cada um vê.
+  Desenho da névoa: o `Board` não desenha mais uma `div` por célula. A névoa
+  é uma única camada `<svg>` (`components/vtt/VisionLayer.tsx`), abaixo dos
+  tokens, em que cada camada de pintura é uma `<path>` montada por `runsPath`
+  (`lib/visionRender.ts`): cada sequência de células escondidas consecutivas
+  na mesma linha vira um retângulo. A névoa cobre a grade inteira
+  (`gridDimsFor`); o jogador vê preto opaco e o mestre vê o mesmo desenho a
+  0,55 de opacidade. A camada já tem os níveis da visão dinâmica (memória,
+  cinza, penumbra, prévia de luz), usados nas próximas fases; o banco e a RLS
+  não mudaram. Medida na F0 (Chromium, CPU 4x mais lenta, mapas 55x37 e
+  60x60): montar os caminhos leva menos de 4 ms (mediana) e pan, zoom e
+  arraste de token ficam em 60 quadros por segundo, então a decisão é SVG no
+  DOM, sem canvas.
 - **`campaign:{campaignId}:{sufixo aleatório}`** (`useCampaignChat`): o
   tópico leva um sufixo aleatório (`crypto.randomUUID()`) por instância do
   hook, porque o cliente Supabase do navegador é um singleton e
