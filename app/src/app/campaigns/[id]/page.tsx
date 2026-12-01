@@ -6,6 +6,7 @@ import type { ChatMember } from '@/lib/chat';
 import { MapUploadForm } from '@/components/MapUploadForm';
 import { DeleteMapButton } from '@/components/DeleteMapButton';
 import { CreateCharacterForm } from '@/components/CreateCharacterForm';
+import { InvitePlayers } from '@/components/InvitePlayers';
 
 export default async function CampaignPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -25,6 +26,9 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
     .eq('user_id', user.id)
     .single();
   const isDm = membership?.role === 'dm';
+
+  const { data: me } = await supabase.from('profiles').select('is_site_admin').eq('id', user.id).single();
+  const isAdmin = !!me?.is_site_admin;
 
   const { data: maps } = await supabase
     .from('maps')
@@ -64,31 +68,27 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
   });
 
   return (
-    <main className="mx-auto max-w-2xl p-6 lg:mr-80">
-      <Link href="/campaigns" className="text-sm text-zinc-400 hover:text-zinc-300">
-        ← Campaigns
+    <main className="mx-auto max-w-2xl px-4 py-6 pb-24 sm:px-6 lg:mr-80 lg:pb-6">
+      <Link href="/campaigns" className="inline-flex min-h-11 items-center text-aux text-mist hover:text-bone">
+        Back to campaigns
       </Link>
-      <div className="mb-1 mt-2 flex items-center justify-between">
-        <h1 className="text-xl font-semibold">{campaign.name}</h1>
-        <span className="text-xs uppercase text-zinc-400">{isDm ? 'DM' : 'Player'}</span>
+      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h1 className="min-w-0 break-words text-title">{campaign.name}</h1>
+        <span className="text-aux text-mist">{isDm ? 'Game master' : 'Player'}</span>
       </div>
-      {isDm && (
-        <p className="mb-6 text-xs text-zinc-400">
-          Invite code: <code className="rounded bg-zinc-900 px-1 py-0.5">{campaign.id}</code>
-        </p>
-      )}
+      {isDm && <InvitePlayers campaignId={id} campaignName={campaign.name} isAdmin={isAdmin} />}
 
-      <h2 className="mb-2 mt-6 text-sm font-medium text-zinc-300">Maps</h2>
-      <ul className="mb-6 divide-y divide-zinc-800 rounded-md border border-zinc-800">
+      <h2 className="mb-2 text-section">Maps</h2>
+      <ul className="mb-6 divide-y divide-line rounded-md border border-line bg-slate">
         {maps?.length ? (
           maps.map((map) => (
             <li key={map.id} className="flex items-center">
               <Link
                 href={`/campaigns/${id}/maps/${map.id}`}
-                className="flex flex-1 items-center justify-between px-4 py-3 hover:bg-zinc-900"
+                className="flex flex-1 items-center justify-between px-4 py-3 hover:bg-slate-hover"
               >
                 <span>{map.name}</span>
-                <span className="text-xs text-zinc-400">
+                <span className="text-aux text-mist">
                   {map.grid_cols}×{map.grid_rows}
                 </span>
               </Link>
@@ -100,19 +100,28 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
             </li>
           ))
         ) : (
-          <li className="px-4 py-6 text-center text-sm text-zinc-400">No maps yet.</li>
+          <li className="px-4 py-6 text-center text-aux text-mist">No maps yet.</li>
         )}
       </ul>
 
       {isDm && <MapUploadForm campaignId={id} userId={user.id} />}
 
-      <h2 className="mb-2 mt-8 text-sm font-medium text-zinc-300">
-        Character sheets
-        <span className="ml-2 font-normal normal-case text-zinc-400">
-          — only the owner and the DM can see each sheet
-        </span>
-      </h2>
-      <ul className="mb-4 divide-y divide-zinc-800 rounded-md border border-zinc-800">
+      <h2 className="mb-1 mt-10 text-section">Players ({playerOptions.length})</h2>
+      <ul className="mb-8 divide-y divide-line rounded-md border border-line bg-slate" data-testid="player-list">
+        {playerOptions.length ? (
+          playerOptions.map((p) => (
+            <li key={p.user_id} className="px-4 py-3 text-body">
+              {p.display_name}
+            </li>
+          ))
+        ) : (
+          <li className="px-4 py-6 text-center text-aux text-mist">No players yet. Share the invite code.</li>
+        )}
+      </ul>
+
+      <h2 className="mb-1 mt-10 text-section">Character sheets</h2>
+      <p className="mb-2 text-aux text-mist">Only the owner and the game master can see each sheet.</p>
+      <ul className="mb-4 divide-y divide-line rounded-md border border-line bg-slate">
         {characters?.length ? (
           characters.map((character) => {
             const owner = Array.isArray(character.profiles) ? character.profiles[0] : character.profiles;
@@ -120,25 +129,25 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
               <li key={character.id}>
                 <Link
                   href={`/campaigns/${id}/characters/${character.id}`}
-                  className="flex items-center justify-between px-4 py-3 hover:bg-zinc-900"
+                  className="flex items-center justify-between px-4 py-3 hover:bg-slate-hover"
                 >
                   <span>
                     {character.name}
                     {character.race || character.class ? (
-                      <span className="ml-2 text-xs text-zinc-400">
+                      <span className="ml-2 text-aux text-mist">
                         {[character.race, character.class].filter(Boolean).join(' ')} · level {character.level}
                       </span>
                     ) : null}
                   </span>
                   {isDm && (
-                    <span className="text-xs text-zinc-400">{owner ? owner.display_name : 'no owner'}</span>
+                    <span className="text-aux text-mist">{owner ? owner.display_name : 'no owner'}</span>
                   )}
                 </Link>
               </li>
             );
           })
         ) : (
-          <li className="px-4 py-6 text-center text-sm text-zinc-400">
+          <li className="px-4 py-6 text-center text-aux text-mist">
             {isDm ? 'No character sheets yet.' : 'You don’t have a character sheet in this campaign yet.'}
           </li>
         )}

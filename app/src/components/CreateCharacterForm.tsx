@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { buttonClasses } from '@/components/ui/styles';
 
 export function CreateCharacterForm({
   campaignId,
@@ -55,13 +56,13 @@ export function CreateCharacterForm({
         value={name}
         onChange={(e) => setName(e.target.value)}
         placeholder="Character name"
-        className="flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
+        className="flex-1 min-w-0 rounded-md border border-line-strong bg-ink px-3 py-2 text-body text-bone placeholder:text-mist"
       />
       {isDm && (
         <select
           value={ownerId}
           onChange={(e) => setOwnerId(e.target.value)}
-          className="rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
+          className="min-w-0 rounded-md border border-line-strong bg-ink px-3 py-2 text-body text-bone placeholder:text-mist"
         >
           <option value="">No owner yet (only the DM sees it)</option>
           {players.map((p) => (
@@ -74,11 +75,11 @@ export function CreateCharacterForm({
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500 disabled:opacity-50"
+        className={buttonClasses('primary')}
       >
         Criar ficha
       </button>
-      {error && <p className="w-full text-sm text-red-400">{error}</p>}
+      {error && <p className="w-full text-sm text-danger-soft">{error}</p>}
     </form>
   );
 }

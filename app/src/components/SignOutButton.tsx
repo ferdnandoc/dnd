@@ -14,7 +14,10 @@ export function SignOutButton() {
   };
 
   return (
-    <button onClick={handleSignOut} className="text-sm text-zinc-400 hover:text-zinc-100">
+    <button
+      onClick={handleSignOut}
+      className="inline-flex min-h-11 items-center rounded-md px-2 text-aux text-mist hover:text-bone"
+    >
       Sign out
     </button>
   );

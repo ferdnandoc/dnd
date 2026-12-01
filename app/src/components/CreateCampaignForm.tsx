@@ -3,6 +3,10 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { CREATE_CAMPAIGN_ERROR } from '@/lib/campaignForms';
+import { Button } from '@/components/ui/Button';
+import { Field } from '@/components/ui/Field';
+import { inputClasses } from '@/components/ui/styles';
 
 export function CreateCampaignForm({ userId }: { userId: string }) {
   const router = useRouter();
@@ -20,33 +24,38 @@ export function CreateCampaignForm({ userId }: { userId: string }) {
 
     setPending(true);
     const supabase = createClient();
-    const { error } = await supabase.from('campaigns').insert({ name: name.trim(), dm_user_id: userId });
-    setPending(false);
+    const { data, error: insertError } = await supabase
+      .from('campaigns')
+      .insert({ name: name.trim(), dm_user_id: userId })
+      .select('id')
+      .single();
 
-    if (error) {
-      setError(error.message);
+    if (insertError || !data) {
+      setPending(false);
+      setError(CREATE_CAMPAIGN_ERROR);
       return;
     }
-    setName('');
-    router.refresh();
+    // Keep the button busy while the next page loads.
+    router.push(`/campaigns/${data.id}`);
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex gap-2">
-      <input
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        placeholder="Campaign name"
-        className="flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
-      />
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500 disabled:opacity-50"
-      >
-        Create campaign
-      </button>
-      {error && <p className="text-sm text-red-400">{error}</p>}
+    <form onSubmit={handleSubmit} noValidate className="space-y-3">
+      <Field label="Campaign name" error={error}>
+        {(props) => (
+          <input
+            {...props}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={80}
+            autoComplete="off"
+            className={inputClasses}
+          />
+        )}
+      </Field>
+      <Button type="submit" loading={pending}>
+        {pending ? 'Creating...' : 'Create campaign'}
+      </Button>
     </form>
   );
 }
