@@ -14,6 +14,11 @@ select plan(30);
 -- camp     = 00000000-0000-0000-0000-0000000000c1
 -- sheet    = 00000000-0000-0000-0000-0000000000b1
 
+insert into public.site_invites (email) values
+  ('dm@example.test'),
+  ('owner@example.test'),
+  ('other@example.test'),
+  ('outsider@example.test');
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000d1', 'dm@example.test'),
   ('00000000-0000-0000-0000-0000000000a1', 'owner@example.test'),

@@ -22,6 +22,13 @@ $$;
 -- dmB = ...d2 (GM of cB)       pB = ...b1 (member of cB)   out = ...f1 (no campaign)
 -- bookA: personal-copy, campaigns, linked to cA only. draft: personal-copy, private.
 
+insert into public.site_invites (email) values
+  ('admin@example.test'),
+  ('dma@example.test'),
+  ('pa@example.test'),
+  ('dmb@example.test'),
+  ('pb@example.test'),
+  ('out@example.test');
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000e1', 'admin@example.test'),
   ('00000000-0000-0000-0000-0000000000d1', 'dma@example.test'),

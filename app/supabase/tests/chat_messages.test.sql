@@ -14,6 +14,11 @@ select plan(38);
 -- camp = 00000000-0000-0000-0000-0000000000c1
 -- camp2 = 00000000-0000-0000-0000-0000000000c2 (second campaign, same DM)
 
+insert into public.site_invites (email) values
+  ('dm@example.test'),
+  ('p1@example.test'),
+  ('p2@example.test'),
+  ('outsider@example.test');
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000d1', 'dm@example.test'),
   ('00000000-0000-0000-0000-0000000000a1', 'p1@example.test'),
