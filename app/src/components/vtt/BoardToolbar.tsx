@@ -1,0 +1,292 @@
+'use client';
+
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  confirmQuestion,
+  undoState,
+  wholeMapReason,
+  type FogMode,
+  type FogTool,
+  type ToolHint,
+} from '@/lib/mapToolbar';
+
+/**
+ * Board chrome: three labelled groups (Grid, Fog of war, Zoom) in one stable block, then one
+ * reserved line for the hint of the active mode. Nothing here changes height when a mode turns
+ * on (the line is always there), so the map never jumps. Below md the game master groups
+ * collapse behind "Map tools"; zoom and the hint line stay visible.
+ *
+ * Colors: ember is the game master's fog (modes, the fog switch), teal is the neutral active
+ * state (grid calibration) and the live dot.
+ */
+
+const focus =
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal';
+const btn = `inline-flex min-h-11 items-center justify-center rounded px-2.5 text-aux font-semibold transition-colors md:min-h-10 ${focus}`;
+const idle = 'text-bone hover:bg-slate-hover';
+const disabledLook = 'cursor-not-allowed opacity-50';
+
+function Group({ label, children, showLabel = true }: { label: string; children: ReactNode; showLabel?: boolean }) {
+  return (
+    <div role="group" aria-label={label} className="flex max-w-full flex-wrap items-center gap-1 rounded-md border border-line bg-slate p-1">
+      {showLabel && (
+        <span className="px-1.5 text-aux text-mist" aria-hidden>
+          {label}
+        </span>
+      )}
+      {children}
+    </div>
+  );
+}
+
+export type BoardToolbarProps = {
+  isDm: boolean;
+  isLive: boolean;
+  fogEnabled: boolean;
+  fogSaving: boolean;
+  calibrating: boolean;
+  fogMode: FogMode;
+  fogTool: FogTool;
+  gridCols: number;
+  revealedCount: number;
+  undoDepth: number;
+  hint: ToolHint;
+  zoom: { canOut: boolean; canIn: boolean; onOut: () => void; onIn: () => void; onFit: () => void };
+  onToggleCalibrate: () => void;
+  onFogMode: (mode: 'reveal' | 'hide') => void;
+  onToggleBrush: () => void;
+  onToggleFog: () => void;
+  onWholeMap: (kind: 'reveal' | 'hide') => void;
+  onUndo: () => void;
+  onStop: () => void;
+};
+
+export function BoardToolbar(p: BoardToolbarProps) {
+  const [open, setOpen] = useState(false);
+  const [confirm, setConfirm] = useState<'reveal' | 'hide' | null>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const revealAllRef = useRef<HTMLButtonElement>(null);
+  const hideAllRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (confirm) cancelRef.current?.focus();
+  }, [confirm]);
+
+  // A tool started from the collapsed panel hands the screen back to the map.
+  const startTool = (fn: () => void) => () => {
+    setConfirm(null);
+    fn();
+    setOpen(false);
+  };
+  const plain = (fn: () => void) => () => {
+    setConfirm(null);
+    fn();
+  };
+  const closeConfirm = () => {
+    const kind = confirm;
+    setConfirm(null);
+    (kind === 'reveal' ? revealAllRef : hideAllRef).current?.focus();
+  };
+
+  const undo = undoState(p.undoDepth);
+  const revealReason = wholeMapReason('reveal', p.gridCols, p.revealedCount);
+  const hideReason = wholeMapReason('hide', p.gridCols, p.revealedCount);
+  const fogTitle = p.fogEnabled
+    ? 'Fog of war is on: players only see the cells you reveal. Select to turn it off.'
+    : 'Fog of war is off: players see the whole map. Select to turn it on.';
+
+  const mode = (kind: 'reveal' | 'hide') => {
+    const on = p.fogMode === kind;
+    return (
+      <button
+        type="button"
+        onClick={startTool(() => p.onFogMode(kind))}
+        aria-pressed={on}
+        title={`${kind === 'reveal' ? 'Reveal an area to players' : 'Hide an area from players'}. Esc to stop.`}
+        className={`${btn} ${on ? 'bg-ember text-ink hover:bg-ember-hover' : idle}`}
+      >
+        {kind === 'reveal' ? 'Reveal area' : 'Hide area'}
+      </button>
+    );
+  };
+
+  const whole = (kind: 'reveal' | 'hide') => {
+    const reason = kind === 'reveal' ? revealReason : hideReason;
+    return (
+      <button
+        type="button"
+        ref={kind === 'reveal' ? revealAllRef : hideAllRef}
+        aria-disabled={reason ? true : undefined}
+        title={reason ?? (kind === 'reveal' ? 'Reveal the whole map to players' : 'Hide the whole map from players')}
+        onClick={() => {
+          if (reason) return;
+          setConfirm(kind);
+        }}
+        className={`${btn} ${idle} ${reason ? disabledLook : ''}`}
+      >
+        {kind === 'reveal' ? 'Reveal all' : 'Hide all'}
+      </button>
+    );
+  };
+
+  return (
+    <div className="flex shrink-0 flex-col gap-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-1.5 px-1 text-aux text-mist">
+          <span className={`h-2 w-2 rounded-full ${p.isLive ? 'bg-teal' : 'bg-line-strong'}`} aria-hidden />
+          {p.isLive ? 'Live' : 'Connecting...'}
+        </div>
+
+        {p.isDm && (
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-controls="map-tools"
+            className={`${btn} border border-line bg-slate md:hidden ${idle}`}
+          >
+            Map tools
+          </button>
+        )}
+
+        {p.isDm && (
+          <div id="map-tools" className={`${open ? 'flex' : 'hidden'} w-full flex-wrap items-center gap-2 md:flex md:w-auto`}>
+            <Group label="Grid">
+              <button
+                type="button"
+                onClick={startTool(p.onToggleCalibrate)}
+                aria-pressed={p.calibrating}
+                title="Calibrate grid: drag across 3 by 3 squares of the map. Esc to stop."
+                className={`${btn} ${p.calibrating ? 'bg-teal text-ink hover:bg-teal-hover' : idle}`}
+              >
+                Calibrate grid
+              </button>
+            </Group>
+
+            <Group label="Fog of war">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={p.fogEnabled}
+                aria-busy={p.fogSaving || undefined}
+                disabled={p.fogSaving}
+                onClick={plain(p.onToggleFog)}
+                title={fogTitle}
+                className={`${btn} border disabled:cursor-wait disabled:opacity-60 ${
+                  p.fogEnabled ? 'border-ember/60 text-ember hover:bg-slate-hover' : 'border-line text-mist hover:bg-slate-hover'
+                }`}
+              >
+                Fog: {p.fogEnabled ? 'On' : 'Off'}
+              </button>
+              {mode('reveal')}
+              {mode('hide')}
+              <button
+                type="button"
+                onClick={plain(p.onToggleBrush)}
+                aria-pressed={p.fogTool === 'brush'}
+                title="Paint cell by cell instead of dragging a rectangle"
+                className={`${btn} ${p.fogTool === 'brush' ? 'bg-slate-hover text-bone ring-1 ring-inset ring-line-strong' : 'text-mist hover:bg-slate-hover'}`}
+              >
+                Brush
+              </button>
+              {whole('reveal')}
+              {whole('hide')}
+              <button
+                type="button"
+                aria-label={undo.label}
+                aria-disabled={undo.disabled || undefined}
+                title={undo.title}
+                onClick={plain(() => {
+                  if (!undo.disabled) p.onUndo();
+                })}
+                className={`${btn} ${idle} ${undo.disabled ? disabledLook : ''}`}
+              >
+                Undo
+              </button>
+            </Group>
+          </div>
+        )}
+
+        <div className="ml-auto">
+          <Group label="Zoom" showLabel={false}>
+            <button
+              type="button"
+              onClick={p.zoom.onOut}
+              disabled={!p.zoom.canOut}
+              aria-label="Zoom out"
+              title="Zoom out"
+              className={`${btn} min-w-11 text-body ${idle} disabled:opacity-40`}
+            >
+              −
+            </button>
+            <button
+              type="button"
+              onClick={p.zoom.onIn}
+              disabled={!p.zoom.canIn}
+              aria-label="Zoom in"
+              title="Zoom in"
+              className={`${btn} min-w-11 text-body ${idle} disabled:opacity-40`}
+            >
+              +
+            </button>
+            <button type="button" onClick={p.zoom.onFit} aria-label="Fit map to view" title="Fit map to view" className={`${btn} ${idle}`}>
+              Fit
+            </button>
+          </Group>
+        </div>
+      </div>
+
+      {p.isDm && (
+        <div
+          className="flex min-h-11 items-center gap-2"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && confirm) {
+              e.preventDefault();
+              closeConfirm();
+            }
+          }}
+        >
+          <p
+            aria-live="polite"
+            title={confirm ? undefined : p.hint.text}
+            className={`line-clamp-2 min-w-0 flex-1 text-aux ${
+              confirm ? 'text-ember' : p.hint.tone === 'ember' ? 'text-ember' : p.hint.tone === 'teal' ? 'text-teal' : 'text-mist'
+            }`}
+          >
+            {confirm ? confirmQuestion(confirm) : p.hint.text}
+          </p>
+          {confirm ? (
+            <div className="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  const kind = confirm;
+                  closeConfirm();
+                  p.onWholeMap(kind);
+                }}
+                aria-label={confirm === 'reveal' ? 'Reveal the whole map' : 'Hide the whole map'}
+                className={`${btn} bg-ember text-ink hover:bg-ember-hover`}
+              >
+                {confirm === 'reveal' ? 'Reveal' : 'Hide'}
+              </button>
+              <button ref={cancelRef} type="button" onClick={closeConfirm} className={`${btn} border border-line-strong ${idle}`}>
+                Cancel
+              </button>
+            </div>
+          ) : (
+            p.hint.active && (
+              <button
+                type="button"
+                onClick={p.onStop}
+                title="Stop (Esc)"
+                className={`${btn} shrink-0 border border-line-strong ${idle}`}
+              >
+                Stop
+              </button>
+            )
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

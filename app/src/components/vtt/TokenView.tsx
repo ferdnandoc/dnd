@@ -28,18 +28,10 @@ export function TokenView({
   isDm,
   imageUrl,
   dragging,
-  scale,
   selected,
-  canDelete,
   overlay,
-  controlShiftX,
-  controlsAbove,
-  onHover,
   onPointerDown,
   onSelect,
-  onToggleLock,
-  onToggleVisibility,
-  onDelete,
 }: {
   token: TokenRow;
   left: number;
@@ -49,25 +41,12 @@ export function TokenView({
   isDm: boolean;
   imageUrl: string | null;
   dragging: boolean;
-  /** Current board zoom; the control buttons are counter-scaled so they stay finger-sized. */
-  scale: number;
   selected: boolean;
-  canDelete: boolean;
   overlay?: TokenCombatOverlay;
-  /** Screen px to slide the quick controls sideways so they stay inside the map. */
-  controlShiftX: number;
-  /** Show the quick controls over the token when there is no room below it. */
-  controlsAbove: boolean;
-  onHover: (on: boolean) => void;
   onPointerDown: (e: React.PointerEvent) => void;
   onSelect: () => void;
-  onToggleLock: () => void;
-  onToggleVisibility: () => void;
-  onDelete: () => void;
 }) {
   const hidden = !token.visible_to_players;
-  const hasControls = isDm || canDelete;
-  const buttonClass = 'flex h-10 w-10 items-center justify-center rounded-full bg-slate text-base shadow-md';
 
   return (
     <div
@@ -84,14 +63,11 @@ export function TokenView({
       }}
       onPointerDown={canDrag ? onPointerDown : undefined}
       data-no-pan
-      className="group"
       onClick={onSelect}
-      onPointerEnter={() => onHover(true)}
-      onPointerLeave={() => onHover(false)}
       title={hidden ? `${token.label} (hidden from players)` : token.label}
     >
       <div
-        className={`flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 bg-zinc-800 text-xs font-bold shadow-md ${hidden ? 'border-dashed' : ''} ${overlay?.activeTurn ? 'ring-4 ring-amber-400' : ''}`}
+        className={`flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 bg-zinc-800 text-xs font-bold shadow-md ${hidden ? 'border-dashed' : ''} ${overlay?.activeTurn ? 'ring-4 ring-amber-400' : selected ? 'ring-2 ring-teal ring-offset-2 ring-offset-ink' : ''}`}
         style={{ borderColor: hidden ? '#E8873A' : token.locked ? '#9AA6B2' : token.color }}
       >
         {imageUrl ? (
@@ -133,60 +109,6 @@ export function TokenView({
         >
           GM
         </span>
-      )}
-      {hasControls && (
-        // Shown when the token is selected (tap it) so touch screens do not
-        // depend on hover; mouse users also get them on hover.
-        <div
-          className={`absolute left-1/2 z-10 gap-1 ${controlsAbove ? 'bottom-full pb-1' : 'top-full pt-1'} ${selected ? 'flex' : 'hidden [@media(hover:hover)]:group-hover:flex'}`}
-          style={{
-            transform: `translateX(${controlShiftX / scale}px) translateX(-50%) scale(${1 / scale})`,
-            transformOrigin: controlsAbove ? 'bottom center' : 'top center',
-          }}
-        >
-          {isDm && (
-            <button
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleVisibility();
-              }}
-              className={buttonClass}
-              aria-label={hidden ? 'Show to players' : 'Hide from players'}
-              title={hidden ? 'Show to players' : 'Hide from players (DM layer)'}
-            >
-              {hidden ? '🙈' : '👁'}
-            </button>
-          )}
-          {isDm && (
-            <button
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleLock();
-              }}
-              className={buttonClass}
-              aria-label={token.locked ? 'Unlock token' : 'Lock token'}
-              title={token.locked ? 'Unlock token' : 'Lock token to grid'}
-            >
-              {token.locked ? '🔒' : '🔓'}
-            </button>
-          )}
-          {canDelete && (
-            <button
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={(e) => {
-                e.stopPropagation();
-                onDelete();
-              }}
-              className={`${buttonClass} text-danger-soft`}
-              aria-label={`Delete ${token.label}`}
-              title="Delete token"
-            >
-              🗑
-            </button>
-          )}
-        </div>
       )}
     </div>
   );
