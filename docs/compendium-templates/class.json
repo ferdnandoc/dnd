@@ -2,58 +2,546 @@
   {
     "slug": "fighter",
     "name": "Fighter",
+    "summary": "Mestre de armas e armaduras.",
     "hit_die": 10,
-    "primary_abilities": ["str", "dex"],
-    "saving_throw_proficiencies": ["str", "con"],
+    "primary_abilities": [
+      "str",
+      "dex"
+    ],
+    "saving_throw_proficiencies": [
+      "str",
+      "con"
+    ],
     "skill_choices": {
       "count": 2,
-      "from": ["acrobatics", "animal_handling", "athletics", "history", "insight", "intimidation", "persuasion", "perception", "survival"]
+      "from": [
+        "acrobatics",
+        "animal_handling",
+        "athletics",
+        "history",
+        "insight",
+        "intimidation",
+        "persuasion",
+        "perception",
+        "survival"
+      ]
     },
-    "armor_proficiencies": ["light", "medium", "heavy", "shield"],
-    "weapon_proficiencies": ["simple", "martial"],
-    "tool_proficiencies": [],
+    "armor_proficiencies": [
+      "light",
+      "medium",
+      "heavy",
+      "shields"
+    ],
+    "weapon_proficiencies": [
+      "simple",
+      "martial"
+    ],
     "starting_equipment": [
       {
         "option": "A",
         "items": [
-          { "slug": "srd_chain-mail", "quantity": 1 },
-          { "slug": "srd_greatsword", "quantity": 1 }
+          {
+            "slug": "srd_chain-mail",
+            "quantity": 1
+          },
+          {
+            "slug": "srd_greatsword",
+            "quantity": 1
+          }
         ],
         "gold_gp": 4
       },
-      { "option": "B", "items": [], "gold_gp": 155 }
+      {
+        "option": "B",
+        "items": [],
+        "gold_gp": 155
+      }
     ],
-    "spellcasting": null,
     "subclass_level": 3,
-    "subclass_slugs": ["fighter-champion"],
+    "tool_proficiencies": [],
+    "spellcasting": null,
+    "multiclass": {
+      "prerequisites": {
+        "str": 13
+      },
+      "proficiencies_gained": {
+        "armor": [
+          "light",
+          "medium",
+          "shields"
+        ],
+        "weapons": [
+          "simple",
+          "martial"
+        ]
+      }
+    },
+    "columns_labels": {
+      "second_wind_uses": "Second Wind",
+      "weapon_mastery": "Weapon Mastery"
+    },
     "progression": [
-      { "level": 1, "proficiency_bonus": 2, "features": ["fighting-style", "second-wind", "weapon-mastery"], "columns": { "second_wind_uses": 2, "weapon_mastery": 3 }, "choices": [{ "id": "fighting-style", "type": "feat", "category": "fighting-style", "count": 1 }, { "id": "weapon-mastery", "type": "weapon-mastery", "count": 3 }] },
-      { "level": 2, "proficiency_bonus": 2, "features": ["action-surge", "tactical-mind"], "columns": { "second_wind_uses": 2, "weapon_mastery": 3 }, "choices": [] },
-      { "level": 3, "proficiency_bonus": 2, "features": ["fighter-subclass"], "columns": { "second_wind_uses": 2, "weapon_mastery": 3 }, "choices": [{ "id": "subclass", "type": "subclass", "count": 1 }] },
-      { "level": 4, "proficiency_bonus": 2, "features": ["ability-score-improvement"], "columns": { "second_wind_uses": 3, "weapon_mastery": 4 }, "choices": [{ "id": "asi", "type": "asi_or_feat", "count": 1 }, { "id": "weapon-mastery", "type": "weapon-mastery", "count": 1 }] },
-      { "level": 5, "proficiency_bonus": 3, "features": ["extra-attack", "tactical-shift"], "columns": { "second_wind_uses": 3, "weapon_mastery": 4 }, "choices": [] },
-      { "level": 6, "proficiency_bonus": 3, "features": ["ability-score-improvement"], "columns": { "second_wind_uses": 3, "weapon_mastery": 4 }, "choices": [{ "id": "asi", "type": "asi_or_feat", "count": 1 }] },
-      { "level": 7, "proficiency_bonus": 3, "features": ["subclass-feature"], "columns": { "second_wind_uses": 3, "weapon_mastery": 4 }, "choices": [] },
-      { "level": 8, "proficiency_bonus": 3, "features": ["ability-score-improvement"], "columns": { "second_wind_uses": 3, "weapon_mastery": 4 }, "choices": [{ "id": "asi", "type": "asi_or_feat", "count": 1 }] },
-      { "level": 9, "proficiency_bonus": 4, "features": ["indomitable", "tactical-master"], "columns": { "second_wind_uses": 3, "weapon_mastery": 4 }, "choices": [] },
-      { "level": 10, "proficiency_bonus": 4, "features": ["subclass-feature"], "columns": { "second_wind_uses": 4, "weapon_mastery": 5 }, "choices": [{ "id": "weapon-mastery", "type": "weapon-mastery", "count": 1 }] },
-      { "level": 11, "proficiency_bonus": 4, "features": ["two-extra-attacks"], "columns": { "second_wind_uses": 4, "weapon_mastery": 5 }, "choices": [] },
-      { "level": 12, "proficiency_bonus": 4, "features": ["ability-score-improvement"], "columns": { "second_wind_uses": 4, "weapon_mastery": 5 }, "choices": [{ "id": "asi", "type": "asi_or_feat", "count": 1 }] },
-      { "level": 13, "proficiency_bonus": 5, "features": ["studied-attacks"], "columns": { "second_wind_uses": 4, "weapon_mastery": 5 }, "choices": [] },
-      { "level": 14, "proficiency_bonus": 5, "features": ["ability-score-improvement"], "columns": { "second_wind_uses": 4, "weapon_mastery": 5 }, "choices": [{ "id": "asi", "type": "asi_or_feat", "count": 1 }] },
-      { "level": 15, "proficiency_bonus": 5, "features": ["subclass-feature"], "columns": { "second_wind_uses": 4, "weapon_mastery": 5 }, "choices": [] },
-      { "level": 16, "proficiency_bonus": 5, "features": ["ability-score-improvement"], "columns": { "second_wind_uses": 4, "weapon_mastery": 6 }, "choices": [{ "id": "asi", "type": "asi_or_feat", "count": 1 }, { "id": "weapon-mastery", "type": "weapon-mastery", "count": 1 }] },
-      { "level": 17, "proficiency_bonus": 6, "features": ["action-surge-2", "indomitable-3"], "columns": { "second_wind_uses": 4, "weapon_mastery": 6 }, "choices": [] },
-      { "level": 18, "proficiency_bonus": 6, "features": ["subclass-feature"], "columns": { "second_wind_uses": 4, "weapon_mastery": 6 }, "choices": [] },
-      { "level": 19, "proficiency_bonus": 6, "features": ["epic-boon"], "columns": { "second_wind_uses": 4, "weapon_mastery": 6 }, "choices": [{ "id": "epic-boon", "type": "feat", "category": "epic-boon", "count": 1 }] },
-      { "level": 20, "proficiency_bonus": 6, "features": ["three-extra-attacks"], "columns": { "second_wind_uses": 4, "weapon_mastery": 6 }, "choices": [] }
+      {
+        "level": 1,
+        "proficiency_bonus": 2,
+        "features": [
+          "fighting-style",
+          "second-wind",
+          "weapon-mastery"
+        ],
+        "columns": {
+          "second_wind_uses": 2,
+          "weapon_mastery": 3
+        },
+        "choices": [
+          {
+            "id": "fighting-style",
+            "type": "feat",
+            "count": 1,
+            "filter": {
+              "kind": "feat",
+              "subtype": "fighting-style"
+            }
+          },
+          {
+            "id": "weapon-mastery",
+            "type": "weapon-mastery",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "proficiency_bonus": 2,
+        "features": [
+          "action-surge",
+          "tactical-mind"
+        ],
+        "columns": {
+          "second_wind_uses": 2,
+          "weapon_mastery": 3
+        },
+        "choices": []
+      },
+      {
+        "level": 3,
+        "proficiency_bonus": 2,
+        "features": [
+          "fighter-subclass"
+        ],
+        "columns": {
+          "second_wind_uses": 2,
+          "weapon_mastery": 3
+        },
+        "choices": [
+          {
+            "id": "subclass",
+            "type": "subclass",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 4,
+        "proficiency_bonus": 2,
+        "features": [
+          "ability-score-improvement"
+        ],
+        "columns": {
+          "second_wind_uses": 3,
+          "weapon_mastery": 4
+        },
+        "choices": [
+          {
+            "id": "asi",
+            "type": "asi-or-feat",
+            "count": 1
+          },
+          {
+            "id": "weapon-mastery-4",
+            "type": "weapon-mastery",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 5,
+        "proficiency_bonus": 3,
+        "features": [
+          "extra-attack",
+          "tactical-shift"
+        ],
+        "columns": {
+          "second_wind_uses": 3,
+          "weapon_mastery": 4
+        },
+        "choices": []
+      },
+      {
+        "level": 6,
+        "proficiency_bonus": 3,
+        "features": [
+          "ability-score-improvement"
+        ],
+        "columns": {
+          "second_wind_uses": 3,
+          "weapon_mastery": 4
+        },
+        "choices": [
+          {
+            "id": "asi",
+            "type": "asi-or-feat",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 7,
+        "proficiency_bonus": 3,
+        "features": [
+          "subclass-feature"
+        ],
+        "columns": {
+          "second_wind_uses": 3,
+          "weapon_mastery": 4
+        },
+        "choices": []
+      },
+      {
+        "level": 8,
+        "proficiency_bonus": 3,
+        "features": [
+          "ability-score-improvement"
+        ],
+        "columns": {
+          "second_wind_uses": 3,
+          "weapon_mastery": 4
+        },
+        "choices": [
+          {
+            "id": "asi",
+            "type": "asi-or-feat",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 9,
+        "proficiency_bonus": 4,
+        "features": [
+          "indomitable",
+          "tactical-master"
+        ],
+        "columns": {
+          "second_wind_uses": 3,
+          "weapon_mastery": 4
+        },
+        "choices": []
+      },
+      {
+        "level": 10,
+        "proficiency_bonus": 4,
+        "features": [
+          "subclass-feature"
+        ],
+        "columns": {
+          "second_wind_uses": 4,
+          "weapon_mastery": 5
+        },
+        "choices": [
+          {
+            "id": "weapon-mastery-10",
+            "type": "weapon-mastery",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 11,
+        "proficiency_bonus": 4,
+        "features": [
+          "two-extra-attacks"
+        ],
+        "columns": {
+          "second_wind_uses": 4,
+          "weapon_mastery": 5
+        },
+        "choices": []
+      },
+      {
+        "level": 12,
+        "proficiency_bonus": 4,
+        "features": [
+          "ability-score-improvement"
+        ],
+        "columns": {
+          "second_wind_uses": 4,
+          "weapon_mastery": 5
+        },
+        "choices": [
+          {
+            "id": "asi",
+            "type": "asi-or-feat",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 13,
+        "proficiency_bonus": 5,
+        "features": [
+          "studied-attacks"
+        ],
+        "columns": {
+          "second_wind_uses": 4,
+          "weapon_mastery": 5
+        },
+        "choices": []
+      },
+      {
+        "level": 14,
+        "proficiency_bonus": 5,
+        "features": [
+          "ability-score-improvement"
+        ],
+        "columns": {
+          "second_wind_uses": 4,
+          "weapon_mastery": 5
+        },
+        "choices": [
+          {
+            "id": "asi",
+            "type": "asi-or-feat",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 15,
+        "proficiency_bonus": 5,
+        "features": [
+          "subclass-feature"
+        ],
+        "columns": {
+          "second_wind_uses": 4,
+          "weapon_mastery": 5
+        },
+        "choices": []
+      },
+      {
+        "level": 16,
+        "proficiency_bonus": 5,
+        "features": [
+          "ability-score-improvement"
+        ],
+        "columns": {
+          "second_wind_uses": 4,
+          "weapon_mastery": 6
+        },
+        "choices": [
+          {
+            "id": "asi",
+            "type": "asi-or-feat",
+            "count": 1
+          },
+          {
+            "id": "weapon-mastery-16",
+            "type": "weapon-mastery",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "level": 17,
+        "proficiency_bonus": 6,
+        "features": [
+          "action-surge-2",
+          "indomitable-3"
+        ],
+        "columns": {
+          "second_wind_uses": 4,
+          "weapon_mastery": 6
+        },
+        "choices": []
+      },
+      {
+        "level": 18,
+        "proficiency_bonus": 6,
+        "features": [
+          "subclass-feature"
+        ],
+        "columns": {
+          "second_wind_uses": 4,
+          "weapon_mastery": 6
+        },
+        "choices": []
+      },
+      {
+        "level": 19,
+        "proficiency_bonus": 6,
+        "features": [
+          "epic-boon"
+        ],
+        "columns": {
+          "second_wind_uses": 4,
+          "weapon_mastery": 6
+        },
+        "choices": [
+          {
+            "id": "epic-boon",
+            "type": "feat",
+            "count": 1,
+            "filter": {
+              "kind": "feat",
+              "subtype": "epic-boon"
+            }
+          }
+        ]
+      },
+      {
+        "level": 20,
+        "proficiency_bonus": 6,
+        "features": [
+          "three-extra-attacks"
+        ],
+        "columns": {
+          "second_wind_uses": 4,
+          "weapon_mastery": 6
+        },
+        "choices": []
+      }
     ],
     "features": [
-      { "key": "second-wind", "name": "Second Wind", "level": 1, "desc": "Ação bônus: recupera 1d10 + nível de Fighter em PV. Usos conforme a coluna second_wind_uses, recupera 1 uso em descanso curto e todos em descanso longo (texto resumido).", "uses": { "column": "second_wind_uses", "recharge": "short_rest_one_long_rest_all" } },
-      { "key": "action-surge", "name": "Action Surge", "level": 2, "desc": "Uma ação adicional no seu turno (texto resumido).", "uses": { "max": 1, "recharge": "short_rest" } }
+      {
+        "key": "fighting-style",
+        "name": "Fighting Style",
+        "level": 1,
+        "desc": "Voce ganha um talento de Estilo de Luta a sua escolha. (resumido)"
+      },
+      {
+        "key": "second-wind",
+        "name": "Second Wind",
+        "level": 1,
+        "desc": "Acao bonus: recupera 1d10 + nivel de Fighter em PV. (resumido)",
+        "uses": {
+          "formula": "second_wind_uses",
+          "recharge": "long"
+        }
+      },
+      {
+        "key": "weapon-mastery",
+        "name": "Weapon Mastery",
+        "level": 1,
+        "desc": "Voce pode usar as propriedades de maestria de armas escolhidas. (resumido)"
+      },
+      {
+        "key": "action-surge",
+        "name": "Action Surge",
+        "level": 2,
+        "desc": "Uma acao adicional no seu turno. (resumido)",
+        "uses": {
+          "count": 1,
+          "recharge": "short"
+        }
+      },
+      {
+        "key": "tactical-mind",
+        "name": "Tactical Mind",
+        "level": 2,
+        "desc": "Gasta um uso de Second Wind para somar 1d10 a um teste de atributo que falhou. (resumido)"
+      },
+      {
+        "key": "fighter-subclass",
+        "name": "Fighter Subclass",
+        "level": 3,
+        "desc": "Voce escolhe uma subclasse de Fighter. (resumido)"
+      },
+      {
+        "key": "ability-score-improvement",
+        "name": "Ability Score Improvement",
+        "level": 4,
+        "desc": "Aumento de atributo ou um talento. (resumido)"
+      },
+      {
+        "key": "extra-attack",
+        "name": "Extra Attack",
+        "level": 5,
+        "desc": "Voce ataca duas vezes ao usar a acao Attack. (resumido)"
+      },
+      {
+        "key": "tactical-shift",
+        "name": "Tactical Shift",
+        "level": 5,
+        "desc": "Move metade do deslocamento sem provocar ao usar Second Wind. (resumido)"
+      },
+      {
+        "key": "subclass-feature",
+        "name": "Subclass Feature",
+        "level": 7,
+        "desc": "Recurso da subclasse escolhida. (resumido)"
+      },
+      {
+        "key": "indomitable",
+        "name": "Indomitable",
+        "level": 9,
+        "desc": "Refaz uma salvaguarda que falhou, com bonus igual ao nivel de Fighter. (resumido)",
+        "uses": {
+          "count": 1,
+          "recharge": "long"
+        }
+      },
+      {
+        "key": "tactical-master",
+        "name": "Tactical Master",
+        "level": 9,
+        "desc": "Troca a propriedade de maestria de uma arma por Push, Sap ou Slow. (resumido)"
+      },
+      {
+        "key": "two-extra-attacks",
+        "name": "Two Extra Attacks",
+        "level": 11,
+        "desc": "Voce ataca tres vezes ao usar a acao Attack. (resumido)"
+      },
+      {
+        "key": "studied-attacks",
+        "name": "Studied Attacks",
+        "level": 13,
+        "desc": "Vantagem no proximo ataque contra um alvo que voce errou. (resumido)"
+      },
+      {
+        "key": "action-surge-2",
+        "name": "Action Surge (two uses)",
+        "level": 17,
+        "desc": "Voce pode usar Action Surge duas vezes entre descansos, uma por turno. (resumido)",
+        "uses": {
+          "count": 2,
+          "recharge": "short"
+        }
+      },
+      {
+        "key": "indomitable-3",
+        "name": "Indomitable (three uses)",
+        "level": 17,
+        "desc": "Indomitable pode ser usado tres vezes entre descansos longos. (resumido)",
+        "uses": {
+          "count": 3,
+          "recharge": "long"
+        }
+      },
+      {
+        "key": "epic-boon",
+        "name": "Epic Boon",
+        "level": 19,
+        "desc": "Voce ganha um talento de Dadiva Epica. (resumido)"
+      },
+      {
+        "key": "three-extra-attacks",
+        "name": "Three Extra Attacks",
+        "level": 20,
+        "desc": "Voce ataca quatro vezes ao usar a acao Attack. (resumido)"
+      }
     ],
-    "description": "Os demais textos de feature (todas as chaves de progression[].features) vão em features[]; aqui só dois como exemplo.",
-    "source": "SRD 5.2 (CC-BY-4.0)",
-    "data": {}
+    "description": "A progressao do nivel 1 ao 20 e os textos das features estao resumidos (resumido); ao cadastrar de verdade, copie do SRD 5.2.1.",
+    "source": "SRD 5.2 (CC-BY-4.0)"
   }
 ]

@@ -241,7 +241,8 @@ export function planImport(a: {
     const slug = slugOf(r.value, name, pack)
     planned.slug = slug
     planned.errors.push(...slugProblems(slug, pack))
-    const res = schema.safeParse({ ...r.value, slug })
+    // The record's edition (or the pack's) is passed along: some schemas change their rules by edition.
+    const res = schema.safeParse({ ...r.value, slug, edition: step.edition })
     if (res.success) step.parsed = res.data as Record<string, unknown>
     else planned.errors.push(...formatZodIssues(res.error))
     return step

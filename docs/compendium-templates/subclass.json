@@ -4,16 +4,68 @@
     "name": "Champion",
     "class_slug": "fighter",
     "features": [
-      { "key": "improved-critical", "name": "Improved Critical", "level": 3, "desc": "Seus ataques com armas e ataques desarmados acertam crítico com 19 ou 20 no d20 (resumido).", "effects": [{ "type": "crit_range", "min": 19 }] },
-      { "key": "remarkable-athlete", "name": "Remarkable Athlete", "level": 3, "desc": "Vantagem em testes de Iniciativa e de Força (Atletismo) (resumido)." },
-      { "key": "additional-fighting-style", "name": "Additional Fighting Style", "level": 7, "desc": "Você ganha outro talento de Estilo de Luta.", "choices": [{ "id": "fighting-style-2", "type": "feat", "category": "fighting-style", "count": 1 }] },
-      { "key": "heroic-warrior", "name": "Heroic Warrior", "level": 10, "desc": "Início de cada turno em combate, ganha Inspiração Heroica se não tiver (resumido)." },
-      { "key": "superior-critical", "name": "Superior Critical", "level": 15, "desc": "Crítico com 18 a 20 no d20.", "effects": [{ "type": "crit_range", "min": 18 }] },
-      { "key": "survivor", "name": "Survivor", "level": 18, "desc": "Vantagem em salvaguardas contra a morte e regeneração de PV quando machucado (resumido)." }
+      {
+        "key": "improved-critical",
+        "name": "Improved Critical",
+        "level": 3,
+        "desc": "Seus ataques com armas e ataques desarmados acertam critico com 19 ou 20 no d20 (resumido).",
+        "effects": [
+          {
+            "type": "note",
+            "text": "Critical range 19-20"
+          }
+        ]
+      },
+      {
+        "key": "remarkable-athlete",
+        "name": "Remarkable Athlete",
+        "level": 3,
+        "desc": "Vantagem em testes de Iniciativa e de Forca (Atletismo) (resumido)."
+      },
+      {
+        "key": "additional-fighting-style",
+        "name": "Additional Fighting Style",
+        "level": 7,
+        "desc": "Voce ganha outro talento de Estilo de Luta (resumido).",
+        "choices": [
+          {
+            "id": "fighting-style-2",
+            "type": "feat",
+            "count": 1,
+            "filter": {
+              "kind": "feat",
+              "subtype": "fighting-style"
+            }
+          }
+        ]
+      },
+      {
+        "key": "heroic-warrior",
+        "name": "Heroic Warrior",
+        "level": 10,
+        "desc": "No inicio de cada turno em combate, ganha Inspiracao Heroica se nao tiver (resumido)."
+      },
+      {
+        "key": "superior-critical",
+        "name": "Superior Critical",
+        "level": 15,
+        "desc": "Critico com 18 a 20 no d20 (resumido).",
+        "effects": [
+          {
+            "type": "note",
+            "text": "Critical range 18-20"
+          }
+        ]
+      },
+      {
+        "key": "survivor",
+        "name": "Survivor",
+        "level": 18,
+        "desc": "Vantagem em salvaguardas contra a morte e regeneracao de PV quando machucado (resumido)."
+      }
     ],
     "granted_spells": [],
     "description": "Texto opcional.",
-    "source": "SRD 5.2 (CC-BY-4.0)",
-    "data": {}
+    "source": "SRD 5.2 (CC-BY-4.0)"
   }
 ]

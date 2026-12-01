@@ -50,6 +50,25 @@ function plan(records: Record<string, unknown>[], opts: { pack?: PackInfo; exist
   })
 }
 
+describe('planImport edition rules', () => {
+  const bg2014 = { name: 'Hermit', skill_proficiencies: ['medicine'], feature: { name: 'Discovery', desc: 'x' } }
+  const run = (pack: PackInfo, record: Record<string, unknown>) =>
+    planImport({
+      records: ex(JSON.stringify([record]), 'background').records,
+      pack,
+      existing: [],
+      allowMove: false,
+      userId: 'u',
+      now: NOW,
+    })
+
+  it('applies the 2014 rules to a record without edition in a 2014 pack', () => {
+    const old: PackInfo = { id: HOMEBREW_PACK_ID, slug: 'old', slug_prefix: 'old_', edition: '2014' }
+    expect(run(old, bg2014).records[0].status).toBe('new')
+    expect(run(homebrew, bg2014).records[0].status).toBe('invalid')
+  })
+})
+
 describe('extractRecords', () => {
   it('refuses a file over 10 MB', () => {
     const r = extractRecords('[]', IMPORT_MAX_BYTES + 1, null)
