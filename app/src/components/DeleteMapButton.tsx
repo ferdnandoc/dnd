@@ -56,11 +56,11 @@ export function DeleteMapButton({
         onClick={handleDelete}
         disabled={pending}
         aria-label={`Delete map ${mapName}`}
-        className="min-h-10 min-w-10 rounded-md border border-red-400/40 px-3 text-sm text-red-400 hover:bg-red-400/10 disabled:opacity-50"
+        className="min-h-10 min-w-10 rounded-md border border-danger/60 px-3 text-sm text-danger-soft hover:bg-danger/10 disabled:opacity-50"
       >
         {pending ? 'Deleting...' : 'Delete'}
       </button>
-      {error && <p className="mt-1 text-xs text-red-400">{error}</p>}
+      {error && <p className="mt-1 text-xs text-danger-soft">{error}</p>}
       {warning && <p className="mt-1 text-xs text-amber-400">{warning}</p>}
     </div>
   );

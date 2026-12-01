@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { Button } from '@/components/ui/Button';
+import { inputClasses } from '@/components/ui/styles';
 import {
   USERNAME_EXAMPLES,
   USERNAME_MAX,
@@ -90,13 +92,13 @@ export function UsernameForm({
 
   const takenMessage = availability === 'taken' && !error ? 'That username is taken. Try another one, for example add a number.' : null;
   const problem = shownError ?? takenMessage;
-  const submitLabel = mode === 'welcome' ? 'Choose username' : 'Update username';
+  const submitLabel = mode === 'welcome' ? 'Save username and continue' : 'Save changes';
   const disabled = pending || !result.ok || unchanged || availability === 'taken';
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-3" data-testid="username-form">
       <div>
-        <label htmlFor="username" className="mb-1 block text-sm font-medium">
+        <label htmlFor="username" className="mb-1 block text-aux font-semibold">
           Username
         </label>
         <input
@@ -115,44 +117,40 @@ export function UsernameForm({
           }}
           aria-invalid={problem ? true : undefined}
           aria-describedby="username-help username-status"
-          className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
+          className={inputClasses}
         />
-        <div className="mt-1 flex items-start justify-between gap-3 text-xs">
-          <p id="username-help" className="text-zinc-400">
+        <div className="mt-1 flex items-start justify-between gap-3 text-aux">
+          <p id="username-help" className="text-mist">
             3 to 24 letters, numbers, spaces, hyphens or underscores. Examples: {USERNAME_EXAMPLES.join(', ')}.
           </p>
-          <span data-testid="username-counter" className={normalizeUsername(value).length > USERNAME_MAX ? 'text-red-400' : 'text-zinc-400'}>
+          <span data-testid="username-counter" className={normalizeUsername(value).length > USERNAME_MAX ? 'text-danger-soft' : 'text-mist'}>
             {normalizeUsername(value).length}/{USERNAME_MAX}
           </span>
         </div>
       </div>
 
-      <div id="username-status" aria-live="polite" className="min-h-5 text-sm">
+      <div id="username-status" aria-live="polite" className="min-h-5 text-aux">
         {problem && (
-          <p role="alert" data-testid="username-error" className="text-red-400">
+          <p role="alert" data-testid="username-error" className="text-danger-soft">
             {problem}
           </p>
         )}
-        {!problem && availability === 'checking' && <p className="text-zinc-400">Checking availability...</p>}
+        {!problem && availability === 'checking' && <p className="text-mist">Checking availability...</p>}
         {!problem && availability === 'available' && (
-          <p data-testid="username-available" className="text-emerald-400">
+          <p data-testid="username-available" className="text-success-soft">
             Available
           </p>
         )}
         {saved && (
-          <p data-testid="username-saved" className="text-emerald-400">
-            Username updated
+          <p data-testid="username-saved" className="text-success-soft">
+            Saved
           </p>
         )}
       </div>
 
-      <button
-        type="submit"
-        disabled={disabled}
-        className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500 disabled:opacity-50"
-      >
+      <Button type="submit" disabled={disabled} loading={pending}>
         {pending ? 'Saving...' : submitLabel}
-      </button>
+      </Button>
     </form>
   );
 }

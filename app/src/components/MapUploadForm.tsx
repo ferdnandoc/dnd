@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { buttonClasses } from '@/components/ui/styles';
 import { gridDimsFor } from '@/lib/gridDims';
 
 const DEFAULT_CELL_SIZE_PX = 64;
@@ -90,28 +91,28 @@ export function MapUploadForm({ campaignId, userId }: { campaignId: string; user
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-2 rounded-md border border-zinc-800 p-4">
-      <p className="text-sm font-medium text-zinc-300">Add map</p>
+    <form onSubmit={handleSubmit} className="space-y-2 rounded-md border border-line bg-slate p-4">
+      <p className="text-aux font-semibold text-bone">Add map</p>
       <input
         value={name}
         onChange={(e) => setName(e.target.value)}
         placeholder="Map name"
-        className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
+        className="w-full min-w-0 rounded-md border border-line-strong bg-ink px-3 py-2 text-body text-bone placeholder:text-mist"
       />
       <input
         type="file"
         accept="image/*"
         onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-        className="w-full text-sm text-zinc-400"
+        className="w-full text-sm text-mist"
       />
       <button
         type="submit"
         disabled={pending || !file}
-        className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500 disabled:opacity-50"
+        className={buttonClasses('primary')}
       >
         {pending ? 'Uploading...' : 'Upload map'}
       </button>
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-danger-soft">{error}</p>}
     </form>
   );
 }

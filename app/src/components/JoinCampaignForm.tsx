@@ -3,54 +3,59 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { joinErrorMessage } from '@/lib/campaignForms';
+import { Button } from '@/components/ui/Button';
+import { Field } from '@/components/ui/Field';
+import { inputClasses } from '@/components/ui/styles';
 
 /** MVP invite flow: the campaign's UUID doubles as its invite code. */
 export function JoinCampaignForm({ userId }: { userId: string }) {
   const router = useRouter();
-  const [campaignId, setCampaignId] = useState('');
+  const [code, setCode] = useState('');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (!campaignId.trim()) {
-      setError('Paste the campaign code.');
+    const campaignId = code.trim();
+    if (!campaignId) {
+      setError('Paste the invite code your game master sent you.');
       return;
     }
 
     setPending(true);
     const supabase = createClient();
-    const { error } = await supabase
+    const { error: insertError } = await supabase
       .from('campaign_members')
-      .insert({ campaign_id: campaignId.trim(), user_id: userId, role: 'player' });
-    setPending(false);
+      .insert({ campaign_id: campaignId, user_id: userId, role: 'player' });
 
-    if (error) {
-      setError('Invalid campaign code, or you are already a member.');
+    if (insertError) {
+      setPending(false);
+      setError(joinErrorMessage(insertError));
       return;
     }
-    setCampaignId('');
-    router.refresh();
+    // Keep the button busy while the campaign page loads.
+    router.push(`/campaigns/${campaignId}`);
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex gap-2">
-      <input
-        value={campaignId}
-        onChange={(e) => setCampaignId(e.target.value)}
-        placeholder="Campaign code from your game master"
-        aria-label="Campaign code"
-        className="flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
-      />
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-md bg-zinc-800 px-4 py-2 text-sm font-medium hover:bg-zinc-700 disabled:opacity-50"
-      >
-        Join
-      </button>
-      {error && <p className="text-sm text-red-400">{error}</p>}
+    <form onSubmit={handleSubmit} noValidate className="space-y-3">
+      <Field label="Invite code" hint="Paste the code your game master sent you." error={error}>
+        {(props) => (
+          <input
+            {...props}
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            autoComplete="off"
+            spellCheck={false}
+            className={`${inputClasses} font-mono text-aux`}
+          />
+        )}
+      </Field>
+      <Button type="submit" variant="secondary" loading={pending}>
+        {pending ? 'Joining...' : 'Join campaign'}
+      </Button>
     </form>
   );
 }

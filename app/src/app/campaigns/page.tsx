@@ -5,6 +5,8 @@ import { CreateCampaignForm } from '@/components/CreateCampaignForm';
 import { JoinCampaignForm } from '@/components/JoinCampaignForm';
 import { SignOutButton } from '@/components/SignOutButton';
 
+const navLink = 'inline-flex min-h-11 items-center rounded-md px-2 text-aux text-mist hover:text-bone';
+
 export default async function CampaignsPage() {
   const supabase = await createClient();
   const {
@@ -20,63 +22,90 @@ export default async function CampaignsPage() {
 
   const { data: profile } = await supabase.from('profiles').select('is_site_admin').eq('id', user.id).single();
 
+  const isAdmin = !!profile?.is_site_admin;
+  const hasCampaigns = !!memberships?.length;
+
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <div className="mb-8 flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Your campaigns</h1>
-        <div className="flex items-center gap-4">
-          <Link href="/compendium" className="text-sm text-zinc-400 hover:text-zinc-100">
+    <main className="mx-auto max-w-2xl px-4 py-6 sm:px-6">
+      <header className="mb-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <h1 className="text-title">Your campaigns</h1>
+        <nav aria-label="Account and tools" className="-mx-2 flex w-full flex-wrap items-center gap-x-1 sm:mx-0 sm:w-auto">
+          <Link href="/compendium" className={navLink}>
             Compendium
           </Link>
-          {profile?.is_site_admin && (
+          {isAdmin && (
             <>
-              <Link href="/admin/invites" className="text-sm text-zinc-400 hover:text-zinc-100">
+              <Link href="/admin/invites" className={navLink}>
                 Invites
               </Link>
-              <Link href="/admin" className="text-sm text-zinc-400 hover:text-zinc-100">
+              <Link href="/admin" className={navLink}>
                 Admin
               </Link>
             </>
           )}
-          <Link href="/profile" className="text-sm text-zinc-400 hover:text-zinc-100">
+          <Link href="/profile" className={navLink}>
             Profile
           </Link>
           <SignOutButton />
-        </div>
-      </div>
+        </nav>
+      </header>
 
-      <ul className="mb-8 divide-y divide-zinc-800 rounded-md border border-zinc-800">
-        {memberships?.length ? (
-          memberships.map((m) => {
+      {hasCampaigns && (
+        <ul className="mb-10 divide-y divide-line rounded-md border border-line bg-slate">
+          {memberships.map((m) => {
             const campaign = Array.isArray(m.campaigns) ? m.campaigns[0] : m.campaigns;
             if (!campaign) return null;
             return (
               <li key={campaign.id}>
                 <Link
                   href={`/campaigns/${campaign.id}`}
-                  className="flex items-center justify-between px-4 py-3 hover:bg-zinc-900"
+                  className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 hover:bg-slate-hover"
                 >
-                  <span>{campaign.name}</span>
-                  <span className="text-xs uppercase text-zinc-400">
-                    {m.role === 'dm' ? 'DM' : 'Player'}
-                  </span>
+                  <span className="min-w-0 break-words text-body">{campaign.name}</span>
+                  <span className="shrink-0 text-aux text-mist">{m.role === 'dm' ? 'Game master' : 'Player'}</span>
                 </Link>
               </li>
             );
-          })
-        ) : (
-          <li className="px-4 py-6 text-center text-sm text-zinc-400">
-            {profile?.is_site_admin
-              ? 'No campaigns yet. Create one below.'
-              : 'No campaigns yet. Ask your game master for the campaign code and paste it below to join.'}
-          </li>
-        )}
-      </ul>
+          })}
+        </ul>
+      )}
 
-      <div className="space-y-4">
-        {profile?.is_site_admin && <CreateCampaignForm userId={user.id} />}
+      {isAdmin && (
+        <section
+          aria-labelledby="create-heading"
+          className={hasCampaigns ? 'mb-10' : 'mb-10 rounded-md border border-line bg-slate p-5'}
+        >
+          <h2 id="create-heading" className={hasCampaigns ? 'mb-3 text-section' : 'mb-1 text-section'}>
+            {hasCampaigns ? 'New campaign' : 'Create your first campaign'}
+          </h2>
+          {!hasCampaigns && (
+            <p className="mb-4 max-w-measure text-body text-mist">
+              Name it and you land on its page, where you invite your players.
+            </p>
+          )}
+          <CreateCampaignForm userId={user.id} />
+        </section>
+      )}
+
+      <section aria-labelledby="join-heading">
+        <h2 id="join-heading" className={isAdmin || hasCampaigns ? 'mb-1 text-aux font-semibold text-mist' : 'mb-1 text-section'}>
+          {isAdmin || hasCampaigns ? 'Join with a code' : 'Join your first campaign'}
+        </h2>
+        {!hasCampaigns && !isAdmin && (
+          <p className="mb-4 max-w-measure text-body text-mist">
+            Ask your game master for the invite code, then paste it here.
+          </p>
+        )}
+        {(isAdmin || hasCampaigns) && (
+          <p className="mb-3 max-w-measure text-aux text-mist">Got an invite code from another game master? Paste it here.</p>
+        )}
         <JoinCampaignForm userId={user.id} />
-      </div>
+        {!isAdmin && (
+          <p className="mt-6 max-w-measure text-aux text-mist">
+            Only the site owner can create campaigns. Players join with a code.
+          </p>
+        )}
+      </section>
     </main>
   );
 }

@@ -21,41 +21,40 @@ export default async function AdminPage() {
     .order('created_at', { ascending: false });
 
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <Link href="/campaigns" className="text-sm text-zinc-400 hover:text-zinc-300">
-        ← Campaigns
+    <main className="mx-auto max-w-2xl px-4 py-6 sm:px-6">
+      <Link href="/campaigns" className="inline-flex min-h-11 items-center text-aux text-mist hover:text-bone">
+        Back to campaigns
       </Link>
-      <h1 className="mb-1 mt-2 text-xl font-semibold">Admin — Compendium</h1>
-      <p className="mb-4 text-xs text-zinc-400">
-        Books, adventures, and other Markdown documents that feed the compendium. Visible only to you.
-      </p>
-      <Link
-        href="/admin/invites"
-        className="mb-3 flex items-center justify-between rounded-md border border-zinc-800 px-4 py-3 text-sm hover:bg-zinc-900"
-      >
-        <span>Invites (who can sign in)</span>
-        <span className="text-zinc-500">→</span>
-      </Link>
-      <Link
-        href="/admin/compendium"
-        className="mb-6 flex items-center justify-between rounded-md border border-zinc-800 px-4 py-3 text-sm hover:bg-zinc-900"
-      >
-        <span>Monsters, spells, and items (bulk import)</span>
-        <span className="text-zinc-500">→</span>
-      </Link>
+      <h1 className="mb-2 text-title">Admin</h1>
+      <p className="mb-6 max-w-measure text-body text-mist">Tools only you can see.</p>
 
-      <ul className="mb-6 divide-y divide-zinc-800 rounded-md border border-zinc-800">
+      <nav aria-label="Admin tools" className="mb-10 divide-y divide-line rounded-md border border-line bg-slate">
+        <Link href="/admin/invites" className="block px-4 py-3 hover:bg-slate-hover">
+          <span className="block text-body">Invites</span>
+          <span className="block text-aux text-mist">Choose which Google emails can sign in.</span>
+        </Link>
+        <Link href="/admin/compendium" className="block px-4 py-3 hover:bg-slate-hover">
+          <span className="block text-body">Compendium admin</span>
+          <span className="block text-aux text-mist">Import monsters, spells and items in bulk.</span>
+        </Link>
+      </nav>
+
+      <h2 className="mb-1 text-section">Documents</h2>
+      <p className="mb-3 max-w-measure text-aux text-mist">
+        Books, adventures and other Markdown files that feed the compendium.
+      </p>
+      <ul className="mb-6 divide-y divide-line rounded-md border border-line bg-slate">
         {sources?.length ? (
           sources.map((source) => (
             <li key={source.id}>
-              <Link href={`/admin/${source.id}`} className="flex items-center justify-between px-4 py-3 hover:bg-zinc-900">
+              <Link href={`/admin/${source.id}`} className="flex items-center justify-between px-4 py-3 hover:bg-slate-hover">
                 <span>{source.name}</span>
-                <span className="text-xs uppercase text-zinc-400">{KIND_LABEL[source.kind] ?? source.kind}</span>
+                <span className="text-aux text-mist">{KIND_LABEL[source.kind] ?? source.kind}</span>
               </Link>
             </li>
           ))
         ) : (
-          <li className="px-4 py-6 text-center text-sm text-zinc-400">No documents yet.</li>
+          <li className="px-4 py-6 text-center text-aux text-mist">No documents yet.</li>
         )}
       </ul>
 
