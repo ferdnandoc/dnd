@@ -43,10 +43,10 @@ export default async function AdminCompendiumPage() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
-      <Link href="/admin" className="text-aux text-mist hover:text-bone">
-        ← Admin
+      <Link href="/admin" className="inline-flex min-h-11 items-center text-aux text-mist hover:text-bone">
+        Back to admin
       </Link>
-      <h1 className="mb-1 mt-2 text-xl font-semibold">Structured compendium</h1>
+      <h1 className="mb-2 text-title">Compendium admin</h1>
       <p className="mb-6 text-aux text-mist">
         Entries are grouped in packs. Pick a pack, load a JSON file, check the preview and confirm. Records with a{' '}
         <code>slug</code> that already exists in the same pack are updated, not duplicated. See{' '}
