@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="D&amp;D VTT logo: a twenty-sided die">
+  <rect width="512" height="512" rx="112" fill="#0F1318"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- the die: outer silhouette (the fogged faces) -->
+    <polygon points="256,80 408,168 408,344 256,432 104,344 104,168" fill="#1A2029" stroke="#3FB6A8" stroke-width="12"/>
+    <!-- the faces touching the lit one, a hint of what is already revealed -->
+    <polygon points="256,162 408,168 256,80" fill="#3FB6A8" fill-opacity="0.18"/>
+    <polygon points="256,162 104,168 256,80" fill="#3FB6A8" fill-opacity="0.10"/>
+    <!-- the lit front face -->
+    <polygon points="256,162 343,312 169,312" fill="#3FB6A8" stroke="#3FB6A8" stroke-width="12"/>
+    <!-- facet edges -->
+    <g fill="none" stroke="#3FB6A8" stroke-width="10">
+      <line x1="256" y1="162" x2="256" y2="80"/>
+      <line x1="256" y1="162" x2="104" y2="168"/>
+      <line x1="256" y1="162" x2="408" y2="168"/>
+      <line x1="343" y1="312" x2="408" y2="168"/>
+      <line x1="343" y1="312" x2="408" y2="344"/>
+      <line x1="343" y1="312" x2="256" y2="432"/>
+      <line x1="169" y1="312" x2="104" y2="168"/>
+      <line x1="169" y1="312" x2="104" y2="344"/>
+      <line x1="169" y1="312" x2="256" y2="432"/>
+    </g>
+  </g>
+</svg>
