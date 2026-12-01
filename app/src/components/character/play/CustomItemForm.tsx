@@ -36,7 +36,7 @@ export function CustomItemForm({
   }
 
   return (
-    <form onSubmit={(e) => void submit(e)} className="mt-3 flex flex-col gap-2 rounded-md border border-line bg-slate p-4">
+    <form onSubmit={(e) => void submit(e)} className="mt-3 flex flex-col gap-2 panel p-4">
       <div className="flex flex-wrap items-start gap-2">
         <div className="flex flex-col gap-1">
           <input

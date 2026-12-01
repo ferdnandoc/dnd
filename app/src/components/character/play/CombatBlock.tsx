@@ -109,7 +109,7 @@ export function CombatBlock({
   }
 
   return (
-    <section className="rounded-md border border-line bg-slate p-4">
+    <section className="panel p-4">
       <h2 className="mb-2 text-section">Combat</h2>
       <div className="mb-3 flex flex-wrap gap-x-6 gap-y-1 text-aux">
         <span title={mathText(armorClass.computed, false)}>

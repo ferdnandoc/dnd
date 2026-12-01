@@ -45,7 +45,7 @@ export function TokenPanel({
   const ownerName = players.find((p) => p.user_id === token.owner_user_id)?.display_name;
 
   return (
-    <section aria-labelledby="token-panel-heading" className="space-y-4 rounded-md border border-line bg-slate p-4">
+    <section aria-labelledby="token-panel-heading" className="space-y-4 panel p-4">
       <div>
         <h3 id="token-panel-heading" className="text-section">
           Token

@@ -28,12 +28,12 @@ export default async function AdminPage() {
       <h1 className="mb-2 text-title">Admin</h1>
       <p className="mb-6 max-w-measure text-body text-mist">Tools only you can see.</p>
 
-      <nav aria-label="Admin tools" className="mb-10 divide-y divide-line rounded-md border border-line bg-slate">
-        <Link href="/admin/invites" className="block px-4 py-3 hover:bg-slate-hover">
+      <nav aria-label="Admin tools" className="mb-10 divide-y divide-line panel">
+        <Link href="/admin/invites" className="row-link block px-4 py-3 hover:bg-slate-hover">
           <span className="block text-body">Invites</span>
           <span className="block text-aux text-mist">Choose which Google emails can sign in.</span>
         </Link>
-        <Link href="/admin/compendium" className="block px-4 py-3 hover:bg-slate-hover">
+        <Link href="/admin/compendium" className="row-link block px-4 py-3 hover:bg-slate-hover">
           <span className="block text-body">Compendium admin</span>
           <span className="block text-aux text-mist">Import monsters, spells and items in bulk.</span>
         </Link>
@@ -43,7 +43,7 @@ export default async function AdminPage() {
       <p className="mb-3 max-w-measure text-aux text-mist">
         Books, adventures and other Markdown files that feed the compendium.
       </p>
-      <ul className="mb-6 divide-y divide-line rounded-md border border-line bg-slate">
+      <ul className="mb-6 divide-y divide-line panel">
         {sources?.length ? (
           sources.map((source) => (
             <li key={source.id}>

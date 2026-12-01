@@ -84,7 +84,7 @@ export function CombatantPanel({
   const hasStatblock = !!monster && !c.unknownMonster;
 
   return (
-    <section ref={rootRef} className="min-w-0 space-y-3 rounded-md border border-line bg-slate p-3 text-aux" aria-label={`Combatant ${c.label}`}>
+    <section ref={rootRef} className="min-w-0 space-y-3 panel p-3 text-aux" aria-label={`Combatant ${c.label}`}>
       {/* Summary and quick damage */}
       <div className="space-y-2">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">

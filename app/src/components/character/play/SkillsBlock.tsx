@@ -6,7 +6,7 @@ import { MathLine, mathText, RollButton, type Roller } from './RollButton';
 
 export function SkillsBlock({ sheet, roller, showMath }: { sheet: ComputedSheet; roller: Roller; showMath: boolean }) {
   return (
-    <section className="rounded-md border border-line bg-slate p-4">
+    <section className="panel p-4">
       <h2 className="mb-2 text-section">Skills</h2>
       <ul className="flex flex-col gap-1.5">
         {SKILLS.map(({ key, label }) => {

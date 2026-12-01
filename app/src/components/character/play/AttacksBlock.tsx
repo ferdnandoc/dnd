@@ -19,7 +19,7 @@ export function AttacksBlock({
   weaponAttacks: WeaponAttackEntry[];
 }) {
   return (
-    <section className="rounded-md border border-line bg-slate p-4">
+    <section className="panel p-4">
       <h2 className="mb-2 text-section">Attacks</h2>
       {sheet.attacks.length === 0 && weaponAttacks.length === 0 ? (
         <p className="text-aux text-mist">No attacks yet. Add them in Edit.</p>

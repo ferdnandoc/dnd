@@ -56,7 +56,7 @@ export default async function CampaignsPage() {
       </header>
 
       {hasCampaigns && (
-        <ul className="mb-10 divide-y divide-line overflow-hidden rounded-md border border-line bg-slate/90">
+        <ul className="mb-10 divide-y divide-line overflow-hidden panel">
           {memberships.map((m) => {
             const campaign = Array.isArray(m.campaigns) ? m.campaigns[0] : m.campaigns;
             if (!campaign) return null;
@@ -79,7 +79,7 @@ export default async function CampaignsPage() {
       {isAdmin && (
         <section
           aria-labelledby="create-heading"
-          className={hasCampaigns ? 'mb-10' : 'mb-10 rounded-md border border-line bg-slate p-5'}
+          className={hasCampaigns ? 'mb-10' : 'mb-10 panel p-5'}
         >
           <h2 id="create-heading" className={hasCampaigns ? 'mb-3 text-section' : 'mb-1 text-section'}>
             {hasCampaigns ? 'New campaign' : 'Create your first campaign'}

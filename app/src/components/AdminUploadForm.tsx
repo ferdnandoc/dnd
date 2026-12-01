@@ -75,7 +75,7 @@ export function AdminUploadForm({ userId }: { userId: string }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-3 rounded-md border border-line bg-slate p-4">
+    <form onSubmit={handleSubmit} noValidate className="space-y-3 panel p-4">
       <h2 className="text-section">Upload document</h2>
       <Field label="Document name" hint="For example: Player's Handbook 2024." error={errors.name}>
         {(props) => (

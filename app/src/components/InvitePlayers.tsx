@@ -15,7 +15,7 @@ export function InvitePlayers({
   isAdmin: boolean;
 }) {
   return (
-    <section aria-labelledby="invite-heading" className="mb-8 rounded-md border border-line bg-slate p-5">
+    <section aria-labelledby="invite-heading" className="mb-8 panel p-5">
       <h2 id="invite-heading" className="mb-3 text-section">
         Invite players
       </h2>

@@ -136,7 +136,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
       {isDm && <InvitePlayers campaignId={id} campaignName={campaign.name} isAdmin={isAdmin} />}
 
       <h2 className="section-rule mb-2 text-section">Maps</h2>
-      <ul className="mb-6 divide-y divide-line rounded-md border border-line bg-slate">
+      <ul className="mb-6 divide-y divide-line panel">
         {maps?.length ? (
           maps.map((map) => (
             <li key={map.id} className="flex flex-wrap items-center">
@@ -173,7 +173,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
       {isDm && <MapUploadForm campaignId={id} userId={user.id} />}
 
       <h2 className="section-rule mb-2 mt-10 text-section">Players ({playerOptions.length})</h2>
-      <ul className="mb-8 divide-y divide-line rounded-md border border-line bg-slate" data-testid="player-list">
+      <ul className="mb-8 divide-y divide-line panel" data-testid="player-list">
         {playerOptions.length ? (
           playerOptions.map((p) => (
             <li key={p.user_id} className="px-4 py-3 text-body">
@@ -187,7 +187,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
 
       <h2 className="section-rule mb-1 mt-10 text-section">Character sheets</h2>
       <p className="mb-2 text-aux text-mist">Only the owner and the game master can see each sheet.</p>
-      <ul className="mb-4 divide-y divide-line rounded-md border border-line bg-slate">
+      <ul className="mb-4 divide-y divide-line panel">
         {characters?.length ? (
           characters.map((character) => {
             const owner = Array.isArray(character.profiles) ? character.profiles[0] : character.profiles;

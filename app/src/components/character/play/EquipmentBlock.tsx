@@ -22,7 +22,7 @@ export function EquipmentBlock({
   const toggle = (m: 'picker' | 'custom') => setMode((cur) => (cur === m ? null : m));
 
   return (
-    <section className="rounded-md border border-line bg-slate p-4">
+    <section className="panel p-4">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-section">Equipment</h2>
         <span className="text-aux text-mist">Carrying {totalWeightLb(entries)} lb</span>

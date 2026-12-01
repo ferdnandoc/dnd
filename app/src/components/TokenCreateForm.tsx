@@ -117,7 +117,7 @@ export function TokenCreateForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-4 rounded-md border border-line bg-slate p-4">
+    <form onSubmit={handleSubmit} noValidate className="space-y-4 panel p-4">
       <h3 className="text-section">New token</h3>
 
       <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">

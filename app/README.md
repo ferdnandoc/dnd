@@ -90,6 +90,12 @@ toolbar, the Table/Compendium tabs, the character sheet and the admin forms).
   plus hairline) and `.row-link` (teal edge on hover, like a selected token), `text-display` for
   the one big title per entry page, and `fog` and `glow` colors (decoration only). Ember stays
   reserved for the game master.
+- **Panels.** Never write `rounded-md border border-line bg-slate` by hand. `.panel` is the
+  surface for content (lists, forms, sheet blocks, combat panels): slate, a faint light from the
+  top and four registration marks inset in the corners, like a map frame. `.panel-bar` is the same
+  surface kept flat for control bars (toolbars, tabs, banners, collapsible settings). Both are in
+  the components layer, so a utility like `border-teal/40` still overrides them. Link rows inside
+  a panel use `.row-link`.
 - **Ember is only for the game master.** `ember` marks what players must never see: the hidden
   layer, monster HP, fog. Never use it for decoration or for a generic warning.
 - **Type.** Titles use Bricolage Grotesque (`font-display`, applied to h1 to h3), reading text uses

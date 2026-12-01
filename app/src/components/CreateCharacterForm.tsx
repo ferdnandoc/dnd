@@ -57,7 +57,7 @@ export function CreateCharacterForm({
   };
 
   return (
-    <form id="create-character" onSubmit={handleSubmit} noValidate className="space-y-3 rounded-md border border-line bg-slate p-4">
+    <form id="create-character" onSubmit={handleSubmit} noValidate className="space-y-3 panel p-4">
       <h3 className="text-section">New character</h3>
       <Field label="Character name" error={nameError}>
         {(props) => (
