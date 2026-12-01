@@ -35,7 +35,7 @@ export function InitiativeTracker({
     if (!isDm) return null;
     return (
       <div className="space-y-2">
-        <button type="button" className={btn} disabled={busy} onClick={() => void run(encounter.start)}>
+        <button id="start-combat-button" type="button" className={btn} disabled={busy} onClick={() => void run(encounter.start)}>
           Start combat
         </button>
         {onBuild && (
