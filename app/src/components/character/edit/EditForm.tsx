@@ -14,6 +14,7 @@ import type { CharacterPatch } from '@/lib/useCharacter';
 import { AbilitiesSection } from './AbilitiesSection';
 import { AttacksSection } from './AttacksSection';
 import { CombatSection } from './CombatSection';
+import { SensesSection } from './SensesSection';
 import { IdentitySection } from './IdentitySection';
 import { SpellcastingSection } from './SpellcastingSection';
 import { TextsSection } from './TextsSection';
@@ -157,6 +158,7 @@ export function EditForm({
       <IdentitySection form={form} set={set} isDm={isDm} players={players} errors={fieldErrors} />
       <AbilitiesSection {...common} setAdjustment={setAdjustment} />
       <CombatSection {...common} />
+      <SensesSection {...common} />
       <AttacksSection {...common} errors={attackErrors} />
       <SpellcastingSection {...common} />
       <TextsSection form={form} set={set} />

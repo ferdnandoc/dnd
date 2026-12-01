@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CharacterRow } from '@/lib/types';
+import { NO_SENSES } from '@/lib/senses';
 import { toFormState, toPatch } from './formState';
 
 const row = {
@@ -38,6 +39,7 @@ const row = {
   bonds: '',
   flaws: '',
   owner_user_id: null,
+  senses: {},
 } as unknown as CharacterRow;
 
 describe('formState armor class adjustment', () => {
@@ -50,5 +52,16 @@ describe('formState armor class adjustment', () => {
   it('puts armor_class_adjust in the patch only when it changed', () => {
     expect(toPatch({ armor_class_adjust: 3 })).toEqual({ armor_class_adjust: 3 });
     expect(toPatch({ speed: 35 })).not.toHaveProperty('armor_class_adjust');
+  });
+});
+
+describe('formState senses', () => {
+  it('reads known senses and drops the rest', () => {
+    const form = toFormState({ ...row, senses: { darkvision: 60, passive_perception: 9 } });
+    expect(form.senses).toEqual({ ...NO_SENSES, darkvision: 60 });
+  });
+
+  it('writes only the senses above 0 in the patch', () => {
+    expect(toPatch({ senses: { ...NO_SENSES, truesight: 30 } })).toEqual({ senses: { truesight: 30 } });
   });
 });

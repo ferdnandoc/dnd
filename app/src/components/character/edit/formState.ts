@@ -1,5 +1,6 @@
 import type { Json } from '@/lib/database.types';
 import type { AbilityKey, SkillProficiencyLevel } from '@/lib/dnd';
+import { parseSenses, sensesToJson, type Senses } from '@/lib/senses';
 import { parseSheetAttacks, type SheetAttack } from '@/lib/sheet';
 import type { CharacterRow } from '@/lib/types';
 import type { CharacterPatch } from '@/lib/useCharacter';
@@ -19,6 +20,7 @@ export type SheetFormState = {
   cha_score: number;
   armor_class_adjust: number;
   speed: number;
+  senses: Senses;
   hit_points_max: number;
   hit_dice: string;
   initiative_bonus: number;
@@ -78,6 +80,7 @@ export function toFormState(character: CharacterRow): SheetFormState {
     cha_score: character.cha_score,
     armor_class_adjust: character.armor_class_adjust,
     speed: character.speed,
+    senses: parseSenses(character.senses),
     hit_points_max: character.hit_points_max,
     hit_dice: character.hit_dice,
     initiative_bonus: character.initiative_bonus,
@@ -108,6 +111,7 @@ export function toPatch(changes: Partial<SheetFormState>): CharacterPatch {
   const patch: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(changes)) {
     if (key === 'name') patch[key] = String(value).trim();
+    else if (key === 'senses') patch[key] = sensesToJson(value as Senses) as Json;
     else if (NULLABLE_TEXT.includes(key)) patch[key] = value === '' ? null : value;
     else if (JSON_KEYS.includes(key)) patch[key] = value as Json;
     else patch[key] = value;
