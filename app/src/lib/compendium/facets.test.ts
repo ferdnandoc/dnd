@@ -20,7 +20,7 @@ describe('FACETS definitions', () => {
     }
   })
   it('has no em-dash in labels', () => {
-    expect(JSON.stringify([FACETS, COMMON_FACETS])).not.toContain('—')
+    expect(JSON.stringify([FACETS, COMMON_FACETS])).not.toContain('\u2014')
   })
 })
 
