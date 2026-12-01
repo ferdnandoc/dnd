@@ -39,8 +39,8 @@ export type CombatantView = {
   unknownMonster: boolean;
 };
 
-export const ERR_SAVE = 'Could not save. Try again.';
-export const ERR_START = 'Could not start combat.';
+export const ERR_SAVE = 'Could not save. Check your connection and try again.';
+export const ERR_START = 'Could not set up combat. Check your connection and try again.';
 const OK: Result = { error: null };
 const FAIL: Result = { error: ERR_SAVE };
 

@@ -2,9 +2,18 @@
 
 import { useState } from 'react';
 import type { useEncounter } from '@/lib/useEncounter';
+import {
+  BUILD_HELP,
+  COMBAT_WORDS,
+  REROLL_CONFIRM,
+  combatPhase,
+  hiddenMonstersText,
+  playerSetupMessage,
+  revealResultText,
+  rollButtonLabel,
+} from '@/lib/combatFlow';
+import { Button } from '@/components/ui/Button';
 import { CombatantRow } from './CombatantRow';
-
-const btn = 'min-h-10 rounded bg-zinc-700 px-3 text-sm hover:bg-zinc-600 disabled:opacity-40';
 
 export function InitiativeTracker({
   encounter,
@@ -12,121 +21,260 @@ export function InitiativeTracker({
   selectedTokenId,
   onSelectToken,
   onBuild,
+  hiddenMonsters = 0,
+  onRevealAll,
 }: {
   encounter: ReturnType<typeof useEncounter>;
   isDm: boolean;
   selectedTokenId: string | null;
   onSelectToken: (tokenId: string) => void;
   onBuild?: () => void;
+  /** Monsters in the fight that players cannot see yet. */
+  hiddenMonsters?: number;
+  /** Makes every hidden monster of the fight visible; resolves with how many worked and failed. */
+  onRevealAll?: () => Promise<{ revealed: number; failed: number }>;
 }) {
   const { encounter: enc, combatants, rolling } = encounter;
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [confirmEnd, setConfirmEnd] = useState(false);
+  const [confirmReroll, setConfirmReroll] = useState(false);
 
   async function run(fn: () => Promise<{ error: string | null }>) {
     setBusy(true);
     setMessage(null);
+    setNote(null);
     const r = await fn();
     setBusy(false);
     setMessage(r.error);
   }
 
+  async function revealAll() {
+    if (!onRevealAll) return;
+    setBusy(true);
+    setMessage(null);
+    const r = await onRevealAll();
+    setBusy(false);
+    if (r.failed > 0) setMessage(revealResultText(r.revealed, r.failed));
+    else setNote(revealResultText(r.revealed, 0));
+  }
+
   if (!enc) {
     if (!isDm) return null;
     return (
-      <div className="space-y-2">
-        <button id="start-combat-button" type="button" className={btn} disabled={busy} onClick={() => void run(encounter.start)}>
-          Start combat
-        </button>
-        {onBuild && (
-          <button type="button" className={`${btn} ml-2`} onClick={onBuild}>
-            Build encounter
-          </button>
+      <section className="space-y-3 rounded-md border border-line bg-slate p-3" aria-label="Combat">
+        <h2 className="text-section">Combat</h2>
+        <p className="text-aux text-mist">No combat yet. Build an encounter from the compendium, or set up combat with the tokens already on the map.</p>
+        <div className="flex flex-wrap gap-2">
+          {onBuild && (
+            <Button onClick={onBuild} className="w-full sm:w-auto">
+              {COMBAT_WORDS.build}
+            </Button>
+          )}
+          <Button
+            id="start-combat-button"
+            variant={onBuild ? 'secondary' : 'primary'}
+            disabled={busy}
+            onClick={() => void run(encounter.start)}
+            className="w-full sm:w-auto"
+          >
+            {COMBAT_WORDS.setUp}
+          </Button>
+        </div>
+        {onBuild && <p className="text-aux text-mist">{BUILD_HELP}</p>}
+        {(message || encounter.error) && (
+          <p role="alert" className="text-aux text-danger-soft">
+            {message ?? encounter.error}
+          </p>
         )}
-        {(message || encounter.error) && <p className="text-xs text-red-400">{message ?? encounter.error}</p>}
-      </div>
+      </section>
     );
   }
 
-  const setup = enc.round === 0;
-  if (!isDm && setup) return <p className="text-sm text-zinc-400">Combat is being prepared.</p>;
+  const phase = combatPhase({ round: enc.round, initiatives: combatants.map((c) => c.initiative) });
+  const setup = phase.phase === 'setup';
+  if (!isDm && setup) {
+    return (
+      <p className="text-aux text-mist" role="status">
+        {playerSetupMessage()}
+      </p>
+    );
+  }
 
-  const allRolled = combatants.length > 0 && combatants.every((c) => c.initiative !== null);
   const selectedInFight = combatants.some((c) => c.tokenId === selectedTokenId);
-  const rollLabel = allRolled ? 'Reroll all' : 'Roll initiative';
+  const nextIs = phase.next;
+  const rollVariant = setup ? (nextIs === 'roll' ? 'primary' : 'secondary') : 'secondary';
+  const rollLabel = rollButtonLabel(phase.allRolled, rolling);
 
   return (
-    <div className="space-y-2">
-      <h2 className="font-semibold">{setup ? 'Combat - Setup' : `Combat - Round ${enc.round}`}</h2>
-      <ul className="space-y-1">
-        {combatants.map((c, i) => (
-          <CombatantRow
-            key={c.id}
-            c={c}
-            isDm={isDm}
-            isCurrent={enc.current_combatant_id === c.id}
-            selected={c.tokenId === selectedTokenId}
-            error={encounter.rowErrors[c.id]}
-            canMoveUp={i > 0}
-            canMoveDown={i < combatants.length - 1}
-            onSelect={() => onSelectToken(c.tokenId)}
-            onInitiative={(v) => void encounter.setInitiative(c.id, v)}
-            onMove={(dir) => void encounter.move(c.id, dir)}
-          />
-        ))}
-      </ul>
-      {encounter.hiddenTurn && <p className="text-sm text-zinc-400">Hidden combatant&apos;s turn</p>}
+    <section className="space-y-3 rounded-md border border-line bg-slate p-3" aria-label="Combat">
+      <h2 className="text-section">{setup ? COMBAT_WORDS.setUp : `Round ${enc.round}`}</h2>
+
+      {isDm && setup && (
+        <div className="space-y-2">
+          <ol className="space-y-1 text-aux" aria-label="Steps to start combat">
+            {phase.steps.map((s, i) => (
+              <li
+                key={s.key}
+                aria-current={s.state === 'next' ? 'step' : undefined}
+                className={s.state === 'next' ? 'font-semibold text-teal' : 'text-mist'}
+              >
+                <span className="num">{i + 1}.</span> {s.label}
+                {s.state === 'done' && <span className="ml-2 text-mist">Done</span>}
+                {s.state === 'next' && <span className="ml-2">Next</span>}
+              </li>
+            ))}
+          </ol>
+          <p className="text-aux text-bone">{phase.hint}</p>
+        </div>
+      )}
+
+      {combatants.length > 0 && (
+        <div>
+          <div className="flex items-center gap-2 px-2 pb-1 text-aux text-mist" aria-hidden>
+            <span className="w-5" />
+            <span className="w-16 text-center">Initiative</span>
+            <span>Combatant</span>
+          </div>
+          <ul className="space-y-1">
+            {combatants.map((c, i) => (
+              <CombatantRow
+                key={c.id}
+                c={c}
+                isDm={isDm}
+                isCurrent={enc.current_combatant_id === c.id}
+                selected={c.tokenId === selectedTokenId}
+                error={encounter.rowErrors[c.id]}
+                canMoveUp={i > 0}
+                canMoveDown={i < combatants.length - 1}
+                onSelect={() => onSelectToken(c.tokenId)}
+                onInitiative={(v) => void encounter.setInitiative(c.id, v)}
+                onMove={(dir) => void encounter.move(c.id, dir)}
+              />
+            ))}
+          </ul>
+        </div>
+      )}
+      {encounter.hiddenTurn && <p className="text-aux text-mist">Hidden combatant&apos;s turn</p>}
+
+      {isDm && hiddenMonsters > 0 && (
+        <div className="space-y-2 rounded-md border border-ember/50 p-2">
+          <p className="text-aux text-ember">
+            {hiddenMonstersText(hiddenMonsters)} Players will not see them until you reveal them.
+          </p>
+          <Button variant="secondary" disabled={busy} onClick={() => void revealAll()} className="w-full">
+            {COMBAT_WORDS.revealAll}
+          </Button>
+        </div>
+      )}
+
       {isDm && (
         <div className="flex flex-wrap items-center gap-2">
           {setup ? (
-            <button type="button" className={btn} disabled={busy || combatants.length === 0} onClick={() => void run(encounter.begin)}>
-              Begin combat
-            </button>
+            <>
+              <Button
+                variant={rollVariant}
+                disabled={busy || rolling !== null || combatants.length === 0}
+                onClick={() => {
+                  if (phase.allRolled) setConfirmReroll(true);
+                  else void run(() => encounter.rollInitiative('missing'));
+                }}
+              >
+                {rollLabel}
+              </Button>
+              <Button
+                variant={nextIs === 'start' ? 'primary' : 'secondary'}
+                disabled={busy || combatants.length === 0}
+                onClick={() => void run(encounter.begin)}
+              >
+                {COMBAT_WORDS.start}
+              </Button>
+            </>
           ) : (
             <>
-              <button type="button" className={btn} disabled={busy} onClick={() => void run(encounter.previous)}>
-                Previous
-              </button>
-              <button type="button" className={btn} disabled={busy} onClick={() => void run(encounter.next)}>
-                Next turn
-              </button>
+              <Button variant="primary" disabled={busy} onClick={() => void run(encounter.next)}>
+                {COMBAT_WORDS.next}
+              </Button>
+              <Button variant="secondary" disabled={busy} onClick={() => void run(encounter.previous)}>
+                {COMBAT_WORDS.previous}
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={busy || rolling !== null}
+                onClick={() => (phase.allRolled ? setConfirmReroll(true) : void run(() => encounter.rollInitiative('missing')))}
+              >
+                {rollLabel}
+              </Button>
             </>
           )}
-          <button
-            type="button"
-            className={btn}
-            disabled={busy || rolling !== null || combatants.length === 0}
-            onClick={() => {
-              if (allRolled && !window.confirm('Reroll initiative for everyone?')) return;
-              void run(() => encounter.rollInitiative(allRolled ? 'all' : 'missing'));
-            }}
-          >
-            {rolling ? `Rolling ${Math.min(rolling.done + 1, rolling.total)}/${rolling.total}...` : rollLabel}
-          </button>
-          <button
-            type="button"
-            className={btn}
+          <Button
+            variant="secondary"
             disabled={busy || !selectedTokenId || selectedInFight}
             onClick={() => selectedTokenId && void run(() => encounter.addToken(selectedTokenId))}
           >
-            Add selected token
-          </button>
+            {COMBAT_WORDS.addSelected}
+          </Button>
           {onBuild && (
-            <button type="button" className={btn} onClick={onBuild}>
-              Build encounter
-            </button>
+            <Button variant={setup && nextIs === 'add' ? 'primary' : 'secondary'} onClick={onBuild}>
+              {COMBAT_WORDS.build}
+            </Button>
           )}
-          <button
-            type="button"
-            className={`${btn} text-red-300`}
-            disabled={busy}
-            onClick={() => window.confirm('End combat?') && void run(encounter.end)}
-          >
-            End combat
-          </button>
+          <Button variant="danger" disabled={busy} onClick={() => setConfirmEnd(true)}>
+            {COMBAT_WORDS.end}
+          </Button>
         </div>
       )}
-      {message && <p className="text-xs text-red-400">{message}</p>}
-    </div>
+
+      {confirmReroll && (
+        <div role="alertdialog" aria-label="Confirm reroll" className="space-y-2 rounded-md border border-line-strong p-2">
+          <p className="text-aux">{REROLL_CONFIRM}</p>
+          <div className="flex gap-2">
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setConfirmReroll(false);
+                void run(() => encounter.rollInitiative('all'));
+              }}
+            >
+              {COMBAT_WORDS.reroll}
+            </Button>
+            <Button variant="secondary" onClick={() => setConfirmReroll(false)}>
+              Keep current values
+            </Button>
+          </div>
+        </div>
+      )}
+      {confirmEnd && (
+        <div role="alertdialog" aria-label="Confirm end combat" className="space-y-2 rounded-md border border-danger/60 p-2">
+          <p className="text-aux">End combat? The initiative order will be cleared. Tokens stay on the map.</p>
+          <div className="flex gap-2">
+            <Button
+              variant="danger"
+              disabled={busy}
+              onClick={() => {
+                setConfirmEnd(false);
+                void run(encounter.end);
+              }}
+            >
+              {COMBAT_WORDS.end}
+            </Button>
+            <Button variant="secondary" onClick={() => setConfirmEnd(false)}>
+              Keep fighting
+            </Button>
+          </div>
+        </div>
+      )}
+      {note && (
+        <p role="status" className="text-aux text-teal">
+          {note}
+        </p>
+      )}
+      {message && (
+        <p role="alert" className="text-aux text-danger-soft">
+          {message}
+        </p>
+      )}
+    </section>
   );
 }

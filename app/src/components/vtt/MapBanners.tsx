@@ -53,7 +53,7 @@ export function MapBanners({
     <div className="flex shrink-0 flex-col gap-2">
       {showHints && (
         <section aria-label="Tips" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border border-line bg-slate px-3 py-2">
-          <p className="min-w-0 flex-1 basis-60 text-aux">Add tokens, reveal the area players can see, then start combat.</p>
+          <p className="min-w-0 flex-1 basis-60 text-aux">Add tokens, reveal the area players can see, then set up combat.</p>
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={onAddTokens} className={small}>
               Add tokens
@@ -62,7 +62,7 @@ export function MapBanners({
               Reveal area
             </button>
             <button type="button" onClick={onStartCombat} className={small}>
-              Start combat
+              Set up combat
             </button>
             <button type="button" onClick={dismiss} className="inline-flex min-h-10 items-center rounded-md px-2 text-aux text-mist hover:text-bone">
               Dismiss

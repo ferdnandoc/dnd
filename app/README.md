@@ -74,8 +74,8 @@ production, as a single file, after review).
 
 The look is dark and quiet: the map is the star, the interface steps back. Tokens live in
 `tailwind.config.ts`; screens are migrated from `zinc` to tokens a few at a time (done so far:
-login, welcome, campaigns, campaign, admin, invites, profile, the map toolbar and the Table/Compendium
-tabs; the combat tracker is next).
+login, welcome, campaigns, campaign, admin, invites, profile, token panel, combat, the map
+toolbar and the Table/Compendium tabs).
 
 - **Colors.** `ink` (page), `slate` (panels, `slate-hover`), `bone` (text), `mist` (secondary
   text), `line` (subtle border) and `line-strong` (input border), `teal` (visible to everyone and
@@ -121,6 +121,22 @@ tabs; the combat tracker is next).
   game master groups hide behind a "Map tools" button (44 px targets) and close after a tool is picked;
   zoom and the hint line stay visible. Token quick controls no longer float over the map (they covered
   neighbouring tokens): selecting a token shows a ring and the Token panel has every action.
+- **Combat.** One vocabulary for the flow, in `src/lib/combatFlow.ts` (pure, tested): "Set up
+  combat" (creates the combat in preparation), "Roll initiative" (progress "n of m rolled"),
+  "Start round 1", "Next turn" and "Previous turn", "End combat" (asks to confirm, like "Remove
+  from combat"). In preparation the tracker lists the three steps with the next one marked and
+  gives it the only teal button. Players read "Combat is being prepared." and see the order
+  once round 1 starts. The tracker has a visible "Initiative" column header and marks the
+  current turn (teal bar, "Current turn" text, `aria-current`). Ember in combat is only what
+  players must not see: exact monster HP and AC, hidden monsters ("Monsters start hidden.
+  Players will not see them until you reveal them." and "Reveal all monsters", which uses the
+  same token visibility write as the token panel) and "GM roll (only you see this)" in the
+  chat. Teal is the primary action and what everyone sees (current turn, active conditions).
+  Players only get health bands, never numbers. The combatant panel order is: summary and
+  quick damage and heal, statblock (inline, rollable actions), conditions, remove. Builder
+  errors name the cause (`builderSaveError`) and an empty search tells an empty compendium from
+  "No matches for ...". HP, AC and initiative use `num`. The chat tag changed only in the UI:
+  the stored visibility value is still `gm`.
 - **Movement** only answers an action (opening, copying, confirming). No entrance animations,
   decorative gradients, uppercase "eyebrow" labels or arrows on buttons.
 - **Words.** English, sentence case, one verb for the whole flow ("Save changes", then

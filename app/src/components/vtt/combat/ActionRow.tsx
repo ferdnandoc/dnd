@@ -6,22 +6,22 @@ import type { MonsterAction } from '@/lib/monsterActions';
 import { critButtonText, critDice, damageButtonText, damageRollLabel, saveText } from '@/lib/monsterStatblock';
 
 const rollBtn =
-  'inline-flex min-h-10 items-center rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1 text-left text-sm hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 disabled:opacity-50';
+  'inline-flex min-h-11 items-center rounded-md border border-line-strong bg-slate px-3 py-1 text-left text-aux hover:bg-slate-hover disabled:opacity-50';
 
 function Outcome({ roller, myKey }: { roller: Roller; myKey: string }) {
   const mine = roller.last?.key === myKey ? roller.last : null;
   if (!mine) return null;
   if ('error' in mine) {
     return (
-      <span role="alert" className="text-xs text-red-400">
+      <span role="alert" className="text-aux text-danger-soft">
         {mine.error}
       </span>
     );
   }
   return (
-    <span className="text-sm font-semibold text-zinc-100" data-testid="roll-outcome">
+    <span className="num text-aux font-semibold text-bone" data-testid="roll-outcome">
       {mine.roll.total}
-      <span className="font-normal text-zinc-400">
+      <span className="font-normal text-mist">
         <OutcomeDice roll={mine.roll} />
       </span>
     </span>
@@ -34,9 +34,9 @@ export function ActionRow({ action, index, slug, roller }: { action: MonsterActi
   const damage = parsed.kind === 'other' ? [] : parsed.damage;
 
   return (
-    <li className="space-y-1.5 rounded border border-zinc-800 p-2">
-      <p className="text-sm text-zinc-300">
-        <strong className="font-semibold text-zinc-100">{action.name}.</strong> {action.desc}
+    <li className="space-y-1.5 rounded border border-line p-2">
+      <p className="text-aux text-bone">
+        <strong className="font-semibold text-bone">{action.name}.</strong> {action.desc}
       </p>
       {parsed.kind !== 'other' && (
         <div className="flex flex-wrap items-center gap-2">
@@ -59,7 +59,7 @@ export function ActionRow({ action, index, slug, roller }: { action: MonsterActi
               <Outcome roller={roller} myKey={`${base}.hit`} />
             </>
           ) : (
-            <span className="text-sm font-medium text-zinc-200">{saveText(parsed.ability, parsed.dc, parsed.halfOnSuccess)}</span>
+            <span className="text-aux font-medium text-bone">{saveText(parsed.ability, parsed.dc, parsed.halfOnSuccess)}</span>
           )}
           {damage.map((part, i) => {
             const crit = parsed.kind === 'attack' ? critDice(part.dice) : null;
@@ -72,7 +72,7 @@ export function ActionRow({ action, index, slug, roller }: { action: MonsterActi
                   onClick={() => void roller.rollDamage(`${base}.dmg.${i}`, damageRollLabel(action.name, part.type, false), part.dice, 0)}
                 >
                   {damageButtonText(part)}
-                  {part.conditional && <span className="ml-1 text-xs text-zinc-400">(conditional)</span>}
+                  {part.conditional && <span className="ml-1 text-aux text-mist">(conditional)</span>}
                 </button>
                 <Outcome roller={roller} myKey={`${base}.dmg.${i}`} />
                 {crit && (

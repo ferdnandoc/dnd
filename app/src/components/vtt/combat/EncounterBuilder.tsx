@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '@/lib/database.types';
 import type { CompendiumMonsterRow } from '@/lib/compendium';
@@ -8,6 +9,8 @@ import { tokenCellsForSize } from '@/lib/compendium';
 import { fetchMonstersBySlugs, searchMonsters } from '@/lib/compendiumLookup';
 import { averageHitPoints, cryptoRng, nextMonsterLabels, placeTokens, rollHitPoints } from '@/lib/combat';
 import type { TokenRow } from '@/lib/types';
+import { BUILD_HELP, HIDDEN_MONSTERS_NOTE, builderSaveError, emptySearchMessage } from '@/lib/combatFlow';
+import { Button } from '@/components/ui/Button';
 
 const MONSTER_COLOR = '#dc2626';
 const MAX_PER_MONSTER = 20;
@@ -20,8 +23,7 @@ const CR_OPTIONS: { label: string; value: number | null }[] = [
   ...Array.from({ length: 30 }, (_, i) => ({ label: String(i + 1), value: i + 1 })),
 ];
 
-const btn = 'min-h-10 rounded bg-zinc-700 px-3 text-sm hover:bg-zinc-600 disabled:opacity-40';
-const field = 'h-10 rounded bg-zinc-800 px-2 text-sm';
+const field = 'h-11 rounded-md border border-line-strong bg-ink px-2 text-aux text-bone';
 
 type Entry = { monster: CompendiumMonsterRow; quantity: number };
 type PreviewRow = {
@@ -42,6 +44,7 @@ export function EncounterBuilder({
   onClose,
   onCreated,
   addRequest,
+  isAdmin = false,
 }: {
   supabase: SupabaseClient<Database>;
   mapId: string;
@@ -52,6 +55,8 @@ export function EncounterBuilder({
   onCreated: () => void;
   /** A monster to put on the list as soon as the builder shows (from the compendium panel). Each request has its own `n`. */
   addRequest?: { slug: string; n: number } | null;
+  /** Site admins get a link to the compendium when it is empty. */
+  isAdmin?: boolean;
 }) {
   const [query, setQuery] = useState('');
   const [maxCr, setMaxCr] = useState<number | null>(null);
@@ -81,7 +86,7 @@ export function EncounterBuilder({
           setResults(rows);
           setSearchError(null);
         } catch {
-          if (!cancelled) setSearchError('Could not search the compendium.');
+          if (!cancelled) setSearchError('Could not search the compendium. Check your connection and change the search to try again.');
         } finally {
           if (!cancelled) setSearching(false);
         }
@@ -114,6 +119,7 @@ export function EncounterBuilder({
   // Leaving the builder must never leave the board stuck in placement mode.
   useEffect(() => () => setPlacement(null), [setPlacement]);
 
+  const empty = emptySearchMessage({ query, maxCr, isAdmin });
   const total = entries.reduce((n, e) => n + e.quantity, 0);
 
   function addMonster(monster: CompendiumMonsterRow) {
@@ -198,13 +204,16 @@ export function EncounterBuilder({
       visible_to_players: visible,
       color: MONSTER_COLOR,
     }));
-    const { error } = await supabase.rpc('add_encounter_monsters', { p_map_id: mapId, p_monsters: payload });
+    let failure: string | null = null;
+    try {
+      const { error } = await supabase.rpc('add_encounter_monsters', { p_map_id: mapId, p_monsters: payload });
+      if (error) failure = builderSaveError(error.message, typeof navigator === 'undefined' || navigator.onLine);
+    } catch (e) {
+      failure = builderSaveError(e instanceof Error ? e.message : null, typeof navigator === 'undefined' || navigator.onLine);
+    }
     setBusy(false);
-    if (error) {
-      const unknown = /unknown monster (\S+)/.exec(error.message);
-      if (unknown) setMessage(`Unknown monster (${unknown[1]})`);
-      else if (/not available in this campaign/.test(error.message)) setMessage('A monster is from a pack not linked to this campaign.');
-      else setMessage('Could not save. Try again.');
+    if (failure) {
+      setMessage(failure);
       return;
     }
     onCreated();
@@ -212,13 +221,14 @@ export function EncounterBuilder({
   }
 
   return (
-    <div className="space-y-3 rounded border border-zinc-700 bg-zinc-900 p-3">
+    <div className="space-y-3 rounded-md border border-line bg-slate p-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-semibold">Build encounter</h2>
-        <button type="button" className={btn} onClick={onClose} aria-label="Close encounter builder">
+        <h2 className="text-section">Build encounter</h2>
+        <Button variant="secondary" onClick={onClose} aria-label="Close encounter builder">
           Close
-        </button>
+        </Button>
       </div>
+      <p className="text-aux text-mist">{BUILD_HELP}</p>
 
       {stage === 'pick' && (
         <>
@@ -231,7 +241,7 @@ export function EncounterBuilder({
               aria-label="Search monsters"
               className={`${field} min-w-0 flex-1`}
             />
-            <label className="flex items-center gap-1 text-sm text-zinc-400">
+            <label className="flex items-center gap-1 text-aux text-mist">
               Max CR
               <select
                 className={field}
@@ -252,29 +262,40 @@ export function EncounterBuilder({
               <li key={m.slug}>
                 <button
                   type="button"
-                  className="flex min-h-10 w-full items-center justify-between gap-2 rounded bg-zinc-800 px-3 text-left text-sm hover:bg-zinc-700"
+                  className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md border border-line bg-ink px-3 text-left text-aux hover:bg-slate-hover"
                   onClick={() => addMonster(m)}
                 >
                   <span className="truncate">{m.name}</span>
-                  <span className="shrink-0 text-xs text-zinc-400">
+                  <span className="num shrink-0 text-mist">
                     CR {m.challenge_rating ?? '?'} - {m.size}
                   </span>
                 </button>
               </li>
             ))}
             {!searching && results.length === 0 && !searchError && (
-              <li className="text-sm text-zinc-500">No monsters found.</li>
+              <li className="text-aux text-mist">
+                {empty.text}
+                {empty.adminLink && (
+                  <>
+                    {' '}
+                    <Link href="/admin/compendium" className="text-teal underline">
+                      Import monsters in the compendium admin
+                    </Link>
+                    .
+                  </>
+                )}
+              </li>
             )}
           </ul>
-          {searchError && <p className="text-xs text-red-400">{searchError}</p>}
+          {searchError && <p role="alert" className="text-aux text-danger-soft">{searchError}</p>}
 
           <div className="space-y-1">
-            <h3 className="text-sm font-medium text-zinc-300">Chosen ({total}/{MAX_TOTAL})</h3>
-            {entries.length === 0 && <p className="text-sm text-zinc-500">Pick monsters above.</p>}
+            <h3 className="text-body font-semibold">Chosen <span className="num">({total}/{MAX_TOTAL})</span></h3>
+            {entries.length === 0 && <p className="text-aux text-mist">Pick monsters above. Click a monster again to add another.</p>}
             <ul className="space-y-1">
               {entries.map((e) => (
                 <li key={e.monster.slug} className="flex items-center gap-2">
-                  <span className="min-w-0 flex-1 truncate text-sm">{e.monster.name}</span>
+                  <span className="min-w-0 flex-1 truncate text-aux">{e.monster.name}</span>
                   <input
                     type="number"
                     inputMode="numeric"
@@ -283,24 +304,19 @@ export function EncounterBuilder({
                     value={e.quantity}
                     onChange={(ev) => setQuantity(e.monster.slug, ev.target.value)}
                     aria-label={`Quantity of ${e.monster.name}`}
-                    className={`${field} w-16 tabular-nums`}
+                    className={`${field} num w-16`}
                   />
-                  <button
-                    type="button"
-                    className={btn}
-                    onClick={() => removeEntry(e.monster.slug)}
-                    aria-label={`Remove ${e.monster.name}`}
-                  >
+                  <Button variant="secondary" onClick={() => removeEntry(e.monster.slug)} aria-label={`Remove ${e.monster.name}`}>
                     Remove
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 text-sm">
+          <div className="flex flex-wrap items-center gap-3 text-aux">
             <label className="flex items-center gap-2">
-              <span className="text-zinc-400">HP:</span>
+              <span className="text-mist">HP:</span>
               <select
                 className={field}
                 value={hpMode}
@@ -310,66 +326,70 @@ export function EncounterBuilder({
                 <option value="rolled">Rolled</option>
               </select>
             </label>
-            <label className="flex min-h-10 items-center gap-2">
+            <label className="flex min-h-11 items-center gap-2">
               <input
                 type="checkbox"
                 className="h-5 w-5"
                 checked={visible}
+                aria-describedby="builder-visibility-note"
                 onChange={(e) => setVisible(e.target.checked)}
               />
               Visible to players
             </label>
           </div>
+          <p id="builder-visibility-note" className={`text-aux ${visible ? 'text-teal' : 'text-ember'}`}>
+            {visible ? 'Players will see these monsters as soon as you add them.' : HIDDEN_MONSTERS_NOTE}
+          </p>
 
-          <button type="button" className={btn} disabled={total === 0 || total > MAX_TOTAL} onClick={startPlacing}>
+          <Button disabled={total === 0 || total > MAX_TOTAL} onClick={startPlacing} className="w-full sm:w-auto">
             Place on map
-          </button>
-          {total > MAX_TOTAL && <p className="text-xs text-red-400">At most {MAX_TOTAL} monsters at a time.</p>}
+          </Button>
+          {total > MAX_TOTAL && <p className="text-aux text-danger-soft">At most {MAX_TOTAL} monsters at a time.</p>}
         </>
       )}
 
       {stage === 'placing' && (
         <div className="space-y-2">
-          <p className="text-sm text-zinc-300">Click a cell on the map to place the monsters.</p>
-          <button type="button" className={btn} onClick={cancelPlacement}>
-            Cancel
-          </button>
+          <p className="text-aux text-bone">Click a cell on the map to place the monsters. Esc goes back to the list.</p>
+          <Button variant="secondary" onClick={cancelPlacement}>
+            Back to the list
+          </Button>
         </div>
       )}
 
       {stage === 'preview' && (
         <div className="space-y-2">
-          <ul className="max-h-48 space-y-1 overflow-y-auto text-sm">
+          <ul className="max-h-48 space-y-1 overflow-y-auto text-aux">
             {preview.map((p) => (
-              <li key={p.label} className="flex justify-between gap-2 rounded bg-zinc-800 px-3 py-2">
+              <li key={p.label} className="flex justify-between gap-2 rounded-md border border-line bg-ink px-3 py-2">
                 <span className="truncate">{p.label}</span>
-                <span className="shrink-0 tabular-nums text-zinc-400">
+                <span className="num shrink-0 text-ember">
                   HP {p.hp} - col {p.col + 1}, row {p.row + 1}
                 </span>
               </li>
             ))}
           </ul>
-          <div className="flex gap-2">
-            <button type="button" className={btn} disabled={busy} onClick={() => void confirm()}>
-              Confirm
-            </button>
-            <button
-              type="button"
-              className={btn}
+          <p className={`text-aux ${visible ? 'text-teal' : 'text-ember'}`}>{visible ? 'Visible to players.' : HIDDEN_MONSTERS_NOTE}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button loading={busy} onClick={() => void confirm()}>
+              {busy ? 'Adding...' : 'Add to map'}
+            </Button>
+            <Button
+              variant="secondary"
               disabled={busy}
               onClick={() => {
                 setPreview([]);
-                setStage('pick');
+                startPlacing();
               }}
             >
-              Cancel
-            </button>
+              Pick another spot
+            </Button>
           </div>
         </div>
       )}
 
       {message && (
-        <p role="alert" className="text-xs text-red-400">
+        <p role="alert" className="text-aux text-danger-soft">
           {message}
         </p>
       )}
