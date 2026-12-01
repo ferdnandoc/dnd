@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type 
 import { createClient } from '@/lib/supabase/client';
 import type { MapRow, TokenRow } from '@/lib/types';
 import { gridDimsFor } from '@/lib/gridDims';
+import { deleteTokenRow, setTokenLocked, setTokenVisibility } from '@/lib/tokenActions';
+import { controlPlacement } from '@/lib/tokenPlacement';
 import { shouldPersistTokenMove, type DragOrigin } from '@/lib/tokenDrag';
 import {
   MAX_SCALE,
@@ -83,7 +85,7 @@ export function Board({
   tokenImageUrls: Record<string, string>;
   combatOverlay?: Record<string, TokenCombatOverlay>;
   /** While set, a tap on the board (not a pan) calls onCell and no other mode reacts. */
-  placement?: { onCell: (col: number, row: number) => void; onCancel: () => void } | null;
+  placement?: { onCell: (col: number, row: number) => void; onCancel: () => void; message?: string } | null;
   onGridDims?: (dims: { cols: number; rows: number }) => void;
   /** Increments when the page asks the board to start painting reveal (the tips strip). */
   fogRequest?: number;
@@ -106,6 +108,7 @@ export function Board({
   const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(null);
 
   const [notice, setNotice] = useState<string | null>(null);
+  const [hoverId, setHoverId] = useState<string | null>(null);
   const [view, setView] = useState<View>({ scale: 1, tx: 0, ty: 0 });
 
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -622,15 +625,26 @@ export function Board({
 
   const toggleLock = async (token: TokenRow) => {
     const locked = !token.locked;
+    setNotice(null);
     setTokens((prev) => prev.map((t) => (t.id === token.id ? { ...t, locked } : t)));
-    await supabase.from('tokens').update({ locked }).eq('id', token.id);
+    const { error } = await setTokenLocked(supabase, token.id, locked);
+    if (error) {
+      setTokens((prev) => prev.map((t) => (t.id === token.id ? { ...t, locked: token.locked } : t)));
+      setNotice(error);
+    }
   };
 
   const toggleVisibility = async (token: TokenRow) => {
     const visible_to_players = !token.visible_to_players;
+    setNotice(null);
     setTokens((prev) => prev.map((t) => (t.id === token.id ? { ...t, visible_to_players } : t)));
-    const { error } = await supabase.from('tokens').update({ visible_to_players }).eq('id', token.id);
-    if (!error) onTokenMoved?.();
+    const { error } = await setTokenVisibility(supabase, token.id, visible_to_players);
+    if (error) {
+      setTokens((prev) => prev.map((t) => (t.id === token.id ? { ...t, visible_to_players: token.visible_to_players } : t)));
+      setNotice(error);
+      return;
+    }
+    onTokenMoved?.();
   };
 
   const canDeleteToken = (token: TokenRow) => isDm || (token.owner_user_id === userId && !token.locked);
@@ -641,11 +655,10 @@ export function Board({
     setNotice(null);
     onSelect(null);
     setTokens((prev) => prev.filter((t) => t.id !== token.id));
-    // select() so a row blocked by RLS (0 rows, no error) is detected.
-    const { data, error } = await supabase.from('tokens').delete().eq('id', token.id).select('id');
-    if (error || !data || data.length === 0) {
+    const { error } = await deleteTokenRow(supabase, token.id);
+    if (error) {
       setTokens((prev) => (prev.some((t) => t.id === token.id) ? prev : [...prev, token]));
-      setNotice('Could not delete the token.');
+      setNotice(error);
     }
   };
 
@@ -792,12 +805,12 @@ export function Board({
 
       {placing && (
         <p role="status" className="rounded bg-amber-900/40 px-3 py-2 text-sm text-amber-200">
-          Click a cell to place the monsters. Esc to cancel.
+          {placement?.message ?? 'Click a cell to place the monsters. Esc to cancel.'}
         </p>
       )}
 
       {notice && (
-        <p role="alert" className="text-sm text-red-400">
+        <p role="alert" className="text-sm text-danger-soft">
           {notice}
         </p>
       )}
@@ -878,6 +891,20 @@ export function Board({
               // cell per the D&D rules - only its token art is drawn smaller,
               // so center it in that cell instead of pinning it to the corner.
               const centering = Math.max(0, (cellSize - sizePx) / 2);
+              const controls = (() => {
+                if (selectedId !== token.id && hoverId !== token.id) return { shiftX: 0, above: false };
+                const r = viewportRef.current?.getBoundingClientRect();
+                const top = (y + centering) * view.scale + view.ty;
+                return controlPlacement({
+                  centerX: (x + centering + sizePx / 2) * view.scale + view.tx,
+                  tokenTop: top,
+                  tokenBottom: top + sizePx * view.scale,
+                  viewportWidth: r?.width ?? 0,
+                  viewportHeight: r?.height ?? 0,
+                  controlsWidth: 3 * 40 + 2 * 4,
+                  controlsHeight: 48,
+                });
+              })();
               return (
                 <TokenView
                   key={token.id}
@@ -892,6 +919,9 @@ export function Board({
                   selected={selectedId === token.id}
                   canDelete={canDeleteToken(token)}
                   overlay={combatOverlay?.[token.id]}
+                  controlShiftX={controls.shiftX}
+                  controlsAbove={controls.above}
+                  onHover={(on) => setHoverId((h) => (on ? token.id : h === token.id ? null : h))}
                   onSelect={() => onSelect(token.id)}
                   onDelete={() => void deleteToken(token)}
                   dragging={draggingId === token.id}

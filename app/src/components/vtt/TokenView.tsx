@@ -32,6 +32,9 @@ export function TokenView({
   selected,
   canDelete,
   overlay,
+  controlShiftX,
+  controlsAbove,
+  onHover,
   onPointerDown,
   onSelect,
   onToggleLock,
@@ -51,6 +54,11 @@ export function TokenView({
   selected: boolean;
   canDelete: boolean;
   overlay?: TokenCombatOverlay;
+  /** Screen px to slide the quick controls sideways so they stay inside the map. */
+  controlShiftX: number;
+  /** Show the quick controls over the token when there is no room below it. */
+  controlsAbove: boolean;
+  onHover: (on: boolean) => void;
   onPointerDown: (e: React.PointerEvent) => void;
   onSelect: () => void;
   onToggleLock: () => void;
@@ -59,7 +67,7 @@ export function TokenView({
 }) {
   const hidden = !token.visible_to_players;
   const hasControls = isDm || canDelete;
-  const buttonClass = 'flex h-10 w-10 items-center justify-center rounded-full bg-zinc-900 text-base shadow-md';
+  const buttonClass = 'flex h-10 w-10 items-center justify-center rounded-full bg-slate text-base shadow-md';
 
   return (
     <div
@@ -78,11 +86,13 @@ export function TokenView({
       data-no-pan
       className="group"
       onClick={onSelect}
+      onPointerEnter={() => onHover(true)}
+      onPointerLeave={() => onHover(false)}
       title={hidden ? `${token.label} (hidden from players)` : token.label}
     >
       <div
         className={`flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 bg-zinc-800 text-xs font-bold shadow-md ${hidden ? 'border-dashed' : ''} ${overlay?.activeTurn ? 'ring-4 ring-amber-400' : ''}`}
-        style={{ borderColor: token.locked ? '#f59e0b' : hidden ? '#a855f7' : token.color }}
+        style={{ borderColor: hidden ? '#E8873A' : token.locked ? '#9AA6B2' : token.color }}
       >
         {imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -118,7 +128,7 @@ export function TokenView({
       )}
       {isDm && hidden && (
         <span
-          className="absolute -bottom-1 -left-1 rounded bg-purple-700 px-1 text-[9px] font-bold leading-tight"
+          className="absolute -bottom-1 -left-1 rounded bg-ember px-1 text-[9px] font-bold leading-tight text-ink"
           title="Only the DM sees this token"
         >
           GM
@@ -128,8 +138,11 @@ export function TokenView({
         // Shown when the token is selected (tap it) so touch screens do not
         // depend on hover; mouse users also get them on hover.
         <div
-          className={`absolute left-1/2 top-full z-10 gap-1 pt-1 ${selected ? 'flex' : 'hidden [@media(hover:hover)]:group-hover:flex'}`}
-          style={{ transform: `translateX(-50%) scale(${1 / scale})`, transformOrigin: 'top center' }}
+          className={`absolute left-1/2 z-10 gap-1 ${controlsAbove ? 'bottom-full pb-1' : 'top-full pt-1'} ${selected ? 'flex' : 'hidden [@media(hover:hover)]:group-hover:flex'}`}
+          style={{
+            transform: `translateX(${controlShiftX / scale}px) translateX(-50%) scale(${1 / scale})`,
+            transformOrigin: controlsAbove ? 'bottom center' : 'top center',
+          }}
         >
           {isDm && (
             <button
@@ -166,7 +179,7 @@ export function TokenView({
                 e.stopPropagation();
                 onDelete();
               }}
-              className={`${buttonClass} text-red-400`}
+              className={`${buttonClass} text-danger-soft`}
               aria-label={`Delete ${token.label}`}
               title="Delete token"
             >
