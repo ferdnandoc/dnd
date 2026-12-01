@@ -38,66 +38,88 @@ export function CombatantRow({
     if (value !== null && !Number.isInteger(value)) return;
     if (value !== c.initiative) onInitiative(value);
   };
-  const moveBtn = 'flex h-10 w-10 items-center justify-center rounded bg-zinc-800 hover:bg-zinc-700 disabled:opacity-30';
+  const moveBtn =
+    'flex h-11 min-w-11 items-center justify-center rounded-md border px-1 text-aux border-line-strong bg-slate text-bone hover:bg-slate-hover disabled:opacity-30';
+  // Exact monster HP is for the game master only: ember. Everything else is plain text.
+  const monsterForGm = isDm && !c.isPc;
+  const down = c.healthBand === 'down';
 
   return (
-    <li className={`rounded border ${selected ? 'border-amber-500' : 'border-zinc-800'} ${isCurrent ? 'bg-amber-950/40' : 'bg-zinc-900'}`}>
+    <li
+      aria-current={isCurrent ? 'true' : undefined}
+      className={`rounded-md border ${
+        isCurrent ? 'border-teal border-l-4 bg-slate-hover' : selected ? 'border-line-strong bg-ink' : 'border-line bg-ink'
+      }`}
+    >
       <div className="flex items-center gap-2 px-2 py-1">
-        <span className="w-3 text-amber-400" aria-hidden>
-          {isCurrent ? '>' : ''}
+        <span className="w-5 text-center text-teal" aria-hidden>
+          {isCurrent ? '▶' : ''}
         </span>
         {isDm ? (
           <input
             type="number"
             inputMode="numeric"
             aria-label={`Initiative of ${c.label}`}
-            className="h-10 w-14 rounded bg-zinc-800 px-1 text-center tabular-nums"
+            className="num h-11 w-16 rounded-md border border-line-strong bg-ink px-1 text-center text-bone"
             value={shown}
             onChange={(e) => setDraft(e.target.value)}
             onBlur={commit}
             onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
           />
         ) : (
-          <span className="w-8 text-center tabular-nums">{c.initiative ?? '-'}</span>
+          <span className="num w-16 text-center">{c.initiative ?? '-'}</span>
         )}
-        <button type="button" onClick={onSelect} className="min-h-10 flex-1 text-left">
-          <span className="font-medium">
+        <button
+          type="button"
+          onClick={onSelect}
+          aria-pressed={selected}
+          className="min-h-11 min-w-0 flex-1 rounded-md text-left"
+        >
+          <span className={`font-medium ${down ? 'text-danger-soft' : 'text-bone'}`}>
             {c.label}
             {c.isOwn ? ' (you)' : ''}
           </span>
-          <span className="ml-2 text-xs text-zinc-400">
+          {isCurrent && <span className="ml-2 text-aux font-semibold text-teal">Current turn</span>}
+          <span className="block text-aux text-mist">
             {c.hp ? (
-              <>
+              <span className={`num ${monsterForGm ? 'text-ember' : ''}`}>
                 HP {c.hp.current}/{c.hp.max}
                 {c.hp.temp > 0 ? ` +${c.hp.temp}` : ''}
-              </>
+              </span>
             ) : c.healthBand ? (
-              HEALTH_BAND_LABEL[c.healthBand]
+              <span className={down ? 'text-danger-soft' : ''}>{HEALTH_BAND_LABEL[c.healthBand]}</span>
             ) : null}
-            {isDm && !c.isPc ? `  AC ${c.ac ?? '-'}` : isDm ? '  AC -' : ''}
+            {isDm && (
+              <span className="num">
+                {c.hp || c.healthBand ? '  ' : ''}AC {c.isPc ? '-' : (c.ac ?? '-')}
+              </span>
+            )}
+            {isDm && monsterForGm && c.healthBand && c.hp ? (
+              <span className={down ? 'ml-2 text-danger-soft' : 'ml-2'}>{HEALTH_BAND_LABEL[c.healthBand]}</span>
+            ) : null}
           </span>
         </button>
         {isDm && (
           <div className="flex gap-1">
-            <button type="button" aria-label="Move up" title="Move up" className={moveBtn} disabled={!canMoveUp} onClick={() => onMove(-1)}>
-              ↑
+            <button type="button" aria-label={`Move ${c.label} up`} title="Move up" className={moveBtn} disabled={!canMoveUp} onClick={() => onMove(-1)}>
+              Up
             </button>
-            <button type="button" aria-label="Move down" title="Move down" className={moveBtn} disabled={!canMoveDown} onClick={() => onMove(1)}>
-              ↓
+            <button type="button" aria-label={`Move ${c.label} down`} title="Move down" className={moveBtn} disabled={!canMoveDown} onClick={() => onMove(1)}>
+              Down
             </button>
           </div>
         )}
       </div>
       {(c.conditions.length > 0 || c.exhaustion > 0 || c.unknownMonster || error) && (
-        <div className="flex flex-wrap items-center gap-1 px-2 pb-1 text-xs">
+        <div className="flex flex-wrap items-center gap-1 px-2 pb-1 text-aux">
           {c.conditions.map((k) => (
-            <span key={k} className="rounded bg-zinc-800 px-1.5 py-0.5" title={CONDITIONS.find((x) => x.key === k)?.summary}>
+            <span key={k} className="rounded border border-line-strong px-1.5 py-0.5" title={CONDITIONS.find((x) => x.key === k)?.summary}>
               {CONDITIONS.find((x) => x.key === k)?.name ?? k}
             </span>
           ))}
-          {c.exhaustion > 0 && <span className="rounded bg-zinc-800 px-1.5 py-0.5">Exhaustion {c.exhaustion}</span>}
-          {c.unknownMonster && <span className="text-zinc-400">Unknown monster ({c.monsterSlug})</span>}
-          {error && <span className="text-red-400">{error}</span>}
+          {c.exhaustion > 0 && <span className="rounded border border-line-strong px-1.5 py-0.5">Exhaustion {c.exhaustion}</span>}
+          {c.unknownMonster && <span className="text-mist">Unknown monster ({c.monsterSlug})</span>}
+          {error && <span className="text-danger-soft">{error}</span>}
         </div>
       )}
     </li>
