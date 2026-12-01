@@ -730,6 +730,8 @@ D e E podem correr em paralelo depois de C. F pode começar depois de B com as c
 
 ## 18. Decisões que dependem do dono do projeto
 
+**Resolvido em 2026-12-01: o dono aceitou todas as recomendações (D1 a D16).** A coluna Recomendação vale como decisão. A fase A pode começar.
+
 | # | Decisão | Opções | Recomendação |
 |---|---|---|---|
 | D1 | Arquitetura | (a) uma tabela por categoria; (b) tudo genérico; (c) híbrido | (c) |
