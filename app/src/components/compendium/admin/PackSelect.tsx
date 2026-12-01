@@ -1,6 +1,8 @@
 'use client';
 
 import type { CompendiumPackRow } from '@/lib/compendium';
+import { Field } from '@/components/ui/Field';
+import { selectClasses } from '@/components/ui/styles';
 
 export const SRD_PACK_SLUG = 'srd-5-2-1';
 
@@ -21,20 +23,17 @@ export function PackSelect({
   label?: string;
 }) {
   return (
-    <label className="block text-xs text-zinc-400">
-      {label}
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="mt-1 block w-full rounded-md border border-zinc-700 bg-zinc-900 px-2 py-2 text-sm text-zinc-200"
-      >
-        {packs.map((p) => (
-          <option key={p.id} value={p.id}>
-            {packLabel(p)}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Field label={label}>
+      {(p) => (
+        <select {...p} value={value} onChange={(e) => onChange(e.target.value)} className={selectClasses}>
+          {packs.map((pk) => (
+            <option key={pk.id} value={pk.id}>
+              {packLabel(pk)}
+            </option>
+          ))}
+        </select>
+      )}
+    </Field>
   );
 }
 

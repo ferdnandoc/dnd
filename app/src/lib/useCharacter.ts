@@ -8,7 +8,7 @@ import type { CharacterRow } from '@/lib/types';
 export type CharacterPatch = Database['public']['Tables']['characters']['Update'];
 export type SheetStatus = 'connecting' | 'live' | 'reconnecting';
 
-const ERR_SAVE = 'Could not save. Try again.';
+const ERR_SAVE = 'Could not save the change. Check your connection and try again.';
 
 export function useCharacter(initial: CharacterRow) {
   const supabase = useMemo(() => createClient(), []);

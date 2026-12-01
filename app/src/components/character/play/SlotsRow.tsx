@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import type { SlotState } from '@/lib/useCharacterInventory';
 import { IntInput } from '../edit/IntInput';
+import { btn, input } from './styles';
 
 const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
@@ -33,19 +34,19 @@ export function SlotsRow({
   return (
     <div className="mb-3 flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="text-xs font-medium uppercase text-zinc-400">Spell slots</h3>
+        <h3 className="text-aux font-semibold text-mist">Spell slots</h3>
         <button
           type="button"
           disabled={!loaded}
           onClick={() => setEditing((e) => !e)}
-          className="rounded-md border border-zinc-700 px-2 py-0.5 text-xs hover:bg-zinc-800"
+          className={btn}
         >
           {editing ? 'Done' : 'Edit slots'}
         </button>
         <button
           type="button"
           onClick={() => void run(restoreSlots())}
-          className="rounded-md border border-zinc-700 px-2 py-0.5 text-xs hover:bg-zinc-800"
+          className={btn}
         >
           Restore spell slots
         </button>
@@ -53,7 +54,7 @@ export function SlotsRow({
       {editing ? (
         <div className="flex flex-wrap gap-3">
           {LEVELS.map((l) => (
-            <label key={l} className="flex items-center gap-1 text-xs text-zinc-400">
+            <label key={l} className="flex min-h-11 items-center gap-2 text-aux text-mist">
               Level {l}
               <IntInput
                 value={slots[l]?.max ?? 0}
@@ -62,27 +63,27 @@ export function SlotsRow({
                 fallback={0}
                 ariaLabel={`Level ${l} slots`}
                 onCommit={(n) => void run(setSlotMax(l, n ?? 0))}
-                className="w-10 rounded border border-zinc-700 bg-zinc-900 px-1 py-0.5 text-center font-mono text-sm"
+                className={`${input} w-14 text-center`}
               />
             </label>
           ))}
         </div>
       ) : loadError ? (
-        <p role="alert" className="text-sm text-red-400">
+        <p role="alert" className="text-aux text-danger-soft">
           {loadError}
         </p>
       ) : !loaded ? (
-        <p className="text-sm text-zinc-400">Loading spell slots...</p>
+        <p className="text-aux text-mist">Loading spell slots...</p>
       ) : levels.length === 0 ? (
-        <p className="text-sm text-zinc-400">No spell slots. Use Edit slots to set them.</p>
+        <p className="text-aux text-mist">No spell slots. Use Edit slots to set them.</p>
       ) : (
         <ul className="flex flex-wrap gap-4">
           {levels.map((l) => {
             const { max, used } = slots[l];
             return (
-              <li key={l} className="flex items-center gap-2 text-sm" data-testid={`slots-${l}`}>
-                <span className="text-zinc-400">Level {l}</span>
-                <span className="font-mono tracking-widest" aria-label={`${max - used} of ${max} free`}>
+              <li key={l} className="flex items-center gap-2 text-aux" data-testid={`slots-${l}`}>
+                <span className="text-mist">Level {l}</span>
+                <span className="num tracking-widest" aria-label={`${max - used} of ${max} free`}>
                   {Array.from({ length: max }, (_, i) => (i < used ? 'x' : 'o')).join(' ')}
                 </span>
               </li>
@@ -91,7 +92,7 @@ export function SlotsRow({
         </ul>
       )}
       {error && (
-        <p role="alert" className="text-xs text-red-400">
+        <p role="alert" className="text-aux text-danger-soft">
           {error}
         </p>
       )}

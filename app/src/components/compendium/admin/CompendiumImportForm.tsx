@@ -19,6 +19,11 @@ import { ENTRY_CATEGORIES, KIND_LABEL, TYPED_KINDS, type CompendiumKind, type Ed
 import { SCHEMAS } from '@/lib/compendium/registry';
 import { ImportPreview } from './ImportPreview';
 import { PackSelect, defaultPackId } from './PackSelect';
+import { Button } from '@/components/ui/Button';
+import { Field } from '@/components/ui/Field';
+import { Notice } from '@/components/ui/Notice';
+import { checkBoxClasses, checkRowClasses, fileInputClasses, inputClasses, selectClasses } from '@/components/ui/styles';
+import { describeFailureNow } from '@/lib/formMessages';
 
 const ALL_KINDS: CompendiumKind[] = [...TYPED_KINDS, ...ENTRY_CATEGORIES];
 
@@ -42,7 +47,9 @@ export function CompendiumImportForm({ packs, userId }: { packs: CompendiumPackR
   const [fatal, setFatal] = useState<string | null>(null);
   const [previewing, setPreviewing] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
-  const [outcome, setOutcome] = useState<{ ok: boolean; text: string } | null>(null);
+  const [outcome, setOutcome] = useState<{ ok: boolean; text: string; detail?: string } | null>(null);
+  // Changing the key remounts the file input so it stops showing a file that was already loaded.
+  const [fileKey, setFileKey] = useState(0);
   const session = useRef<Session | null>(null);
   const run = useRef(0);
 
@@ -98,7 +105,9 @@ export function CompendiumImportForm({ packs, userId }: { packs: CompendiumPackR
       session.current = s;
       replan(s, allowMove);
     } catch (err) {
-      if (token === run.current) setFatal(`Could not read the compendium. ${(err as Error).message}`);
+      // The raw error goes to the console for developers; the page says what failed and what to do.
+      console.error(err);
+      if (token === run.current) setFatal(describeFailureNow(null, 'read the compendium to compare it with your file'));
     } finally {
       if (token === run.current) setPreviewing(false);
     }
@@ -120,12 +129,15 @@ export function CompendiumImportForm({ packs, userId }: { packs: CompendiumPackR
     if (res.error) {
       setOutcome({
         ok: false,
-        text: `Import stopped at part ${res.error.part} of ${res.error.total}: ${res.error.message}. ${res.saved} entries were saved. Fixing the file and importing again is safe.`,
+        text: `${describeFailureNow({ message: res.error.message }, 'import everything')} It stopped at part ${res.error.part} of ${res.error.total} and ${res.saved} entries were saved. Fixing the file and importing again is safe.`,
+        // Admin only: the database's own wording is kept behind a "Technical detail" disclosure.
+        detail: res.error.message,
       });
     } else {
       setOutcome({ ok: true, text: `Saved ${res.saved} entries: ${formatSummary({ ...plan.counts, invalid: 0, conflict: 0, unchanged: 0, warnings: 0 })}` });
       setTextState('');
       setFileState(null);
+      setFileKey((k) => k + 1);
     }
     session.current = null;
     setPlan(null);
@@ -133,104 +145,111 @@ export function CompendiumImportForm({ packs, userId }: { packs: CompendiumPackR
   };
 
   return (
-    <section className="space-y-3 rounded-md border border-zinc-800 p-4 text-sm" data-testid="import-form">
-      <h2 className="font-medium text-zinc-300">Import entries</h2>
+    <section className="space-y-4 rounded-md border border-line bg-slate p-4 text-aux" data-testid="import-form">
+      <h2 className="text-section">Import entries</h2>
       <div className="grid gap-3 sm:grid-cols-2">
         <PackSelect packs={packs} value={packId} onChange={setPackId} />
-        <label className="block text-xs text-zinc-400">
-          Default category
-          <select
-            value={defaultKind}
-            onChange={(e) => setDefaultKind(e.target.value as CompendiumKind | '')}
-            className="mt-1 block w-full rounded-md border border-zinc-700 bg-zinc-900 px-2 py-2 text-sm text-zinc-200"
-          >
-            <option value="">All in file</option>
-            {ALL_KINDS.map((k) => (
-              <option key={k} value={k}>
-                {KIND_LABEL[k]}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Field label="Default category" hint="Used for records that do not say their own category.">
+          {(p) => (
+            <select
+              {...p}
+              value={defaultKind}
+              onChange={(e) => setDefaultKind(e.target.value as CompendiumKind | '')}
+              className={selectClasses}
+            >
+              <option value="">All in file</option>
+              {ALL_KINDS.map((k) => (
+                <option key={k} value={k}>
+                  {KIND_LABEL[k]}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
       </div>
       {pack && pack.slug_prefix && (
-        <p className="text-xs text-zinc-400">
-          Slugs in this pack must start with <code className="text-zinc-300">{pack.slug_prefix}</code>. Records without a slug get it automatically.
+        <p className="text-aux text-mist">
+          Slugs in this pack must start with <code className="text-bone">{pack.slug_prefix}</code>. Records without a slug get it automatically.
         </p>
       )}
 
       {file ? (
-        <div className="flex items-center gap-2 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs text-zinc-300">
+        <div className="flex items-center gap-2 rounded-md border border-line-strong bg-ink px-3 py-2 text-aux text-bone">
           <span>
             {file.name} ({(file.bytes / 1024).toFixed(0)} KB)
           </span>
-          <button type="button" onClick={() => setFile(null)} className="ml-auto text-zinc-400 hover:text-zinc-200">
-            Remove
-          </button>
+          <Button variant="secondary" size="sm" className="ml-auto" onClick={() => { setFile(null); setFileKey((k) => k + 1); }}>
+            Remove file
+          </Button>
         </div>
       ) : (
-        <textarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          rows={8}
-          spellCheck={false}
-          aria-label="JSON to import"
-          placeholder='Paste a JSON array, {"spells": [...]} or {"pack": "...", "entries": [...]}'
-          className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-xs"
-        />
+        <Field label="JSON to import" hint='Paste a JSON array, {"spells": [...]} or {"pack": "...", "entries": [...]}, or load a file below.'>
+          {(p) => (
+            <textarea
+              {...p}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              rows={8}
+              spellCheck={false}
+              className={`${inputClasses} font-mono text-aux`}
+            />
+          )}
+        </Field>
       )}
 
-      <div className="flex flex-wrap items-center gap-3">
-        <input
-          type="file"
-          accept=".json,application/json"
-          aria-label="JSON file"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) void handleFile(f);
-            e.target.value = '';
-          }}
-          className="text-xs text-zinc-400"
-        />
-        <label className="flex items-center gap-2 text-xs text-zinc-300">
-          <input type="checkbox" checked={allowMove} onChange={(e) => toggleMove(e.target.checked)} />
+      <Field label="JSON file">
+        {(p) => (
+          <input
+            {...p}
+            key={fileKey}
+            type="file"
+            accept=".json,application/json"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void handleFile(f);
+              // The file now lives in state (shown above), so the picker is emptied.
+              setFileKey((k) => k + 1);
+            }}
+            className={fileInputClasses}
+          />
+        )}
+      </Field>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <label className={checkRowClasses}>
+          <input type="checkbox" className={checkBoxClasses} checked={allowMove} onChange={(e) => toggleMove(e.target.checked)} />
           Move entries between packs
         </label>
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          className="sm:ml-auto"
+          loading={previewing}
           onClick={() => void handlePreview()}
-          disabled={previewing || writing || !pack || !source.text.trim()}
-          className="ml-auto rounded-md bg-zinc-700 px-4 py-2 text-sm font-medium hover:bg-zinc-600 disabled:opacity-50"
+          disabled={writing || !pack || !source.text.trim()}
         >
-          {previewing ? 'Reading...' : 'Preview'}
-        </button>
+          {previewing ? 'Reading...' : 'Preview import'}
+        </Button>
       </div>
 
       {fatal && (
-        <p role="alert" className="text-xs text-red-400" data-testid="import-fatal">
+        <Notice tone="error" data-testid="import-fatal">
           {fatal}
-        </p>
+        </Notice>
       )}
 
       {plan && (
         <>
           <ImportPreview plan={plan} packs={packs} />
-          <button
-            type="button"
-            onClick={() => void handleImport()}
-            disabled={importable === 0 || writing}
-            className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500 disabled:opacity-50"
-          >
-            Import {importable} entries
-          </button>
+          <Button loading={writing} onClick={() => void handleImport()} disabled={importable === 0}>
+            {writing ? 'Importing...' : `Import ${importable} entries`}
+          </Button>
         </>
       )}
 
       {progress && (
-        <div data-testid="import-progress" className="space-y-1 text-xs text-zinc-400">
-          <div className="h-2 overflow-hidden rounded bg-zinc-800">
+        <div data-testid="import-progress" className="space-y-1 text-aux text-mist">
+          <div className="h-2 overflow-hidden rounded bg-ink">
             <div
-              className="h-full bg-indigo-500 transition-all"
+              className="h-full bg-teal transition-all"
               style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }}
             />
           </div>
@@ -241,9 +260,15 @@ export function CompendiumImportForm({ packs, userId }: { packs: CompendiumPackR
       )}
 
       {outcome && (
-        <p role="status" className={`text-xs ${outcome.ok ? 'text-emerald-400' : 'text-red-400'}`} data-testid="import-outcome">
-          {outcome.text}
-        </p>
+        <Notice tone={outcome.ok ? 'success' : 'error'} data-testid="import-outcome">
+          <p>{outcome.text}</p>
+          {outcome.detail && (
+            <details className="mt-2 text-mist">
+              <summary className="cursor-pointer">Technical detail</summary>
+              <p className="mt-1 break-words font-mono">{outcome.detail}</p>
+            </details>
+          )}
+        </Notice>
       )}
     </section>
   );

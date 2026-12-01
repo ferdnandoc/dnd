@@ -14,6 +14,9 @@ export function IntInput({
   onCommit,
   className,
   ariaLabel,
+  id,
+  'aria-describedby': describedBy,
+  'aria-invalid': invalid,
 }: {
   value: number | null;
   min: number;
@@ -22,6 +25,9 @@ export function IntInput({
   onCommit: (n: number | null) => void;
   className?: string;
   ariaLabel?: string;
+  id?: string;
+  'aria-describedby'?: string;
+  'aria-invalid'?: true;
 }) {
   const [draft, setDraft] = useState(value === null ? '' : String(value));
   // Last value this input reported (or showed); a different `value` came from elsewhere.
@@ -42,7 +48,10 @@ export function IntInput({
     <input
       type="text"
       inputMode="numeric"
+      id={id}
       aria-label={ariaLabel}
+      aria-describedby={describedBy}
+      aria-invalid={invalid}
       value={draft}
       // Select on focus so typing replaces the shown value (a leading "-" is only valid at the start).
       onFocus={(e) => e.currentTarget.select()}

@@ -19,10 +19,10 @@ export function AttacksBlock({
   weaponAttacks: WeaponAttackEntry[];
 }) {
   return (
-    <section className="rounded-md border border-zinc-800 p-3">
-      <h2 className="mb-2 text-sm font-medium text-zinc-300">Attacks</h2>
+    <section className="rounded-md border border-line bg-slate p-4">
+      <h2 className="mb-2 text-section">Attacks</h2>
       {sheet.attacks.length === 0 && weaponAttacks.length === 0 ? (
-        <p className="text-sm text-zinc-400">No attacks yet. Add them in Edit.</p>
+        <p className="text-aux text-mist">No attacks yet. Add them in Edit.</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {sheet.attacks.map(({ attack, toHit, damageBonus }, i) => {
@@ -30,7 +30,7 @@ export function AttacksBlock({
             const dmgValue = attack.damage_dice + (damageBonus.total === 0 ? '' : formatModifier(damageBonus.total));
             return (
               <li key={i} className="flex flex-wrap items-start gap-x-3 gap-y-1">
-                <span className="w-28 text-sm">{attack.name}</span>
+                <span className="w-28 text-aux">{attack.name}</span>
                 <div>
                   <RollButton
                     label="Attack"
@@ -58,7 +58,7 @@ export function AttacksBlock({
                         void roller.rollDamage(`attack.${i}.damage`, dmgLabel, attack.damage_dice, damageBonus.total)
                       }
                     />
-                    {attack.damage_type && <span className="ml-2 text-xs text-zinc-400">{attack.damage_type}</span>}
+                    {attack.damage_type && <span className="ml-2 text-aux text-mist">{attack.damage_type}</span>}
                     <MathLine c={damageBonus} show={showMath} />
                   </div>
                 )}
@@ -70,7 +70,7 @@ export function AttacksBlock({
             const dmgValue = w.damageDice + (w.damageBonus.total === 0 ? '' : formatModifier(w.damageBonus.total));
             return (
               <li key={w.id} className="flex flex-wrap items-start gap-x-3 gap-y-1">
-                <span className="w-28 text-sm">{w.name}</span>
+                <span className="w-28 text-aux">{w.name}</span>
                 <div>
                   <RollButton
                     label="Attack"
@@ -98,7 +98,7 @@ export function AttacksBlock({
                         void roller.rollDamage(`weapon.${w.id}.damage`, dmgLabel, w.damageDice, w.damageBonus.total)
                       }
                     />
-                    {w.damageType && <span className="ml-2 text-xs text-zinc-400">{w.damageType}</span>}
+                    {w.damageType && <span className="ml-2 text-aux text-mist">{w.damageType}</span>}
                     <MathLine c={w.damageBonus} show={showMath} />
                   </div>
                 )}

@@ -1,42 +1,43 @@
-import { NumField, Section, inputClass, labelClass, type SectionProps } from './fields';
+import { Field } from '@/components/ui/Field';
+import { selectClasses } from '@/components/ui/styles';
+import { NumField, Section, TextField, type SectionProps } from './fields';
 
 export function IdentitySection({
   form,
   set,
   isDm,
   players,
-}: Pick<SectionProps, 'form' | 'set'> & { isDm: boolean; players: { user_id: string; display_name: string }[] }) {
-  const text = (key: 'name' | 'race' | 'class' | 'background' | 'alignment', label: string) => (
-    <label className={labelClass}>
-      {label}
-      <input value={form[key]} onChange={(e) => set(key, e.target.value)} className={inputClass} />
-    </label>
+  errors,
+}: Pick<SectionProps, 'form' | 'set'> & {
+  isDm: boolean;
+  players: { user_id: string; display_name: string }[];
+  errors: { name: string | null; level: string | null };
+}) {
+  const text = (key: 'name' | 'race' | 'class' | 'background' | 'alignment', label: string, error?: string | null) => (
+    <TextField label={label} value={form[key]} onChange={(v) => set(key, v)} error={error} maxLength={key === 'name' ? 80 : undefined} />
   );
   return (
     <Section title="Identity">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {text('name', 'Name')}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {text('name', 'Name', errors.name)}
         {text('race', 'Race')}
         {text('class', 'Class')}
-        <NumField label="Level" value={form.level} min={1} max={20} onChange={(n) => set('level', n)} />
+        <NumField label="Level" value={form.level} min={1} max={20} onChange={(n) => set('level', n)} error={errors.level} />
         {text('background', 'Background')}
         {text('alignment', 'Alignment')}
         {isDm && (
-          <label className={labelClass}>
-            Owner
-            <select
-              value={form.owner_user_id}
-              onChange={(e) => set('owner_user_id', e.target.value)}
-              className={inputClass}
-            >
-              <option value="">No owner (only the DM sees it)</option>
-              {players.map((p) => (
-                <option key={p.user_id} value={p.user_id}>
-                  {p.display_name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Field label="Player" hint="Who owns this sheet. Without a player only you can see it.">
+            {(p) => (
+              <select {...p} value={form.owner_user_id} onChange={(e) => set('owner_user_id', e.target.value)} className={selectClasses}>
+                <option value="">No player yet</option>
+                {players.map((pl) => (
+                  <option key={pl.user_id} value={pl.user_id}>
+                    {pl.display_name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
         )}
       </div>
     </Section>

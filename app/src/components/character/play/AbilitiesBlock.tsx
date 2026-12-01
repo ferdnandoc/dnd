@@ -6,16 +6,16 @@ import { MathLine, mathText, RollButton, type Roller } from './RollButton';
 
 export function AbilitiesBlock({ sheet, roller, showMath }: { sheet: ComputedSheet; roller: Roller; showMath: boolean }) {
   return (
-    <section className="rounded-md border border-zinc-800 p-3">
-      <h2 className="mb-2 text-sm font-medium text-zinc-300">Abilities</h2>
+    <section className="rounded-md border border-line bg-slate p-4">
+      <h2 className="mb-2 text-section">Abilities</h2>
       <ul className="flex flex-col gap-2">
         {ABILITIES.map(({ key, label }) => {
           const a = sheet.abilities[key];
           return (
             <li key={key} className="flex flex-wrap items-start gap-x-3 gap-y-1">
               <div className="w-28">
-                <div className="text-sm">{label}</div>
-                <div className="text-xs text-zinc-400">
+                <div className="text-aux">{label}</div>
+                <div className="num text-aux text-mist">
                   {a.score} ({formatModifier(a.modifier)})
                 </div>
               </div>

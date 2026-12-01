@@ -14,7 +14,7 @@ export function mathText(c: Computed, signed = true): string | undefined {
 
 export function MathLine({ c, show, signed = true }: { c: Computed; show: boolean; signed?: boolean }) {
   const text = show ? mathText(c, signed) : undefined;
-  return text ? <div className="text-[11px] text-zinc-400">{text}</div> : null;
+  return text ? <div className="text-aux text-mist">{text}</div> : null;
 }
 
 export function OutcomeDice({ roll }: { roll: RollPayload }) {
@@ -27,7 +27,7 @@ export function OutcomeDice({ roll }: { roll: RollPayload }) {
           {term.rolls.map((value, j) => (
             <span key={j}>
               {j > 0 && ', '}
-              {(term.kept[j] ?? true) ? value : <span className="text-zinc-400 line-through">{value}</span>}
+              {(term.kept[j] ?? true) ? value : <span className="text-mist line-through">{value}</span>}
             </span>
           ))}
           ]
@@ -65,20 +65,20 @@ export function RollButton({
         aria-label={ariaLabel}
         disabled={disabled}
         onClick={onRoll}
-        className="inline-flex items-center gap-2 rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1 text-sm hover:bg-zinc-800 disabled:opacity-50"
+        className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line-strong bg-ink px-3 py-1 text-aux hover:bg-slate-hover disabled:opacity-50 md:min-h-9"
       >
         <span>{label}</span>
-        <span className="font-mono text-zinc-300">{value}</span>
+        <span className="num text-bone">{value}</span>
       </button>
       {mine && 'error' in mine && (
-        <span role="alert" className="text-xs text-red-400">
+        <span role="alert" className="text-aux text-danger-soft">
           {mine.error}
         </span>
       )}
       {mine && 'roll' in mine && (
-        <span className="text-sm font-semibold text-zinc-100" data-testid="roll-outcome">
+        <span className="text-aux font-semibold text-bone" data-testid="roll-outcome">
           {mine.roll.total}
-          <span className="font-normal text-zinc-400">
+          <span className="font-normal text-mist">
             <OutcomeDice roll={mine.roll} />
           </span>
         </span>

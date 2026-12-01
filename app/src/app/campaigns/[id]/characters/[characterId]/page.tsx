@@ -7,10 +7,13 @@ import type { ChatMember } from '@/lib/chat';
 
 export default async function CharacterPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string; characterId: string }>;
+  searchParams: Promise<{ edit?: string }>;
 }) {
   const { id: campaignId, characterId } = await params;
+  const { edit } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -56,13 +59,13 @@ export default async function CharacterPage({
   });
 
   return (
-    <main className="mx-auto max-w-3xl p-6 lg:mr-80">
-      <Link href={`/campaigns/${campaignId}`} className="text-sm text-zinc-400 hover:text-zinc-300">
-        ← Campaign
+    <main className="mx-auto max-w-3xl px-4 py-6 pb-24 sm:px-6 lg:mr-80 lg:pb-6">
+      <Link href={`/campaigns/${campaignId}`} className="inline-flex min-h-11 items-center text-aux text-mist hover:text-bone">
+        Back to campaign
       </Link>
-      <div className="mb-4 mt-2 flex items-center justify-between">
-        <h1 className="text-xl font-semibold">{character.name}</h1>
-        <span className="text-xs uppercase text-zinc-400">Visible only to the owner and the DM</span>
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h1 className="min-w-0 break-words text-title">{character.name}</h1>
+        <span className="text-aux text-mist">Only the owner and the game master can see this sheet</span>
       </div>
 
       <CharacterSheet
@@ -72,6 +75,7 @@ export default async function CharacterPage({
         canDelete={isDm}
         isDm={isDm}
         players={playerOptions}
+        startInEdit={edit === '1'}
       />
       <ChatPanel campaignId={campaignId} userId={user.id} isDm={isDm} members={chatMembers} />
     </main>

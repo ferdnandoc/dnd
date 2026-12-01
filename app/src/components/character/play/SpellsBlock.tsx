@@ -8,6 +8,7 @@ import { MathLine, mathText, RollButton, type Roller } from './RollButton';
 import { SlotsRow } from './SlotsRow';
 import { SpellPicker } from './SpellPicker';
 import { SpellRow } from './SpellRow';
+import { btn } from './styles';
 
 export function SpellsBlock({
   sheet,
@@ -31,20 +32,20 @@ export function SpellsBlock({
   const keys = [...groups.keys()].sort((a, b) => (a === 'unknown' ? 1 : b === 'unknown' ? -1 : a - b));
 
   return (
-    <section className="rounded-md border border-zinc-800 p-3">
-      <h2 className="mb-2 text-sm font-medium text-zinc-300">
+    <section className="rounded-md border border-line bg-slate p-4">
+      <h2 className="mb-2 text-section">
         {sc ? `Spellcasting (${abilityName})` : 'Spellcasting'}
       </h2>
       {inventory.spellsError && (
-        <p role="alert" className="mb-2 text-sm text-red-400">
+        <p role="alert" className="mb-2 text-aux text-danger-soft">
           {inventory.spellsError}
         </p>
       )}
       {sc ? (
         <div className="mb-3 flex flex-wrap items-start gap-x-6 gap-y-2">
           <div title={mathText(sc.saveDc, false)}>
-            <div className="text-sm">
-              Spell save DC <span className="font-mono">{sc.saveDc.total}</span>
+            <div className="text-aux">
+              Spell save DC <span className="num">{sc.saveDc.total}</span>
             </div>
             <MathLine c={sc.saveDc} show={showMath} signed={false} />
           </div>
@@ -62,7 +63,7 @@ export function SpellsBlock({
           </div>
         </div>
       ) : (
-        <p className="mb-3 text-sm text-zinc-400">Set a spellcasting ability in Edit to roll spell attacks.</p>
+        <p className="mb-3 text-aux text-mist">Set a spellcasting ability in Edit to roll spell attacks.</p>
       )}
       <SlotsRow
         slots={inventory.slots}
@@ -71,10 +72,10 @@ export function SpellsBlock({
         setSlotMax={inventory.setSlotMax} restoreSlots={inventory.restoreSlots} />
       {keys.map((k) => (
         <div key={k} className="mb-2">
-          <h3 className="text-xs font-medium uppercase text-zinc-400">
+          <h3 className="text-aux font-semibold text-mist">
             {k === 'unknown' ? 'Other' : k === 0 ? 'Cantrips' : `Level ${k}`}
           </h3>
-          <ul className="divide-y divide-zinc-800/60">
+          <ul className="divide-y divide-line">
             {groups.get(k)!.map((e) => (
               <SpellRow key={e.id} entry={e} sheet={sheet} roller={roller} slots={inventory.slots} inventory={inventory} />
             ))}
@@ -84,7 +85,7 @@ export function SpellsBlock({
       <button
         type="button"
         onClick={() => setPicking((p) => !p)}
-        className="rounded-md border border-zinc-700 px-3 py-1 text-sm hover:bg-zinc-800"
+        className={btn}
       >
         Add spell
       </button>

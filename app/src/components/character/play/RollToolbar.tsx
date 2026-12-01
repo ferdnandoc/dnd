@@ -19,26 +19,26 @@ export function RollToolbar({
   onShowMath: (v: boolean) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-4 rounded-md border border-zinc-800 p-2 text-sm">
-      <div className="inline-flex overflow-hidden rounded-md border border-zinc-700" role="group" aria-label="Roll mode">
+    <div className="flex flex-wrap items-center gap-4 rounded-md border border-line p-3 text-aux">
+      <div className="inline-flex overflow-hidden rounded-md border border-line-strong" role="group" aria-label="Roll mode">
         {MODES.map(({ mode, label }) => (
           <button
             key={mode}
             type="button"
             aria-pressed={roller.mode === mode}
             onClick={() => roller.setMode(mode)}
-            className={`px-3 py-1 ${roller.mode === mode ? 'bg-zinc-100 text-zinc-900' : 'bg-zinc-900 hover:bg-zinc-800'}`}
+            className={`min-h-11 px-3 py-1 md:min-h-9 ${roller.mode === mode ? 'bg-teal text-ink font-semibold' : 'bg-ink text-bone hover:bg-slate-hover'}`}
           >
             {label}
           </button>
         ))}
       </div>
-      <label className="flex items-center gap-1.5">
-        <input type="checkbox" checked={roller.secret} onChange={(e) => roller.setSecret(e.target.checked)} />
+      <label className="flex min-h-11 items-center gap-2 md:min-h-9">
+        <input type="checkbox" className="h-5 w-5" checked={roller.secret} onChange={(e) => roller.setSecret(e.target.checked)} />
         Secret
       </label>
-      <label className="flex items-center gap-1.5">
-        <input type="checkbox" role="switch" checked={showMath} onChange={(e) => onShowMath(e.target.checked)} />
+      <label className="flex min-h-11 items-center gap-2 md:min-h-9">
+        <input type="checkbox" role="switch" className="h-5 w-5" checked={showMath} onChange={(e) => onShowMath(e.target.checked)} />
         Show math
       </label>
     </div>
