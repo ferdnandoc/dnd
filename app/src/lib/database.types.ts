@@ -1290,6 +1290,24 @@ export type Database = {
         };
         Relationships: [];
       };
+      site_invites: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          email: string;
+        };
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          email: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          email?: string;
+        };
+        Relationships: [];
+      };
       tokens: {
         Row: {
           campaign_id: string;
@@ -1421,6 +1439,7 @@ export type Database = {
       combat_set_temp_hp: { Args: { p_combatant_id: string; p_value: number }; Returns: Json };
       is_campaign_dm: { Args: { p_campaign_id: string }; Returns: boolean };
       is_campaign_member: { Args: { p_campaign_id: string }; Returns: boolean };
+      has_site_invite: { Args: Record<string, never>; Returns: boolean };
       is_site_admin: { Args: Record<string, never>; Returns: boolean };
       open_encounter: { Args: { p_map_id: string }; Returns: string };
       restore_spell_slots: { Args: { p_character_id: string }; Returns: undefined };

@@ -39,7 +39,8 @@ export function JoinCampaignForm({ userId }: { userId: string }) {
       <input
         value={campaignId}
         onChange={(e) => setCampaignId(e.target.value)}
-        placeholder="Campaign code (ID)"
+        placeholder="Campaign code from your game master"
+        aria-label="Campaign code"
         className="flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
       />
       <button

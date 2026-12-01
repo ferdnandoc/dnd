@@ -35,6 +35,21 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
+  // Signed in but the invite was removed: end the session. Only an explicit `false`
+  // counts, so a transient RPC error never signs anyone out (RLS still blocks the data).
+  if (user && !isPublicPath) {
+    const { data: invited } = await supabase.rpc('has_site_invite');
+    if (invited === false) {
+      await supabase.auth.signOut();
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = '/login';
+      loginUrl.search = '?error=revoked';
+      const redirect = NextResponse.redirect(loginUrl);
+      response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+      return redirect;
+    }
+  }
+
   return response;
 }
 

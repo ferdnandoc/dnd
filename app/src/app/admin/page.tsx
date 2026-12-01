@@ -30,6 +30,13 @@ export default async function AdminPage() {
         Books, adventures, and other Markdown documents that feed the compendium. Visible only to you.
       </p>
       <Link
+        href="/admin/invites"
+        className="mb-3 flex items-center justify-between rounded-md border border-zinc-800 px-4 py-3 text-sm hover:bg-zinc-900"
+      >
+        <span>Invites (who can sign in)</span>
+        <span className="text-zinc-500">→</span>
+      </Link>
+      <Link
         href="/admin/compendium"
         className="mb-6 flex items-center justify-between rounded-md border border-zinc-800 px-4 py-3 text-sm hover:bg-zinc-900"
       >
