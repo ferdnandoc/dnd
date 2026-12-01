@@ -4,15 +4,19 @@ import {
   EXHAUSTION_MAX,
   HEALTH_BAND_LABEL,
   adjustDamage,
+  averageHitPoints,
   clampExhaustion,
   combatHealthBand,
   exhaustionSummary,
   initiativeBonusForMonster,
   moveInOrder,
+  nextMonsterLabels,
   nextTurn,
   parseConditions,
   previewDamage,
+  placeTokens,
   previewHealing,
+  rollHitPoints,
   previousTurn,
   sortInitiative,
   toggleCondition,
@@ -270,5 +274,127 @@ describe('adjustDamage', () => {
   it('previewDamage and previewHealing reuse the sheet rules', () => {
     expect(previewDamage({ current: 10, temp: 5 }, 7)).toEqual({ current: 8, temp: 0 });
     expect(previewHealing({ current: 8, max: 10 }, 5)).toBe(10);
+  });
+});
+
+describe('averageHitPoints', () => {
+  it('returns the compendium value, or null below 1', () => {
+    expect(averageHitPoints({ hit_points: 10 })).toBe(10);
+    expect(averageHitPoints({ hit_points: 0 })).toBeNull();
+    expect(averageHitPoints({ hit_points: null })).toBeNull();
+  });
+});
+
+describe('rollHitPoints', () => {
+  it('rolls each die with the injected rng', () => {
+    expect(rollHitPoints('3d6', 10, () => 0)).toBe(3);
+    expect(rollHitPoints('3d6', 10, () => 0.999)).toBe(18);
+    expect(rollHitPoints('19d12 + 133', 256, () => 0)).toBe(152);
+  });
+
+  it('never goes below 1', () => {
+    expect(rollHitPoints('1d4 - 10', 1, () => 0)).toBe(1);
+  });
+
+  it('caps at 10000', () => {
+    expect(rollHitPoints('100d1000 + 10000', 1, () => 0.999)).toBe(10000);
+  });
+
+  it('falls back when the expression is missing, invalid, labelled or uses keep', () => {
+    const rng = () => 0.5;
+    expect(rollHitPoints('abc', 7, rng)).toBe(7);
+    expect(rollHitPoints(null, 7, rng)).toBe(7);
+    expect(rollHitPoints('4d6kh3', 7, rng)).toBe(7);
+    expect(rollHitPoints('2d8 # hp', 7, rng)).toBe(7);
+    expect(rollHitPoints(null, null, rng)).toBeNull();
+  });
+});
+
+describe('placeTokens', () => {
+  const base = { gridCols: 20, gridRows: 20, sizeCells: 1 };
+
+  it('uses the origin when it is free', () => {
+    expect(placeTokens({ ...base, origin: { col: 5, row: 5 }, count: 1, occupied: [] })).toEqual([{ col: 5, row: 5 }]);
+  });
+
+  it('moves to the first cell of ring 1 when the origin is taken', () => {
+    expect(
+      placeTokens({ ...base, origin: { col: 5, row: 5 }, count: 1, occupied: [{ col: 5, row: 5, sizeCells: 1 }] }),
+    ).toEqual([{ col: 4, row: 4 }]);
+  });
+
+  it('fills ring 1 by row then column', () => {
+    expect(placeTokens({ ...base, origin: { col: 5, row: 5 }, count: 3, occupied: [] })).toEqual([
+      { col: 5, row: 5 },
+      { col: 4, row: 4 },
+      { col: 5, row: 4 },
+    ]);
+  });
+
+  it('stays inside the map without repeating cells', () => {
+    const out = placeTokens({ ...base, origin: { col: 0, row: 0 }, count: 4, occupied: [] });
+    expect(out).toHaveLength(4);
+    expect(new Set(out.map((p) => `${p.col},${p.row}`)).size).toBe(4);
+    for (const p of out) {
+      expect(p.col).toBeGreaterThanOrEqual(0);
+      expect(p.row).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it('keeps a Large footprint off occupied cells and inside the map', () => {
+    const out = placeTokens({
+      gridCols: 20, gridRows: 20, sizeCells: 2, origin: { col: 5, row: 5 }, count: 3,
+      occupied: [{ col: 6, row: 6, sizeCells: 1 }],
+    });
+    expect(out).toHaveLength(3);
+    for (const p of out) {
+      const covers = p.col <= 6 && 6 <= p.col + 1 && p.row <= 6 && 6 <= p.row + 1;
+      expect(covers).toBe(false);
+    }
+    // The tokens placed in this call do not overlap each other either.
+    for (let i = 0; i < out.length; i++) {
+      for (let j = i + 1; j < out.length; j++) {
+        const apart = Math.abs(out[i].col - out[j].col) >= 2 || Math.abs(out[i].row - out[j].row) >= 2;
+        expect(apart).toBe(true);
+      }
+    }
+  });
+
+  it('does not let a Large token hang off the map edge', () => {
+    const out = placeTokens({ gridCols: 3, gridRows: 3, sizeCells: 2, origin: { col: 2, row: 2 }, count: 1, occupied: [] });
+    expect(out).toEqual([{ col: 1, row: 1 }]);
+  });
+
+  it('treats Tiny as a one cell footprint', () => {
+    const out = placeTokens({ ...base, sizeCells: 0.5, origin: { col: 5, row: 5 }, count: 2, occupied: [{ col: 5, row: 5, sizeCells: 0.5 }] });
+    expect(out).toEqual([{ col: 4, row: 4 }, { col: 5, row: 4 }]);
+  });
+
+  it('returns nothing when the map is full', () => {
+    const occupied = [0, 1].flatMap((col) => [0, 1].map((row) => ({ col, row, sizeCells: 1 })));
+    expect(placeTokens({ gridCols: 2, gridRows: 2, sizeCells: 1, origin: { col: 0, row: 0 }, count: 1, occupied })).toEqual([]);
+  });
+
+  it('returns only what it found within 10 rings', () => {
+    const out = placeTokens({ gridCols: 200, gridRows: 200, sizeCells: 1, origin: { col: 100, row: 100 }, count: 1000, occupied: [] });
+    expect(out).toHaveLength(21 * 21);
+  });
+});
+
+describe('nextMonsterLabels', () => {
+  it('continues from the highest number already used', () => {
+    expect(nextMonsterLabels('Goblin Warrior', 2, ['Goblin Warrior 1', 'Goblin Warrior 3', 'Orc 9'])).toEqual([
+      'Goblin Warrior 4',
+      'Goblin Warrior 5',
+    ]);
+  });
+
+  it('starts at 1 when nothing exists', () => {
+    expect(nextMonsterLabels('Goblin Warrior', 3, [])).toEqual(['Goblin Warrior 1', 'Goblin Warrior 2', 'Goblin Warrior 3']);
+  });
+
+  it('counts a bare name as 0 and ignores non-integer suffixes', () => {
+    expect(nextMonsterLabels('Orc', 1, ['Orc'])).toEqual(['Orc 1']);
+    expect(nextMonsterLabels('Orc', 1, ['Orc 2x', 'Orc 1.5', 'Orc -3'])).toEqual(['Orc 1']);
   });
 });
