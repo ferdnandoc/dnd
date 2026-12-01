@@ -1,0 +1,16 @@
+[
+  {
+    "slug": "creating-a-background",
+    "name": "Creating a Background",
+    "option_kind": "background-rule",
+    "summary": "Regra para montar um antecedente proprio.",
+    "rules_md": "Um antecedente combina atributos, um talento de origem, duas pericias, uma ferramenta e equipamento inicial (resumido).",
+    "applies_to": {
+      "kinds": [
+        "background"
+      ]
+    },
+    "dm_approval": true,
+    "source": "SRD 5.2 (CC-BY-4.0)"
+  }
+]

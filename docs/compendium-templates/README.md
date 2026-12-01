@@ -9,11 +9,17 @@ Estado de cada arquivo:
 | `monster.json` | existe, validado | `compendium_monsters` |
 | `spell.json` | existe, validado | `compendium_spells` |
 | `item.json` | existe, validado (arma, armadura, item mágico) | `compendium_items` |
-| `species.json`, `background.json`, `class.json`, `subclass.json`, `feat.json`, `condition.json`, `skill.json`, `language.json`, `tool.json`, `weapon-mastery.json`, `encounter-template.json`, `rollable-table.json`, `journal-page.json` | PROPOSTA, ainda sem tabela | nenhuma (ver "Tipos novos") |
+| `class.json`, `subclass.json`, `species.json`, `background.json`, `feat.json`, `character-option.json`, `class-option.json`, `language.json` | existem, validados (formato plano final) | `compendium_entries` |
+| `condition.json` | PROPOSTA, ainda sem schema (fase E) | `compendium_entries` |
+| `skill.json` | SUBSTITUÍDO: perícias continuam em `app/src/lib/dnd.ts`; fica só como referência | nenhuma |
+| `tool.json` | SUBSTITUÍDO: ferramenta é item `category: tools`, detalhe em `data.tool`; a E2 apaga | `compendium_items` |
+| `weapon-mastery.json` | SUBSTITUÍDO: vira `item-property` com `subtype: mastery`; a E2 apaga | `compendium_entries` |
+| `rollable-table.json` | SUBSTITUÍDO: vira `table`; a E2 apaga | `compendium_entries` |
+| `encounter-template.json`, `journal-page.json` | PROPOSTA, ficam para o 5.6 (não são compêndio global) | nenhuma |
 
 Os schemas de validação ficam em `app/src/lib/compendium/schemas/` e são a referência do formato: os modelos de monstro, magia e item e todo o seed passam neles (testes em `app/src/lib/compendium/`). O importador do painel valida cada registro com esses mesmos schemas antes de gravar (ver "Como usar").
 
-Os três primeiros são aceitos hoje pelo painel `/admin/compendium`. Os demais ainda não têm schema registrado: o painel os recusa com `Category not supported yet`.
+Os três primeiros e as oito categorias de personagem (classe, subclasse, espécie, antecedente, talento, opção de criação, opção de classe e idioma) são aceitos pelo painel `/admin/compendium`. As demais ainda não têm schema registrado: o painel as recusa com `Category not supported yet`.
 
 ## Como usar
 
@@ -58,6 +64,7 @@ Os três primeiros são aceitos hoje pelo painel `/admin/compendium`. Os demais 
 - Dados: sempre `NdM` ou `NdM+K` sem espaços nos campos estruturados (`1d6+2`). Nos textos `desc`, copie como no stat block.
 - Textos: Markdown simples, sem HTML. Links para outras entradas do compêndio no diário: `[[Nome]]`.
 - JSON: UTF-8, aspas duplas, sem comentários, sem vírgula final. Números como números, `null` para vazio (não `""`).
+- Categorias de personagem (formato plano, `.strict()`): campo desconhecido é erro; o que não tem campo próprio vai em `extra`. Classe tem `progression` com 20 itens (níveis 1 a 20 em ordem, `proficiency_bonus` = `2 + floor((nível - 1) / 4)`) e toda chave de `progression[].features` existe em `features`. Subclasse: `class_slug` e features com `level`. Antecedente 2024: 3 `ability_score_options` distintos, `origin_feat_slug` e 2 perícias; 2014: `feature` e `skill_proficiencies`. Talento: `feat_category` (`origin`, `general`, `fighting-style`, `epic-boon`; 2014 só `general`). Idioma: `language_rarity` (`standard`, `rare`, `secret`). Opção de criação: `option_kind` e `features` ou `rules_md`. Opção de classe: `option_kind`, `class_slugs` e `benefits`. Escolhas usam `type: 'asi-or-feat'` e `filter: {kind, subtype}`; perícias pela chave de `SKILLS` (`animal_handling`).
 - `data` (jsonb) recebe qualquer campo que ainda não tem coluna; mantenha `{}` se não houver.
 
 ## Checklist de validação (antes de importar)

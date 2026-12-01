@@ -1,0 +1,23 @@
+[
+  {
+    "slug": "agonizing-blast",
+    "name": "Agonizing Blast",
+    "option_kind": "eldritch-invocation",
+    "class_slugs": [
+      "warlock"
+    ],
+    "prerequisite": "Level 2+ Warlock, a cantrip that deals damage",
+    "prerequisite_rule": {
+      "level": 2
+    },
+    "repeatable": false,
+    "benefits": [
+      {
+        "key": "agonizing-blast",
+        "name": "Agonizing Blast",
+        "desc": "Soma o modificador de Carisma ao dano de um truque escolhido (resumido)."
+      }
+    ],
+    "source": "SRD 5.2 (CC-BY-4.0)"
+  }
+]
