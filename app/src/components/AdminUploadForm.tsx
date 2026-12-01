@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { buttonClasses } from '@/components/ui/styles';
 import type { CompendiumSourceKind } from '@/lib/types';
 
 export function AdminUploadForm({ userId }: { userId: string }) {
@@ -51,19 +52,19 @@ export function AdminUploadForm({ userId }: { userId: string }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-2 rounded-md border border-zinc-800 p-4">
-      <p className="text-sm font-medium text-zinc-300">Upload document</p>
+    <form onSubmit={handleSubmit} className="space-y-2 rounded-md border border-line bg-slate p-4">
+      <p className="text-aux font-semibold text-bone">Upload document</p>
       <div className="flex flex-wrap gap-2">
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Name (e.g. Player's Handbook 2024)"
-          className="flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
+          className="flex-1 min-w-0 rounded-md border border-line-strong bg-ink px-3 py-2 text-body text-bone placeholder:text-mist"
         />
         <select
           value={kind}
           onChange={(e) => setKind(e.target.value as CompendiumSourceKind)}
-          className="rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
+          className="min-w-0 rounded-md border border-line-strong bg-ink px-3 py-2 text-body text-bone placeholder:text-mist"
         >
           <option value="book">Book</option>
           <option value="adventure">Adventure</option>
@@ -74,16 +75,16 @@ export function AdminUploadForm({ userId }: { userId: string }) {
         type="file"
         accept=".md,text/markdown"
         onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-        className="w-full text-sm text-zinc-400"
+        className="w-full text-sm text-mist"
       />
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500 disabled:opacity-50"
+        className={buttonClasses('primary')}
       >
         {pending ? 'Uploading...' : 'Upload'}
       </button>
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-danger-soft">{error}</p>}
     </form>
   );
 }

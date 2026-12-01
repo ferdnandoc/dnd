@@ -4,6 +4,9 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { normalizeInviteEmail } from '@/lib/invites';
+import { Button } from '@/components/ui/Button';
+import { Field } from '@/components/ui/Field';
+import { inputClasses } from '@/components/ui/styles';
 
 export function InviteForm({ userId }: { userId: string }) {
   const router = useRouter();
@@ -22,11 +25,17 @@ export function InviteForm({ userId }: { userId: string }) {
 
     setPending(true);
     const supabase = createClient();
-    const { error } = await supabase.from('site_invites').insert({ email: parsed.email, created_by: userId });
+    const { error: insertError } = await supabase
+      .from('site_invites')
+      .insert({ email: parsed.email, created_by: userId });
     setPending(false);
 
-    if (error) {
-      setError(error.code === '23505' ? 'That email is already invited.' : error.message);
+    if (insertError) {
+      setError(
+        insertError.code === '23505'
+          ? 'That email is already invited.'
+          : 'Could not add the invite. Try again.',
+      );
       return;
     }
     setValue('');
@@ -34,25 +43,23 @@ export function InviteForm({ userId }: { userId: string }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-2">
-      <div className="flex gap-2">
-        <input
-          type="email"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          placeholder="friend@gmail.com"
-          aria-label="Email to invite"
-          className="flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
-        />
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500 disabled:opacity-50"
-        >
-          Invite
-        </button>
-      </div>
-      {error && <p className="text-sm text-red-400">{error}</p>}
+    <form onSubmit={handleSubmit} noValidate className="space-y-3">
+      <Field label="Google email to invite" hint="They must sign in with this exact Google account." error={error}>
+        {(props) => (
+          <input
+            {...props}
+            type="email"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder="friend@gmail.com"
+            autoComplete="off"
+            className={inputClasses}
+          />
+        )}
+      </Field>
+      <Button type="submit" loading={pending}>
+        {pending ? 'Adding...' : 'Add invite'}
+      </Button>
     </form>
   );
 }

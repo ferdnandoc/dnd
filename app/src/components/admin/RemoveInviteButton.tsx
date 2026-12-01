@@ -27,7 +27,7 @@ export function RemoveInviteButton({ email }: { email: string }) {
 
   if (!confirming) {
     return (
-      <button onClick={() => setConfirming(true)} className="text-xs text-zinc-400 hover:text-red-400">
+      <button onClick={() => setConfirming(true)} className="text-xs text-mist hover:text-danger-soft">
         Remove
       </button>
     );
@@ -35,16 +35,16 @@ export function RemoveInviteButton({ email }: { email: string }) {
 
   return (
     <div className="flex flex-col items-end gap-1 text-xs">
-      <span className="text-zinc-300">Remove {email}? They lose access immediately.</span>
+      <span className="text-bone">Remove {email}? They lose access immediately.</span>
       <div className="flex gap-3">
-        <button onClick={remove} disabled={pending} className="text-red-400 hover:text-red-300 disabled:opacity-50">
+        <button onClick={remove} disabled={pending} className="text-danger-soft hover:text-bone disabled:opacity-50">
           Yes, remove
         </button>
-        <button onClick={() => setConfirming(false)} className="text-zinc-400 hover:text-zinc-200">
+        <button onClick={() => setConfirming(false)} className="text-mist hover:text-bone">
           Cancel
         </button>
       </div>
-      {error && <span className="text-red-400">{error}</span>}
+      {error && <span className="text-danger-soft">{error}</span>}
     </div>
   );
 }
