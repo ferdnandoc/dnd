@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import type { CompendiumPackRow } from '@/lib/compendium';
 import type { FacetValue } from '@/lib/compendium/facets';
@@ -198,7 +199,8 @@ export function CompendiumExplorer({ isAdmin }: { isAdmin: boolean }) {
   );
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[12rem_minmax(0,1fr)]">
+    <>
+      <div className="grid gap-4 lg:grid-cols-[12rem_minmax(0,1fr)]">
       <KindNav kind={kind} onChange={changeKind} />
 
       <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,21rem)_minmax(0,1fr)]">
@@ -280,6 +282,12 @@ export function CompendiumExplorer({ isAdmin }: { isAdmin: boolean }) {
           )}
         </div>
       </div>
-    </div>
+      </div>
+      <footer className="mt-6 border-t border-zinc-800 pt-3 text-xs text-zinc-400">
+        <Link href="/credits" className="underline decoration-dotted hover:text-zinc-200">
+          Credits
+        </Link>
+      </footer>
+    </>
   );
 }
