@@ -296,6 +296,10 @@ Ambos emitem o mesmo shape (`{ kind: 'monster', ... }` e
 `{ kind: 'spell', ... }`), então quem grava no banco não precisa saber se a
 entidade veio de um `.md` ou de um scrape.
 
+### Modelo híbrido do compêndio (em andamento)
+
+O compêndio completo segue o modelo híbrido da spec `docs/superpowers/specs/2026-12-01-compendio-completo-design.md` (seção 4.2): `compendium_monsters`, `compendium_spells` e `compendium_items` continuam e ganham colunas comuns, e as demais 24 categorias vão para uma tabela genérica `compendium_entries` com `data jsonb`. Origem, licença, atribuição e visibilidade moram em pacotes (`compendium_packs`), e a validação de cada categoria mora em schemas Zod em `app/src/lib/compendium/schemas/`. A fase A (validação, sem migração) já existe no código; o banco vem nas fases seguintes.
+
 ### Nota sobre licenciamento
 
 Os livros 2024/2025 enviados originalmente (`Monster Manual 2025`,
