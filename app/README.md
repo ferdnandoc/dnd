@@ -70,6 +70,34 @@ production, as a single file, after review).
   gate trigger and functions, restore the previous `is_campaign_*` and policies,
   drop `site_invites`). Run it as postgres, in that order.
 
+## UI conventions
+
+The look is dark and quiet: the map is the star, the interface steps back. Tokens live in
+`tailwind.config.ts`; screens are migrated from `zinc` to tokens a few at a time (done so far:
+login, welcome, campaigns, campaign, admin, invites, profile).
+
+- **Colors.** `ink` (page), `slate` (panels, `slate-hover`), `bone` (text), `mist` (secondary
+  text), `line` (subtle border) and `line-strong` (input border), `teal` (visible to everyone and
+  the primary action), `danger` (fills; use `danger-soft` for error text). Text on `ink` and
+  `slate` is at least 4.5:1 for every text token (ratios are in the config comment).
+- **Ember is only for the game master.** `ember` marks what players must never see: the hidden
+  layer, monster HP, fog. Never use it for decoration or for a generic warning.
+- **Type.** Titles use Bricolage Grotesque (`font-display`, applied to h1 to h3), reading text uses
+  Source Sans 3 (`font-sans`), both through `next/font/google` in `src/app/layout.tsx`. Scale:
+  `text-title`, `text-section`, `text-body`, `text-aux`. Keep paragraphs in `max-w-measure`
+  (under 80 characters per line). Use `tabular-nums` (or `num`) for HP, AC and initiative.
+- **Components** in `src/components/ui/`: `Button` (primary, secondary, danger, `loading`),
+  `Field` (visible label, hint and error wired with `id` and `aria-describedby`), `Notice`
+  (info, success, error; errors are `role="alert"`), `CopyButton` (shows "Copied" for 2 s and
+  falls back to a selectable field). Class recipes are in `ui/styles.ts` for links that look
+  like buttons. Touch targets are at least 44 px.
+- **Movement** only answers an action (opening, copying, confirming). No entrance animations,
+  decorative gradients, uppercase "eyebrow" labels or arrows on buttons.
+- **Words.** English, sentence case, one verb for the whole flow ("Save changes", then
+  "Saved"; "Create campaign"; "Join campaign"). The campaign's code is always the "invite
+  code". Errors say what went wrong and what to do, never the raw database message. Empty
+  states invite the next action.
+
 ## Usernames
 
 Every user picks a username on first entry; it replaces the email everywhere other
@@ -101,7 +129,7 @@ review, after the invite-only migration). The username is stored in
   is an internal path).
 - **Changing it:** `/profile` (link in the campaigns header) shows the current
   name and the account email (only to the owner of the account), and lets the user
-  pick a new name. Success shows "Username updated".
+  pick a new name. Success shows "Saved".
 - **Only path:** `choose_username(p_name)` (RPC, invited users only). Direct
   `UPDATE` on `profiles` is revoked for everyone but the database owner. Errors come
   back as `invalid_username` (hint `has_at_sign`, `bad_chars`, `too_short`,
