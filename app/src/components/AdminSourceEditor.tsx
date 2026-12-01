@@ -3,6 +3,12 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { describeFailureNow } from '@/lib/formMessages';
+import { Button } from '@/components/ui/Button';
+import { ConfirmInline } from '@/components/ui/ConfirmInline';
+import { Field } from '@/components/ui/Field';
+import { Notice } from '@/components/ui/Notice';
+import { inputClasses, selectClasses } from '@/components/ui/styles';
 import type { CompendiumSourceKind, CompendiumSourceRow } from '@/lib/types';
 
 export function AdminSourceEditor({ source, initialContent }: { source: CompendiumSourceRow; initialContent: string }) {
@@ -11,17 +17,27 @@ export function AdminSourceEditor({ source, initialContent }: { source: Compendi
   const [kind, setKind] = useState<CompendiumSourceKind>(source.kind);
   const [content, setContent] = useState(initialContent);
   const [pending, setPending] = useState(false);
+  const [nameError, setNameError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  // Any edit makes the "Saved" state stale.
+  const edit = <T,>(setter: (v: T) => void) => (v: T) => {
+    setSaved(false);
+    setter(v);
+  };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSaved(false);
     if (!name.trim()) {
-      setError('Give the document a name.');
+      setNameError('Give the document a name.');
       return;
     }
+    setNameError(null);
 
     setPending(true);
     const supabase = createClient();
@@ -32,7 +48,7 @@ export function AdminSourceEditor({ source, initialContent }: { source: Compendi
       .upload(source.file_path, contentBlob, { upsert: true });
     if (uploadError) {
       setPending(false);
-      setError(uploadError.message);
+      setError(describeFailureNow(uploadError, 'save the document'));
       return;
     }
 
@@ -43,7 +59,7 @@ export function AdminSourceEditor({ source, initialContent }: { source: Compendi
     setPending(false);
 
     if (updateError) {
-      setError(updateError.message);
+      setError(describeFailureNow(updateError, 'save the document'));
       return;
     }
     setSaved(true);
@@ -51,54 +67,79 @@ export function AdminSourceEditor({ source, initialContent }: { source: Compendi
   };
 
   const handleDelete = async () => {
-    if (!confirm(`Delete "${source.name}"? This action cannot be undone.`)) return;
+    setDeleting(true);
+    setError(null);
     const supabase = createClient();
-    await supabase.storage.from('compendium').remove([source.file_path]);
-    await supabase.from('compendium_sources').delete().eq('id', source.id);
+    const { error: removeError } = await supabase.storage.from('compendium').remove([source.file_path]);
+    const { error: deleteError } = await supabase.from('compendium_sources').delete().eq('id', source.id);
+    if (removeError || deleteError) {
+      setDeleting(false);
+      setConfirming(false);
+      setError(describeFailureNow(deleteError ?? removeError, 'delete the document'));
+      return;
+    }
     router.push('/admin');
   };
 
   return (
-    <form onSubmit={handleSave} className="space-y-3">
-      <div className="flex flex-wrap gap-2">
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
+    <form onSubmit={handleSave} noValidate className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-[1fr_12rem]">
+        <Field label="Document name" error={nameError}>
+          {(props) => (
+            <input {...props} value={name} onChange={(e) => edit(setName)(e.target.value)} autoComplete="off" className={inputClasses} />
+          )}
+        </Field>
+        <Field label="Type">
+          {(props) => (
+            <select
+              {...props}
+              value={kind}
+              onChange={(e) => edit(setKind)(e.target.value as CompendiumSourceKind)}
+              className={selectClasses}
+            >
+              <option value="book">Book</option>
+              <option value="adventure">Adventure</option>
+              <option value="other">Other</option>
+            </select>
+          )}
+        </Field>
+      </div>
+
+      <Field label="Markdown content">
+        {(props) => (
+          <textarea
+            {...props}
+            value={content}
+            onChange={(e) => edit(setContent)(e.target.value)}
+            rows={28}
+            spellCheck={false}
+            className={`${inputClasses} font-mono text-aux`}
+          />
+        )}
+      </Field>
+
+      {error && <Notice tone="error">{error}</Notice>}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" loading={pending} disabled={saved}>
+          {pending ? 'Saving...' : saved ? 'Saved' : 'Save changes'}
+        </Button>
+        {!confirming && (
+          <Button variant="secondary" className="ml-auto border-danger/60 text-danger-soft" onClick={() => setConfirming(true)}>
+            Delete document
+          </Button>
+        )}
+      </div>
+      {confirming && (
+        <ConfirmInline
+          message={`Delete the document "${source.name}"? The file is removed and this cannot be undone.`}
+          confirmLabel="Delete document"
+          pendingLabel="Deleting..."
+          pending={deleting}
+          onConfirm={() => void handleDelete()}
+          onCancel={() => setConfirming(false)}
         />
-        <select
-          value={kind}
-          onChange={(e) => setKind(e.target.value as CompendiumSourceKind)}
-          className="rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
-        >
-          <option value="book">Book</option>
-          <option value="adventure">Adventure</option>
-          <option value="other">Other</option>
-        </select>
-      </div>
-
-      <textarea
-        value={content}
-        onChange={(e) => setContent(e.target.value)}
-        rows={28}
-        spellCheck={false}
-        className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-xs"
-      />
-
-      <div className="flex items-center gap-3">
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500 disabled:opacity-50"
-        >
-          {pending ? 'Saving...' : 'Save'}
-        </button>
-        {saved && <span className="text-sm text-emerald-400">Saved.</span>}
-        <button type="button" onClick={handleDelete} className="ml-auto text-sm text-red-400 hover:text-red-300">
-          Delete document
-        </button>
-        {error && <p className="text-sm text-red-400">{error}</p>}
-      </div>
+      )}
     </form>
   );
 }

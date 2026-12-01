@@ -4,8 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 import type { CompendiumSpellRow } from '@/lib/compendium';
 import { searchSpells, SPELL_CLASSES } from '@/lib/compendiumLookup';
 import { createClient } from '@/lib/supabase/client';
+import { btn, ghostBtn, input, select } from './styles';
 
-const input = 'rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-sm';
 
 export function SpellPicker({
   added,
@@ -51,20 +51,20 @@ export function SpellPicker({
   };
 
   return (
-    <div className="mt-3 rounded-md border border-zinc-800 p-3">
+    <div className="mt-3 rounded-md border border-line bg-slate p-4">
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <input
           aria-label="Search spells"
           placeholder="Search by name"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className={`${input} flex-1`}
+          className={`${input} min-w-0 flex-1 basis-40`}
         />
         <select
           aria-label="Spell level"
           value={level === null ? '' : String(level)}
           onChange={(e) => setLevel(e.target.value === '' ? null : Number(e.target.value))}
-          className={input}
+          className={select}
         >
           <option value="">All</option>
           <option value="0">Cantrips</option>
@@ -78,7 +78,7 @@ export function SpellPicker({
           aria-label="Spell class"
           value={className ?? ''}
           onChange={(e) => setClassName(e.target.value || null)}
-          className={input}
+          className={select}
         >
           <option value="">Any class</option>
           {SPELL_CLASSES.map((c) => (
@@ -87,36 +87,36 @@ export function SpellPicker({
             </option>
           ))}
         </select>
-        <button type="button" onClick={onClose} className="rounded-md px-2 py-1 text-sm text-zinc-400 hover:bg-zinc-800">
+        <button type="button" onClick={onClose} className={ghostBtn}>
           Close
         </button>
       </div>
       {error && (
-        <p role="alert" className="mb-2 text-xs text-red-400">
+        <p role="alert" className="mb-2 text-aux text-danger-soft">
           {error}
         </p>
       )}
       <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto">
         {results.map((s) => (
-          <li key={s.slug} className="flex items-center justify-between gap-2 text-sm">
+          <li key={s.slug} className="flex items-center justify-between gap-2 text-aux">
             <span>
-              {s.name} <span className="text-xs text-zinc-400">{s.level === 0 ? 'Cantrip' : `Level ${s.level}`}</span>
+              {s.name} <span className="text-aux text-mist">{s.level === 0 ? 'Cantrip' : `Level ${s.level}`}</span>
             </span>
             {added.has(s.slug) ? (
-              <span className="text-xs text-zinc-400">Added</span>
+              <span className="text-aux text-mist">Added</span>
             ) : (
               <button
                 type="button"
                 disabled={adding === s.slug}
                 onClick={() => void add(s)}
-                className="rounded-md border border-zinc-700 px-2 py-0.5 text-xs hover:bg-zinc-800 disabled:opacity-50"
+                className={btn}
               >
                 Add
               </button>
             )}
           </li>
         ))}
-        {results.length === 0 && !error && <li className="text-sm text-zinc-400">No spells found.</li>}
+        {results.length === 0 && !error && <li className="text-aux text-mist">No spells found.</li>}
       </ul>
     </div>
   );

@@ -3,6 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { Button } from '@/components/ui/Button';
+import { ConfirmInline } from '@/components/ui/ConfirmInline';
+import { Notice } from '@/components/ui/Notice';
+import { describeFailureNow, saveButtonState, validateSheetBasics } from '@/lib/formMessages';
 import { computeSheet, currentHpForNewMax, validateAttack, type SheetInput } from '@/lib/sheet';
 import { diffForm, rebaseForm } from '@/lib/sheetForm';
 import type { CharacterRow } from '@/lib/types';
@@ -14,8 +18,6 @@ import { IdentitySection } from './IdentitySection';
 import { SpellcastingSection } from './SpellcastingSection';
 import { TextsSection } from './TextsSection';
 import { sortMap, toFormState, toPatch, type SheetFormState } from './formState';
-
-export const DISCARD_MESSAGE = 'Discard unsaved changes?';
 
 export function EditForm({
   character,
@@ -41,8 +43,12 @@ export function EditForm({
   });
   const { form, baseline } = state;
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{ name: string | null; level: string | null }>({ name: null, level: null });
   const [showAttackErrors, setShowAttackErrors] = useState(false);
   const [pending, setPending] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
+  const [confirm, setConfirm] = useState<'discard' | 'delete' | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const saving = useRef(false);
 
   // Pick up remote changes, except the echo of this form's own save.
@@ -71,6 +77,10 @@ export function EditForm({
     onDirtyChange?.(dirty);
     return () => onDirtyChange?.(false);
   }, [dirty, onDirtyChange]);
+  // A new edit makes the "Saved" state stale.
+  useEffect(() => {
+    if (dirty) setJustSaved(false);
+  }, [dirty]);
 
   const sheet = useMemo(
     () =>
@@ -89,14 +99,17 @@ export function EditForm({
     setError(null);
     const invalid = form.attacks.some((a) => validateAttack(a) !== null);
     setShowAttackErrors(invalid);
-    if (!form.name.trim()) return setError('Give the character a name.');
-    if (!Number.isInteger(form.level) || form.level < 1 || form.level > 20) return setError('Level must be between 1 and 20.');
-    if (invalid) return setError('Fix the highlighted attacks before saving.');
+    const basics = validateSheetBasics(form);
+    setFieldErrors(basics);
+    if (basics.name || basics.level || invalid) {
+      return setError('Fix the highlighted fields before saving. Nothing was saved.');
+    }
 
     const changes = diffForm(baseline, form);
     if (!isDm) delete changes.owner_user_id;
-    if (Object.keys(changes).length === 0) return onDone();
+    if (Object.keys(changes).length === 0) return;
 
+    const submitted = form;
     saving.current = true;
     setPending(true);
     const patch = toPatch(changes);
@@ -107,53 +120,81 @@ export function EditForm({
     const result = await save(patch);
     saving.current = false;
     setPending(false);
-    if (result.error) return setError(result.error);
-    onDone();
+    if (result.error) return setError(`${result.error} Your edits are still on this page.`);
+    // What was sent is now the saved state; anything typed while saving stays as unsaved changes.
+    setState((s) => ({ baseline: submitted, form: s.form }));
+    setJustSaved(true);
+    // The page title comes from the server.
+    if (changes.name !== undefined) router.refresh();
+  };
+
+  const requestLeave = () => {
+    if (dirty) setConfirm('discard');
+    else onDone();
   };
 
   const handleDelete = async () => {
-    if (!confirm(`Delete ${form.name}'s character sheet? This action cannot be undone.`)) return;
+    setDeleting(true);
+    setError(null);
     const supabase = createClient();
-    await supabase.from('characters').delete().eq('id', character.id);
+    // select() tells a delete that removed the row from one the database ignored.
+    const { data, error: deleteError } = await supabase.from('characters').delete().eq('id', character.id).select('id');
+    if (deleteError || !data || data.length === 0) {
+      setDeleting(false);
+      setConfirm(null);
+      setError(describeFailureNow(deleteError ?? { code: '42501' }, 'delete the character sheet'));
+      return;
+    }
     router.push(`/campaigns/${character.campaign_id}`);
   };
 
   const attackErrors = form.attacks.map((a) => (showAttackErrors ? validateAttack(a) : null));
   const common = { form, set, sheet };
+  const saveState = saveButtonState({ dirty, pending, justSaved });
   return (
-    <form onSubmit={handleSave} className="flex flex-col gap-4">
-      {error && (
-        <p role="alert" className="rounded-md border border-red-900 bg-red-950/40 px-3 py-2 text-sm text-red-400">
-          {error}
-        </p>
-      )}
-      <IdentitySection form={form} set={set} isDm={isDm} players={players} />
+    <form onSubmit={handleSave} noValidate className="flex flex-col gap-4">
+      {error && <Notice tone="error">{error}</Notice>}
+      <IdentitySection form={form} set={set} isDm={isDm} players={players} errors={fieldErrors} />
       <AbilitiesSection {...common} setAdjustment={setAdjustment} />
       <CombatSection {...common} />
       <AttacksSection {...common} errors={attackErrors} />
       <SpellcastingSection {...common} />
       <TextsSection form={form} set={set} />
-      <div className="flex items-center gap-3 border-t border-zinc-800 pt-4">
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500 disabled:opacity-50"
-        >
-          {pending ? 'Saving...' : 'Save'}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            if (!dirty || window.confirm(DISCARD_MESSAGE)) onDone();
-          }}
-          className="rounded-md border border-zinc-700 px-4 py-2 text-sm hover:bg-zinc-800"
-        >
-          Cancel
-        </button>
-        {canDelete && (
-          <button type="button" onClick={handleDelete} className="ml-auto text-sm text-red-400 hover:text-red-300">
-            Delete sheet
-          </button>
+      <div className="flex flex-col gap-3 border-t border-line pt-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" loading={saveState.busy} disabled={saveState.disabled}>
+            {saveState.label}
+          </Button>
+          <Button variant="secondary" onClick={requestLeave} disabled={confirm === 'discard'}>
+            Back to play
+          </Button>
+          <span role="status" className="sr-only">
+            {justSaved && !dirty ? 'Saved.' : ''}
+          </span>
+          {canDelete && confirm !== 'delete' && (
+            <Button variant="secondary" className="ml-auto border-danger/60 text-danger-soft" onClick={() => setConfirm('delete')}>
+              Delete sheet
+            </Button>
+          )}
+        </div>
+        {confirm === 'discard' && (
+          <ConfirmInline
+            message="Discard your unsaved changes? They will be lost."
+            confirmLabel="Discard changes"
+            cancelLabel="Keep editing"
+            onConfirm={onDone}
+            onCancel={() => setConfirm(null)}
+          />
+        )}
+        {confirm === 'delete' && (
+          <ConfirmInline
+            message={`Delete the sheet of ${character.name}? Its items, spells and slots are deleted too. This cannot be undone.`}
+            confirmLabel="Delete sheet"
+            pendingLabel="Deleting..."
+            pending={deleting}
+            onConfirm={() => void handleDelete()}
+            onCancel={() => setConfirm(null)}
+          />
         )}
       </div>
     </form>

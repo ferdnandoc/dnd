@@ -1,20 +1,12 @@
-import { AdjustField, NumField, Section, inputClass, labelClass, signed, type SectionProps } from './fields';
+import { AdjustField, NumField, Section, TextField, signed, type SectionProps } from './fields';
 
 export function CombatSection({ form, set, sheet }: SectionProps) {
   return (
     <Section title="Combat">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <NumField label="Speed" value={form.speed} min={0} max={999} onChange={(n) => set('speed', n)} />
         <NumField label="Max HP" value={form.hit_points_max} min={0} max={9999} onChange={(n) => set('hit_points_max', n)} />
-        <label className={labelClass}>
-          Hit Dice
-          <input
-            value={form.hit_dice}
-            onChange={(e) => set('hit_dice', e.target.value)}
-            placeholder="e.g. 3d8"
-            className={inputClass}
-          />
-        </label>
+        <TextField label="Hit Dice" value={form.hit_dice} onChange={(v) => set('hit_dice', v)} placeholder="e.g. 3d8" />
         <AdjustField
           label="Armor class adjustment"
           value={form.armor_class_adjust}

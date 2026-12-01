@@ -7,9 +7,8 @@ import { applyDamage, applyHealing, type ComputedSheet } from '@/lib/sheet';
 import type { CharacterPatch } from '@/lib/useCharacter';
 import type { CharacterRow } from '@/lib/types';
 import { MathLine, mathText, RollButton, type Roller } from './RollButton';
+import { btn, numInput as input } from './styles';
 
-const btn = 'rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1 text-sm hover:bg-zinc-800 disabled:opacity-50';
-const input = 'w-20 rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1 text-sm';
 
 function parseInt0(text: string, min: number, max: number): number | null {
   if (!/^\d+$/.test(text.trim())) return null;
@@ -27,9 +26,9 @@ function DeathMarkers({
   onSet: (n: number) => void;
 }) {
   return (
-    <div className="flex items-center gap-2 text-sm">
-      <span className="w-20 text-zinc-400">{name}</span>
-      <div role="group" aria-label={name} className="flex gap-1.5">
+    <div className="flex items-center gap-2 text-aux">
+      <span className="w-24 text-mist">{name}</span>
+      <div role="group" aria-label={name} className="flex gap-1">
         {[1, 2, 3].map((n) => (
           <button
             key={n}
@@ -37,14 +36,19 @@ function DeathMarkers({
             aria-label={`${name === 'Successes' ? 'Success' : 'Failure'} ${n}`}
             aria-pressed={n <= value}
             onClick={() => onSet(n === value ? n - 1 : n)}
-            className={`h-5 w-5 rounded-full border ${
-              n <= value
-                ? name === 'Successes'
-                  ? 'border-emerald-400 bg-emerald-500'
-                  : 'border-red-400 bg-red-500'
-                : 'border-zinc-600 bg-transparent'
-            }`}
-          />
+            className="flex h-11 w-11 items-center justify-center md:h-8 md:w-8"
+          >
+            <span
+              aria-hidden
+              className={`h-5 w-5 rounded-full border-2 ${
+                n <= value
+                  ? name === 'Successes'
+                    ? 'border-teal bg-teal'
+                    : 'border-danger-soft bg-danger'
+                  : 'border-line-strong bg-transparent'
+              }`}
+            />
+          </button>
         ))}
       </div>
     </div>
@@ -105,30 +109,30 @@ export function CombatBlock({
   }
 
   return (
-    <section className="rounded-md border border-zinc-800 p-3">
-      <h2 className="mb-2 text-sm font-medium text-zinc-300">Combat</h2>
-      <div className="mb-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+    <section className="rounded-md border border-line bg-slate p-4">
+      <h2 className="mb-2 text-section">Combat</h2>
+      <div className="mb-3 flex flex-wrap gap-x-6 gap-y-1 text-aux">
         <span title={mathText(armorClass.computed, false)}>
           Armor Class{' '}
           {armorPending ? (
-            <span className="font-mono text-zinc-400" title="Equipment is still loading or failed to load">
+            <span className="num text-mist" title="Equipment is still loading or failed to load">
               ...
             </span>
           ) : (
-            <span className="font-mono">{armorClass.computed.total}</span>
+            <span className="num font-semibold">{armorClass.computed.total}</span>
           )}
           {!armorPending && <MathLine c={armorClass.computed} show={showMath} signed={false} />}
           {armorClass.conflict && (
-            <span role="status" className="ml-2 text-xs text-amber-400">
+            <span role="status" className="ml-2 text-aux font-semibold text-danger-soft">
               {armorClass.conflict === 'armor' ? 'Two armors equipped' : 'Two shields equipped'}
             </span>
           )}
         </span>
         <span>
-          Speed <span className="font-mono">{character.speed}</span>
+          Speed <span className="num font-semibold">{character.speed}</span>
         </span>
         <span title={mathText(sheet.proficiencyBonus)}>
-          Proficiency Bonus <span className="font-mono">{formatModifier(sheet.proficiencyBonus.total)}</span>
+          Proficiency Bonus <span className="num font-semibold">{formatModifier(sheet.proficiencyBonus.total)}</span>
           <MathLine c={sheet.proficiencyBonus} show={showMath} />
         </span>
       </div>
@@ -146,30 +150,31 @@ export function CombatBlock({
         <MathLine c={sheet.initiative} show={showMath} />
       </div>
 
-      <div className="mb-2 text-sm">
+      <div className="mb-2 text-aux">
         Hit Points{' '}
-        <span className="font-mono text-base" data-testid="hp">
+        <span className="num text-body font-semibold" data-testid="hp">
           {character.hit_points_current} / {character.hit_points_max}
         </span>
-        {character.hit_points_temp > 0 && <span className="ml-2 text-zinc-400">+{character.hit_points_temp} temp</span>}
+        {character.hit_points_temp > 0 && <span className="ml-2 text-mist">+{character.hit_points_temp} temp</span>}
       </div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <input
-          type="text"
-          inputMode="numeric"
-          aria-label="Amount"
-          placeholder="Amount"
-          value={amountText}
-          onChange={(e) => setAmountText(e.target.value)}
-          className={input}
-        />
+        <label className="flex items-center gap-2 text-aux text-mist">
+          Amount
+          <input
+            type="text"
+            inputMode="numeric"
+            value={amountText}
+            onChange={(e) => setAmountText(e.target.value)}
+            className={input}
+          />
+        </label>
         <button type="button" className={btn} disabled={amount === null} onClick={damage}>
           Damage
         </button>
         <button type="button" className={btn} disabled={amount === null} onClick={heal}>
           Heal
         </button>
-        <label className="ml-2 flex items-center gap-1.5 text-sm text-zinc-400">
+        <label className="flex items-center gap-2 text-aux text-mist sm:ml-2">
           Temp HP
           <input
             type="text"
@@ -205,7 +210,7 @@ export function CombatBlock({
         </div>
       </div>
       {error && (
-        <p role="alert" className="mt-2 text-sm text-red-400">
+        <p role="alert" className="mt-2 text-aux text-danger-soft">
           {error}
         </p>
       )}

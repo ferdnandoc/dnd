@@ -39,7 +39,7 @@ export default async function AdminInvitesPage() {
           invites.map((invite) => {
             const profile = profileByEmail.get(invite.email);
             return (
-              <li key={invite.email} className="flex items-center justify-between gap-3 px-4 py-3 text-body">
+              <li key={invite.email} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-body">
                 <div className="min-w-0">
                   <div className="truncate">{invite.email}</div>
                   <div className="text-aux text-mist">

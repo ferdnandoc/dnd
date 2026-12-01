@@ -6,6 +6,11 @@ import { createClient } from '@/lib/supabase/client';
 import type { CompendiumPackRow } from '@/lib/compendium';
 import { PRIVATE_NOTICE, buildExportFile, rowsToExport } from '@/lib/compendium/exportPack';
 import { ENTRY_CATEGORIES, KIND_LABEL, TYPED_KINDS, tableOf, type CompendiumKind } from '@/lib/compendium/kinds';
+import { Button } from '@/components/ui/Button';
+import { Field } from '@/components/ui/Field';
+import { Notice } from '@/components/ui/Notice';
+import { selectClasses } from '@/components/ui/styles';
+import { describeFailureNow } from '@/lib/formMessages';
 
 const ALL_KINDS: CompendiumKind[] = [...TYPED_KINDS, ...ENTRY_CATEGORIES];
 const PAGE = 1000;
@@ -19,7 +24,7 @@ async function fetchPackRows(packId: string, kind: CompendiumKind): Promise<Reco
     const base = (supabase as unknown as SupabaseClient<any, any, any>).from(table).select('*').eq('pack_id', packId);
     const q = table === 'compendium_entries' ? base.eq('category', kind) : base;
     const { data, error } = await q.order('slug').range(from, from + PAGE - 1);
-    if (error) throw new Error(error.message);
+    if (error) throw error;
     rows.push(...((data ?? []) as unknown as Record<string, unknown>[]));
     if (!data || data.length < PAGE) return rows;
   }
@@ -30,10 +35,12 @@ export function ExportButton({ pack }: { pack: Pick<CompendiumPackRow, 'id' | 's
   const [kind, setKind] = useState<CompendiumKind>('spell');
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [isError, setIsError] = useState(false);
   const isPrivate = pack.license === 'personal-copy' || pack.license === 'other';
 
   const handleExport = async () => {
     setMessage(null);
+    setIsError(false);
     setPending(true);
     try {
       const rows = await fetchPackRows(pack.id, kind);
@@ -50,38 +57,35 @@ export function ExportButton({ pack }: { pack: Pick<CompendiumPackRow, 'id' | 's
       URL.revokeObjectURL(url);
       setMessage(`Exported ${rows.length} entries to ${file.filename}.`);
     } catch (err) {
-      setMessage(`Could not export. ${(err as Error).message}`);
+      setMessage(describeFailureNow(err as { message?: string }, 'export this category'));
+      setIsError(true);
     } finally {
       setPending(false);
     }
   };
 
   return (
-    <div className="space-y-2 text-xs" data-testid={`export-${pack.slug}`}>
-      <div className="flex flex-wrap items-center gap-2">
-        <select
-          value={kind}
-          onChange={(e) => setKind(e.target.value as CompendiumKind)}
-          aria-label="Category to export"
-          className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1.5 text-xs text-zinc-200"
-        >
-          {ALL_KINDS.map((k) => (
-            <option key={k} value={k}>
-              {KIND_LABEL[k]}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          onClick={() => void handleExport()}
-          disabled={pending}
-          className="rounded-md border border-zinc-700 px-3 py-1.5 text-zinc-300 hover:bg-zinc-800 disabled:opacity-50"
-        >
+    <div className="space-y-2 text-aux" data-testid={`export-${pack.slug}`}>
+      <div className="flex flex-wrap items-end gap-2">
+        <div className="min-w-[12rem] flex-1">
+          <Field label="Category to export">
+            {(p) => (
+              <select {...p} value={kind} onChange={(e) => setKind(e.target.value as CompendiumKind)} className={selectClasses}>
+                {ALL_KINDS.map((k) => (
+                  <option key={k} value={k}>
+                    {KIND_LABEL[k]}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+        </div>
+        <Button variant="secondary" loading={pending} onClick={() => void handleExport()}>
           {pending ? 'Exporting...' : 'Export JSON'}
-        </button>
+        </Button>
       </div>
-      {isPrivate && <p className="text-amber-300">{PRIVATE_NOTICE}</p>}
-      {message && <p className="text-zinc-400">{message}</p>}
+      {isPrivate && <p className="text-bone">{PRIVATE_NOTICE}</p>}
+      {message && (isError ? <Notice tone="error">{message}</Notice> : <p role="status" className="text-mist">{message}</p>)}
     </div>
   );
 }

@@ -133,10 +133,10 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
       <ul className="mb-6 divide-y divide-line rounded-md border border-line bg-slate">
         {maps?.length ? (
           maps.map((map) => (
-            <li key={map.id} className="flex items-center">
+            <li key={map.id} className="flex flex-wrap items-center">
               <Link
                 href={`/campaigns/${id}/maps/${map.id}`}
-                className="flex flex-1 items-center justify-between px-4 py-3 hover:bg-slate-hover"
+                className="flex min-w-[12rem] flex-1 items-center justify-between px-4 py-3 hover:bg-slate-hover"
               >
                 <span>{map.name}</span>
                 <span className="text-aux text-mist">
@@ -144,7 +144,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
                 </span>
               </Link>
               {isDm && (
-                <div className="pr-3">
+                <div className="px-3 py-1">
                   <DeleteMapButton mapId={map.id} mapName={map.name} imagePath={map.image_path} />
                 </div>
               )}

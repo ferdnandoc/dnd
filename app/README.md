@@ -75,7 +75,7 @@ production, as a single file, after review).
 The look is dark and quiet: the map is the star, the interface steps back. Tokens live in
 `tailwind.config.ts`; screens are migrated from `zinc` to tokens a few at a time (done so far:
 login, welcome, campaigns, campaign, admin, invites, profile, token panel, combat, the map
-toolbar and the Table/Compendium tabs).
+toolbar, the Table/Compendium tabs, the character sheet and the admin forms).
 
 - **Colors.** `ink` (page), `slate` (panels, `slate-hover`), `bone` (text), `mist` (secondary
   text), `line` (subtle border) and `line-strong` (input border), `teal` (visible to everyone and
@@ -92,6 +92,19 @@ toolbar and the Table/Compendium tabs).
   (info, success, error; errors are `role="alert"`), `CopyButton` (shows "Copied" for 2 s and
   falls back to a selectable field). Class recipes are in `ui/styles.ts` for links that look
   like buttons. Touch targets are at least 44 px.
+- **Forms.** Every control has a visible `<label>` (use `Field`; a placeholder is never the label).
+  An error is its own message next to the field (`aria-invalid` + `aria-describedby`) or a
+  `Notice` under the button, says what failed and what to do, and never shows `error.message`:
+  use `describeFailureNow` / `describeFailure` in `src/lib/formMessages.ts` (pure, tested) with a
+  verb phrase such as "create the character". Buttons use one verb per action and show the state:
+  `Save changes` becomes `Saving...` and then `Saved` (`saveButtonState`); `Create x` becomes
+  `Creating...`. Creating something takes you to it, or shows a success `Notice` with an "Open"
+  link. Native controls use the shared recipes in `ui/styles.ts`: `inputClasses`, `selectClasses`
+  (token chevron), `fileInputClasses`, `checkRowClasses` and `checkBoxClasses`, `compactInputClasses`
+  for dense rows. Targets are 44 px on touch screens (`Button size="sm"` drops to 36 px from `md`
+  up). A file input is cleared after use by changing its `key`. **Destructive actions never use
+  `window.confirm`:** render `ConfirmInline` where the button was (it names the consequence,
+  focuses Cancel and closes on Esc). Numbers (AC, HP, scores, bonuses) use `.num`.
 - **Next step rail.** `FirstSessionChecklist` (game master only, top of the campaign page) is the
   one highlighted element: the next pending step with one button, the rest as a compact list. The
   state comes from `deriveFirstSession` in `src/lib/firstSession.ts` (pure, tested); the page

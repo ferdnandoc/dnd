@@ -1,18 +1,57 @@
+import { Field } from '@/components/ui/Field';
+import { compactInputClasses, inputClasses } from '@/components/ui/styles';
 import { formatModifier } from '@/lib/dnd';
 import { ADJUST_MAX, ADJUST_MIN, clampAdjust, type ComputedSheet } from '@/lib/sheet';
 import type { SheetFormState } from './formState';
 import { IntInput } from './IntInput';
 
-export const inputClass = 'w-full rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1.5 text-sm';
-export const labelClass = 'flex flex-col gap-1 text-xs text-zinc-400';
-export const smallInputClass = 'w-16 rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-center text-sm';
+export const smallInputClass = `${compactInputClasses} w-16 text-center`;
 
-export function Section({ title, children }: { title: string; children: React.ReactNode }) {
+/** A titled group of the sheet form. The title is the region's accessible name. */
+export function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 rounded-md border border-zinc-800 p-4">
-      <h2 className="text-sm font-medium text-zinc-300">{title}</h2>
+    <section aria-label={title} className="flex flex-col gap-3 rounded-md border border-line bg-slate p-4">
+      <div>
+        <h2 className="text-section">{title}</h2>
+        {hint && <p className="mt-0.5 max-w-measure text-aux text-mist">{hint}</p>}
+      </div>
       {children}
     </section>
+  );
+}
+
+/** Visible-label text input. */
+export function TextField({
+  label,
+  value,
+  onChange,
+  hint,
+  error,
+  placeholder,
+  maxLength,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  hint?: string;
+  error?: string | null;
+  placeholder?: string;
+  maxLength?: number;
+}) {
+  return (
+    <Field label={label} hint={hint} error={error}>
+      {(p) => (
+        <input
+          {...p}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          maxLength={maxLength}
+          autoComplete="off"
+          className={inputClasses}
+        />
+      )}
+    </Field>
   );
 }
 
@@ -23,6 +62,7 @@ export function NumField({
   max,
   onChange,
   hint,
+  error,
 }: {
   label: string;
   value: number;
@@ -30,13 +70,22 @@ export function NumField({
   max: number;
   onChange: (n: number) => void;
   hint?: string;
+  error?: string | null;
 }) {
   return (
-    <label className={labelClass}>
-      {label}
-      <IntInput value={value} min={min} max={max} fallback={min} onCommit={(n) => onChange(n ?? min)} className={inputClass} />
-      {hint && <span className="text-zinc-400">{hint}</span>}
-    </label>
+    <Field label={label} hint={hint} error={error}>
+      {(p) => (
+        <IntInput
+          {...p}
+          value={value}
+          min={min}
+          max={max}
+          fallback={min}
+          onCommit={(n) => onChange(n ?? min)}
+          className={`${inputClasses} num`}
+        />
+      )}
+    </Field>
   );
 }
 
@@ -76,11 +125,19 @@ export function AdjustField({
   hint?: string;
 }) {
   return (
-    <label className={labelClass}>
-      {label}
-      <AdjustInput label={label} value={value} onChange={onChange} className={inputClass} />
-      {hint && <span className="text-zinc-400">{hint}</span>}
-    </label>
+    <Field label={label} hint={hint}>
+      {(p) => (
+        <IntInput
+          {...p}
+          value={value}
+          min={ADJUST_MIN}
+          max={ADJUST_MAX}
+          fallback={0}
+          onCommit={(n) => onChange(clampAdjust(n ?? 0))}
+          className={`${inputClasses} num`}
+        />
+      )}
+    </Field>
   );
 }
 
