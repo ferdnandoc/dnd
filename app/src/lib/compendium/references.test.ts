@@ -38,6 +38,13 @@ describe('collectReferences', () => {
     expect(collectReferences('deck', { item_slug: 'deck-of-many-things' })[0].kind).toBe('item')
     expect(collectReferences('vehicle', { item_slug: 'srd_rowboat' })[0].kind).toBe('item')
   })
+  it('reads the refs of table rows', () => {
+    expect(
+      collectReferences('table', {
+        entries: [{ min: 1, max: 1, text: 'a' }, { min: 2, max: 2, text: 'b', ref: { kind: 'monster', slug: 'goblin-warrior' } }, 7],
+      }),
+    ).toEqual([{ path: 'entries.1.ref', kind: 'monster', slug: 'goblin-warrior' }])
+  })
   it('ignores records without references and malformed values', () => {
     expect(collectReferences('spell', { name: 'x' })).toEqual([])
     expect(collectReferences('subclass', { class_slug: 3, granted_spells: 'x' })).toEqual([])

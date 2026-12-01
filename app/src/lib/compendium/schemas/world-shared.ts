@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { abilitySchema, damageSchema, skillSchema, slugSchema } from './base'
+import { abilitySchema, damageSchema, diceSchema, skillSchema, slugSchema } from './base'
 
 /** A saving throw: ability and difficulty class. */
 export const saveSchema = z.object({ ability: abilitySchema, dc: z.number().int().min(1).max(40) }).strict()
@@ -33,3 +33,14 @@ export function normalizeFacet(text: string): string | null {
     .replace(/-+$/g, '')
   return s === '' ? null : s
 }
+
+/** A fixed number or dice with the average, as in a stat block. */
+export const hitPointsSchema = z.union([
+  z.number().int().min(0).max(100000),
+  z.object({ dice: diceSchema, average: z.number().int().min(0).max(100000) }).strict(),
+])
+
+/** Damage types, vulnerabilities and conditions listed as lowercase words. */
+export const wordListSchema = z.array(z.string().regex(/^[a-z]+([ -][a-z]+)*$/, 'Use lowercase words').max(60)).max(30)
+
+export const DEFAULT_IMMUNITIES = ['poison', 'psychic']

@@ -1,0 +1,30 @@
+[
+  {
+    "slug": "homebrew_pocket-trinkets",
+    "name": "Pocket Trinkets",
+    "table_kind": "random",
+    "dice": "1d6",
+    "roll_label": "Trinket",
+    "entries": [
+      { "min": 1, "max": 1, "text": "A coin from a kingdom that does not exist." },
+      { "min": 2, "max": 3, "text": "A small key with no lock." },
+      { "min": 4, "max": 5, "text": "A wolf tooth on a cord." },
+      { "min": 6, "max": 6, "text": "A torn map. Entry: [[Goblin Warrior]].", "ref": { "kind": "monster", "slug": "goblin-warrior" } }
+    ],
+    "tags": ["loot", "trinket"],
+    "source": "homebrew"
+  },
+  {
+    "slug": "homebrew_door-materials",
+    "name": "Door Materials",
+    "table_kind": "reference",
+    "summary": "Armor Class of common door materials.",
+    "columns": ["Material", "Armor Class"],
+    "entries": [
+      { "text": "Paper or cloth", "cells": ["Paper or cloth", "11"] },
+      { "text": "Wood", "cells": ["Wood", "15"] },
+      { "text": "Iron", "cells": ["Iron", "19"] }
+    ],
+    "source": "homebrew"
+  }
+]

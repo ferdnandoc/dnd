@@ -566,6 +566,94 @@ function describeTrap(d: Rec, b: Builder) {
   )
 }
 
+function hitPointsText(v: unknown): string | null {
+  if (num(v) !== null) return String(v)
+  if (isRec(v) && num(v.average) !== null) return str(v.dice) ? `${v.average} (${v.dice})` : String(v.average)
+  return null
+}
+
+function wordList(v: unknown): string | null {
+  const list = strs(v)
+  return list.length ? list.join(', ') : null
+}
+
+function describeObject(d: Rec, b: Builder) {
+  kindField(b, 'Kind', d.object_kind)
+  kindField(b, 'Size', d.object_size)
+  if (num(d.armor_class) !== null) b.field('Armor class', String(d.armor_class))
+  b.field('Hit points', hitPointsText(d.hit_points))
+  kindField(b, 'Substance', d.substance)
+  kindField(b, 'Resilience', d.resilience)
+  if (num(d.damage_threshold) !== null) b.field('Damage threshold', String(d.damage_threshold))
+  b.field('Damage immunities', wordList(d.damage_immunities))
+  b.field('Damage resistances', wordList(d.damage_resistances))
+  b.field('Damage vulnerabilities', wordList(d.damage_vulnerabilities))
+  b.field('Condition immunities', wordList(d.condition_immunities))
+  if (num(d.crew) !== null) b.field('Crew', String(d.crew))
+  b.section('Actions', items(d.actions))
+}
+
+function describeVehicle(d: Rec, b: Builder) {
+  kindField(b, 'Kind', d.vehicle_kind)
+  if (isRec(d.speed)) {
+    const s = d.speed
+    const bits = [
+      num(s.mph) !== null ? `${s.mph} mph` : null,
+      num(s.walk_ft) !== null ? `walk ${s.walk_ft} ft` : null,
+      num(s.fly_ft) !== null ? `fly ${s.fly_ft} ft` : null,
+      num(s.swim_ft) !== null ? `swim ${s.swim_ft} ft` : null,
+    ].filter(Boolean)
+    b.field('Speed', bits.join(', '))
+  }
+  if (num(d.armor_class) !== null) b.field('Armor class', String(d.armor_class))
+  b.field('Hit points', hitPointsText(d.hit_points))
+  if (num(d.damage_threshold) !== null) b.field('Damage threshold', String(d.damage_threshold))
+  if (num(d.crew) !== null) b.field('Crew', String(d.crew))
+  if (num(d.passengers) !== null) b.field('Passengers', String(d.passengers))
+  if (num(d.cargo_tons) !== null) b.field('Cargo', `${d.cargo_tons} ${d.cargo_tons === 1 ? 'ton' : 'tons'}`)
+  if (isRec(d.dimensions) && num(d.dimensions.length_ft) !== null && num(d.dimensions.width_ft) !== null) {
+    b.field('Dimensions', `${d.dimensions.length_ft} ft by ${d.dimensions.width_ft} ft`)
+  }
+  if (isRec(d.token_size) && num(d.token_size.cells) !== null) b.field('Token size', `${d.token_size.cells} cells`)
+  else kindField(b, 'Token size', d.token_size)
+  if (num(d.travel_pace) !== null) b.field('Travel pace', `${d.travel_pace} miles per day`)
+  if (num(d.cost_gp) !== null) b.field('Cost', `${d.cost_gp} gp`)
+  const item = str(d.item_slug)
+  if (item) b.field('Item', slugToName(item), { refs: [refOf('item', item)] })
+  b.field('Damage immunities', wordList(d.damage_immunities))
+  b.field('Condition immunities', wordList(d.condition_immunities))
+  b.section(
+    'Components',
+    arr(d.components)
+      .filter(isRec)
+      .filter((c) => str(c.name))
+      .map((c) => ({
+        name: `${c.name}${num(c.count) !== null && Number(c.count) > 1 ? ` x${c.count}` : ''}`,
+        desc: [
+          num(c.armor_class) !== null ? `AC ${c.armor_class}` : null,
+          hitPointsText(c.hit_points) ? `HP ${hitPointsText(c.hit_points)}` : null,
+          num(c.damage_threshold) !== null ? `damage threshold ${c.damage_threshold}` : null,
+          str(c.speed),
+        ]
+          .filter(Boolean)
+          .join(', '),
+      })),
+  )
+  b.section('Actions', items(d.actions))
+}
+
+function describeItemProperty(d: Rec, b: Builder) {
+  kindField(b, 'Kind', d.property_kind)
+  mdField(b, 'Rules', d.rules_md)
+}
+
+function describeDeck(d: Rec, b: Builder) {
+  kindField(b, 'Rarity', d.rarity)
+  b.field('Draw die', str(d.draw_die))
+  const item = str(d.item_slug)
+  if (item) b.field('Item', slugToName(item), { refs: [refOf('item', item)] })
+}
+
 const SECTION_KEYS = new Set(['benefits', 'features', 'traits'])
 
 // Keys another renderer already shows (tables and decks have their own detail).
@@ -617,6 +705,10 @@ const OWN_VIEW = new Set<EntryCategory>([
   'action',
   'hazard',
   'trap',
+  'object',
+  'vehicle',
+  'item-property',
+  'deck',
 ])
 
 export function describeEntry(category: EntryCategory, data: unknown): EntryView {
@@ -659,6 +751,18 @@ export function describeEntry(category: EntryCategory, data: unknown): EntryView
         break
       case 'trap':
         describeTrap(d, b)
+        break
+      case 'object':
+        describeObject(d, b)
+        break
+      case 'vehicle':
+        describeVehicle(d, b)
+        break
+      case 'item-property':
+        describeItemProperty(d, b)
+        break
+      case 'deck':
+        describeDeck(d, b)
         break
       default:
         describeGeneric(category, d, b)

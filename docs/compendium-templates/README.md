@@ -12,14 +12,13 @@ Estado de cada arquivo:
 | `class.json`, `subclass.json`, `species.json`, `background.json`, `feat.json`, `character-option.json`, `class-option.json`, `language.json` | existem, validados (formato plano final) | `compendium_entries` |
 | `condition.json`, `disease.json`, `action.json`, `hazard.json`, `trap.json` | existem, validados (formato plano final) | `compendium_entries` |
 | `skill.json` | SUBSTITUÍDO: perícias continuam em `app/src/lib/dnd.ts`; fica só como referência | nenhuma |
-| `tool.json` | SUBSTITUÍDO: ferramenta é item `category: tools`, detalhe em `data.tool`; a E2 apaga | `compendium_items` |
-| `weapon-mastery.json` | SUBSTITUÍDO: vira `item-property` com `subtype: mastery`; a E2 apaga | `compendium_entries` |
-| `rollable-table.json` | SUBSTITUÍDO: vira `table`; a E2 apaga | `compendium_entries` |
+| `object.json`, `vehicle.json`, `item-property.json`, `table.json`, `deck.json` | existem, validados (formato plano final) | `compendium_entries` |
+| (apagados na E2) `tool.json`, `weapon-mastery.json`, `rollable-table.json` | ferramenta é item `category: tools` com `data.tool`; maestria é `item-property` com `property_kind: mastery`; tabela rolável é `table` | `compendium_items` e `compendium_entries` |
 | `encounter-template.json`, `journal-page.json` | PROPOSTA, ficam para o 5.6 (não são compêndio global) | nenhuma |
 
 Os schemas de validação ficam em `app/src/lib/compendium/schemas/` e são a referência do formato: os modelos de monstro, magia e item e todo o seed passam neles (testes em `app/src/lib/compendium/`). O importador do painel valida cada registro com esses mesmos schemas antes de gravar (ver "Como usar").
 
-Os três primeiros e as oito categorias de personagem (classe, subclasse, espécie, antecedente, talento, opção de criação, opção de classe e idioma) e as de regras e mundo já com schema (condição, doença, ação, perigo e armadilha) são aceitos pelo painel `/admin/compendium`. As demais ainda não têm schema registrado: o painel as recusa com `Category not supported yet`.
+Os três primeiros e as oito categorias de personagem (classe, subclasse, espécie, antecedente, talento, opção de criação, opção de classe e idioma) e as de regras e mundo já com schema (condição, doença, ação, perigo, armadilha, objeto, veículo, propriedade de item, tabela e baralho) são aceitos pelo painel `/admin/compendium`. As demais ainda não têm schema registrado: o painel as recusa com `Category not supported yet`.
 
 ## Como usar
 
@@ -102,9 +101,9 @@ Os objetos de ação em `monster.json` trazem campos ESTRUTURADOS EXTRAS (`kind,
 | feat (proposta) | Escolhas de talento/ASI na subida de nível e antecedente; efeitos no cálculo da ficha |
 | condition (proposta) | Condições em tokens e na ficha, modificadores de ataque |
 | skill, language, tool (propostas) | Validar chaves de perícia, listas de idiomas e proficiências em ferramentas |
-| weapon-mastery (proposta) | Propriedade de maestria nas armas do inventário |
+| item-property | Propriedades de arma e maestrias (`weapon_detail.mastery` aponta o slug) |
 | encounter-template (proposta) | Montagem de encontros do mestre, iniciativa em lote |
-| rollable-table (proposta) | Tabelas roláveis (roadmap 5.6, motor de dados 5.1) |
+| table | Tabelas roláveis e de referência (roadmap 5.6, motor de dados 5.1) |
 | journal-page (proposta) | Diário e handouts por campanha (roadmap 5.6) |
 
 ## Tipos novos (PROPOSTA, ainda sem tabela)
@@ -144,8 +143,8 @@ Colunas: `slug, name, kind text` (`condition`, `status`, `exhaustion-like`), `ef
 ### encounter-template (`compendium_encounter_templates`)
 Colunas: `slug, name, party_level_min, party_level_max, party_size, difficulty` (`low, moderate, high`), `environment text[]`, `monsters jsonb` (`[{monster_slug, count, role}]`), `xp_total int`, `map_hint, tactics, source, data`. Alimenta o botão "criar tokens e iniciativa em lote" do mestre.
 
-### rollable-table (`compendium_rollable_tables`)
-Colunas: `slug, name, dice text` (`1d6`, `1d100`), `entries jsonb` (`[{min, max, text, ref?}]`, intervalos sem lacuna nem sobreposição cobrindo todos os resultados do dado), `tags text[], source, data`. Roda no motor de dados do roadmap 5.1.
+### table (era `rollable-table`; hoje categoria `table` de `compendium_entries`, ver `table.json`)
+Campos: `table_kind` (`random` ou `reference`), `dice` (`1dN` de 1d2 a 1d100 ou `2d6`; só na `random`), `entries` (`[{min, max, text, cells?, ref?}]`; na `random`, intervalos sem lacuna nem sobreposição cobrindo todos os resultados do dado; na `reference`, linhas sem `min` e `max`), `columns` e `roll_label` opcionais, `tags`, `source`. Roda no motor de dados do roadmap 5.1.
 
 ### journal-page (`journal_pages`)
 DIFERENTE das demais: é dado por campanha, não compêndio global. Colunas: `id, campaign_id uuid not null references campaigns, slug` (único por campanha), `title, page_type` (`handout`, `session-note`, `lore`), `visibility` (`gm_only`, `shared`, `all`), `shared_with_user_ids uuid[]`, `session_date date`, `body_md text` (links `[[Nome]]` para o compêndio), `created_by, created_at, updated_at`. RLS por campanha (`is_campaign_member`/dono), nunca "todos autenticados". O exemplo usa um `campaign_id` zerado só como placeholder.

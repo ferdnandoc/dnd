@@ -220,7 +220,7 @@ describe('describeEntry', () => {
   })
 
   it('falls back to labeled fields for any other category, without JSON', () => {
-    const v = describeEntry('deck', {
+    const v = describeEntry('table', {
       severity: 'deadly',
       level_min: 5,
       effect_md: 'It **bites**.',
@@ -329,6 +329,61 @@ describe('describeEntry', () => {
     expect(by['Disarm'].value).toBe('Dexterity DC 15, with Thieves tools')
     expect(by['Note'].value).toBe('x y')
     expect(v.sections[0].items).toEqual([{ name: 'Levels 11-16', desc: 'DC 15, 4d10 piercing' }])
+  })
+
+  it('describes an object, a vehicle, a property and a deck', () => {
+    const obj = describeEntry('object', {
+      object_kind: 'structure',
+      object_size: 'large',
+      armor_class: 19,
+      hit_points: { dice: '5d10', average: 27 },
+      damage_threshold: 5,
+      damage_immunities: ['poison', 'psychic'],
+      actions: [{ name: 'Bolt', desc: 'Hits hard.' }],
+    })
+    const o = Object.fromEntries(obj.fields.map((f) => [f.label, f.value]))
+    expect(o['Size']).toBe('Large')
+    expect(o['Armor class']).toBe('19')
+    expect(o['Hit points']).toBe('27 (5d10)')
+    expect(o['Damage immunities']).toBe('poison, psychic')
+    expect(obj.sections[0]).toEqual({ title: 'Actions', items: [{ name: 'Bolt', desc: 'Hits hard.' }] })
+
+    const veh = describeEntry('vehicle', {
+      vehicle_kind: 'water',
+      speed: { mph: 2 },
+      armor_class: 15,
+      hit_points: 300,
+      crew: 20,
+      passengers: 20,
+      cargo_tons: 100,
+      dimensions: { length_ft: 120, width_ft: 20 },
+      token_size: { cells: 20 },
+      travel_pace: 48,
+      cost_gp: 10000,
+      item_slug: 'srd_sailing-ship',
+      components: [{ name: 'Hull', armor_class: 15, hit_points: 300, damage_threshold: 15 }],
+    })
+    const v = Object.fromEntries(veh.fields.map((f) => [f.label, f]))
+    expect(v['Speed'].value).toBe('2 mph')
+    expect(v['Cargo'].value).toBe('100 tons')
+    expect(v['Dimensions'].value).toBe('120 ft by 20 ft')
+    expect(v['Token size'].value).toBe('20 cells')
+    expect(v['Travel pace'].value).toBe('48 miles per day')
+    expect(v['Item'].value).toBe('Sailing ship')
+    expect(v['Item'].refs).toEqual([{ kind: 'item', slug: 'srd_sailing-ship', label: 'Sailing ship' }])
+    expect(veh.sections[0].items).toEqual([{ name: 'Hull', desc: 'AC 15, HP 300, damage threshold 15' }])
+
+    const prop = describeEntry('item-property', { property_kind: 'mastery', rules_md: 'Knock prone.' })
+    expect(prop.fields).toEqual([
+      { label: 'Kind', value: 'Mastery' },
+      { label: 'Rules', value: 'Knock prone.', md: true },
+    ])
+
+    const deck = describeEntry('deck', { rarity: 'rare', draw_die: '1d6', cards: [{ key: 'a', name: 'A' }] })
+    expect(deck.fields.map((f) => [f.label, f.value])).toEqual([
+      ['Rarity', 'Rare'],
+      ['Draw die', '1d6'],
+    ])
   })
 
   it('never throws on odd data', () => {

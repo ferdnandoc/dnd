@@ -74,6 +74,14 @@ export function collectReferences(kind: CompendiumKind, record: Record<string, u
     out.push({ path: 'weapon_detail.mastery', kind: 'item-property', slug: record.weapon_detail.mastery })
   }
 
+  if (kind === 'table' && Array.isArray(record.entries)) {
+    record.entries.forEach((e, i) => {
+      if (isPlainObject(e) && isPlainObject(e.ref) && isKind(e.ref.kind) && typeof e.ref.slug === 'string') {
+        out.push({ path: `entries.${i}.ref`, kind: e.ref.kind, slug: e.ref.slug })
+      }
+    })
+  }
+
   if ((kind === 'deck' || kind === 'vehicle') && typeof record.item_slug === 'string') {
     out.push({ path: 'item_slug', kind: 'item', slug: record.item_slug })
   }
