@@ -406,6 +406,94 @@ export type Database = {
           },
         ];
       };
+      compendium_entries: {
+        Row: {
+          category: string;
+          created_at: string;
+          created_by: string | null;
+          data: Json;
+          description_md: string;
+          edition: string;
+          id: string;
+          level: number | null;
+          name: string;
+          name_pt: string | null;
+          pack_id: string;
+          parent_slug: string | null;
+          rarity: string | null;
+          relations: Json;
+          schema_version: number;
+          search: unknown;
+          slug: string;
+          source: string;
+          subtype: string | null;
+          summary: string;
+          tags: string[];
+          updated_at: string;
+        };
+        Insert: {
+          category: string;
+          created_at?: string;
+          created_by?: string | null;
+          data?: Json;
+          description_md?: string;
+          edition?: string;
+          id?: string;
+          level?: number | null;
+          name: string;
+          name_pt?: string | null;
+          pack_id: string;
+          parent_slug?: string | null;
+          rarity?: string | null;
+          relations?: Json;
+          schema_version?: number;
+          slug: string;
+          source?: string;
+          subtype?: string | null;
+          summary?: string;
+          tags?: string[];
+          updated_at?: string;
+        };
+        Update: {
+          category?: string;
+          created_at?: string;
+          created_by?: string | null;
+          data?: Json;
+          description_md?: string;
+          edition?: string;
+          id?: string;
+          level?: number | null;
+          name?: string;
+          name_pt?: string | null;
+          pack_id?: string;
+          parent_slug?: string | null;
+          rarity?: string | null;
+          relations?: Json;
+          schema_version?: number;
+          slug?: string;
+          source?: string;
+          subtype?: string | null;
+          summary?: string;
+          tags?: string[];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'compendium_entries_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'compendium_entries_pack_id_fkey';
+            columns: ['pack_id'];
+            isOneToOne: false;
+            referencedRelation: 'compendium_packs';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       compendium_items: {
         Row: {
           armor_detail: Json | null;
@@ -415,12 +503,20 @@ export type Database = {
           created_by: string | null;
           data: Json;
           description: string | null;
+          edition: string;
           id: string;
           name: string;
+          name_pt: string | null;
+          pack_id: string;
           rarity: string | null;
+          relations: Json;
           requires_attunement: boolean;
+          schema_version: number;
+          search: unknown;
           slug: string;
           source: string;
+          summary: string;
+          tags: string[];
           updated_at: string;
           weapon_detail: Json | null;
           weight_lb: number | null;
@@ -433,12 +529,19 @@ export type Database = {
           created_by?: string | null;
           data?: Json;
           description?: string | null;
+          edition?: string;
           id?: string;
           name: string;
+          name_pt?: string | null;
+          pack_id?: string;
           rarity?: string | null;
+          relations?: Json;
           requires_attunement?: boolean;
+          schema_version?: number;
           slug: string;
           source?: string;
+          summary?: string;
+          tags?: string[];
           updated_at?: string;
           weapon_detail?: Json | null;
           weight_lb?: number | null;
@@ -451,17 +554,31 @@ export type Database = {
           created_by?: string | null;
           data?: Json;
           description?: string | null;
+          edition?: string;
           id?: string;
           name?: string;
+          name_pt?: string | null;
+          pack_id?: string;
           rarity?: string | null;
+          relations?: Json;
           requires_attunement?: boolean;
+          schema_version?: number;
           slug?: string;
           source?: string;
+          summary?: string;
+          tags?: string[];
           updated_at?: string;
           weapon_detail?: Json | null;
           weight_lb?: number | null;
         };
         Relationships: [
+          {
+            foreignKeyName: 'compendium_items_pack_id_fkey';
+            columns: ['pack_id'];
+            isOneToOne: false;
+            referencedRelation: 'compendium_packs';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'compendium_items_created_by_fkey';
             columns: ['created_by'];
@@ -493,6 +610,7 @@ export type Database = {
           data: Json;
           description: string | null;
           dex_score: number | null;
+          edition: string;
           hit_dice: string | null;
           hit_points: number | null;
           id: string;
@@ -500,9 +618,14 @@ export type Database = {
           languages: string | null;
           legendary_actions: Json;
           name: string;
+          name_pt: string | null;
+          pack_id: string;
           proficiency_bonus: number | null;
           reactions: Json;
+          relations: Json;
           saving_throws: Json;
+          schema_version: number;
+          search: unknown;
           senses: Json;
           size: string;
           skills: Json;
@@ -510,6 +633,8 @@ export type Database = {
           source: string;
           speed: Json;
           str_score: number | null;
+          summary: string;
+          tags: string[];
           traits: Json;
           updated_at: string;
           wis_score: number | null;
@@ -536,6 +661,7 @@ export type Database = {
           data?: Json;
           description?: string | null;
           dex_score?: number | null;
+          edition?: string;
           hit_dice?: string | null;
           hit_points?: number | null;
           id?: string;
@@ -543,9 +669,13 @@ export type Database = {
           languages?: string | null;
           legendary_actions?: Json;
           name: string;
+          name_pt?: string | null;
+          pack_id?: string;
           proficiency_bonus?: number | null;
           reactions?: Json;
+          relations?: Json;
           saving_throws?: Json;
+          schema_version?: number;
           senses?: Json;
           size?: string;
           skills?: Json;
@@ -553,6 +683,8 @@ export type Database = {
           source?: string;
           speed?: Json;
           str_score?: number | null;
+          summary?: string;
+          tags?: string[];
           traits?: Json;
           updated_at?: string;
           wis_score?: number | null;
@@ -579,6 +711,7 @@ export type Database = {
           data?: Json;
           description?: string | null;
           dex_score?: number | null;
+          edition?: string;
           hit_dice?: string | null;
           hit_points?: number | null;
           id?: string;
@@ -586,9 +719,13 @@ export type Database = {
           languages?: string | null;
           legendary_actions?: Json;
           name?: string;
+          name_pt?: string | null;
+          pack_id?: string;
           proficiency_bonus?: number | null;
           reactions?: Json;
+          relations?: Json;
           saving_throws?: Json;
+          schema_version?: number;
           senses?: Json;
           size?: string;
           skills?: Json;
@@ -596,6 +733,8 @@ export type Database = {
           source?: string;
           speed?: Json;
           str_score?: number | null;
+          summary?: string;
+          tags?: string[];
           traits?: Json;
           updated_at?: string;
           wis_score?: number | null;
@@ -603,7 +742,100 @@ export type Database = {
         };
         Relationships: [
           {
+            foreignKeyName: 'compendium_monsters_pack_id_fkey';
+            columns: ['pack_id'];
+            isOneToOne: false;
+            referencedRelation: 'compendium_packs';
+            referencedColumns: ['id'];
+          },
+          {
             foreignKeyName: 'compendium_monsters_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      compendium_pack_campaigns: {
+        Row: {
+          campaign_id: string;
+          pack_id: string;
+        };
+        Insert: {
+          campaign_id: string;
+          pack_id: string;
+        };
+        Update: {
+          campaign_id?: string;
+          pack_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'compendium_pack_campaigns_campaign_id_fkey';
+            columns: ['campaign_id'];
+            isOneToOne: false;
+            referencedRelation: 'campaigns';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'compendium_pack_campaigns_pack_id_fkey';
+            columns: ['pack_id'];
+            isOneToOne: false;
+            referencedRelation: 'compendium_packs';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      compendium_packs: {
+        Row: {
+          attribution: string;
+          created_at: string;
+          created_by: string | null;
+          edition: string;
+          id: string;
+          in_repo: boolean;
+          license: string;
+          name: string;
+          notes: string;
+          slug: string;
+          slug_prefix: string;
+          updated_at: string;
+          visibility: string;
+        };
+        Insert: {
+          attribution?: string;
+          created_at?: string;
+          created_by?: string | null;
+          edition?: string;
+          id?: string;
+          in_repo?: boolean;
+          license: string;
+          name: string;
+          notes?: string;
+          slug: string;
+          slug_prefix?: string;
+          updated_at?: string;
+          visibility?: string;
+        };
+        Update: {
+          attribution?: string;
+          created_at?: string;
+          created_by?: string | null;
+          edition?: string;
+          id?: string;
+          in_repo?: boolean;
+          license?: string;
+          name?: string;
+          notes?: string;
+          slug?: string;
+          slug_prefix?: string;
+          updated_at?: string;
+          visibility?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'compendium_packs_created_by_fkey';
             columns: ['created_by'];
             isOneToOne: false;
             referencedRelation: 'profiles';
@@ -660,18 +892,26 @@ export type Database = {
           data: Json;
           description: string | null;
           duration: string | null;
+          edition: string;
           higher_levels: string | null;
           id: string;
           level: number;
           material: boolean;
           material_note: string | null;
           name: string;
+          name_pt: string | null;
+          pack_id: string;
           range_text: string | null;
+          relations: Json;
           ritual: boolean;
+          schema_version: number;
           school: string | null;
+          search: unknown;
           slug: string;
           somatic: boolean;
           source: string;
+          summary: string;
+          tags: string[];
           updated_at: string;
           verbal: boolean;
         };
@@ -685,18 +925,25 @@ export type Database = {
           data?: Json;
           description?: string | null;
           duration?: string | null;
+          edition?: string;
           higher_levels?: string | null;
           id?: string;
           level?: number;
           material?: boolean;
           material_note?: string | null;
           name: string;
+          name_pt?: string | null;
+          pack_id?: string;
           range_text?: string | null;
+          relations?: Json;
           ritual?: boolean;
+          schema_version?: number;
           school?: string | null;
           slug: string;
           somatic?: boolean;
           source?: string;
+          summary?: string;
+          tags?: string[];
           updated_at?: string;
           verbal?: boolean;
         };
@@ -710,22 +957,36 @@ export type Database = {
           data?: Json;
           description?: string | null;
           duration?: string | null;
+          edition?: string;
           higher_levels?: string | null;
           id?: string;
           level?: number;
           material?: boolean;
           material_note?: string | null;
           name?: string;
+          name_pt?: string | null;
+          pack_id?: string;
           range_text?: string | null;
+          relations?: Json;
           ritual?: boolean;
+          schema_version?: number;
           school?: string | null;
           slug?: string;
           somatic?: boolean;
           source?: string;
+          summary?: string;
+          tags?: string[];
           updated_at?: string;
           verbal?: boolean;
         };
         Relationships: [
+          {
+            foreignKeyName: 'compendium_spells_pack_id_fkey';
+            columns: ['pack_id'];
+            isOneToOne: false;
+            referencedRelation: 'compendium_packs';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'compendium_spells_created_by_fkey';
             columns: ['created_by'];
@@ -1132,7 +1393,24 @@ export type Database = {
         ];
       };
     };
-    Views: { [_ in never]: never };
+    Views: {
+      compendium_index: {
+        Row: {
+          edition: string | null;
+          kind: string | null;
+          level: number | null;
+          name: string | null;
+          name_pt: string | null;
+          pack_id: string | null;
+          search: unknown;
+          slug: string | null;
+          subtype: string | null;
+          summary: string | null;
+          tags: string[] | null;
+        };
+        Relationships: [];
+      };
+    };
     Functions: {
       add_encounter_monsters: { Args: { p_map_id: string; p_monsters: Json }; Returns: string[] };
       clear_chat_log: { Args: { p_campaign_id: string }; Returns: undefined };

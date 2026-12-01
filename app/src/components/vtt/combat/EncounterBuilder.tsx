@@ -182,7 +182,9 @@ export function EncounterBuilder({
     setBusy(false);
     if (error) {
       const unknown = /unknown monster (\S+)/.exec(error.message);
-      setMessage(unknown ? `Unknown monster (${unknown[1]})` : 'Could not save. Try again.');
+      if (unknown) setMessage(`Unknown monster (${unknown[1]})`);
+      else if (/not available in this campaign/.test(error.message)) setMessage('A monster is from a pack not linked to this campaign.');
+      else setMessage('Could not save. Try again.');
       return;
     }
     onCreated();

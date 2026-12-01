@@ -111,6 +111,54 @@ the `is_campaign_member`/`is_campaign_dm` functions need to be callable by
   admin's personal copies of commercial books). RLS: only accounts with
   `is_site_admin = true` can read/write, both the table and the bucket.
 
+### Compendium packs (phase B)
+
+Every compendium row belongs to a **pack** (`compendium_packs`), and the pack
+decides who can read it. `compendium_monsters`, `compendium_spells`,
+`compendium_items` and the new generic `compendium_entries` all carry a
+`pack_id`; reading is allowed only for packs the caller can read, so the
+policies of those tables no longer say "any signed-in member".
+
+- Two fixed packs exist and cannot be deleted: `srd-5-2-1` (SRD 5.2.1,
+  CC-BY-4.0, `public`) and `homebrew` (`own`, `public`). Existing rows whose
+  `source` starts with `SRD` went to the SRD pack; everything else, and every
+  row inserted without a `pack_id` (the old `/admin/compendium` importer does
+  this), lands in `homebrew` until the phase C importer lets you choose.
+- `visibility` is `public` (every signed-in user), `campaigns` (only members of
+  the campaigns linked in `compendium_pack_campaigns`) or `private` (only the
+  site admin). The site admin reads everything.
+- A personal copy of a book (`license` `personal-copy` or `other`) is **never
+  public**: the database refuses `visibility = 'public'` for it, refuses
+  `in_repo`, and requires a `slug_prefix` so its slugs cannot clash with the
+  SRD. Use `private` (admin only) or `campaigns` (only the linked campaigns).
+- A monster from a pack can only be put on a map (token) in a campaign that can
+  read that pack; a trigger on `tokens` raises `monster not available in this
+  campaign` otherwise.
+
+Until phase C, the site admin creates a pack and links it to a campaign with
+SQL (SQL editor or `psql` as the owner role; the pack tables have no UI yet):
+
+```sql
+-- 1. the pack (use license 'own' or 'cc-by-4.0' for content that may live in
+--    the repository; 'personal-copy' for a book you own, never public)
+insert into compendium_packs (slug, name, edition, license, visibility, slug_prefix)
+values ('my-book', 'My Book', '2024', 'personal-copy', 'campaigns', 'mybook_');
+
+-- 2. link it to a campaign (repeat for each campaign that may read it)
+insert into compendium_pack_campaigns (pack_id, campaign_id)
+select id, '<campaign uuid>' from compendium_packs where slug = 'my-book';
+
+-- 3. put existing rows in it (the typed tables; compendium_entries works the same)
+update compendium_monsters
+   set pack_id = (select id from compendium_packs where slug = 'my-book')
+ where slug in ('mybook_some_monster');
+```
+
+To stop sharing, delete the row from `compendium_pack_campaigns` or set the pack
+back to `private`. A limit worth knowing: the `monster_slug` stored on a token
+is readable by the campaign's players, so a player can see the slug (the name) of a monster
+from a private pack that the GM placed on the map, but never its stat block.
+
 **Note:** the `db/schema.sql` at the repo root is a historical reference for
 a compendium design (generic `rules_entities` plus typed projections). It was
 never applied to this Supabase project, and the app does not use it: the app
