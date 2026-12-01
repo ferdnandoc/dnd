@@ -11,17 +11,25 @@ Estado de cada arquivo:
 | `item.json` | existe, validado (arma, armadura, item mágico) | `compendium_items` |
 | `species.json`, `background.json`, `class.json`, `subclass.json`, `feat.json`, `condition.json`, `skill.json`, `language.json`, `tool.json`, `weapon-mastery.json`, `encounter-template.json`, `rollable-table.json`, `journal-page.json` | PROPOSTA, ainda sem tabela | nenhuma (ver "Tipos novos") |
 
-Os schemas de validação ficam em `app/src/lib/compendium/schemas/` e são a referência do formato: os modelos de monstro, magia e item e todo o seed passam neles (testes em `app/src/lib/compendium/`). O checklist manual abaixo continua valendo até o importador novo (fase C).
+Os schemas de validação ficam em `app/src/lib/compendium/schemas/` e são a referência do formato: os modelos de monstro, magia e item e todo o seed passam neles (testes em `app/src/lib/compendium/`). O importador do painel valida cada registro com esses mesmos schemas antes de gravar (ver "Como usar").
 
-Os três primeiros são aceitos hoje pelo painel `/admin/compendium`. Os demais NÃO são aceitos por nenhum importador: não existe tabela. Não cole esses JSONs no painel.
+Os três primeiros são aceitos hoje pelo painel `/admin/compendium`. Os demais ainda não têm schema registrado: o painel os recusa com `Category not supported yet`.
 
 ## Como usar
 
-1. Copie o `.json` do tipo, apague o que não precisa e preencha. O arquivo é um array (o importador também aceita `{"monsters": [...]}`, `{"spells": [...]}`, `{"items": [...]}`).
-2. Entre em `/admin/compendium` como administrador do site, escolha a seção do tipo, cole o JSON ou envie o arquivo e importe.
-3. A importação é upsert por `slug` (lotes de 200): rodar de novo atualiza, não duplica. Linha sem `name` é ignorada. Se faltar `slug`, o importador gera a partir do nome (`slugify`: sem acentos, minúsculas, não alfanumérico vira hífen). O campo `kind` é descartado. `created_by` é preenchido pelo importador.
-4. O importador NÃO valida valores: manda a linha direto para o Postgres. Chave de coluna inexistente ou `size` fora da lista faz o lote inteiro (até 200 linhas) falhar. Por isso use o checklist abaixo.
-5. Os arquivos em `app/supabase/seed-data/` (`monsters.json`, `spells.json`, `items.json`) são o catálogo SRD completo no mesmo formato; veja neles exemplos reais.
+1. Copie o `.json` do tipo, apague o que não precisa e preencha. O arquivo pode ser um array de registros, `{"monsters": [...]}`, `{"spells": [...]}`, `{"items": [...]}` ou `{"pack": "<slug>", "entries": [...]}` com categorias misturadas (cada registro leva `category` ou `kind`; sem isso vale a `Default category` escolhida no formulário).
+2. Entre em `/admin/compendium` como administrador do site (só ele importa). Em `Pack`, escolha o pacote de destino (o padrão é o SRD 5.2.1). O pacote decide quem lê o conteúdo e qual prefixo de slug vale. Para um livro que você possui, crie antes um pacote `personal-copy` em `New pack` (prefixo obrigatório, nunca público) e ligue-o às campanhas que podem lê-lo.
+3. Cole o JSON ou envie o arquivo e clique em `Preview`. Nada é gravado nesse passo. A prévia mostra `N new, N updates, N unchanged, N invalid, N conflicts, N warnings` e, abaixo, as 50 primeiras mensagens por registro (`#n`, categoria, slug, status, mensagem). `Copy full report` copia o relatório completo em JSON.
+4. Leitura do resultado:
+   - `new` e `update` serão gravados; `unchanged` já está igual no banco e é pulado.
+   - `invalid` tem erro de formato (campo desconhecido, valor fora da regra, nome ausente, slug duplicado no arquivo, slug sem o prefixo do pacote). Registro inválido nunca é gravado.
+   - `conflict`: o slug já existe em OUTRO pacote. Fica de fora, a menos que você marque `Move entries between packs`; então vira `update` e a linha troca de pacote.
+   - `warnings`: possível duplicata (mesmo nome e edição com slug diferente) e referência a slug que não existe (em `relations`). Aviso não impede a gravação.
+5. Clique em `Import N entries`. A gravação é por partes de até 200 registros, uma após a outra, com barra de progresso. Se uma parte falhar, a importação para e a tela diz em qual parte e quantas entradas já foram salvas; corrigir o arquivo e importar de novo é seguro (a importação é upsert por `slug`: rodar de novo atualiza, não duplica). Mudar o texto, o pacote ou a categoria descarta a prévia.
+6. Limites: 10 MB e 5000 registros por arquivo (divida arquivos maiores). Monstros e itens do SRD cabem em um arquivo cada.
+7. Se faltar `slug`, o importador gera a partir do nome (`slugify`) com o prefixo do pacote; um slug explícito é mantido como veio. `created_by` é preenchido pelo importador.
+8. `Export JSON` (em cada pacote) baixa uma categoria do pacote como `{"pack": "<slug>", "entries": [...]}`, no mesmo formato que o importador lê. Pacote `personal-copy` ou `other` exporta com o aviso `Private content. Do not commit this file.`: esse arquivo é conteúdo privado e NUNCA entra no repositório.
+9. Os arquivos em `app/supabase/seed-data/` (`monsters.json`, `spells.json`, `items.json`) são o catálogo SRD completo no mesmo formato; veja neles exemplos reais.
 
 ## Regras de slug
 
@@ -54,14 +62,12 @@ Os três primeiros são aceitos hoje pelo painel `/admin/compendium`. Os demais 
 
 ## Checklist de validação (antes de importar)
 
-1. O JSON abre num validador (`python3 -m json.tool arquivo.json`).
-2. Todo objeto tem `name` e um `slug` kebab-case único no arquivo e que ainda não existe com outro conteúdo no banco (colisão sobrescreve).
-3. Só chaves que existem como coluna da tabela (lista na seção de cada tipo), o resto dentro de `data`.
-4. Monstro: `size` válido; CR texto + decimal coerentes (`"1/4"` e `0.25`); seis atributos preenchidos; `xp` e `proficiency_bonus` coerentes com o CR; `senses.passive_perception` presente.
-5. Magia: `level` 0 a 9 inteiro; `classes` com inicial maiúscula; flags `verbal/somatic/material` coerentes com `material_note`; se `concentration` é true, `duration` começa com "Concentration" ou equivalente.
-6. Item: arma tem `weapon_detail`, armadura tem `armor_detail`, escudo tem `category: "shield"`; item sem raridade tem `rarity: null`.
-7. `source` é exatamente `"SRD 5.2 (CC-BY-4.0)"` ou `"homebrew"`, e o texto não vem de livro comercial.
-8. Importe primeiro um lote de 1 a 3 itens, abra no compêndio e na ficha (adicionar ao inventário, magia na ficha), depois importe o resto.
+O importador aplica os schemas estritos e mostra o erro de cada registro na prévia. Este checklist é o que a prévia NÃO sabe conferir:
+
+1. O texto vem do SRD 5.2.1 ou é seu (homebrew escrito do zero). Texto de livro comercial só entra num pacote `personal-copy`, no seu banco, nunca no repositório.
+2. `source` descreve a origem (`"SRD 5.2 (CC-BY-4.0)"` para o SRD, `"homebrew"` para o grupo) e o pacote escolhido é o certo para essa origem.
+3. Monstro: `xp` e `proficiency_bonus` coerentes com o CR. Magia: se `concentration` é true, `duration` começa com "Concentration" ou equivalente. Item: arma tem `weapon_detail`, armadura tem `armor_detail`, escudo tem `category: "shield"`.
+4. Importe primeiro um lote de 1 a 3 registros, abra no compêndio e na ficha (adicionar ao inventário, magia na ficha), depois importe o resto.
 
 ## Campos dos tipos que já existem
 
