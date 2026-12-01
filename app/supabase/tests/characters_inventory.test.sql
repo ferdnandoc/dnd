@@ -16,11 +16,16 @@ select plan(89);
 -- c1       = ...c1
 -- s1, s2   = ...b1, ...b2 (both owned by owner, in c1)
 
-insert into auth.users (id, email) values
-  ('00000000-0000-0000-0000-0000000000d1', 'dm@example.test'),
-  ('00000000-0000-0000-0000-0000000000a1', 'owner@example.test'),
-  ('00000000-0000-0000-0000-0000000000a2', 'other@example.test'),
-  ('00000000-0000-0000-0000-0000000000a3', 'outsider@example.test');
+insert into public.site_invites (email) values
+  ('dm@example.test'),
+  ('owner@example.test'),
+  ('other@example.test'),
+  ('outsider@example.test');
+insert into auth.users (id, email, raw_app_meta_data) values
+  ('00000000-0000-0000-0000-0000000000d1', 'dm@example.test', '{"provider":"google"}'),
+  ('00000000-0000-0000-0000-0000000000a1', 'owner@example.test', '{"provider":"google"}'),
+  ('00000000-0000-0000-0000-0000000000a2', 'other@example.test', '{"provider":"google"}'),
+  ('00000000-0000-0000-0000-0000000000a3', 'outsider@example.test', '{"provider":"google"}');
 
 insert into public.campaigns (id, name, dm_user_id) values
   ('00000000-0000-0000-0000-0000000000c1', 'Campaign one', '00000000-0000-0000-0000-0000000000d1');

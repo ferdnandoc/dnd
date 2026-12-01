@@ -15,11 +15,16 @@ select plan(134);
 -- tokens in m1: tm1 (monster, visible) = 10000000-...-01, tm2 (monster, hidden) = ...-02,
 --               tp1 (player, p1, s1) = ...-03, tp2 (player, p2, s2) = ...-04
 
-insert into auth.users (id, email) values
-  ('00000000-0000-0000-0000-0000000000d1', 'dm@example.test'),
-  ('00000000-0000-0000-0000-0000000000a1', 'p1@example.test'),
-  ('00000000-0000-0000-0000-0000000000a2', 'p2@example.test'),
-  ('00000000-0000-0000-0000-0000000000f1', 'out@example.test');
+insert into public.site_invites (email) values
+  ('dm@example.test'),
+  ('p1@example.test'),
+  ('p2@example.test'),
+  ('out@example.test');
+insert into auth.users (id, email, raw_app_meta_data) values
+  ('00000000-0000-0000-0000-0000000000d1', 'dm@example.test', '{"provider":"google"}'),
+  ('00000000-0000-0000-0000-0000000000a1', 'p1@example.test', '{"provider":"google"}'),
+  ('00000000-0000-0000-0000-0000000000a2', 'p2@example.test', '{"provider":"google"}'),
+  ('00000000-0000-0000-0000-0000000000f1', 'out@example.test', '{"provider":"google"}');
 
 insert into public.campaigns (id, name, dm_user_id) values
   ('00000000-0000-0000-0000-0000000000c1', 'Campaign one', '00000000-0000-0000-0000-0000000000d1'),

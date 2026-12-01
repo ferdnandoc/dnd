@@ -1,28 +1,26 @@
-'use client';
+import { GoogleLoginButton } from '@/components/GoogleLoginButton';
+import { INVITE_MESSAGES, isLoginErrorCode } from '@/lib/invites';
 
-import { createClient } from '@/lib/supabase/client';
-
-export default function LoginPage() {
-  const handleGoogleLogin = async () => {
-    const supabase = createClient();
-    await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
-    });
-  };
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
+  const code = isLoginErrorCode(error) ? error : null;
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-6 p-6">
       <div className="text-center">
         <h1 className="text-2xl font-semibold">D&D VTT</h1>
-        <p className="mt-1 text-zinc-400">Sign in to access your campaigns.</p>
+        <p className="mt-1 text-zinc-400">Sign in with the Google account the game master invited.</p>
       </div>
-      <button
-        onClick={handleGoogleLogin}
-        className="rounded-md bg-white px-5 py-2.5 font-medium text-zinc-900 hover:bg-zinc-200"
-      >
-        Sign in with Google
-      </button>
+      {code && (
+        <div role="alert" data-testid="login-error" className="max-w-sm rounded-md border border-red-900 bg-red-950/40 p-4 text-center text-sm text-red-200">
+          <p>{INVITE_MESSAGES[code]}</p>
+        </div>
+      )}
+      <GoogleLoginButton label={code ? 'Back to sign in' : 'Sign in with Google'} />
     </main>
   );
 }

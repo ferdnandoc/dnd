@@ -29,9 +29,14 @@ export default async function CampaignsPage() {
             Compendium
           </Link>
           {profile?.is_site_admin && (
-            <Link href="/admin" className="text-sm text-zinc-400 hover:text-zinc-100">
-              Admin
-            </Link>
+            <>
+              <Link href="/admin/invites" className="text-sm text-zinc-400 hover:text-zinc-100">
+                Invites
+              </Link>
+              <Link href="/admin" className="text-sm text-zinc-400 hover:text-zinc-100">
+                Admin
+              </Link>
+            </>
           )}
           <SignOutButton />
         </div>
@@ -58,13 +63,15 @@ export default async function CampaignsPage() {
           })
         ) : (
           <li className="px-4 py-6 text-center text-sm text-zinc-400">
-            No campaigns yet. Create one or join with a code.
+            {profile?.is_site_admin
+              ? 'No campaigns yet. Create one below.'
+              : 'No campaigns yet. Ask your game master for the campaign code and paste it below to join.'}
           </li>
         )}
       </ul>
 
       <div className="space-y-4">
-        <CreateCampaignForm userId={user.id} />
+        {profile?.is_site_admin && <CreateCampaignForm userId={user.id} />}
         <JoinCampaignForm userId={user.id} />
       </div>
     </main>

@@ -33,6 +33,43 @@ on the login screen won't work.
    *Redirect URLs*.
 4. Done — `npm run dev` and Google login should work.
 
+## Access control (invite-only)
+
+Only invited Google emails can use the site, always as players. Only the owner
+(`is_site_admin`) creates campaigns and manages invites. Migration:
+`supabase/migrations/20261215120000_invite_only_access.sql` (apply it by hand to
+production, as a single file, after review).
+
+- **Invite someone:** sign in as the owner, open `/admin/invites` (also linked from
+  Admin and from the campaigns header), type the person's Google email and press
+  Invite. Emails are stored in lowercase. Then send them the campaign code (the
+  campaign UUID) so they can join as a player.
+- **Revoke someone:** remove the email on the same page (with confirmation). Their
+  next request signs them out (`/login?error=revoked`) and RLS hides every
+  campaign, member list and profile from them at once. Their characters and
+  memberships stay in the database; inviting the email again restores access.
+- **Not invited:** the Google sign-in is refused at account creation (database
+  trigger on `auth.users`) and the login page says "This site is invite-only".
+- **Safety nets:** the owner invite is seeded by the migration before the gate is
+  created (the migration aborts if any site admin has no invite), a site admin
+  always passes `has_site_invite()` and their invite row cannot be deleted. Users
+  can only edit their own `display_name` in `profiles`, and read only their own
+  profile, the admin's view of all, and people who share a campaign with them.
+- **Only Google can sign up:** the signup trigger also requires
+  `raw_app_meta_data->>'provider' = 'google'`. GoTrue fills it before the insert
+  (verified locally for email signups, which carry `email`; the Google OAuth flow
+  itself could not be simulated locally). If invited Google users are refused after
+  deploy, remove the line marked `PROVIDER CHECK` in
+  `enforce_site_invite_on_signup()`.
+- **Manual step for the owner (production):** in the Supabase dashboard turn Email
+  and Phone providers off (and keep Confirm email on if Email is ever re-enabled).
+  `supabase/config.toml` keeps Email on only for local E2E tests.
+- **Emergency unlock** (keeps the rest): `insert into public.site_invites (email)
+  values ('fernandocardoso1009@gmail.com') on conflict do nothing;`
+- **Rollback:** the full SQL is in the header comment of the migration (drop the
+  gate trigger and functions, restore the previous `is_campaign_*` and policies,
+  drop `site_invites`). Run it as postgres, in that order.
+
 ## Data model (Supabase)
 
 Applied directly to the Supabase project and mirrored in `supabase/migrations/`
@@ -423,6 +460,13 @@ to be added to the `supabase_realtime` publication (migration
 
 ## Known limitations (next steps)
 
+- Invite-only access, known limits (informational): the `maps` and `tokens` storage
+  buckets are public, so image URLs work for anyone who has the URL; the Realtime
+  broadcast channels have no auth of their own; the proxy calls `has_site_invite`
+  once per request (no cache); a removed invite keeps the refresh token valid until
+  the proxy signs the user out, but RLS already blocks every read and write; and
+  the production Auth settings (Email and Phone off, Confirm email) are a manual
+  step in the dashboard, not part of the migration.
 - Campaign invite is just the UUID pasted by hand (no link/email).
 - The sheet's race, class, background and skills are still typed by hand, not
   picked from a compendium list (spells and items are picked from it).

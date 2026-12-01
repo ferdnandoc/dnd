@@ -87,6 +87,23 @@ Segurança: RLS ligada em todas as tabelas. Membros só veem dados da própria
 campanha. As funções `is_campaign_member` e `is_campaign_dm` (security
 definer) são usadas pelas políticas.
 
+Acesso por convite (migração `20261215120000_invite_only_access.sql`): o site é
+fechado. A tabela `site_invites` (email em minúsculas, só o admin lê e escreve)
+é a lista de quem pode entrar. Um trigger BEFORE INSERT em `auth.users` recusa
+cadastro de email sem convite (o Supabase devolve "Database error saving new
+user" e o callback leva a `/login?error=not-invited`). `has_site_invite()` diz se
+o usuário logado ainda tem convite; `is_campaign_member`, `is_campaign_dm`,
+`compendium_readable_pack_ids` e a leitura de `profiles` exigem esse convite, então
+remover o convite corta o acesso aos dados, e o `proxy.ts` encerra a sessão
+(`/login?error=revoked`). Só o admin (`is_site_admin`) cria campanha; convidados
+entram em campanhas como player. O trigger de cadastro só aceita
+`provider = 'google'` (Email e Phone devem ficar desligados no dashboard, passo
+manual do dono). O admin sempre passa em `has_site_invite()` e o convite dele não
+pode ser removido (trigger). Usuários só editam o `display_name` do próprio
+perfil e leem só o próprio perfil, o do admin e o de quem divide campanha com eles
+(`shares_campaign_with`). As políticas de dono em `characters`, `tokens` e filhas
+também exigem convite, para um convite revogado não editar os próprios objetos.
+
 ## 4. Tempo real
 
 Não há servidor WebSocket próprio. São quatro canais do Supabase Realtime,

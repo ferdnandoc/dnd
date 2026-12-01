@@ -13,11 +13,16 @@ select plan(35);
 --               tbig (0,0) size 3 (covers the revealed cell but its corner is fogged)
 --               tcorner (1,1) size 2 (corner revealed)
 
-insert into auth.users (id, email) values
-  ('00000000-0000-0000-0000-0000000000d1', 'dm@example.test'),
-  ('00000000-0000-0000-0000-0000000000a1', 'p1@example.test'),
-  ('00000000-0000-0000-0000-0000000000a2', 'p2@example.test'),
-  ('00000000-0000-0000-0000-0000000000f1', 'out@example.test');
+insert into public.site_invites (email) values
+  ('dm@example.test'),
+  ('p1@example.test'),
+  ('p2@example.test'),
+  ('out@example.test');
+insert into auth.users (id, email, raw_app_meta_data) values
+  ('00000000-0000-0000-0000-0000000000d1', 'dm@example.test', '{"provider":"google"}'),
+  ('00000000-0000-0000-0000-0000000000a1', 'p1@example.test', '{"provider":"google"}'),
+  ('00000000-0000-0000-0000-0000000000a2', 'p2@example.test', '{"provider":"google"}'),
+  ('00000000-0000-0000-0000-0000000000f1', 'out@example.test', '{"provider":"google"}');
 
 insert into public.campaigns (id, name, dm_user_id) values
   ('00000000-0000-0000-0000-0000000000c1', 'Campaign one', '00000000-0000-0000-0000-0000000000d1'),

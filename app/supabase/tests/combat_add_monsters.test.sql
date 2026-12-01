@@ -10,9 +10,12 @@ select plan(69);
 -- dm = ...d1 (GM of c1)   p1 = ...a1 (member of c1)
 -- maps in c1: m2 (no encounter), m3 (for the 50 monster boundary)
 
-insert into auth.users (id, email) values
-  ('00000000-0000-0000-0000-0000000000d1', 'dm@example.test'),
-  ('00000000-0000-0000-0000-0000000000a1', 'p1@example.test');
+insert into public.site_invites (email) values
+  ('dm@example.test'),
+  ('p1@example.test');
+insert into auth.users (id, email, raw_app_meta_data) values
+  ('00000000-0000-0000-0000-0000000000d1', 'dm@example.test', '{"provider":"google"}'),
+  ('00000000-0000-0000-0000-0000000000a1', 'p1@example.test', '{"provider":"google"}');
 
 insert into public.campaigns (id, name, dm_user_id) values
   ('00000000-0000-0000-0000-0000000000c1', 'Campaign one', '00000000-0000-0000-0000-0000000000d1');
@@ -20,8 +23,10 @@ insert into public.campaigns (id, name, dm_user_id) values
 insert into public.campaign_members (campaign_id, user_id, role) values
   ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a1', 'player');
 
-insert into auth.users (id, email) values
-  ('00000000-0000-0000-0000-0000000000d2', 'dm2@example.test');
+insert into public.site_invites (email) values
+  ('dm2@example.test');
+insert into auth.users (id, email, raw_app_meta_data) values
+  ('00000000-0000-0000-0000-0000000000d2', 'dm2@example.test', '{"provider":"google"}');
 insert into public.campaigns (id, name, dm_user_id) values
   ('00000000-0000-0000-0000-0000000000c2', 'Campaign two', '00000000-0000-0000-0000-0000000000d2');
 
