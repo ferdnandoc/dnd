@@ -2,3 +2,5 @@
 // `registerKind`). The typed kinds (monster, spell, item) register themselves in
 // `registry.ts`. Category files are added here as they are created.
 import '../registry'
+import './class'
+import './subclass'

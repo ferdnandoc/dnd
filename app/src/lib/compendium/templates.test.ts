@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import './schemas/all'
 import { formatZodIssues } from './schemas/base'
 import { itemSchema } from './schemas/item'
 import { monsterSchema } from './schemas/monster'
 import { spellSchema } from './schemas/spell'
+import { SCHEMAS } from './registry'
 
 const dir = join(__dirname, '../../../../docs/compendium-templates')
 
@@ -12,6 +14,10 @@ const cases = [
   { file: 'monster.json', schema: monsterSchema },
   { file: 'spell.json', schema: spellSchema },
   { file: 'item.json', schema: itemSchema },
+  // Categories of the generic table: every template whose kind has a registered schema.
+  ...(['class', 'subclass'] as const).map(
+    (kind) => ({ file: `${kind}.json`, schema: SCHEMAS[kind]! }),
+  ),
 ]
 
 describe('compendium templates', () => {
