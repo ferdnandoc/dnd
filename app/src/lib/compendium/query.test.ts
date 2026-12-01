@@ -147,3 +147,18 @@ describe('fetchSubclasses', () => {
     ])
   })
 })
+
+describe('findEntryByName', () => {
+  it('returns the exact name match and ignores near ones', async () => {
+    const { findEntryByName } = await import('./query')
+    const { client } = fakeClient({
+      data: [
+        { kind: 'spell', slug: 'fire-bolt', name: 'Fire Bolt' },
+        { kind: 'spell', slug: 'fireball', name: 'Fireball' },
+      ],
+      error: null,
+    })
+    expect(await findEntryByName(client, 'fireball')).toEqual({ kind: 'spell', slug: 'fireball' })
+    expect(await findEntryByName(client, 'Fire')).toBeNull()
+  })
+})

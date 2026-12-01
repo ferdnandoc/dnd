@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/client';
 import type { CompendiumPackRow } from '@/lib/compendium';
 import type { FacetValue } from '@/lib/compendium/facets';
 import { KIND_LABEL, isCompendiumKind, type CompendiumKind } from '@/lib/compendium/kinds';
-import { PAGE_SIZE, fetchEntry, fetchPacks, searchIndex, searchKind } from '@/lib/compendium/query';
+import { PAGE_SIZE, fetchEntry, fetchPacks, findEntryByName, searchKind } from '@/lib/compendium/query';
 import { EntryDetail } from './EntryDetail';
 import { FacetPanel } from './FacetPanel';
 import { KindNav } from './KindNav';
@@ -151,10 +151,9 @@ export function CompendiumExplorer({ isAdmin }: { isAdmin: boolean }) {
       }
       // [[Name]]: open the entry that has exactly that name, else search for it.
       try {
-        const hits = await searchIndex(supabase, { text: l.label, kinds: null, edition: null, limit: 10 });
-        const exact = hits.find((h) => (h.name ?? '').toLowerCase() === l.label.toLowerCase());
-        if (exact?.kind && exact.slug) {
-          await open(exact.kind, exact.slug);
+        const hit = await findEntryByName(supabase, l.label);
+        if (hit) {
+          await open(hit.kind, hit.slug);
           return;
         }
       } catch {

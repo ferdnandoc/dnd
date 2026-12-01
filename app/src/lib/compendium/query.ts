@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/database.types'
 import type { CompendiumEntryRow, CompendiumIndexRow, CompendiumPackRow } from '@/lib/compendium'
 import { facetsToFilters, type FacetValue } from './facets'
-import { tableOf, type CompendiumKind, type Edition, type EntryCategory } from './kinds'
+import { isCompendiumKind, tableOf, type CompendiumKind, type Edition, type EntryCategory } from './kinds'
 import { buildPrefixQuery } from './search'
 
 export const PAGE_SIZE = 50
@@ -107,4 +107,11 @@ export async function fetchSubclasses(supabase: Client, classSlug: string): Prom
     .order('name')
   if (error) throw error
   return (data ?? []) as { slug: string; name: string }[]
+}
+
+/** The entry whose name is exactly `name` (any kind), for `[[Name]]` links. Null when there is none. */
+export async function findEntryByName(supabase: Client, name: string): Promise<{ kind: CompendiumKind; slug: string } | null> {
+  const hits = await searchIndex(supabase, { text: name, kinds: null, edition: null, limit: 10 })
+  const exact = hits.find((h) => (h.name ?? '').toLowerCase() === name.trim().toLowerCase())
+  return exact?.kind && exact.slug && isCompendiumKind(exact.kind) ? { kind: exact.kind, slug: exact.slug } : null
 }

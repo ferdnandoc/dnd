@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { parseChatInput, type ChatMember } from '@/lib/chat';
+import { useCompendiumBridge } from '@/components/compendium/CompendiumBridge';
 import { useCampaignChat } from '@/lib/useCampaignChat';
 import { ChatMessageRow } from './ChatMessageRow';
 
@@ -23,6 +24,7 @@ export function ChatPanel({
   onDockChange?: (docked: boolean) => void;
 }) {
   const { messages, status, hasMore, loadError, loadOlder, send, clear } = useCampaignChat(campaignId, userId);
+  const bridge = useCompendiumBridge();
   const [open, setOpen] = useState(true);
   // False until mounted: below xl the drawer must start closed, but the server
   // cannot know the screen size, so it stays hidden by CSS (not flashed) until
@@ -32,6 +34,20 @@ export function ChatPanel({
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const registerSender = bridge?.registerSender;
+  const openInPanel = bridge?.open;
+
+  // The compendium panel of the map sends its entry links through this connection.
+  useEffect(() => registerSender?.((body) => send({ kind: 'message', body })), [registerSender, send]);
+
+  // A link in the log opens the entry in the map's panel; the narrow-screen drawer gets out of the way.
+  const openEntry = useCallback(
+    (kind: string, slug: string) => {
+      openInPanel?.(kind, slug);
+      if (!isXl) setOpen(false);
+    },
+    [openInPanel, isXl],
+  );
   const atBottomRef = useRef(true);
   const sendingRef = useRef(false);
 
@@ -198,7 +214,7 @@ export function ChatPanel({
             </li>
           )}
           {messages.map((m) => (
-            <ChatMessageRow key={m.id} message={m} members={members} userId={userId} />
+            <ChatMessageRow key={m.id} message={m} members={members} userId={userId} onOpenEntry={openInPanel ? openEntry : undefined} />
           ))}
         </ul>
 
