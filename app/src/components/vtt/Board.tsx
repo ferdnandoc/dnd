@@ -35,6 +35,7 @@ export function Board({
   tokens,
   setTokens,
   isLive,
+  onTokenMoved,
   draggingIdRef,
   selectedId,
   onSelect,
@@ -51,6 +52,8 @@ export function Board({
   tokens: TokenRow[];
   setTokens: Dispatch<SetStateAction<TokenRow[]>>;
   isLive: boolean;
+  /** Called after a token move is saved, so players reload what they can see. */
+  onTokenMoved?: () => void;
   draggingIdRef: MutableRefObject<string | null>;
   selectedId: string | null;
   onSelect: (id: string | null) => void;
@@ -412,7 +415,8 @@ export function Board({
       const { col, row } = clampToGrid(pointerCell.col, pointerCell.row);
       if (col === token.grid_col && row === token.grid_row) return;
       setTokens((prev) => prev.map((t) => (t.id === token.id ? { ...t, grid_col: col, grid_row: row } : t)));
-      await supabase.from('tokens').update({ grid_col: col, grid_row: row }).eq('id', token.id);
+      const { error } = await supabase.from('tokens').update({ grid_col: col, grid_row: row }).eq('id', token.id);
+      if (!error) onTokenMoved?.();
     }
   };
 

@@ -1,8 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
+import { useCallback, useEffect, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { MapRow, TokenRow } from '@/lib/types';
+import { createCoalescer } from '@/lib/coalesce';
+
+const RELOAD_WAIT_MS = 300;
 
 export type EncounterTable = 'encounters' | 'encounter_combatants' | 'encounter_combatant_stats';
 export type EncounterRealtimeEvent = {
@@ -19,7 +22,12 @@ const ENCOUNTER_TABLES: EncounterTable[] = ['encounters', 'encounter_combatants'
  * changes made by the DM or other players arrive without a reload.
  * Encounter table events are handed to onEncounterEvent as they arrive (the
  * database already filters them by RLS); onReconnect fires on every
- * SUBSCRIBED after the first. Returns whether the channel is subscribed.
+ * SUBSCRIBED after the first.
+ *
+ * Players cannot read tokens under fog (RLS), so for them a map UPDATE (fog
+ * revealed) or a 'tokens-changed' broadcast (a token moved, possibly into the
+ * fog, where no UPDATE reaches them) schedules reloadTokens, debounced by
+ * 300 ms (one reload per burst). notifyTokensChanged() sends that broadcast.
  */
 export function useBoardSync({
   supabase,
@@ -27,6 +35,8 @@ export function useBoardSync({
   draggingIdRef,
   setTokens,
   setMap,
+  isDm,
+  reloadTokens,
   onEncounterEvent,
   onReconnect,
 }: {
@@ -37,20 +47,30 @@ export function useBoardSync({
   draggingIdRef: MutableRefObject<string | null>;
   setTokens: Dispatch<SetStateAction<TokenRow[]>>;
   setMap: Dispatch<SetStateAction<MapRow>>;
+  isDm: boolean;
+  reloadTokens: () => void;
   onEncounterEvent?: (e: EncounterRealtimeEvent) => void;
   onReconnect?: () => void;
-}): boolean {
+}): { isLive: boolean; notifyTokensChanged: () => void } {
   const [isLive, setIsLive] = useState(false);
   // Latest callbacks, so a new function identity does not resubscribe the channel.
   const onEncounterEventRef = useRef(onEncounterEvent);
   const onReconnectRef = useRef(onReconnect);
+  const reloadTokensRef = useRef(reloadTokens);
+  const channelRef = useRef<ReturnType<SupabaseClient['channel']> | null>(null);
   useEffect(() => {
+    reloadTokensRef.current = reloadTokens;
     onEncounterEventRef.current = onEncounterEvent;
     onReconnectRef.current = onReconnect;
   });
 
   useEffect(() => {
     const removeToken = (removedId: string) => setTokens((prev) => prev.filter((t) => t.id !== removedId));
+
+    const reload = createCoalescer(() => reloadTokensRef.current(), RELOAD_WAIT_MS);
+    const scheduleReload = () => {
+      if (!isDm) reload.schedule();
+    };
 
     let subscribedCount = 0;
     let channel = supabase
@@ -86,8 +106,10 @@ export function useBoardSync({
         (payload) => {
           const updated = payload.new as unknown as MapRow;
           setMap((prev) => ({ ...prev, ...updated }));
+          scheduleReload();
         },
       )
+      .on('broadcast', { event: 'tokens-changed' }, scheduleReload)
 
     const forward = (table: EncounterTable) => (payload: Record<string, unknown>) => {
       onEncounterEventRef.current?.({
@@ -104,6 +126,7 @@ export function useBoardSync({
         .on('postgres_changes', { event: 'DELETE', schema: 'public', table }, forward(table));
     }
 
+    channelRef.current = channel;
     channel.subscribe((status) => {
       setIsLive(status === 'SUBSCRIBED');
       if (status === 'SUBSCRIBED') {
@@ -113,10 +136,16 @@ export function useBoardSync({
     });
 
     return () => {
+      reload.cancel();
+      if (channelRef.current === channel) channelRef.current = null;
       setIsLive(false);
       void supabase.removeChannel(channel);
     };
-  }, [mapId, supabase, draggingIdRef, setTokens, setMap]);
+  }, [mapId, supabase, draggingIdRef, setTokens, setMap, isDm]);
 
-  return isLive;
+  const notifyTokensChanged = useCallback(() => {
+    void channelRef.current?.send({ type: 'broadcast', event: 'tokens-changed', payload: {} });
+  }, []);
+
+  return { isLive, notifyTokensChanged };
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { CONDITIONS } from '@/lib/combat';
 import { useEncounter } from '@/lib/useEncounter';
 import { createClient } from '@/lib/supabase/client';
@@ -45,12 +45,27 @@ export function MapTable({
 
   const encounter = useEncounter({ supabase, mapId: map.id, campaignId, userId, isDm, tokens });
 
-  const isLive = useBoardSync({
+  // Replaces the token list with what RLS lets this user read now (players
+  // lose tokens under fog). A token being dragged keeps its local position.
+  const reloadTokens = useCallback(async () => {
+    const { data, error } = await supabase.from('tokens').select('*').eq('map_id', map.id).order('created_at');
+    if (error || !data) return;
+    const fresh = data as unknown as TokenRow[];
+    setTokens((prev) => {
+      const draggingId = draggingIdRef.current;
+      const local = draggingId ? prev.find((t) => t.id === draggingId) : undefined;
+      return local ? fresh.map((t) => (t.id === local.id ? { ...t, grid_col: local.grid_col, grid_row: local.grid_row } : t)) : fresh;
+    });
+  }, [supabase, map.id]);
+
+  const { isLive, notifyTokensChanged } = useBoardSync({
     supabase,
     mapId: map.id,
     draggingIdRef,
     setTokens,
     setMap,
+    isDm,
+    reloadTokens: () => void reloadTokens(),
     onEncounterEvent: encounter.handleRealtime,
     onReconnect: encounter.reload,
   });
@@ -80,6 +95,7 @@ export function MapTable({
       tokens={tokens}
       setTokens={setTokens}
       isLive={isLive}
+      onTokenMoved={notifyTokensChanged}
       draggingIdRef={draggingIdRef}
       selectedId={selectedId}
       onSelect={setSelectedId}

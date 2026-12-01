@@ -100,6 +100,18 @@ chegam a todos os inscritos na tabela.
   mudanças de névoa chegam a todos sem recarregar. As tabelas `maps` e
   `tokens` entram na publicação `supabase_realtime` pela migração
   `20260916161500_enable_realtime_maps_tokens.sql`.
+  Regra de névoa (migração `20261201140000_tokens_fog_rls.sql`): a RLS de
+  leitura de `tokens` esconde do jogador o token cuja célula (canto superior
+  esquerdo) está sob a névoa. Revelar névoa não gera evento de token, e um
+  token que entra na névoa deixa de ser legível, então o `UPDATE` não chega
+  ao jogador. Por isso `useBoardSync`, para quem não é mestre, agenda
+  `reloadTokens` (`select *` de `tokens` do mapa, por `created_at`, que
+  substitui o estado; o token em arraste mantém a posição local) ao receber
+  `UPDATE` de `maps` e ao receber o `broadcast` `tokens-changed`, com espera
+  de 300 ms (uma recarga por rajada, `lib/coalesce.ts`). Quem move um token
+  chama `notifyTokensChanged()`, que envia esse `broadcast` no mesmo canal
+  depois de gravar com sucesso. O `broadcast` não carrega dados: só avisa que
+  é hora de reler, e a RLS decide o que cada um vê.
 - **`campaign:{campaignId}:{sufixo aleatório}`** (`useCampaignChat`): o
   tópico leva um sufixo aleatório (`crypto.randomUUID()`) por instância do
   hook, porque o cliente Supabase do navegador é um singleton e
