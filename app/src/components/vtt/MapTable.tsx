@@ -229,7 +229,7 @@ export function MapTable({
             }}
           />
         )}
-        <div ref={boardRef} className="relative h-[70dvh] min-h-[20rem] min-w-0 flex-1 lg:h-auto lg:min-h-0">
+        <div ref={boardRef} className="relative min-w-0 flex-1 lg:min-h-0">
         <Board
           map={map}
           setMap={setMap}
@@ -254,7 +254,7 @@ export function MapTable({
       </div>
       {hasSide && (
         <div ref={sideRef} className="min-h-0 min-w-0 space-y-3 lg:overflow-y-auto lg:pr-1">
-          <div role="tablist" aria-label="Side panel" className="flex gap-1 rounded-md bg-zinc-900 p-1">
+          <div role="tablist" aria-label="Side panel" className="flex gap-1 rounded-md border border-line bg-slate p-1">
             {(
               [
                 ['table', 'Table'],
@@ -273,8 +273,8 @@ export function MapTable({
                 onKeyDown={(e) => {
                   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') showTab(key === 'table' ? 'compendium' : 'table');
                 }}
-                className={`min-h-10 flex-1 rounded px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 ${
-                  tab === key ? 'bg-zinc-700 text-zinc-50' : 'text-zinc-300 hover:bg-zinc-800'
+                className={`min-h-11 flex-1 rounded px-3 text-aux font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
+                  tab === key ? 'bg-slate-hover text-bone ring-1 ring-inset ring-line-strong' : 'text-mist hover:bg-slate-hover hover:text-bone'
                 }`}
               >
                 {label}
@@ -371,7 +371,7 @@ export function MapTable({
                   Map settings
                 </summary>
                 <div className="p-2">
-                  <MapSettingsForm map={map} />
+                  <MapSettingsForm map={map} onFogChange={(enabled) => setMap((m) => ({ ...m, fog_enabled: enabled }))} />
                 </div>
               </details>
             )}

@@ -1,14 +1,17 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import type { MapRow } from '@/lib/types';
 import { Notice } from '@/components/ui/Notice';
+import { saveFogEnabled } from '@/lib/fogActions';
 
-export function MapSettingsForm({ map }: { map: MapRow }) {
+export function MapSettingsForm({ map, onFogChange }: { map: MapRow; onFogChange?: (enabled: boolean) => void }) {
   const router = useRouter();
   const [fogEnabled, setFogEnabled] = useState(map.fog_enabled);
+  // The toolbar can flip fog too: follow the map the page holds.
+  useEffect(() => setFogEnabled(map.fog_enabled), [map.fog_enabled]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -17,12 +20,13 @@ export function MapSettingsForm({ map }: { map: MapRow }) {
     setFogEnabled(checked);
     setPending(true);
     setError(null);
-    const supabase = createClient();
-    const { error: updateError } = await supabase.from('maps').update({ fog_enabled: checked }).eq('id', map.id);
+    onFogChange?.(checked);
+    const failure = await saveFogEnabled(createClient(), map.id, checked);
     setPending(false);
-    if (updateError) {
+    if (failure) {
       setFogEnabled(before);
-      setError('Could not change the fog. Try again.');
+      onFogChange?.(before);
+      setError(failure);
       return;
     }
     router.refresh();

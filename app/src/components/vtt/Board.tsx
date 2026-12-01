@@ -4,8 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type 
 import { createClient } from '@/lib/supabase/client';
 import type { MapRow, TokenRow } from '@/lib/types';
 import { gridDimsFor } from '@/lib/gridDims';
-import { deleteTokenRow, setTokenLocked, setTokenVisibility } from '@/lib/tokenActions';
-import { controlPlacement } from '@/lib/tokenPlacement';
 import { shouldPersistTokenMove, type DragOrigin } from '@/lib/tokenDrag';
 import {
   MAX_SCALE,
@@ -31,14 +29,15 @@ import {
   type FogCell,
 } from '@/lib/fogArea';
 import { levelsFromFog } from '@/lib/visionRender';
+import { popFogHistory, pushFogHistory } from '@/lib/fogHistory';
+import { saveFogEnabled } from '@/lib/fogActions';
+import { toolHint, type FogMode, type FogTool } from '@/lib/mapToolbar';
+import { BoardToolbar } from './BoardToolbar';
 import { TokenView, type TokenCombatOverlay } from './TokenView';
 import { VisionLayer, type VisionPaint } from './VisionLayer';
 
-type FogMode = 'reveal' | 'hide' | null;
-type FogTool = 'brush' | 'area';
 type CellPos = { col: number; row: number };
 
-const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400';
 type Point = { x: number; y: number };
 
 function cellKey(col: number, row: number) {
@@ -92,15 +91,15 @@ export function Board({
 }) {
   const supabase = useMemo(() => createClient(), []);
   const [fogMode, setFogMode] = useState<FogMode>(null);
-  const [fogTool, setFogTool] = useState<FogTool>('brush');
+  const [fogTool, setFogTool] = useState<FogTool>('area');
   useEffect(() => {
     if (isDm && fogRequest > 0) setFogMode('reveal');
   }, [fogRequest, isDm]);
   const [areaDrag, setAreaDrag] = useState<{ start: CellPos; current: CellPos } | null>(null);
   const areaDragRef = useRef<{ id: number; start: CellPos; current: CellPos } | null>(null);
-  // One level of undo: the revealed list as it was before the last fog operation.
-  const [fogUndo, setFogUndo] = useState<FogCell[] | null>(null);
-  const [confirmHideAll, setConfirmHideAll] = useState(false);
+  // Undo history: the revealed list as it was before each of the last fog operations (up to 10).
+  const [fogHistory, setFogHistory] = useState<FogCell[][]>([]);
+  const [fogSaving, setFogSaving] = useState(false);
   const strokeBaseRef = useRef<FogCell[] | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [calibrating, setCalibrating] = useState(false);
@@ -108,7 +107,6 @@ export function Board({
   const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(null);
 
   const [notice, setNotice] = useState<string | null>(null);
-  const [hoverId, setHoverId] = useState<string | null>(null);
   const [view, setView] = useState<View>({ scale: 1, tx: 0, ty: 0 });
 
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -175,19 +173,26 @@ export function Board({
     return () => window.removeEventListener('keydown', onKey);
   }, [placing]);
 
-  // Area drag: Escape cancels the rectangle in progress without changing the fog.
-  const areaActive = areaDrag !== null;
+  // Escape, one step at a time: first the drag in progress (rectangle or calibration box),
+  // then the active tool. A confirmation in the toolbar handles its own Escape (it calls preventDefault).
+  const toolActive = calibrating || fogMode !== null;
+  const escapeRef = useRef<() => void>(() => {});
+  escapeRef.current = () => {
+    if (areaDragRef.current || calibrationDrag) {
+      cancelToolStroke();
+      return;
+    }
+    if (placementRef.current) return;
+    stopTool();
+  };
   useEffect(() => {
-    if (!areaActive) return;
+    if (!toolActive) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        areaDragRef.current = null;
-        setAreaDrag(null);
-      }
+      if (e.key === 'Escape' && !e.defaultPrevented) escapeRef.current();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [areaActive]);
+  }, [toolActive]);
 
   // Token drag: Escape aborts it and puts the token back where it started.
   const tokenDragActive = draggingId !== null;
@@ -201,13 +206,6 @@ export function Board({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [tokenDragActive]);
-
-  // The "Hide all" confirmation expires on its own.
-  useEffect(() => {
-    if (!confirmHideAll) return;
-    const t = setTimeout(() => setConfirmHideAll(false), 4000);
-    return () => clearTimeout(t);
-  }, [confirmHideAll]);
 
   const revealedSet = useMemo(
     () => new Set(map.fog_revealed_cells.map(([c, r]) => cellKey(c, r))),
@@ -422,18 +420,38 @@ export function Board({
   const commitFog = (next: FogCell[]) => {
     if (sameCells(map.fog_revealed_cells, next)) return;
     setNotice(null);
-    setFogUndo(map.fog_revealed_cells as FogCell[]);
+    setFogHistory((h) => pushFogHistory(h, map.fog_revealed_cells as FogCell[]));
     setMap((prev) => ({ ...prev, fog_revealed_cells: next }));
     void persistFogNow(next);
   };
 
   const undoFog = () => {
-    if (!fogUndo) return;
-    const prev = fogUndo;
-    setFogUndo(null);
+    const popped = popFogHistory(fogHistory);
+    if (!popped) return;
+    setFogHistory(popped.rest);
     setNotice(null);
-    setMap((m) => ({ ...m, fog_revealed_cells: prev }));
-    void persistFogNow(prev);
+    setMap((m) => ({ ...m, fog_revealed_cells: popped.snapshot }));
+    void persistFogNow(popped.snapshot);
+  };
+
+  // The fog switch in the toolbar writes the same column as Map settings (saveFogEnabled).
+  const toggleFog = async () => {
+    const next = !map.fog_enabled;
+    setFogSaving(true);
+    setNotice(null);
+    setMap((m) => ({ ...m, fog_enabled: next }));
+    const failure = await saveFogEnabled(supabase, map.id, next);
+    setFogSaving(false);
+    if (failure) {
+      setMap((m) => ({ ...m, fog_enabled: !next }));
+      setNotice(failure);
+    }
+  };
+
+  const stopTool = () => {
+    setFogMode(null);
+    setCalibrating(false);
+    cancelToolStroke();
   };
 
   const areaRect = (drag: { start: CellPos; current: CellPos }): CellRect | null =>
@@ -575,7 +593,7 @@ export function Board({
       paintingRef.current = false;
       const base = strokeBaseRef.current;
       strokeBaseRef.current = null;
-      if (base && paintedCellsRef.current.size > 0 && !sameCells(base, map.fog_revealed_cells)) setFogUndo(base);
+      if (base && paintedCellsRef.current.size > 0 && !sameCells(base, map.fog_revealed_cells)) setFogHistory((h) => pushFogHistory(h, base));
     }
 
     if (draggingId) {
@@ -623,45 +641,6 @@ export function Board({
     setDraggingId(token.id);
   };
 
-  const toggleLock = async (token: TokenRow) => {
-    const locked = !token.locked;
-    setNotice(null);
-    setTokens((prev) => prev.map((t) => (t.id === token.id ? { ...t, locked } : t)));
-    const { error } = await setTokenLocked(supabase, token.id, locked);
-    if (error) {
-      setTokens((prev) => prev.map((t) => (t.id === token.id ? { ...t, locked: token.locked } : t)));
-      setNotice(error);
-    }
-  };
-
-  const toggleVisibility = async (token: TokenRow) => {
-    const visible_to_players = !token.visible_to_players;
-    setNotice(null);
-    setTokens((prev) => prev.map((t) => (t.id === token.id ? { ...t, visible_to_players } : t)));
-    const { error } = await setTokenVisibility(supabase, token.id, visible_to_players);
-    if (error) {
-      setTokens((prev) => prev.map((t) => (t.id === token.id ? { ...t, visible_to_players: token.visible_to_players } : t)));
-      setNotice(error);
-      return;
-    }
-    onTokenMoved?.();
-  };
-
-  const canDeleteToken = (token: TokenRow) => isDm || (token.owner_user_id === userId && !token.locked);
-
-  const deleteToken = async (token: TokenRow) => {
-    if (!canDeleteToken(token)) return;
-    if (!window.confirm(`Delete "${token.label}" from the map?`)) return;
-    setNotice(null);
-    onSelect(null);
-    setTokens((prev) => prev.filter((t) => t.id !== token.id));
-    const { error } = await deleteTokenRow(supabase, token.id);
-    if (error) {
-      setTokens((prev) => (prev.some((t) => t.id === token.id) ? prev : [...prev, token]));
-      setNotice(error);
-    }
-  };
-
   // Resolved on the client so tokens created after the page loaded (arriving
   // via realtime) get their image too. getPublicUrl is a pure string build.
   const tokenImageUrl = (path: string | null) =>
@@ -696,118 +675,51 @@ export function Board({
   }, [calibrationDrag]);
 
   return (
-    <div className="flex h-full min-h-0 min-w-0 flex-col gap-2">
-      <div className="flex shrink-0 flex-wrap items-center gap-2 text-sm">
-        <div className="flex items-center gap-1.5 text-xs text-zinc-500">
-          <span className={`h-1.5 w-1.5 rounded-full ${isLive ? 'bg-emerald-500' : 'bg-zinc-600'}`} aria-hidden />
-          {isLive ? 'Live' : 'Connecting...'}
-        </div>
-        {isDm && (
-          <>
-          <button
-            onClick={() => {
-              setCalibrating((v) => !v);
-              setFogMode(null);
-              cancelToolStroke();
-            }}
-            className={`min-h-10 rounded px-3 py-1 ${focusRing} ${calibrating ? 'bg-amber-600' : 'bg-zinc-800 hover:bg-zinc-700'}`}
-          >
-            Calibrate grid (3×3)
-          </button>
-          <span className="text-zinc-600">|</span>
-          <span className="text-zinc-400">Fog:</span>
-          <button
-            onClick={() => {
-              setFogMode(fogMode === 'reveal' ? null : 'reveal');
-              setCalibrating(false);
-              cancelToolStroke();
-            }}
-            aria-pressed={fogMode === 'reveal'}
-            className={`min-h-10 min-w-10 rounded px-3 py-1 ${focusRing} ${fogMode === 'reveal' ? 'bg-emerald-600' : 'bg-zinc-800 hover:bg-zinc-700'}`}
-          >
-            Reveal
-          </button>
-          <button
-            onClick={() => {
-              setFogMode(fogMode === 'hide' ? null : 'hide');
-              setCalibrating(false);
-              cancelToolStroke();
-            }}
-            aria-pressed={fogMode === 'hide'}
-            className={`min-h-10 min-w-10 rounded px-3 py-1 ${focusRing} ${fogMode === 'hide' ? 'bg-red-700' : 'bg-zinc-800 hover:bg-zinc-700'}`}
-          >
-            Hide
-          </button>
-          {calibrating && (
-            <span className="text-xs text-zinc-500">
-              Drag to cover exactly 3×3 squares printed on the map (from one square's corner to the equivalent corner 3
-              cells over). Grid: {gridDims.cols}×{gridDims.rows} cells of {cellSize}px.
-            </span>
-          )}
-          {fogMode && (
-            <>
-              {(['brush', 'area'] as const).map((tool) => (
-                <button
-                  key={tool}
-                  type="button"
-                  onClick={() => {
-                    setFogTool(tool);
-                    cancelToolStroke();
-                  }}
-                  aria-pressed={fogTool === tool}
-                  className={`min-h-10 min-w-10 rounded px-3 py-1 ${focusRing} ${fogTool === tool ? 'bg-zinc-600' : 'bg-zinc-800 hover:bg-zinc-700'}`}
-                >
-                  {tool === 'brush' ? 'Brush' : 'Area'}
-                </button>
-              ))}
-              <span className="text-xs text-zinc-500">
-                {fogTool === 'area' ? `Drag a rectangle to ${fogMode} an area. Esc cancels.` : 'Drag over the map to paint.'}
-              </span>
-            </>
-          )}
-          <span className="text-zinc-600">|</span>
-          <button
-            type="button"
-            onClick={() => {
-              setConfirmHideAll(false);
-              commitFog(revealAll(gridDims.cols, gridDims.rows));
-            }}
-            disabled={gridDims.cols <= 0}
-            className={`min-h-10 min-w-10 rounded bg-zinc-800 px-3 py-1 hover:bg-zinc-700 disabled:opacity-40 ${focusRing}`}
-          >
-            Reveal all
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (!confirmHideAll) {
-                setConfirmHideAll(true);
-                return;
-              }
-              setConfirmHideAll(false);
-              commitFog(hideAll());
-            }}
-            className={`min-h-10 w-40 rounded px-3 py-1 ${focusRing} ${confirmHideAll ? 'bg-red-700' : 'bg-zinc-800 hover:bg-zinc-700'}`}
-          >
-            {confirmHideAll ? 'Confirm: hide all' : 'Hide all'}
-          </button>
-          <button
-            type="button"
-            onClick={undoFog}
-            disabled={!fogUndo}
-            className={`min-h-10 min-w-10 rounded bg-zinc-800 px-3 py-1 hover:bg-zinc-700 disabled:opacity-40 ${focusRing}`}
-          >
-            Undo
-          </button>
-          </>
-        )}
-      </div>
-
-      {placing && (
-        <p role="status" className="rounded bg-amber-900/40 px-3 py-2 text-sm text-amber-200">
-          {placement?.message ?? 'Click a cell to place the monsters. Esc to cancel.'}
-        </p>
-      )}
+    <div className="flex min-h-0 min-w-0 flex-col gap-2 lg:h-full">
+      <BoardToolbar
+        isDm={isDm}
+        isLive={isLive}
+        fogEnabled={map.fog_enabled}
+        fogSaving={fogSaving}
+        calibrating={calibrating}
+        fogMode={fogMode}
+        fogTool={fogTool}
+        gridCols={gridDims.cols}
+        revealedCount={map.fog_revealed_cells.length}
+        undoDepth={fogHistory.length}
+        hint={toolHint({
+          placementMessage: placing ? (placement?.message ?? 'Click a cell to place the monsters. Esc to cancel.') : null,
+          calibrating,
+          fogMode,
+          fogTool,
+          fogEnabled: map.fog_enabled,
+        })}
+        zoom={{
+          canOut: view.scale > MIN_SCALE,
+          canIn: view.scale < MAX_SCALE,
+          onOut: () => zoomBy(1 / 1.25),
+          onIn: () => zoomBy(1.25),
+          onFit: resetView,
+        }}
+        onToggleCalibrate={() => {
+          setCalibrating((v) => !v);
+          setFogMode(null);
+          cancelToolStroke();
+        }}
+        onFogMode={(kind) => {
+          setFogMode(fogMode === kind ? null : kind);
+          setCalibrating(false);
+          cancelToolStroke();
+        }}
+        onToggleBrush={() => {
+          setFogTool((t) => (t === 'brush' ? 'area' : 'brush'));
+          cancelToolStroke();
+        }}
+        onToggleFog={() => void toggleFog()}
+        onWholeMap={(kind) => commitFog(kind === 'reveal' ? revealAll(gridDims.cols, gridDims.rows) : hideAll())}
+        onUndo={undoFog}
+        onStop={stopTool}
+      />
 
       {notice && (
         <p role="alert" className="text-sm text-danger-soft">
@@ -816,13 +728,13 @@ export function Board({
       )}
 
       {!naturalSize ? (
-        <div className="flex min-h-0 flex-1 items-center justify-center rounded-md border border-zinc-800 text-sm text-zinc-500">
+        <div className="flex h-[70dvh] min-h-[20rem] items-center justify-center rounded-md lg:h-auto lg:min-h-0 lg:flex-1 border border-line text-aux text-mist">
           Loading map...
         </div>
       ) : (
         <div
           ref={viewportRef}
-          className="relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-md border border-zinc-800"
+          className="relative h-[70dvh] min-h-[20rem] min-w-0 overflow-hidden lg:h-auto lg:min-h-0 lg:flex-1 rounded-md border border-line"
           // touch-action none: one finger pans / paints / drags and two fingers
           // pinch, all handled here instead of the browser scrolling the page.
           style={{ touchAction: 'none' }}
@@ -891,20 +803,6 @@ export function Board({
               // cell per the D&D rules - only its token art is drawn smaller,
               // so center it in that cell instead of pinning it to the corner.
               const centering = Math.max(0, (cellSize - sizePx) / 2);
-              const controls = (() => {
-                if (selectedId !== token.id && hoverId !== token.id) return { shiftX: 0, above: false };
-                const r = viewportRef.current?.getBoundingClientRect();
-                const top = (y + centering) * view.scale + view.ty;
-                return controlPlacement({
-                  centerX: (x + centering + sizePx / 2) * view.scale + view.tx,
-                  tokenTop: top,
-                  tokenBottom: top + sizePx * view.scale,
-                  viewportWidth: r?.width ?? 0,
-                  viewportHeight: r?.height ?? 0,
-                  controlsWidth: 3 * 40 + 2 * 4,
-                  controlsHeight: 48,
-                });
-              })();
               return (
                 <TokenView
                   key={token.id}
@@ -915,19 +813,11 @@ export function Board({
                   canDrag={canDragToken(token)}
                   isDm={isDm}
                   imageUrl={tokenImageUrl(token.image_path)}
-                  scale={view.scale}
                   selected={selectedId === token.id}
-                  canDelete={canDeleteToken(token)}
                   overlay={combatOverlay?.[token.id]}
-                  controlShiftX={controls.shiftX}
-                  controlsAbove={controls.above}
-                  onHover={(on) => setHoverId((h) => (on ? token.id : h === token.id ? null : h))}
                   onSelect={() => onSelect(token.id)}
-                  onDelete={() => void deleteToken(token)}
                   dragging={draggingId === token.id}
                   onPointerDown={handleTokenPointerDown(token)}
-                  onToggleLock={() => toggleLock(token)}
-                  onToggleVisibility={() => toggleVisibility(token)}
                 />
               );
             })}
@@ -939,7 +829,7 @@ export function Board({
               const tl = pixelOfCell(rect.minCol, rect.minRow);
               const w = (rect.maxCol - rect.minCol + 1) * cellSize;
               const h = (rect.maxRow - rect.minRow + 1) * cellSize;
-              const color = fogMode === 'reveal' ? '#10b981' : '#ef4444';
+              const color = fogMode === 'reveal' ? '#3FB6A8' : '#E8873A';
               const fs = 14 / view.scale;
               return (
                 <svg className="pointer-events-none absolute inset-0" width={boardWidth} height={boardHeight}>
@@ -960,8 +850,8 @@ export function Board({
                   y={calibrationRect.y}
                   width={calibrationRect.width}
                   height={calibrationRect.height}
-                  fill="rgba(245,158,11,0.15)"
-                  stroke="#f59e0b"
+                  fill="rgba(63,182,168,0.15)"
+                  stroke="#3FB6A8"
                   strokeWidth={2}
                 />
                 {[1, 2].map((i) => (
@@ -971,7 +861,7 @@ export function Board({
                     y1={calibrationRect.y}
                     x2={calibrationRect.x + (calibrationRect.width * i) / 3}
                     y2={calibrationRect.y + calibrationRect.height}
-                    stroke="#f59e0b"
+                    stroke="#3FB6A8"
                     strokeDasharray="4 4"
                   />
                 ))}
@@ -982,7 +872,7 @@ export function Board({
                     y1={calibrationRect.y + (calibrationRect.height * i) / 3}
                     x2={calibrationRect.x + calibrationRect.width}
                     y2={calibrationRect.y + (calibrationRect.height * i) / 3}
-                    stroke="#f59e0b"
+                    stroke="#3FB6A8"
                     strokeDasharray="4 4"
                   />
                 ))}
@@ -994,40 +884,11 @@ export function Board({
           {areaDrag && fogMode && areaRect(areaDrag) && (
             <div
               role="status"
-              className="pointer-events-none absolute left-2 top-2 rounded bg-zinc-900/90 px-2 py-1 text-sm"
+              className="pointer-events-none absolute left-2 top-2 rounded bg-ink/90 px-2 py-1 text-aux text-bone"
             >
               {rectCellCount(areaRect(areaDrag)!)} cells. Release to {fogMode}, Esc to cancel.
             </div>
           )}
-
-          <div data-no-pan className="absolute bottom-2 right-2 flex gap-1 text-lg">
-            <button
-              type="button"
-              onClick={() => zoomBy(1 / 1.25)}
-              disabled={view.scale <= MIN_SCALE}
-              aria-label="Zoom out"
-              className="h-10 w-10 rounded bg-zinc-900/90 hover:bg-zinc-800 disabled:opacity-40"
-            >
-              −
-            </button>
-            <button
-              type="button"
-              onClick={() => zoomBy(1.25)}
-              disabled={view.scale >= MAX_SCALE}
-              aria-label="Zoom in"
-              className="h-10 w-10 rounded bg-zinc-900/90 hover:bg-zinc-800 disabled:opacity-40"
-            >
-              +
-            </button>
-            <button
-              type="button"
-              onClick={resetView}
-              aria-label="Fit map to view"
-              className="h-10 rounded bg-zinc-900/90 px-3 text-sm hover:bg-zinc-800"
-            >
-              Fit
-            </button>
-          </div>
         </div>
       )}
     </div>
