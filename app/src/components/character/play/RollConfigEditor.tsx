@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { ABILITIES } from '@/lib/dnd';
 import { validateRollConfig, type RollConfig } from '@/lib/spells';
+import { btn, ghostBtn, input, select } from './styles';
 
-const input = 'rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-sm';
 
 export function RollConfigEditor({
   config,
@@ -21,7 +21,7 @@ export function RollConfigEditor({
   const set = (patch: Partial<RollConfig>) => setDraft((d) => ({ ...d, ...patch }));
   const message = validateRollConfig(draft);
   const field = (k: 'damage_dice' | 'damage_type' | 'per_slot_dice', label: string, hint?: string) => (
-    <label className="flex flex-col gap-1 text-xs text-zinc-400">
+    <label className="flex flex-col gap-1 text-aux text-mist">
       {label}
       <input
         value={draft[k] ?? ''}
@@ -42,17 +42,17 @@ export function RollConfigEditor({
   };
 
   return (
-    <div className="mt-2 flex flex-col gap-2 rounded-md border border-zinc-800 p-2">
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={draft.attack === true} onChange={(e) => set({ attack: e.target.checked })} />
+    <div className="mt-2 flex flex-col gap-2 rounded-md border border-line p-3">
+      <label className="flex min-h-11 items-center gap-2 text-aux">
+        <input type="checkbox" className="h-5 w-5" checked={draft.attack === true} onChange={(e) => set({ attack: e.target.checked })} />
         Spell attack
       </label>
-      <label className="flex flex-col gap-1 text-xs text-zinc-400">
+      <label className="flex flex-col gap-1 text-aux text-mist">
         Saving throw
         <select
           value={draft.save ?? ''}
           onChange={(e) => set({ save: (e.target.value || undefined) as RollConfig['save'] })}
-          className={input}
+          className={select}
         >
           <option value="">None</option>
           {ABILITIES.map((a) => (
@@ -68,7 +68,7 @@ export function RollConfigEditor({
         {field('per_slot_dice', 'Extra dice per level', '1d6')}
       </div>
       {(message || error) && (
-        <p role="alert" className="text-xs text-red-400">
+        <p role="alert" className="text-aux text-danger-soft">
           {message ?? error}
         </p>
       )}
@@ -77,11 +77,11 @@ export function RollConfigEditor({
           type="button"
           disabled={saving}
           onClick={() => void save()}
-          className="rounded-md border border-zinc-700 px-2 py-1 text-sm hover:bg-zinc-800 disabled:opacity-50"
+          className={btn}
         >
           Save rolls
         </button>
-        <button type="button" onClick={onCancel} className="rounded-md px-2 py-1 text-sm text-zinc-400 hover:bg-zinc-800">
+        <button type="button" onClick={onCancel} className={ghostBtn}>
           Cancel
         </button>
       </div>

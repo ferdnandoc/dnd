@@ -7,9 +7,11 @@ import { castDamageDice, validateRollConfig } from '@/lib/spells';
 import type { SlotState, SpellEntry, useCharacterInventory } from '@/lib/useCharacterInventory';
 import { mathText, RollButton, type Roller } from './RollButton';
 import { RollConfigEditor } from './RollConfigEditor';
+import { ConfirmInline } from '@/components/ui/ConfirmInline';
+import { checkBoxClasses } from '@/components/ui/styles';
+import { btn, select } from './styles';
 
 type Inventory = ReturnType<typeof useCharacterInventory>;
-const btn = 'rounded-md border border-zinc-700 px-2 py-0.5 text-xs hover:bg-zinc-800 disabled:opacity-50';
 
 export function SpellRow({
   entry,
@@ -29,6 +31,7 @@ export function SpellRow({
   const [casting, setCasting] = useState<number | null>(null);
   const [castLevel, setCastLevel] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [removing, setRemoving] = useState<'ask' | 'busy' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { spell, roll_config: cfg, id } = entry;
 
@@ -40,7 +43,7 @@ export function SpellRow({
   if (!spell && entry.loading) {
     return (
       <li className="flex flex-col gap-1 py-1">
-        <span className="text-sm text-zinc-400">Loading spell...</span>
+        <span className="text-aux text-mist">Loading spell...</span>
       </li>
     );
   }
@@ -48,13 +51,13 @@ export function SpellRow({
   if (!spell) {
     return (
       <li className="flex flex-col gap-1 py-1">
-        <div className="flex items-center gap-3 text-sm">
-          <span className="text-zinc-400">Unknown spell ({entry.spell_slug})</span>
+        <div className="flex items-center gap-3 text-aux">
+          <span className="text-mist">Unknown spell ({entry.spell_slug})</span>
           <button type="button" className={btn} onClick={async () => fail(await inventory.removeSpell(id))}>
             Remove
           </button>
         </div>
-        {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
+        {error && <p role="alert" className="text-aux text-danger-soft">{error}</p>}
       </li>
     );
   }
@@ -85,14 +88,14 @@ export function SpellRow({
   return (
     <li className="flex flex-col gap-1 py-1">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="text-left text-sm font-medium hover:underline">
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="min-h-11 text-left text-aux font-semibold hover:underline md:min-h-0">
           {spell.name}
         </button>
-        {spell.ritual && <span className="text-xs text-zinc-400">ritual</span>}
-        {spell.concentration && <span className="text-xs text-zinc-400">concentration</span>}
+        {spell.ritual && <span className="text-aux text-mist">ritual</span>}
+        {spell.concentration && <span className="text-aux text-mist">concentration</span>}
         {spell.level >= 1 && (
-          <label className="flex items-center gap-1 text-xs text-zinc-400">
-            <input type="checkbox" checked={entry.prepared} onChange={async (e) => fail(await inventory.setPrepared(id, e.target.checked))} />
+          <label className="flex min-h-11 items-center gap-2 text-aux text-bone">
+            <input type="checkbox" className={checkBoxClasses} checked={entry.prepared} onChange={async (e) => fail(await inventory.setPrepared(id, e.target.checked))} />
             Prepared
           </label>
         )}
@@ -101,7 +104,7 @@ export function SpellRow({
             Cast
           </button>
         )}
-        {castLevel !== null && <span className="text-xs text-emerald-400">Cast at level {castLevel}</span>}
+        {castLevel !== null && <span className="text-aux text-success-soft">Cast at level {castLevel}</span>}
         {cfg.attack && sc && (
           <RollButton
             label="Attack"
@@ -125,16 +128,30 @@ export function SpellRow({
             onRoll={() => void roller.rollDamage(`spell.${id}.damage`, dmgLabel, dice, 0)}
           />
         )}
-        {cfg.save && sc && saveName && <span className="text-sm text-zinc-300">DC {sc.saveDc.total} {saveName} save</span>}
-        <button type="button" className={btn} onClick={async () => fail(await inventory.removeSpell(id))}>
+        {cfg.save && sc && saveName && <span className="text-aux text-bone">DC {sc.saveDc.total} {saveName} save</span>}
+        <button type="button" className={btn} onClick={() => setRemoving('ask')} aria-label={`Remove ${spell.name}`}>
           Remove
         </button>
       </div>
+      {removing && (
+        <ConfirmInline
+          message={`Remove ${spell.name} from this sheet? Its roll settings are lost.`}
+          confirmLabel="Remove spell"
+          pendingLabel="Removing..."
+          pending={removing === 'busy'}
+          onConfirm={async () => {
+            setRemoving('busy');
+            const failed = fail(await inventory.removeSpell(id));
+            setRemoving(failed ? null : 'busy');
+          }}
+          onCancel={() => setRemoving(null)}
+        />
+      )}
       {casting !== null && (
-        <div className="flex items-center gap-2 text-sm">
-          <label className="flex items-center gap-1 text-xs text-zinc-400">
+        <div className="flex items-center gap-2 text-aux">
+          <label className="flex min-h-11 items-center gap-2 text-aux text-mist">
             Slot level
-            <select value={casting} onChange={(e) => setCasting(Number(e.target.value))} className="rounded border border-zinc-700 bg-zinc-900 px-1 py-0.5 text-sm">
+            <select value={casting} onChange={(e) => setCasting(Number(e.target.value))} className={select}>
               {eligible.map((l) => <option key={l} value={l}>{l}</option>)}
             </select>
           </label>
@@ -143,22 +160,22 @@ export function SpellRow({
         </div>
       )}
       {suggested && !editing && (
-        <div className="flex items-center gap-2 text-xs text-amber-400">
+        <div className="flex items-center gap-2 text-aux text-bone">
           Suggested from the spell text - check it
           <button type="button" className={btn} onClick={async () => fail(await inventory.setRollConfig(id, { ...cfg, confirmed: true }))}>Confirm</button>
           <button type="button" className={btn} onClick={() => setEditing(true)}>Edit rolls</button>
         </div>
       )}
       {!suggested && !editing && (
-        <button type="button" className="self-start text-xs text-zinc-400 hover:underline" onClick={() => setEditing(true)}>Edit rolls</button>
+        <button type="button" className="min-h-11 self-start text-aux text-mist underline-offset-2 hover:underline md:min-h-0" onClick={() => setEditing(true)}>Edit rolls</button>
       )}
       {editing && (
         <RollConfigEditor config={cfg} onSave={(c) => inventory.setRollConfig(id, c)} onCancel={() => setEditing(false)} />
       )}
-      {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
+      {error && <p role="alert" className="text-aux text-danger-soft">{error}</p>}
       {open && (
-        <div className="rounded-md bg-zinc-900 p-2 text-xs text-zinc-300">
-          <p className="text-zinc-400">
+        <div className="rounded-md bg-ink p-2 text-aux text-bone">
+          <p className="text-mist">
             {[spell.school, spell.casting_time, spell.range_text, [spell.verbal && 'V', spell.somatic && 'S', spell.material && 'M'].filter(Boolean).join(', '), spell.duration, spell.classes.join(', ')]
               .filter(Boolean)
               .join(' | ')}

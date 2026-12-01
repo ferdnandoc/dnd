@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { btn, ghostBtn, input } from './styles';
 
-const input = 'rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-sm';
 
 export function CustomItemForm({
   onAdd,
@@ -36,7 +36,7 @@ export function CustomItemForm({
   }
 
   return (
-    <form onSubmit={(e) => void submit(e)} className="mt-3 flex flex-col gap-2 rounded-md border border-zinc-800 p-3">
+    <form onSubmit={(e) => void submit(e)} className="mt-3 flex flex-col gap-2 rounded-md border border-line bg-slate p-4">
       <div className="flex flex-wrap items-start gap-2">
         <div className="flex flex-col gap-1">
           <input
@@ -47,7 +47,7 @@ export function CustomItemForm({
             onChange={(e) => setName(e.target.value)}
             className={`${input} w-56`}
           />
-          {nameError && <p role="alert" className="text-xs text-red-400">{nameError}</p>}
+          {nameError && <p role="alert" className="text-aux text-danger-soft">{nameError}</p>}
         </div>
         <div className="flex flex-col gap-1">
           <input
@@ -57,7 +57,7 @@ export function CustomItemForm({
             onChange={(e) => setQuantity(e.target.value)}
             className={`${input} w-20`}
           />
-          {quantityError && <p role="alert" className="text-xs text-red-400">{quantityError}</p>}
+          {quantityError && <p role="alert" className="text-aux text-danger-soft">{quantityError}</p>}
         </div>
       </div>
       <textarea
@@ -68,12 +68,12 @@ export function CustomItemForm({
         onChange={(e) => setNotes(e.target.value)}
         className={input}
       />
-      {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
+      {error && <p role="alert" className="text-aux text-danger-soft">{error}</p>}
       <div className="flex gap-2">
-        <button type="submit" disabled={busy} className="rounded-md border border-zinc-700 px-3 py-1 text-sm hover:bg-zinc-800 disabled:opacity-50">
+        <button type="submit" disabled={busy} className={btn}>
           Add custom item
         </button>
-        <button type="button" onClick={onClose} className="rounded-md px-2 py-1 text-sm text-zinc-400 hover:bg-zinc-800">
+        <button type="button" onClick={onClose} className={ghostBtn}>
           Close
         </button>
       </div>

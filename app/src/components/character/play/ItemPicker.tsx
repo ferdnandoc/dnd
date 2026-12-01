@@ -4,8 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 import type { CompendiumItemRow } from '@/lib/compendium';
 import { searchItems } from '@/lib/compendiumLookup';
 import { createClient } from '@/lib/supabase/client';
+import { btn, ghostBtn, input, select } from './styles';
 
-const input = 'rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-sm';
 const CATEGORIES = [
   'weapon',
   'armor',
@@ -75,16 +75,16 @@ export function ItemPicker({
   };
 
   return (
-    <div className="mt-3 rounded-md border border-zinc-800 p-3">
+    <div className="mt-3 rounded-md border border-line bg-slate p-4">
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <input
           aria-label="Search items"
           placeholder="Search by name"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className={`${input} flex-1`}
+          className={`${input} min-w-0 flex-1 basis-40`}
         />
-        <select aria-label="Item category" value={category} onChange={(e) => setCategory(e.target.value)} className={input}>
+        <select aria-label="Item category" value={category} onChange={(e) => setCategory(e.target.value)} className={select}>
           <option value="">All categories</option>
           {CATEGORIES.map((c) => (
             <option key={c} value={c}>
@@ -92,35 +92,35 @@ export function ItemPicker({
             </option>
           ))}
         </select>
-        <button type="button" onClick={onClose} className="rounded-md px-2 py-1 text-sm text-zinc-400 hover:bg-zinc-800">
+        <button type="button" onClick={onClose} className={ghostBtn}>
           Close
         </button>
       </div>
       {error && (
-        <p role="alert" className="mb-2 text-xs text-red-400">
+        <p role="alert" className="mb-2 text-aux text-danger-soft">
           {error}
         </p>
       )}
       <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto" aria-busy={results === null}>
         {(results ?? []).map((it) => (
-          <li key={it.slug} className="flex items-center justify-between gap-2 text-sm">
+          <li key={it.slug} className="flex items-center justify-between gap-2 text-aux">
             <span>
-              {it.name} <span className="text-xs text-zinc-400">{it.category ?? ''}</span>
-              {added.has(it.slug) && <span className="ml-2 text-xs text-emerald-400">Added</span>}
+              {it.name} <span className="text-aux text-mist">{it.category ?? ''}</span>
+              {added.has(it.slug) && <span className="ml-2 text-aux text-success-soft">Added</span>}
             </span>
             <button
               type="button"
               aria-label={`Add ${it.name}`}
               disabled={adding === it.slug}
               onClick={() => void add(it.slug)}
-              className="rounded-md border border-zinc-700 px-2 py-0.5 text-xs hover:bg-zinc-800 disabled:opacity-50"
+              className={btn}
             >
               Add
             </button>
           </li>
         ))}
-        {results === null && <li className="text-sm text-zinc-400">Searching...</li>}
-        {results !== null && results.length === 0 && !error && <li className="text-sm text-zinc-400">No items found.</li>}
+        {results === null && <li className="text-aux text-mist">Searching...</li>}
+        {results !== null && results.length === 0 && !error && <li className="text-aux text-mist">No items found.</li>}
       </ul>
     </div>
   );
