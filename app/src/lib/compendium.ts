@@ -1,4 +1,5 @@
 import type { Database } from '@/lib/database.types';
+import type { TypedKind } from './compendium/kinds';
 
 type Tables = Database['public']['Tables'];
 
@@ -54,7 +55,12 @@ export type CompendiumSpellInsert = Tables['compendium_spells']['Insert'];
 export type CompendiumItemRow = Tables['compendium_items']['Row'];
 export type CompendiumItemInsert = Tables['compendium_items']['Insert'];
 
-export type CompendiumEntityKind = 'monster' | 'spell' | 'item';
+export type CompendiumEntryRow = Tables['compendium_entries']['Row'];
+export type CompendiumEntryInsert = Tables['compendium_entries']['Insert'];
+export type CompendiumPackRow = Tables['compendium_packs']['Row'];
+export type CompendiumIndexRow = Database['public']['Views']['compendium_index']['Row'];
+
+export type CompendiumEntityKind = TypedKind;
 
 export const COMPENDIUM_TABLE: Record<CompendiumEntityKind, 'compendium_monsters' | 'compendium_spells' | 'compendium_items'> = {
   monster: 'compendium_monsters',
