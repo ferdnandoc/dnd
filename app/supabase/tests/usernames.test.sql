@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(69);
+select plan(83);
 
 -- Fixtures ------------------------------------------------------------------
 -- a1, a2 sign up with the SAME full_name; a3 has no full_name; a4's full_name is an e-mail.
@@ -109,6 +109,37 @@ select is(public.session_state()->>'invited', 'false', 'session_state reports th
 reset role;
 set local role anon;
 select throws_ok($$select public.choose_username('Valid Name')$$, '42501', null, 'anon cannot call the RPC');
+
+-- 6 (postgres) unique index, fold, NFD signup, repair_usernames --------------------------------------
+reset role;
+select throws_ok($$update public.profiles set display_name = 'ROLF THE BOLD' where id = '00000000-0000-0000-0000-0000000000a2'$$,
+  '23505', null, 'the unique index refuses a duplicate display_name even for postgres (case-insensitive)');
+select is(public.username_fold('ADM' || chr(304) || 'N'), 'admin', 'fold: dotted capital I maps to i');
+select is(public.username_fold('Adm' || chr(305) || 'n'), 'admin', 'fold: dotless i maps to i');
+select is(public.username_fold('ÀdmÍn'), 'admin', 'fold: accents map to ASCII');
+insert into public.site_invites (email) values ('n1@example.test');
+insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000c1', 'n1@example.test', '{"provider":"google"}', '{"full_name":"José Silva"}');
+select is((select display_name from public.profiles where id = '00000000-0000-0000-0000-0000000000c1'), 'José Silva', 'signup full_name in NFD keeps its accent (NFC)');
+
+insert into public.site_invites (email) values ('r1@example.test'), ('r2@example.test'), ('r3@example.test');
+insert into auth.users (id, email, raw_app_meta_data) values
+  ('00000000-0000-0000-0000-0000000000b1', 'r1@example.test', '{"provider":"google"}'),
+  ('00000000-0000-0000-0000-0000000000b2', 'r2@example.test', '{"provider":"google"}'),
+  ('00000000-0000-0000-0000-0000000000b3', 'r3@example.test', '{"provider":"google"}');
+drop index public.profiles_username_unique;
+update public.profiles set display_name = 'Dup Name', username_set = false, created_at = now() - interval '3 minutes' where id = '00000000-0000-0000-0000-0000000000b1';
+update public.profiles set display_name = 'dup name ', username_set = false, created_at = now() - interval '2 minutes' where id = '00000000-0000-0000-0000-0000000000b2';
+update public.profiles set display_name = 'r3@example.test', username_set = false, created_at = now() - interval '1 minute' where id = '00000000-0000-0000-0000-0000000000b3';
+select lives_ok($$select public.repair_usernames()$$, 'repair_usernames runs');
+select is((select display_name || ':' || username_set from public.profiles where id = '00000000-0000-0000-0000-0000000000b1'), 'Dup Name:true', 'repair keeps the oldest of the duplicates');
+select is((select username_set from public.profiles where id = '00000000-0000-0000-0000-0000000000b2'), false, 'repair marks the duplicate as not chosen');
+select isnt((select lower(btrim(display_name)) from public.profiles where id = '00000000-0000-0000-0000-0000000000b2'), 'dup name', 'repair renames the duplicate');
+select is((select count(*)::int from public.profiles where position('@' in display_name) > 0), 0, 'repair removes e-mail names');
+select is((select username_set from public.profiles where id = '00000000-0000-0000-0000-0000000000b3'), false, 'e-mail name user must choose again');
+select is((select display_name from public.profiles where id = '00000000-0000-0000-0000-0000000000a1'), 'Rolf the Bold', 'repair leaves valid names alone');
+select lives_ok($$create unique index profiles_username_unique on public.profiles (lower(btrim(display_name)))$$, 'the unique index can be recreated after repair');
+select is(has_function_privilege('authenticated', 'public.repair_usernames()', 'execute'), false, 'repair_usernames is not callable by clients');
 
 select * from finish();
 rollback;

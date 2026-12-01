@@ -16,5 +16,8 @@ export function safeNextPath(value: string | null | undefined): string {
   if (BLOCKED.some((p) => url.pathname === p || url.pathname.startsWith(p + '/'))) return FALLBACK;
   // encoded control characters or backslashes in the path
   if (/%(?:0[0-9a-f]|1[0-9a-f]|7f|5c)/i.test(url.pathname)) return FALLBACK;
-  return url.pathname + url.search + url.hash;
+  // Validate the OUTPUT: dot segments can turn '/..//evil.com' into '//evil.com'.
+  const out = url.pathname + url.search + url.hash;
+  if (out.startsWith('//') || out.startsWith('/\\')) return FALLBACK;
+  return out;
 }

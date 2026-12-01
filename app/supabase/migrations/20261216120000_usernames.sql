@@ -8,14 +8,19 @@
 -- RULES (the database is the source of truth; src/lib/username.ts mirrors them):
 --   * after normalization (NFC, trim, runs of spaces collapsed to one) the name has
 --     3 to 24 characters;
---   * only Latin letters (A-Z, a-z and accented letters U+00C0-U+024F except the
---     multiplication and division signs), digits, space, hyphen and underscore;
+--   * only A-Z, a-z, digits, space, hyphen, underscore and the Latin-1 letters
+--     U+00C0-U+00FF (without U+00D7 and U+00F7). Nothing else: no Cyrillic, Greek,
+--     dotless i, long s, fullwidth forms or other lookalikes of ASCII letters;
 --   * no '@' (it must never look like an e-mail);
 --   * unique, ignoring upper/lower case and outer/duplicate spaces: the key is
---     lower(btrim(display_name)). Accents are NOT folded on purpose (decision of the
---     owner): "Jose" and "Jose with accent" are different names;
---   * reserved (compared in lower case): admin, dm, gm, system, moderator, mestre,
---     narrador, everyone, all.
+--     lower(btrim(display_name)). Accents are NOT folded for uniqueness on purpose
+--     (decision of the owner): "Jose" and "Jose with accent" are different names.
+--     FUTURE ALTERNATIVE: make the unique key username_fold(display_name) instead, so
+--     accent variants collide too (needs a data check for duplicates first);
+--   * reserved, compared against username_fold(name) (lower case, accents mapped to
+--     ASCII with an explicit table identical in src/lib/username.ts), so "Admin",
+--     "Admin with accent" and similar are all reserved: admin, dm, gm, system,
+--     moderator, mestre, narrador, everyone, all.
 --
 -- ERRORS of choose_username (stable codes in the exception message, detail in HINT):
 --   invalid_username (hint: has_at_sign | bad_chars | too_short | too_long),
@@ -52,6 +57,8 @@
 --       return new;
 --     end; $f$;
 --   drop function if exists public.provisional_username(text, uuid);
+--   drop function if exists public.repair_usernames();
+--   drop function if exists public.username_fold(text);
 --   drop function if exists public.username_problem(text);
 --   drop function if exists public.normalize_username(text);
 --   alter table public.profiles drop column username_set;
@@ -68,6 +75,15 @@ language sql immutable set search_path = public as $$
   select btrim(regexp_replace(coalesce(normalize(p_name, nfc), ''), ' {2,}', ' ', 'g'));
 $$;
 
+-- Reserved-name key: accents mapped to ASCII with an explicit table (the same one is in
+-- src/lib/username.ts), then lower case. U+0130 and U+0131 map to 'i' on purpose.
+create function public.username_fold(p_name text) returns text
+language sql immutable set search_path = public as $$
+  select lower(translate(p_name,
+    'ÀÁÂÃÄÅàáâãäåÇçÈÉÊËèéêëÌÍÎÏìíîïÐðÑñÒÓÔÕÖØòóôõöøÙÚÛÜùúûüÝýÿİı',
+    'aaaaaaaaaaaacceeeeeeeeiiiiiiiiddnnoooooooooooouuuuuuuuyyyii'));
+$$;
+
 -- NULL when the (already normalized) name follows the format rules, else the reason.
 -- Uniqueness is checked separately. Precedence: has_at_sign, bad_chars, bad_spacing,
 -- reserved, too_short, too_long (so 'dm' and 'gm' report reserved, not too short).
@@ -76,9 +92,9 @@ language sql immutable set search_path = public as $$
   select case
     when p_name is null then 'too_short'
     when position('@' in p_name) > 0 then 'has_at_sign'
-    when p_name !~ '^[A-Za-z0-9 _À-ÖØ-öø-ɏ-]*$' then 'bad_chars'
+    when p_name !~ '^[A-Za-z0-9 _À-ÖØ-öø-ÿ-]*$' then 'bad_chars'
     when p_name <> btrim(p_name) or p_name ~ ' {2,}' then 'bad_spacing'
-    when lower(p_name) = any (array['admin', 'dm', 'gm', 'system', 'moderator', 'mestre', 'narrador', 'everyone', 'all']) then 'reserved'
+    when public.username_fold(p_name) = any (array['admin', 'dm', 'gm', 'system', 'moderator', 'mestre', 'narrador', 'everyone', 'all']) then 'reserved'
     when char_length(p_name) < 3 then 'too_short'
     when char_length(p_name) > 24 then 'too_long'
     else null
@@ -98,7 +114,7 @@ declare
 begin
   v_base := case when p_full_name is null or position('@' in p_full_name) > 0 then ''
     else btrim(regexp_replace(
-           regexp_replace(p_full_name, '[^A-Za-z0-9 _À-ÖØ-öø-ɏ-]', '', 'g'),
+           regexp_replace(normalize(p_full_name, nfc), '[^A-Za-z0-9 _À-ÖØ-öø-ÿ-]', '', 'g'),
            ' {2,}', ' ', 'g')) end;
 
   v_cand := v_base;
@@ -128,14 +144,18 @@ $$;
 
 revoke all on function public.normalize_username(text) from public, anon, authenticated;
 revoke all on function public.username_problem(text) from public, anon, authenticated;
+revoke all on function public.username_fold(text) from public, anon, authenticated;
 revoke all on function public.provisional_username(text, uuid) from public, anon, authenticated;
 
 -- 3. Existing profiles: keep valid, unique names; give the rest a provisional one -------
-do $$
+-- Only the migration calls this (and the pgTAP test, as postgres). It keeps no backup:
+-- the old values would be e-mails or duplicates, which is what is being repaired.
+create function public.repair_usernames() returns void
+language plpgsql set search_path = public as $$
 declare
   r record;
 begin
-  for r in select id, display_name, email from public.profiles order by created_at, id loop
+  for r in select id, display_name from public.profiles order by created_at, id loop
     if public.username_problem(r.display_name) is not null
        or exists (
          select 1 from public.profiles o
@@ -153,6 +173,9 @@ begin
   end loop;
 end;
 $$;
+revoke all on function public.repair_usernames() from public, anon, authenticated;
+
+select public.repair_usernames();
 
 -- 4. Uniqueness -------------------------------------------------------------------------
 create unique index profiles_username_unique on public.profiles (lower(btrim(display_name)));
@@ -168,17 +191,22 @@ declare
   v_name text;
   v_try int;
 begin
-  for v_try in 1..4 loop
-    v_name := public.provisional_username(new.raw_user_meta_data->>'full_name', new.id);
-    begin
-      insert into public.profiles (id, email, display_name, username_set)
-      values (new.id, new.email, v_name, false);
-      return new;
-    exception when unique_violation then
-      -- a concurrent signup took the same name between the check and the insert: pick again
-      null;
-    end;
-  end loop;
+  begin
+    for v_try in 1..4 loop
+      v_name := public.provisional_username(new.raw_user_meta_data->>'full_name', new.id);
+      begin
+        insert into public.profiles (id, email, display_name, username_set)
+        values (new.id, new.email, v_name, false);
+        return new;
+      exception when unique_violation then
+        -- a concurrent signup took the same name between the check and the insert: pick again
+        null;
+      end;
+    end loop;
+  exception when others then
+    -- any failure while generating a name must not break the signup: fall through
+    null;
+  end;
 
   -- last resort, practically unique (derived from the user id)
   insert into public.profiles (id, email, display_name, username_set)

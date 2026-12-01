@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { SignOutButton } from '@/components/SignOutButton';
 import { UsernameForm } from '@/components/UsernameForm';
 import { safeNextPath } from '@/lib/safeNext';
 
@@ -29,6 +30,9 @@ export default async function WelcomePage({
         </p>
       </div>
       <UsernameForm mode="welcome" currentName={profile?.display_name ?? ''} next={destination} />
+      <div className="text-center">
+        <SignOutButton />
+      </div>
     </main>
   );
 }

@@ -38,8 +38,17 @@ export async function proxy(request: NextRequest) {
 
   if (user && !isPublicPath) {
     // One round trip: invite status and whether the user already chose a username.
-    const { data } = await supabase.rpc('session_state');
-    const state = (data ?? null) as { invited?: boolean | null; username_set?: boolean | null } | null;
+    let state: { invited?: boolean | null; username_set?: boolean | null } | null = null;
+    const { data, error } = await supabase.rpc('session_state');
+    if (!error && data) {
+      state = data as { invited?: boolean | null; username_set?: boolean | null };
+    } else {
+      // session_state() missing (app deployed before the migration) or failing: keep the
+      // invite gate working through the older function. username_set stays unknown, which
+      // never redirects. Deploy order: migration first, app second; rollback: app first.
+      const { data: invited } = await supabase.rpc('has_site_invite');
+      state = { invited: typeof invited === 'boolean' ? invited : null, username_set: null };
+    }
     const redirectKeepingCookies = (url: URL) => {
       const redirect = NextResponse.redirect(url);
       response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));

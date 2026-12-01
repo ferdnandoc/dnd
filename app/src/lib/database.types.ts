@@ -1442,6 +1442,10 @@ export type Database = {
       combat_set_temp_hp: { Args: { p_combatant_id: string; p_value: number }; Returns: Json };
       is_campaign_dm: { Args: { p_campaign_id: string }; Returns: boolean };
       is_campaign_member: { Args: { p_campaign_id: string }; Returns: boolean };
+      admin_list_profiles: {
+        Args: Record<string, never>;
+        Returns: { display_name: string; email: string; id: string; is_site_admin: boolean }[];
+      };
       choose_username: { Args: { p_name: string }; Returns: string };
       has_site_invite: { Args: Record<string, never>; Returns: boolean };
       is_username_available: { Args: { p_name: string }; Returns: boolean };
