@@ -10,6 +10,7 @@ import { Board } from './Board';
 import type { TokenCombatOverlay } from './TokenView';
 import { InitiativeTracker } from './combat/InitiativeTracker';
 import { CombatantPanel } from './combat/CombatantPanel';
+import { EncounterBuilder } from './combat/EncounterBuilder';
 
 /**
  * Owns the state of the map page (map row, tokens, selection) so that
@@ -38,6 +39,9 @@ export function MapTable({
   const [tokens, setTokens] = useState(initialTokens);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const draggingIdRef = useRef<string | null>(null);
+  const [builderOpen, setBuilderOpen] = useState(false);
+  const [placement, setPlacement] = useState<{ onCell: (col: number, row: number) => void; onCancel: () => void } | null>(null);
+  const [gridDims, setGridDims] = useState({ cols: 0, rows: 0 });
 
   const encounter = useEncounter({ supabase, mapId: map.id, campaignId, userId, isDm, tokens });
 
@@ -84,6 +88,8 @@ export function MapTable({
       mapImageUrl={mapImageUrl}
       tokenImageUrls={tokenImageUrls}
       combatOverlay={combatOverlay}
+      placement={isDm ? placement : null}
+      onGridDims={setGridDims}
     />
       {hasTracker && (
         <div className="space-y-3">
@@ -92,7 +98,19 @@ export function MapTable({
             isDm={isDm}
             selectedTokenId={selectedId}
             onSelectToken={setSelectedId}
+            onBuild={() => setBuilderOpen(true)}
           />
+          {isDm && builderOpen && (
+            <EncounterBuilder
+              supabase={supabase}
+              mapId={map.id}
+              tokens={tokens}
+              gridDims={gridDims}
+              setPlacement={setPlacement}
+              onClose={() => setBuilderOpen(false)}
+              onCreated={encounter.reload}
+            />
+          )}
           {isDm && selectedCombatant && encounter.encounter && (
             <CombatantPanel key={selectedCombatant.id} encounter={encounter} combatant={selectedCombatant} />
           )}
