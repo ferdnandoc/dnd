@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { CharacterSheet } from '@/components/character/CharacterSheet';
 import { ChatPanel } from '@/components/chat/ChatPanel';
 import type { ChatMember } from '@/lib/chat';
+import { loadCharacterPickLists } from '@/lib/characterPickLists';
 
 export default async function CharacterPage({
   params,
@@ -58,6 +59,8 @@ export default async function CharacterPage({
     };
   });
 
+  const lists = await loadCharacterPickLists(supabase, campaignId, isDm);
+
   return (
     <main className="mx-auto max-w-3xl px-4 py-6 pb-24 sm:px-6 lg:mr-80 lg:pb-6">
       <Link href={`/campaigns/${campaignId}`} className="inline-flex min-h-11 items-center text-aux text-mist hover:text-bone">
@@ -75,6 +78,7 @@ export default async function CharacterPage({
         canDelete={isDm}
         isDm={isDm}
         players={playerOptions}
+        lists={lists}
         startInEdit={edit === '1'}
       />
       <ChatPanel campaignId={campaignId} userId={user.id} isDm={isDm} members={chatMembers} />

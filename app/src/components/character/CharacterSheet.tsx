@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { buttonClasses } from '@/components/ui/styles';
+import type { PickLists } from '@/lib/characterOptions';
 import type { CharacterRow } from '@/lib/types';
 import { useCharacter } from '@/lib/useCharacter';
 import { EditForm } from './edit/EditForm';
@@ -16,6 +17,7 @@ export function CharacterSheet({
   isDm,
   canDelete,
   players,
+  lists,
   startInEdit = false,
 }: {
   character: CharacterRow;
@@ -24,6 +26,7 @@ export function CharacterSheet({
   isDm: boolean;
   canDelete: boolean;
   players: { user_id: string; display_name: string }[];
+  lists: PickLists;
   startInEdit?: boolean;
 }) {
   const [mode, setMode] = useState<'play' | 'edit'>(startInEdit ? 'edit' : 'play');
@@ -68,6 +71,7 @@ export function CharacterSheet({
           isDm={isDm}
           canDelete={canDelete}
           players={players}
+          lists={lists}
           onDone={() => setMode('play')}
           onDirtyChange={onDirtyChange}
         />
