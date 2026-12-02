@@ -29,9 +29,17 @@ import {
   callInstall,
   hashAssets,
   loadDndmod,
+  loadFromLibrary,
   loadPreviewContext,
   uploadAssets,
 } from '@/lib/adventures/installClient';
+import {
+  type LibraryEntry,
+  countText,
+  installedVersions,
+  levelsText,
+  libraryStatus,
+} from '@/lib/adventures/library';
 
 const MAX_LISTED = 40;
 
@@ -49,7 +57,7 @@ const STATUS_TEXT: Record<MonsterStatus, string> = {
   pack_not_linked: 'Pack not linked to this campaign',
 };
 
-function IssueList({ issues, tone }: { issues: Issue[]; tone: 'error' | 'warning' }) {
+export function IssueList({ issues, tone }: { issues: Issue[]; tone: 'error' | 'warning' }) {
   const shown = issues.slice(0, MAX_LISTED);
   return (
     <ul className="space-y-1 text-aux">
@@ -64,7 +72,17 @@ function IssueList({ issues, tone }: { issues: Issue[]; tone: 'error' | 'warning
 }
 
 /** Game master only. Upload a .dndmod, check it in the browser, see what will be created, then install it. */
-export function AdventureInstaller({ campaignId }: { campaignId: string }) {
+export function AdventureInstaller({
+  campaignId,
+  library = [],
+  installed = [],
+  isSiteAdmin = false,
+}: {
+  campaignId: string;
+  library?: LibraryEntry[];
+  installed?: { adventure_slug: string; version: string }[];
+  isSiteAdmin?: boolean;
+}) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const [phase, setPhase] = useState<Phase>({ name: 'idle' });
@@ -72,6 +90,7 @@ export function AdventureInstaller({ campaignId }: { campaignId: string }) {
   const [failure, setFailure] = useState<string | null>(null);
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
   const busyRef = useRef(false);
+  const installedBySlug = useMemo(() => installedVersions(installed), [installed]);
 
   // Thumbnails of the map images come from the file itself (object URLs, revoked when replaced).
   useEffect(() => {
@@ -111,20 +130,39 @@ export function AdventureInstaller({ campaignId }: { campaignId: string }) {
       setFailure('That file is not a readable .dndmod (zip). Export it again from your converter.');
       return;
     }
+    await preview(file.name, loaded);
+  }
+
+  /** Validated package in memory (from a file or from the library): same checks, same preview. */
+  async function preview(fileName: string, loaded: LoadedFile) {
     const errors = [...loaded.zipIssues, ...loaded.result.errors];
     const warnings = loaded.result.warnings;
     const { adventure, book } = loaded.result;
     if (errors.length > 0 || !adventure) {
-      setPhase({ name: 'invalid', fileName: file.name, errors, warnings });
+      setPhase({ name: 'invalid', fileName, errors, warnings });
       return;
     }
     try {
       const context = await loadPreviewContext(supabase, campaignId, adventure, book);
-      setPhase({ name: 'ready', fileName: file.name, adventure, book, loaded, context, warnings });
+      setPhase({ name: 'ready', fileName, adventure, book, loaded, context, warnings });
     } catch (e) {
       setPhase({ name: 'idle' });
       setFailure(describeFailureNow(e as { message?: string }, 'check the adventure against this campaign'));
     }
+  }
+
+  /** Library: download with the game master's own session, check it is the listed file, then preview it. */
+  async function handleLibrary(entry: LibraryEntry) {
+    if (busyRef.current) return;
+    setFailure(null);
+    setPhase({ name: 'reading', fileName: entry.title });
+    const { loaded, error, mismatch } = await loadFromLibrary(supabase, entry);
+    if (error || mismatch || !loaded) {
+      setPhase({ name: 'idle' });
+      setFailure(mismatch ?? describeFailureNow(error ?? {}, 'download the adventure from the library'));
+      return;
+    }
+    await preview(entry.title, loaded);
   }
 
   async function install() {
@@ -169,10 +207,75 @@ export function AdventureInstaller({ campaignId }: { campaignId: string }) {
 
   return (
     <div className="space-y-6">
+      {phase.name === 'reading' && <Notice tone="info">Reading {phase.fileName}...</Notice>}
+      {failure && phase.name !== 'ready' && <Notice tone="error">{failure}</Notice>}
+      {phase.name !== 'done' && (
+        <section className="space-y-3 panel p-4" aria-labelledby="library-heading" data-testid="adventure-library">
+          <h2 id="library-heading" className="text-section">
+            Adventure library
+          </h2>
+          {library.length === 0 ? (
+            <p className="max-w-measure text-aux text-mist">
+              The library is empty.{' '}
+              {isSiteAdmin ? (
+                <>
+                  Add an adventure in{' '}
+                  <Link href="/admin/adventures" className="underline underline-offset-2">
+                    the adventure library admin
+                  </Link>
+                  , or upload a file below.
+                </>
+              ) : (
+                'The site owner adds adventures to it. You can still upload a file below.'
+              )}
+            </p>
+          ) : (
+            <>
+              <p className="max-w-measure text-aux text-mist">
+                Pick one to see what it contains before anything is created. It works in a campaign that is already running: it only
+                adds what is new.
+              </p>
+              <ul className="divide-y divide-line">
+                {library.map((entry) => {
+                  const status = libraryStatus(entry.version, installedBySlug.get(entry.slug));
+                  const busy = phase.name === 'installing' || phase.name === 'reading';
+                  return (
+                    <li key={entry.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0" data-slug={entry.slug}>
+                      <div className="min-w-0 flex-1 basis-64">
+                        <p className="font-semibold">
+                          {entry.title} <span className="num font-normal text-mist">{entry.version}</span>
+                        </p>
+                        <p className="num text-aux text-mist">
+                          Edition {entry.edition} · {levelsText(entry.level_min, entry.level_max)} · {countText(entry.scene_count, 'scene')},{' '}
+                          {countText(entry.monster_count, 'monster')}
+                          {entry.book_title ? ', with a Book' : ''}
+                        </p>
+                        {entry.summary && <p className="max-w-measure text-aux">{entry.summary}</p>}
+                        <p className={status.state === 'update_available' ? 'text-aux text-teal' : 'text-aux text-mist'} data-testid="library-status">
+                          {status.label}
+                        </p>
+                      </div>
+                      <Button
+                        variant={status.state === 'not_installed' || status.state === 'update_available' ? 'primary' : 'secondary'}
+                        disabled={busy}
+                        onClick={() => void handleLibrary(entry)}
+                        aria-label={`Install ${entry.title}`}
+                      >
+                        Install
+                      </Button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
+
       {phase.name !== 'done' && (
         <section className="space-y-3 panel p-4" aria-labelledby="pick-heading">
           <h2 id="pick-heading" className="text-section">
-            Choose the adventure file
+            Or upload a file
           </h2>
           <Field
             label="Adventure file (.dndmod)"
@@ -190,8 +293,6 @@ export function AdventureInstaller({ campaignId }: { campaignId: string }) {
               />
             )}
           </Field>
-          {phase.name === 'reading' && <Notice tone="info">Reading {phase.fileName}...</Notice>}
-          {failure && <Notice tone="error">{failure}</Notice>}
         </section>
       )}
 
