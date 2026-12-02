@@ -120,6 +120,15 @@ toolbar, the Table/Compendium tabs, the character sheet and the admin forms).
   up). A file input is cleared after use by changing its `key`. **Destructive actions never use
   `window.confirm`:** render `ConfirmInline` where the button was (it names the consequence,
   focuses Cancel and closes on Esc). Numbers (AC, HP, scores, bonuses) use `.num`.
+- **Pick lists.** Categorized sheet fields (Race, Class, Background, Alignment) use `Combobox`
+  (`ui/Combobox.tsx`), not free text, in the "New character" form and in the sheet's Identity section.
+  Options come from the compendium (`species`, `class`, `background` entries) plus the nine 5.5e
+  alignments, built by pure code in `src/lib/characterOptions.ts` (dedupe by name, 2024 over 2014,
+  sorted, capped at 100 rows with a search) and loaded once per page by `src/lib/characterPickLists.ts`
+  (four queries, no per-option query). Only public packs and packs linked to the campaign are offered
+  (players cannot read the links, so for them the database's own pack rule applies). The sheet still
+  stores the displayed name as text: "Other..." allows any value, and a stored value outside the list
+  stays selectable as "Current value", so old sheets are never changed by opening them.
 - **Next step rail.** `FirstSessionChecklist` (game master only, top of the campaign page) is the
   one highlighted element: the next pending step with one button, the rest as a compact list. The
   state comes from `deriveFirstSession` in `src/lib/firstSession.ts` (pure, tested); the page
@@ -171,6 +180,12 @@ toolbar, the Table/Compendium tabs, the character sheet and the admin forms).
   "Saved"; "Create campaign"; "Join campaign"). The campaign's code is always the "invite
   code". Errors say what went wrong and what to do, never the raw database message. Empty
   states invite the next action.
+- **Delete campaign** (`DeleteCampaign`, game master only, "Danger zone" at the end of the campaign
+  page). The inline confirmation lists what goes away and asks for the exact campaign name
+  (`campaignNameMatches` in `src/lib/campaignDelete.ts`: extra spaces ignored, letter case counts);
+  the final button stays off until it matches. The delete uses `select()` so a delete ignored by RLS
+  shows an error instead of a false success, and success redirects to `/campaigns?deleted=<name>`
+  with a success notice. Foreign keys cascade, so no migration is involved.
 
 ## Usernames
 
@@ -776,6 +791,12 @@ to be added to the `supabase_realtime` publication (migration
 
 ## Known limitations (next steps)
 
+- Deleting a campaign leaves its files behind in Storage (buckets `maps`, `tokens` and
+  `adventure-assets`). The storage delete policies check `is_campaign_dm` / `is_campaign_member`
+  of the campaign in the file path, which stops working once the campaign row is gone, and
+  removing the files first could leave a campaign without images if the row delete then fails.
+  So the client does not clean up; a server-side job (service role) that removes the
+  `{campaign_id}/` prefix of each bucket is the proper fix.
 - Invite-only access, known limits (informational): the `maps` and `tokens` storage
   buckets are public, so image URLs work for anyone who has the URL; the Realtime
   broadcast channels have no auth of their own; the proxy calls `has_site_invite`

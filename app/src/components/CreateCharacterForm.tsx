@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { describeFailureNow } from '@/lib/formMessages';
+import { Combobox } from '@/components/ui/Combobox';
+import type { PickLists } from '@/lib/characterOptions';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { inputClasses, selectClasses } from '@/components/ui/styles';
@@ -13,14 +15,20 @@ export function CreateCharacterForm({
   userId,
   isDm,
   players,
+  lists,
 }: {
   campaignId: string;
   userId: string;
   isDm: boolean;
   players: { user_id: string; display_name: string }[];
+  lists: PickLists;
 }) {
   const router = useRouter();
   const [name, setName] = useState('');
+  const [race, setRace] = useState('');
+  const [cls, setCls] = useState('');
+  const [background, setBackground] = useState('');
+  const [alignment, setAlignment] = useState('');
   const [ownerId, setOwnerId] = useState(isDm ? '' : userId);
   const [pending, setPending] = useState(false);
   const [nameError, setNameError] = useState<string | null>(null);
@@ -44,7 +52,17 @@ export function CreateCharacterForm({
     const id = crypto.randomUUID();
     const { error: insertError } = await supabase
       .from('characters')
-      .insert({ id, campaign_id: campaignId, owner_user_id: owner, name: name.trim(), created_by: userId });
+      .insert({
+        id,
+        campaign_id: campaignId,
+        owner_user_id: owner,
+        name: name.trim(),
+        race: race.trim() || null,
+        class: cls.trim() || null,
+        background: background.trim() || null,
+        alignment: alignment.trim() || null,
+        created_by: userId,
+      });
 
     if (insertError) {
       setPending(false);
@@ -71,6 +89,12 @@ export function CreateCharacterForm({
           />
         )}
       </Field>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Combobox label="Race" value={race} onChange={setRace} options={lists.race} />
+        <Combobox label="Class" value={cls} onChange={setCls} options={lists.class} />
+        <Combobox label="Background" value={background} onChange={setBackground} options={lists.background} />
+        <Combobox label="Alignment" value={alignment} onChange={setAlignment} options={lists.alignment} />
+      </div>
       {isDm && (
         <Field label="Player" hint="Assign it later if you do not know yet. Until then only you can see the sheet.">
           {(props) => (

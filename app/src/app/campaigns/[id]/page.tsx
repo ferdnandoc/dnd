@@ -5,11 +5,13 @@ import { ChatPanel } from '@/components/chat/ChatPanel';
 import type { ChatMember } from '@/lib/chat';
 import { MapUploadForm } from '@/components/MapUploadForm';
 import { DeleteMapButton } from '@/components/DeleteMapButton';
+import { loadCharacterPickLists } from '@/lib/characterPickLists';
 import { CreateCharacterForm } from '@/components/CreateCharacterForm';
 import { InvitePlayers } from '@/components/InvitePlayers';
 import { AnchorButton } from '@/components/ui/AnchorButton';
 import { FirstSessionChecklist } from '@/components/FirstSessionChecklist';
 import { deriveFirstSession } from '@/lib/firstSession';
+import { DeleteCampaign } from '@/components/DeleteCampaign';
 import { TokenMark } from '@/components/brand/TokenMark';
 
 export default async function CampaignPage({ params }: { params: Promise<{ id: string }> }) {
@@ -39,6 +41,8 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
     .select('*')
     .eq('campaign_id', id)
     .order('created_at', { ascending: false });
+
+  const lists = await loadCharacterPickLists(supabase, id, isDm);
 
   // RLS already scopes this to characters the current user may see (their
   // own, or all of them if they're the DM) - no extra filtering needed here.
@@ -238,8 +242,9 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
         )}
       </ul>
 
-      <CreateCharacterForm campaignId={id} userId={user.id} isDm={isDm} players={playerOptions} />
+      <CreateCharacterForm campaignId={id} userId={user.id} isDm={isDm} players={playerOptions} lists={lists} />
       <ChatPanel campaignId={id} userId={user.id} isDm={isDm} members={chatMembers} />
+      {isDm && <DeleteCampaign campaignId={id} campaignName={campaign.name} />}
     </main>
     </>
   );

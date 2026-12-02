@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
 import { ConfirmInline } from '@/components/ui/ConfirmInline';
 import { Notice } from '@/components/ui/Notice';
+import type { PickLists } from '@/lib/characterOptions';
 import { describeFailureNow, saveButtonState, validateSheetBasics } from '@/lib/formMessages';
 import { computeSheet, currentHpForNewMax, validateAttack, type SheetInput } from '@/lib/sheet';
 import { diffForm, rebaseForm } from '@/lib/sheetForm';
@@ -26,6 +27,7 @@ export function EditForm({
   isDm,
   canDelete,
   players,
+  lists,
   onDone,
   onDirtyChange,
 }: {
@@ -34,6 +36,7 @@ export function EditForm({
   isDm: boolean;
   canDelete: boolean;
   players: { user_id: string; display_name: string }[];
+  lists: PickLists;
   onDone: () => void;
   onDirtyChange?: (dirty: boolean) => void;
 }) {
@@ -155,7 +158,7 @@ export function EditForm({
   return (
     <form onSubmit={handleSave} noValidate className="flex flex-col gap-4">
       {error && <Notice tone="error">{error}</Notice>}
-      <IdentitySection form={form} set={set} isDm={isDm} players={players} errors={fieldErrors} />
+      <IdentitySection form={form} set={set} isDm={isDm} players={players} errors={fieldErrors} lists={lists} />
       <AbilitiesSection {...common} setAdjustment={setAdjustment} />
       <CombatSection {...common} />
       <SensesSection {...common} />
