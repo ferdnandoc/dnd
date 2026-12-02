@@ -6,7 +6,9 @@ import {
   buildRpcArgs,
   buildUploads,
   classifyMonster,
+  compareVersions,
   describeDiff,
+  describeWarning,
   describeInstallError,
   diffInstall,
   expandFog,
@@ -142,6 +144,17 @@ describe('diffInstall', () => {
     const text = describeDiff(d, book);
     expect(text).toContain('1 scene deleted by you (not restored)');
     expect(text).toContain('Book 0.9.0 -> 1.0.0');
+  });
+});
+
+describe('compareVersions and the downgrade warning', () => {
+  it('compares as integers, not as text', () => {
+    expect(compareVersions('1.9.0', '1.10.0')).toBeLessThan(0);
+    expect(compareVersions('1.10.0', '1.9.0')).toBeGreaterThan(0);
+    expect(compareVersions('2.0.0', '2.0.0')).toBe(0);
+  });
+  it('explains a downgrade', () => {
+    expect(describeWarning({ code: 'version_downgrade', from: '1.10.0', to: '1.9.0' })).toContain('older (1.9.0)');
   });
 });
 

@@ -374,6 +374,24 @@ depois da revisão do Opus**; nada é aplicado automaticamente.
   trocado inteiro quando a versão muda. Um `pg_advisory_xact_lock` serializa
   instalações concorrentes. Token cujo monstro não está no pacote vinculado à
   campanha é criado sem o slug, com aviso.
+- **Versão e Book.** A versão é comparada como semver em inteiros (1.10.0 é maior
+  que 1.9.0). Um pacote mais antigo que o instalado ainda adiciona chaves novas,
+  mas não troca o Book nem os metadados e devolve o aviso `version_downgrade`. Um
+  slug de Book que já pertence a outra instalação da campanha é recusado
+  (`book.slug: belongs to another installed adventure`).
+- **Limites e acesso.** `adventure_validate` só roda para o mestre (42501 para os
+  demais), recusa `adventure.json` acima de 2 MB e `book.json` acima de 8 MB antes
+  de qualquer laço, e limita a soma das áreas dos retângulos de névoa a `cols *
+  rows` por cena. Os helpers `adventure_chk_*` só executam dentro dessa função
+  (configuração local `adventure.validating`), então não viram endpoint de CPU
+  para jogadores. `campaign_id` de `adventure_installs` e `books` é imutável
+  (gatilho), e os CHECKs de caminho exigem
+  `{campanha}/{slug}/table/{sha256}.{ext}` com índices parciais por `image_path`.
+- **Esconder um mapa não é retroativo.** Quem já abriu o mapa o mantém na tela; o
+  cliente do jogador consulta o mapa de novo ao voltar o foco da aba e, se a RLS
+  não o devolve mais, troca o tabuleiro por uma mensagem amigável.
+- **Apagar `adventure_installs` apaga a memória de idempotência**: a próxima
+  instalação do slug recria tudo. Não faça isso para "zerar" uma aventura.
 - **Fluxo no navegador** (`/campaigns/{id}/adventures/install`, só mestre): lê o
   `.dndmod` com o validador A1, mostra a prévia (cenas, monstros achados ou
   ausentes, links do Book, diff da reinstalação), calcula o SHA-256, envia as

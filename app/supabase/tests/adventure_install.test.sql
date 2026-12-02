@@ -3,11 +3,17 @@
 -- The two JSON documents below are copies of docs/adventure-templates/adventure.json and
 -- book.json (the synthetic example). src/lib/adventures/pgtapFixture.test.ts fails when they
 -- drift: refresh by pasting the files between the dollar-quote markers.
+-- Mutation notes (each was applied by hand to install_adventure() and caught by this file):
+--   removing the Book slug ownership check                    -> tests "a Book slug owned by another install is refused";
+--   comparing versions as text instead of integer arrays       -> test "a downgrade leaves the install metadata alone";
+--   dropping the campaign filter on the map existence check    -> test "a scene target in another campaign is treated as gone".
+-- Earlier phase-A2 mutations (a reinstall moving, re-hiding or recreating what the GM changed)
+-- are covered by section 4.
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(115);
+select plan(141);
 
 -- Fixtures ------------------------------------------------------------------
 -- d1 = GM of c1 and c3   p1 = player of c1   d2 = GM of c2   p2 = player of c2 only
@@ -488,6 +494,10 @@ select is((select array_agg(policyname::text order by policyname) from pg_polici
             and policyname like 'adventure assets%'),
   array['adventure assets dm delete', 'adventure assets dm insert', 'adventure assets dm update', 'adventure assets read']::text[],
   'four adventure storage policies');
+select is((select count(*)::int from pg_indexes where indexname in ('maps_adventure_image_idx', 'tokens_adventure_image_idx')),
+  2, 'partial indexes for the storage policy lookups exist');
+select is((select count(*)::int from pg_proc where pronamespace = 'public'::regnamespace and proname like 'adventure_chk_%' and prosecdef),
+  0, 'the validation helpers are SECURITY INVOKER');
 
 -- 2. The DM installs the example --------------------------------------------------
 set local role authenticated;
@@ -567,6 +577,18 @@ select is((select version from public.books), '1.1.0', 'book version updated');
 select is((select version from public.adventure_installs), '1.1.0', 'install version updated');
 select ok((select r -> 'warnings' @> '[{"code":"book_replaced"}]' from rep4), 'book_replaced warning');
 
+-- 5b. A lower version never rewrites the install or the Book (semver, not text order) ---------
+create temp table rep5 as select public.t_install('00000000-0000-0000-0000-0000000000c1',
+  jsonb_set(public.t_adv(), '{adventure,version}', '"1.10.0"'), jsonb_set(public.t_book(), '{book,version}', '"1.10.0"')) r;
+select is((select version from public.books), '1.10.0', 'a higher semver (1.10.0 over 1.1.0) replaces the Book');
+create temp table rep6 as select public.t_install('00000000-0000-0000-0000-0000000000c1',
+  jsonb_set(public.t_adv(), '{adventure,version}', '"1.9.0"'), jsonb_set(public.t_book(), '{book,version}', '"1.9.0"')) r;
+select ok((select r -> 'warnings' @> '[{"code":"version_downgrade","from":"1.10.0","to":"1.9.0"}]' from rep6), 'a lower version warns version_downgrade');
+select is((select version from public.adventure_installs), '1.10.0', 'a downgrade leaves the install metadata alone (1.9.0 sorts above 1.10.0 as text)');
+select is((select version from public.books), '1.10.0', 'a downgrade leaves the Book alone');
+select is((select (r -> 'created' ->> 'sections')::int from rep6), 0, 'a downgrade creates no sections');
+select is((select count(*)::int from public.book_sections), 6, 'the Book sections are the 1.10.0 ones');
+
 -- 6. Players never read DM data -------------------------------------------------------------
 reset role;
 set local role authenticated;
@@ -583,6 +605,10 @@ select throws_ok($$insert into public.adventure_installs (campaign_id, adventure
   '42501', null, 'p1 cannot write installs');
 select throws_ok($$select public.t_install('00000000-0000-0000-0000-0000000000c1', public.t_adv(), public.t_book())$$,
   'not the campaign dm', 'a player cannot install');
+select throws_ok($$select public.adventure_validate('00000000-0000-0000-0000-0000000000c1', public.t_adv(), null, public.t_assets('00000000-0000-0000-0000-0000000000c1', public.t_adv()))$$,
+  '42501', 'not the campaign dm', 'a player cannot run adventure_validate');
+select throws_ok($$select public.adventure_chk_str('x', '"abc"', 1, 5, '^(a+)+$')$$,
+  '42501', 'not callable directly', 'a player cannot use the validation helpers as a CPU endpoint');
 reset role;
 -- a visible token in a revealed cell of a hidden scene is not readable either
 update public.tokens set visible_to_players = true, grid_col = 0, grid_row = 0
@@ -680,6 +706,15 @@ select throws_like($$select public.t_install('00000000-0000-0000-0000-0000000000
   public.t_set(public.t_book(), '{sections,0,blocks,0,html}', '"<b>"'))$$, 'invalid adventure: sections.0.blocks.0: unknown field "html"%', 'unknown book field refused');
 select throws_like($$select public.t_install('00000000-0000-0000-0000-0000000000c1', public.t_adv(),
   public.t_set(public.t_book(), '{book,adventure}', '"bk_other"'))$$, 'invalid adventure: book.adventure%', 'book of another adventure refused');
+select throws_like($$select public.t_install('00000000-0000-0000-0000-0000000000c1',
+  public.t_set(public.t_adv(), '{padding}', to_jsonb(repeat('a', 2100000))), null)$$,
+  'invalid adventure: adventure.json: is larger than 2000000 bytes', 'an oversized adventure.json is refused before parsing');
+select throws_like($$select public.t_install('00000000-0000-0000-0000-0000000000c1', public.t_adv(),
+  public.t_set(public.t_book(), '{padding}', to_jsonb(repeat('a', 8100000))))$$,
+  'invalid adventure: book.json: is larger than 8000000 bytes', 'an oversized book.json is refused before parsing');
+select throws_like($$select public.t_install('00000000-0000-0000-0000-0000000000c1',
+  public.t_set(public.t_adv(), '{scenes,0,fog,revealed_rects}', '[[0,0,19,14],[0,0,19,14]]'), null)$$,
+  'invalid adventure: scenes.0.fog.revealed_rects: cover more cells than the grid has', 'fog rectangles larger than the grid in total are refused');
 select is((select count(*) from public.maps where campaign_id = '00000000-0000-0000-0000-0000000000c1'), (select m from cnt1), 'refusals left the maps alone');
 select is((select count(*) from public.tokens where campaign_id = '00000000-0000-0000-0000-0000000000c1'), (select t from cnt1), 'refusals left the tokens alone');
 
@@ -699,6 +734,13 @@ select is((select monster_slug from public.tokens where label = 'Carnical' and m
     and install_id = (select id from public.adventure_installs where adventure_slug = 'bk_other'))), null, 'pack not linked: the token is created without the slug');
 select ok((select r -> 'warnings' @> '[{"code":"monster_missing","slug":"bk_nope"}]' from repb), 'unknown slug: warning');
 select is((select count(*)::int from public.tokens where monster_slug = 'bk_nope'), 3, 'unknown slug: the three rats keep the slug');
+-- a second adventure cannot take over the Book slug of the first one
+select throws_like($$select public.t_install('00000000-0000-0000-0000-0000000000c1',
+  public.t_set(public.t_adv(), '{adventure,slug}', '"bk_thief"'),
+  public.t_set(public.t_book(), '{book,adventure}', '"bk_thief"'))$$,
+  'invalid adventure: book.slug: belongs to another installed adventure%', 'a Book slug owned by another install is refused');
+select is((select count(*)::int from public.adventure_installs where adventure_slug = 'bk_thief'), 0, 'the refused install left no install row');
+select is((select install_id from public.books), (select id from public.adventure_installs where adventure_slug = 'homebrew_cripta-do-sino'), 'the Book still belongs to its own install');
 reset role;
 create function public.t_boom() returns trigger language plpgsql as $$ begin raise exception 'boom'; end $$;
 create trigger t_boom before insert on public.book_sections for each row execute function public.t_boom();
@@ -708,7 +750,7 @@ set local role authenticated;
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000d1', 'role', 'authenticated')::text, true);
 select throws_ok($$select public.t_install('00000000-0000-0000-0000-0000000000c1',
   public.t_set(public.t_set(public.t_adv(), '{adventure,slug}', '"bk_boom"'), '{adventure,version}', '"1.0.1"'),
-  public.t_set(public.t_book(), '{book,adventure}', '"bk_boom"'))$$, 'boom', 'an unexpected error aborts the install');
+  public.t_set(public.t_set(public.t_book(), '{book,adventure}', '"bk_boom"'), '{book,slug}', '"bk_boom-book"'))$$, 'boom', 'an unexpected error aborts the install');
 select is((select count(*) from public.maps where campaign_id = '00000000-0000-0000-0000-0000000000c1'), (select m from cnt2), 'unexpected error: no map left behind');
 select is((select count(*) from public.tokens where campaign_id = '00000000-0000-0000-0000-0000000000c1'), (select t from cnt2), 'unexpected error: no token left behind');
 select is((select count(*) from public.adventure_installs where campaign_id = '00000000-0000-0000-0000-0000000000c1'), (select i from cnt2), 'unexpected error: no install row left behind');
@@ -725,6 +767,41 @@ select throws_ok($$insert into public.adventure_objects (install_id, campaign_id
 select throws_ok($$insert into public.maps (campaign_id, name, image_bucket, image_path, created_by)
   values ('00000000-0000-0000-0000-0000000000c1', 'x', 'adventure-assets', '00000000-0000-0000-0000-0000000000c2/a/table/x.png', '00000000-0000-0000-0000-0000000000d1')$$,
   '23514', null, 'a map cannot point at the folder of another campaign');
+select throws_ok($$insert into public.maps (campaign_id, name, image_bucket, image_path, created_by)
+  values ('00000000-0000-0000-0000-0000000000c1', 'x', 'adventure-assets', null, '00000000-0000-0000-0000-0000000000d1')$$,
+  '23502', null, 'a map always needs a path (not null)');
+select throws_ok($$insert into public.maps (campaign_id, name, image_bucket, image_path, created_by)
+  values ('00000000-0000-0000-0000-0000000000c1', 'x', 'adventure-assets', '00000000-0000-0000-0000-0000000000c1/bk_a/table/short.png', '00000000-0000-0000-0000-0000000000d1')$$,
+  '23514', null, 'a map path must end in a sha256 file name');
+select throws_ok($$insert into public.maps (campaign_id, name, image_bucket, image_path, created_by)
+  values ('00000000-0000-0000-0000-0000000000c1', 'x', 'adventure-assets', '00000000-0000-0000-0000-0000000000c1/bk_a/gm/' || repeat('a', 64) || '.png', '00000000-0000-0000-0000-0000000000d1')$$,
+  '23514', null, 'a map path must be in the table area');
+select lives_ok($$insert into public.maps (campaign_id, name, image_bucket, image_path, created_by)
+  values ('00000000-0000-0000-0000-0000000000c1', 'ok path', 'adventure-assets', '00000000-0000-0000-0000-0000000000c1/bk_a/table/' || repeat('a', 64) || '.png', '00000000-0000-0000-0000-0000000000d1')$$,
+  'a well formed private path is accepted');
+select throws_ok($$insert into public.tokens (map_id, campaign_id, kind, label, image_bucket, image_path, grid_col, grid_row, created_by)
+  values ((select id from public.maps where name = 'ok path'), '00000000-0000-0000-0000-0000000000c1', 'custom', 'x', 'adventure-assets', null, 0, 0, '00000000-0000-0000-0000-0000000000d1')$$,
+  '23514', null, 'a token in the private bucket needs a path');
+select throws_ok($$insert into public.tokens (map_id, campaign_id, kind, label, image_bucket, image_path, grid_col, grid_row, created_by)
+  values ((select id from public.maps where name = 'ok path'), '00000000-0000-0000-0000-0000000000c1', 'custom', 'x', 'adventure-assets', '00000000-0000-0000-0000-0000000000c1/bk_a/table/short.png', 0, 0, '00000000-0000-0000-0000-0000000000d1')$$,
+  '23514', null, 'a token path must end in a sha256 file name');
+-- campaign_id of an install or a Book is immutable (the GM manages both campaigns here)
+select throws_ok($$update public.adventure_installs set campaign_id = '00000000-0000-0000-0000-0000000000c1' where id = 'a0000000-0000-0000-0000-000000000003'$$,
+  'campaign_id cannot change', 'an install cannot move to another campaign');
+select throws_ok($$update public.books set campaign_id = '00000000-0000-0000-0000-0000000000c3'$$,
+  'campaign_id cannot change', 'a Book cannot move to another campaign');
+-- existence checks are scoped to the campaign: a recorded target in another campaign counts as deleted
+reset role;
+insert into public.maps (id, campaign_id, name, created_by, image_path)
+values ('a0000000-0000-0000-0000-0000000000ee', '00000000-0000-0000-0000-0000000000c3', 'foreign map', '00000000-0000-0000-0000-0000000000d1', 'x/y.png');
+update public.adventure_objects set target_id = 'a0000000-0000-0000-0000-0000000000ee'
+ where object_type = 'scene' and source_key = 'capela'
+   and install_id = (select id from public.adventure_installs where adventure_slug = 'homebrew_cripta-do-sino');
+set local role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000d1', 'role', 'authenticated')::text, true);
+create temp table rep7 as select public.t_install('00000000-0000-0000-0000-0000000000c1', public.t_adv(), null) r;
+select ok((select r -> 'warnings' @> '[{"code":"scene_deleted_by_dm","key":"capela"}]' from rep7), 'a scene target in another campaign is treated as gone');
+select is((select count(*)::int from public.tokens where map_id = 'a0000000-0000-0000-0000-0000000000ee'), 0, 'nothing was installed onto a map of another campaign');
 
 select * from finish();
 rollback;

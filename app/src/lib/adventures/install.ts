@@ -313,6 +313,17 @@ export function gridMatchesAsset(
   return d.cols === sc.grid.cols && d.rows === sc.grid.rows;
 }
 
+/** Semver compared as integers (1.10.0 is higher than 1.9.0): negative, zero or positive. */
+export function compareVersions(a: string, b: string): number {
+  const pa = a.split('.').map(Number);
+  const pb = b.split('.').map(Number);
+  for (let i = 0; i < 3; i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (d !== 0) return d;
+  }
+  return 0;
+}
+
 export interface InstallReport {
   install_id: string;
   starting_map_id: string | null;
@@ -331,6 +342,8 @@ export function describeWarning(w: InstallReport['warnings'][number]): string {
       return `${w.key ?? 'A scene'} was deleted from this campaign earlier and was not restored.`;
     case 'book_replaced':
       return `The Book was replaced (${w.from} to ${w.to}).`;
+    case 'version_downgrade':
+      return `This file is older (${w.to}) than what is installed (${w.from}). Only new scenes, tokens and encounters were added; the Book and the adventure details were left as they are.`;
     default:
       return w.code;
   }

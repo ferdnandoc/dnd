@@ -17,6 +17,7 @@ import {
   type MonsterStatus,
   buildUploads,
   describeDiff,
+  compareVersions,
   describeInstallError,
   describeWarning,
   diffInstall,
@@ -270,6 +271,12 @@ function Preview({
           <Notice tone="info">
             Already installed in this campaign (version {diff.fromVersion}). Installing again only adds what is new. Nothing is deleted,
             moved or hidden again.
+          </Notice>
+        )}
+        {diff.reinstall && diff.fromVersion && compareVersions(info.version, diff.fromVersion) < 0 && (
+          <Notice tone="info">
+            This file (version {info.version}) is older than the installed version {diff.fromVersion}. Only new scenes, tokens and
+            encounters are added; the Book and the adventure details stay as they are.
           </Notice>
         )}
         <p className="text-aux text-mist">What will happen: {describeDiff(diff, book).join(', ')}.</p>

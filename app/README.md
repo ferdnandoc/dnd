@@ -674,6 +674,13 @@ hashes the images, uploads them to the private `adventure-assets` bucket, and ca
   toggles it in the map page. Installed scenes start hidden except the starting one.
 - Reinstalling the same slug is additive by `key`: it never deletes, moves, re-hides or changes
   fog of anything. A scene the game master deleted is not restored.
+- Versions are compared as integers (1.10.0 is newer than 1.9.0). An older file only adds new
+  keys and warns `version_downgrade`; it never replaces the Book or the adventure details. A Book
+  slug owned by another install of the campaign is refused.
+- Hiding a map is not retroactive for a player who already loaded it: the player's board checks
+  the map again when the tab regains focus and shows a friendly message when it is gone.
+- Do not delete rows of `adventure_installs` to reset an adventure: that erases the idempotency
+  memory and the next install recreates everything.
 - The database repeats the structural validation (`adventure_validate`); it does not lint Markdown
   links, the browser validator does.
 - "Set up combat" on an installed map adds every monster, hidden ones included. The combat panel

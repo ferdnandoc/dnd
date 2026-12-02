@@ -1,7 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { buttonClasses } from '@/components/ui/styles';
 import { CONDITIONS } from '@/lib/combat';
 import { useEncounter } from '@/lib/useEncounter';
 import { createClient } from '@/lib/supabase/client';
@@ -69,6 +71,26 @@ export function MapTable({
     const id = window.setInterval(() => router.refresh(), 50 * 60 * 1000);
     return () => window.clearInterval(id);
   }, [privateImages, router]);
+  // Hiding a map is not retroactive for a player who already loaded it. When the tab gets focus
+  // again a player asks the database whether this map is still readable; if not (the game master
+  // hid or deleted it) the board is replaced by a friendly message instead of stale content.
+  const [gone, setGone] = useState(false);
+  useEffect(() => {
+    if (isDm) return;
+    let cancelled = false;
+    async function check() {
+      if (document.visibilityState === 'hidden') return;
+      const { data, error } = await supabase.from('maps').select('id').eq('id', initialMap.id).maybeSingle();
+      if (!cancelled && !error && !data) setGone(true);
+    }
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('focus', check);
+    return () => {
+      cancelled = true;
+      document.removeEventListener('visibilitychange', check);
+      window.removeEventListener('focus', check);
+    };
+  }, [isDm, supabase, initialMap.id]);
   const [tokens, setTokens] = useState(initialTokens);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const draggingIdRef = useRef<string | null>(null);
@@ -233,6 +255,19 @@ export function MapTable({
 
   // The compendium tab is for everyone, so the side column is always there.
   const hasSide = true;
+
+  if (gone) {
+    return (
+      <div className="mx-auto w-full max-w-measure py-10" data-testid="map-gone">
+        <Notice tone="info">
+          The game master is not showing this scene right now. Ask them to show it again, or go back to the campaign.
+        </Notice>
+        <Link href={`/campaigns/${campaignId}`} className={`${buttonClasses('secondary')} mt-4`}>
+          Back to the campaign
+        </Link>
+      </div>
+    );
+  }
 
   // lg+: the board takes every pixel left of a fixed-width side column (17rem at lg, 20rem at xl, so a 1024 px tablet keeps the map above 60% of the width) and the
   // full height left by the page header. Below lg: board first (a fixed share

@@ -1,8 +1,28 @@
 -- Adventures A2: private storage, hidden maps and the additive installer.
 -- Spec: docs/superpowers/specs/2026-12-02-aventuras-books-design.md (sections 4.1, 4.2, 5, 10).
--- PERMISSION CHANGE: a new private bucket with its own storage policies, a new read rule on
--- maps and a changed token_cell_revealed(). Needs Opus review and the owner's go-ahead before
--- it is applied by hand to production (one file, in order, never `db push`).
+--
+-- APPLYING BY HAND: wrap the whole file in begin; ... commit; (the Supabase CLI does it for
+-- you; a psql session does not). One file, in order, never `db push`, only after the Opus
+-- review and the owner's go-ahead.
+--
+-- PERMISSION CHANGE (every permission item this migration adds or changes):
+--   storage.objects, 4 new policies (bucket 'adventure-assets' only):
+--     1. "adventure assets dm insert"   (DM of the campaign in the path, area table or gm)
+--     2. "adventure assets dm update"   (same)
+--     3. "adventure assets dm delete"   (DM of the campaign in the path)
+--     4. "adventure assets read"        (DM reads all; a member only through item 7)
+--   public.maps, 1 policy replaced:
+--     5. "members can see campaign maps" -> "members can see visible campaign maps"
+--        (a hidden map is readable by the DM only)
+--   public.token_cell_revealed(): 6. re-created, now false for a hidden map (still DEFINER).
+--   7. public.adventure_asset_readable(text): the ONLY new SECURITY DEFINER function.
+--   5 new RLS policies, one per DM-only table, all "for all" with is_campaign_dm(campaign_id):
+--     8. "dm manages adventure installs"   9. "dm manages adventure objects"
+--     10. "dm manages adventure encounters" 11. "dm manages books"
+--     12. "dm manages book sections"
+--   Anon has no grant on the 5 tables. Players have no policy on them, so they read nothing.
+--   Everything else (install_adventure, adventure_validate, the adventure_chk_* helpers, the
+--   triggers) is SECURITY INVOKER and runs with the caller's own RLS.
 --
 -- What this migration does:
 --   1. Bucket `adventure-assets` (private, 20 MB, png/jpeg/webp) and its storage.objects
@@ -11,10 +31,11 @@
 --      `tokens` stay public and untouched.
 --   2. maps.image_bucket and tokens.image_bucket (which bucket holds the image),
 --      maps.visible_to_players (a hidden map exists only for the DM) with the maps read policy
---      swapped, and token_cell_revealed() answering false for a hidden map.
+--      swapped, and token_cell_revealed() answering false for a hidden map. Hiding a map is not
+--      retroactive for a player who already loaded it (the client refetches on tab focus).
 --   3. Five DM-only tables: adventure_installs, adventure_objects, adventure_encounters, books,
---      book_sections (players have no policy at all, so they read nothing).
---   4. adventure_validate() (pure) and install_adventure() (SECURITY INVOKER, idempotent and
+--      book_sections.
+--   4. adventure_validate() and install_adventure() (SECURITY INVOKER, idempotent and
 --      additive: re-installing the same adventure slug only adds what has a new `key`).
 --
 -- SECURITY DEFINER is kept to the minimum: ONE new function, adventure_asset_readable(). It
@@ -25,21 +46,52 @@
 -- the existing triggers (size, pack guard, same campaign) keep running, and the compendium
 -- read rules apply to the DM exactly as they do today.
 --
--- ROLLBACK (a new migration <ts>_revert_adventures_install.sql, run as postgres; it destroys
--- every installed adventure, book and installed map image reference; the files in the
--- bucket must be removed first through the Storage API, Postgres refuses to delete a bucket
--- that still has objects through SQL in some versions):
+-- IDEMPOTENCE MEMORY: the (install, type, key) rows in adventure_objects are what makes a
+-- reinstall additive. Deleting a row of adventure_installs cascades to adventure_objects, books
+-- and encounters, so the next install of that slug is a fresh install and would create every
+-- scene, token and encounter again. Do not delete adventure_installs to "reset" an adventure.
+--
+-- ROLLBACK (a new migration <ts>_revert_adventures_install.sql, run as postgres in ONE
+-- transaction). It destroys every installed adventure, book and installed map. BEFORE it,
+-- empty the bucket through the Storage API (remove all objects of 'adventure-assets');
+-- Supabase refuses direct deletes on storage.objects and storage.buckets:
+--   begin;
+--   -- 1. Restore the old read rules FIRST: the new policy and function use the columns that
+--   --    step 4 drops.
+--   create or replace function public.token_cell_revealed(p_map_id uuid, p_col int, p_row int)
+--   returns boolean language sql stable security definer set search_path = public as $f$
+--     select coalesce(
+--       (select not m.fog_enabled
+--               or jsonb_path_exists(m.fog_revealed_cells,
+--                    'strict $[*] ? (@.size() == 2 && @[0] == $c && @[1] == $r)',
+--                    jsonb_build_object('c', p_col, 'r', p_row), true)
+--          from public.maps m
+--         where m.id = p_map_id and public.is_campaign_member(m.campaign_id)),
+--       false)
+--   $f$;
+--   drop policy "members can see visible campaign maps" on public.maps;
+--   create policy "members can see campaign maps" on public.maps for select to authenticated
+--     using (public.is_campaign_member(campaign_id));
+--   -- 2. Installed maps point at the private bucket, which is going away: delete them (their
+--   --    tokens, encounters and fog go with them). Do this before dropping the tables below.
+--   delete from public.maps where id in
+--     (select target_id from public.adventure_objects where object_type = 'scene');
+--   delete from public.maps where image_bucket = 'adventure-assets';
+--   delete from public.tokens where image_bucket = 'adventure-assets';
+--   -- 3. Storage.
 --   drop policy "adventure assets dm insert" on storage.objects;
 --   drop policy "adventure assets dm update" on storage.objects;
 --   drop policy "adventure assets dm delete" on storage.objects;
 --   drop policy "adventure assets read" on storage.objects;
---   delete from storage.objects where bucket_id = 'adventure-assets';
---   delete from storage.buckets where id = 'adventure-assets';
+--   -- (the bucket row itself: Supabase refuses `delete from storage.buckets`; delete the bucket
+--   -- through the Storage API after emptying it, or leave the empty private bucket in place)
+--   -- 4. Functions, tables, columns.
 --   drop function public.install_adventure(uuid, jsonb, jsonb, jsonb);
 --   drop function public.adventure_validate(uuid, jsonb, jsonb, jsonb);
 --   drop table public.book_sections, public.books, public.adventure_encounters,
 --     public.adventure_objects, public.adventure_installs;
 --   drop function public.adventure_same_campaign();
+--   drop function public.adventure_campaign_immutable();
 --   drop function public.book_section_search_vector(text, jsonb);
 --   drop function public.adventure_blocks_text(jsonb);
 --   drop function public.adventure_asset_readable(text);
@@ -52,15 +104,12 @@
 --   drop function public.adventure_chk_int(text, jsonb, int, int);
 --   drop function public.adventure_chk_str(text, jsonb, int, int, text);
 --   drop function public.adventure_fail(text, text);
---   drop policy "members can see visible campaign maps" on public.maps;
---   create policy "members can see campaign maps" on public.maps for select to authenticated
---     using (public.is_campaign_member(campaign_id));
+--   drop index public.maps_adventure_image_idx, public.tokens_adventure_image_idx;
 --   alter table public.maps drop constraint maps_adventure_path_in_campaign,
 --     drop column visible_to_players, drop column image_bucket;
 --   alter table public.tokens drop constraint tokens_adventure_path_in_campaign,
 --     drop column image_bucket;
---   -- and restore token_cell_revealed() from 20261201140000_tokens_fog_rls.sql (the version
---   -- without the visible_to_players test).
+--   commit;
 
 -- 1. Storage ---------------------------------------------------------------------------
 -- Path: {campaign_id}/{adventure_slug}/{area}/{sha256}.{ext}; area is `table` (map and token
@@ -77,14 +126,22 @@ on conflict (id) do update
 alter table public.maps
   add column image_bucket text not null default 'maps' check (image_bucket in ('maps', 'adventure-assets')),
   add column visible_to_players boolean not null default true;
--- A map can only point at its own campaign folder in the private bucket.
+-- A map in the private bucket must point at ITS OWN campaign folder, area `table`, a sha256
+-- file name. The explicit `is not null` matters: a regex on NULL is NULL and a CHECK passes it.
 alter table public.maps add constraint maps_adventure_path_in_campaign
-  check (image_bucket = 'maps' or image_path like campaign_id::text || '/%');
+  check (image_bucket = 'maps'
+         or (image_path is not null
+             and image_path ~ ('^' || campaign_id::text || '/[a-z0-9_-]{3,120}/table/[0-9a-f]{64}\.(png|jpe?g|webp)$')));
+create index maps_adventure_image_idx on public.maps(image_path) where image_bucket = 'adventure-assets';
 
 alter table public.tokens
   add column image_bucket text not null default 'tokens' check (image_bucket in ('tokens', 'adventure-assets'));
 alter table public.tokens add constraint tokens_adventure_path_in_campaign
-  check (image_bucket = 'tokens' or image_path like campaign_id::text || '/%');
+  check (image_bucket = 'tokens'
+         or (image_path is not null
+             and image_path ~ ('^' || campaign_id::text || '/[a-z0-9_-]{3,120}/table/[0-9a-f]{64}\.(png|jpe?g|webp)$')));
+-- adventure_asset_readable() looks rows up by path; keep it an index scan.
+create index tokens_adventure_image_idx on public.tokens(image_path) where image_bucket = 'adventure-assets';
 
 -- Path helpers. They never raise on a malformed path (a bad cast inside a policy would turn
 -- into an error for every query on the bucket). INVOKER, no table access, no side effects.
@@ -307,6 +364,22 @@ end;
 $$;
 revoke execute on function public.adventure_same_campaign() from public, anon, authenticated;
 
+-- campaign_id of an install or a book never changes (the child rows and the RLS rely on it).
+create function public.adventure_campaign_immutable() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if new.campaign_id is distinct from old.campaign_id then
+    raise exception 'campaign_id cannot change';
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function public.adventure_campaign_immutable() from public, anon, authenticated;
+create trigger adventure_installs_campaign_immutable before update on public.adventure_installs
+  for each row execute function public.adventure_campaign_immutable();
+create trigger books_campaign_immutable before update on public.books
+  for each row execute function public.adventure_campaign_immutable();
+
 create trigger adventure_objects_same_campaign before insert or update on public.adventure_objects
   for each row execute function public.adventure_same_campaign();
 create trigger adventure_encounters_same_campaign before insert or update on public.adventure_encounters
@@ -340,7 +413,9 @@ revoke all on public.adventure_installs, public.adventure_objects, public.advent
 -- The browser validator lists every problem; this one stops at the first and says where:
 -- `invalid adventure: scenes.1.grid.cols: must be 15`. It checks shape, unknown fields,
 -- formats, limits, uniqueness and references. It does not lint Markdown (links, HTML): the
--- text is stored as data and never rendered as HTML. No table access, so it is no side channel.
+-- text is stored as data and never rendered as HTML. The helpers have no table access, and they
+-- refuse to run unless adventure_validate() (DM only) switched the `adventure.validating`
+-- setting on in the current transaction, so they are not a CPU endpoint for other users.
 create function public.adventure_fail(p_path text, p_reason text) returns void
 language plpgsql set search_path = public as $$
 begin
@@ -352,6 +427,9 @@ create function public.adventure_chk_str(p_path text, p_j jsonb, p_min int, p_ma
 returns void language plpgsql set search_path = public as $$
 declare v text;
 begin
+  if current_setting('adventure.validating', true) is distinct from 'on' then
+    raise exception 'not callable directly' using errcode = '42501';
+  end if;
   if p_j is null or jsonb_typeof(p_j) <> 'string' then perform public.adventure_fail(p_path, 'must be a string'); end if;
   v := p_j #>> '{}';
   if char_length(v) < p_min or char_length(v) > p_max then
@@ -364,6 +442,9 @@ $$;
 create function public.adventure_chk_int(p_path text, p_j jsonb, p_min int, p_max int)
 returns void language plpgsql set search_path = public as $$
 begin
+  if current_setting('adventure.validating', true) is distinct from 'on' then
+    raise exception 'not callable directly' using errcode = '42501';
+  end if;
   if p_j is null or jsonb_typeof(p_j) <> 'number' or (p_j #>> '{}') !~ '^-?[0-9]{1,9}$' then
     perform public.adventure_fail(p_path, 'must be an integer');
   end if;
@@ -376,6 +457,9 @@ $$;
 create function public.adventure_chk_bool(p_path text, p_j jsonb) returns void
 language plpgsql set search_path = public as $$
 begin
+  if current_setting('adventure.validating', true) is distinct from 'on' then
+    raise exception 'not callable directly' using errcode = '42501';
+  end if;
   if p_j is null or jsonb_typeof(p_j) <> 'boolean' then perform public.adventure_fail(p_path, 'must be true or false'); end if;
 end;
 $$;
@@ -383,6 +467,9 @@ $$;
 create function public.adventure_chk_arr(p_path text, p_j jsonb, p_min int, p_max int)
 returns void language plpgsql set search_path = public as $$
 begin
+  if current_setting('adventure.validating', true) is distinct from 'on' then
+    raise exception 'not callable directly' using errcode = '42501';
+  end if;
   if p_j is null or jsonb_typeof(p_j) <> 'array' then perform public.adventure_fail(p_path, 'must be a list'); end if;
   if jsonb_array_length(p_j) < p_min or jsonb_array_length(p_j) > p_max then
     perform public.adventure_fail(p_path, format('must have %s to %s items', p_min, p_max));
@@ -394,6 +481,9 @@ $$;
 create function public.adventure_chk_cell(p_path text, p_j jsonb) returns void
 language plpgsql set search_path = public as $$
 begin
+  if current_setting('adventure.validating', true) is distinct from 'on' then
+    raise exception 'not callable directly' using errcode = '42501';
+  end if;
   perform public.adventure_chk_arr(p_path, p_j, 2, 2);
   perform public.adventure_chk_int(p_path || '.0', p_j -> 0, 0, 299);
   perform public.adventure_chk_int(p_path || '.1', p_j -> 1, 0, 299);
@@ -404,6 +494,9 @@ create function public.adventure_chk_obj(p_path text, p_j jsonb, p_allowed text[
 returns void language plpgsql set search_path = public as $$
 declare k text;
 begin
+  if current_setting('adventure.validating', true) is distinct from 'on' then
+    raise exception 'not callable directly' using errcode = '42501';
+  end if;
   if p_j is null or jsonb_typeof(p_j) <> 'object' then perform public.adventure_fail(p_path, 'must be an object'); end if;
   for k in select jsonb_object_keys(p_j) loop
     if k <> all (p_allowed) then perform public.adventure_fail(p_path, format('unknown field "%s"', k)); end if;
@@ -454,8 +547,20 @@ declare
   v_use text; v_prefix text; v_size text; v_ext text; v_tokkeys jsonb;
   v_handouts jsonb := '{}';
   v_decl jsonb;
+  v_area bigint;
 begin
-  if p_campaign_id is null then perform public.adventure_fail('campaign', 'is required'); end if;
+  -- DM only, before any work: a player (or a stranger) cannot make the server chew on a payload.
+  if p_campaign_id is null or not public.is_campaign_dm(p_campaign_id) then
+    raise exception 'not the campaign dm' using errcode = '42501';
+  end if;
+  -- Size caps first (the stored JSON text, before any parsing loop).
+  if octet_length(p_adventure::text) > 2000000 then
+    perform public.adventure_fail('adventure.json', 'is larger than 2000000 bytes');
+  end if;
+  if p_book is not null and jsonb_typeof(p_book) <> 'null' and octet_length(p_book::text) > 8000000 then
+    perform public.adventure_fail('book.json', 'is larger than 8000000 bytes');
+  end if;
+  perform set_config('adventure.validating', 'on', true);
   perform public.adventure_chk_obj('adventure.json', p_adventure,
     array['$schema', 'format', 'schema_version', 'adventure', 'assets', 'scenes', 'encounters'],
     array['format', 'schema_version', 'adventure', 'assets', 'scenes']);
@@ -611,6 +716,7 @@ begin
     perform public.adventure_chk_obj(v_path || '.fog', v_scene -> 'fog',
       array['enabled', 'revealed_rects', 'revealed_cells'], array['enabled']);
     perform public.adventure_chk_bool(v_path || '.fog.enabled', v_scene #> '{fog,enabled}');
+    v_area := 0;
     if v_scene -> 'fog' ? 'revealed_rects' then
       perform public.adventure_chk_arr(v_path || '.fog.revealed_rects', v_scene #> '{fog,revealed_rects}', 0, 500);
       for v_j in 0 .. jsonb_array_length(v_scene #> '{fog,revealed_rects}') - 1 loop
@@ -624,7 +730,13 @@ begin
         if (v_rect ->> 2)::int >= v_cols or (v_rect ->> 3)::int >= v_rows then
           perform public.adventure_fail(v_p2, 'is outside the grid');
         end if;
+        v_area := v_area + ((v_rect ->> 2)::int - (v_rect ->> 0)::int + 1)::bigint
+                         * ((v_rect ->> 3)::int - (v_rect ->> 1)::int + 1);
       end loop;
+      -- Bounds the expansion work in install_adventure(): never more cells than the grid has.
+      if v_area > v_cols::bigint * v_rows then
+        perform public.adventure_fail(v_path || '.fog.revealed_rects', 'cover more cells than the grid has');
+      end if;
     end if;
     if v_scene -> 'fog' ? 'revealed_cells' then
       perform public.adventure_chk_arr(v_path || '.fog.revealed_cells', v_scene #> '{fog,revealed_cells}', 0, 10000);
@@ -899,6 +1011,7 @@ begin
       end if;
     end loop;
   end if;
+  perform set_config('adventure.validating', 'off', true);
 end;
 $$;
 
@@ -932,7 +1045,8 @@ declare
   v_n int; v_npos int; v_pos jsonb; v_okey text; v_label text; v_color text; v_slug_tok text;
   v_csize text; v_found boolean; v_tok_id uuid; v_tok_warned boolean;
   v_img_path text; v_img_bucket text;
-  v_book uuid; v_book_version text; v_book_found boolean;
+  v_book uuid; v_book_version text; v_book_found boolean; v_book_install uuid; v_book_swap boolean := false;
+  v_prev_version text; v_downgrade boolean := false;
   v_enc_id uuid; v_enc_map uuid;
   c_scenes int := 0; c_tokens int := 0; c_encounters int := 0; c_sections int := 0;
   s_scenes int := 0; s_tokens int := 0; s_encounters int := 0; s_deleted int := 0;
@@ -952,15 +1066,26 @@ begin
   select coalesce(jsonb_object_agg(a ->> 'id', a), '{}') into v_by_id from jsonb_array_elements(p_assets) a;
   v_asset_list := p_assets;
 
-  insert into public.adventure_installs
-    (campaign_id, adventure_slug, title, edition, source, license, attribution, version, schema_version, assets)
-  values (p_campaign_id, v_slug, v_info ->> 'title', v_info ->> 'edition', v_info ->> 'source',
-          v_info ->> 'license', v_info ->> 'attribution', v_info ->> 'version', 1, v_asset_list)
-  on conflict (campaign_id, adventure_slug) do update
-    set title = excluded.title, edition = excluded.edition, source = excluded.source,
-        license = excluded.license, attribution = excluded.attribution, version = excluded.version,
-        assets = excluded.assets, updated_at = now()
-  returning id into v_install;
+  -- An older package than the installed one (semver compared as integers, not as text) still
+  -- adds what is new by key, but never rewrites the metadata, the asset map or the Book.
+  select i.id, i.version into v_install, v_prev_version from public.adventure_installs i
+   where i.campaign_id = p_campaign_id and i.adventure_slug = v_slug;
+  v_downgrade := v_prev_version is not null
+    and string_to_array(v_info ->> 'version', '.')::int[] < string_to_array(v_prev_version, '.')::int[];
+  if v_downgrade then
+    v_warnings := v_warnings || jsonb_build_object('code', 'version_downgrade', 'path', 'adventure.version',
+      'from', v_prev_version, 'to', v_info ->> 'version');
+  else
+    insert into public.adventure_installs
+      (campaign_id, adventure_slug, title, edition, source, license, attribution, version, schema_version, assets)
+    values (p_campaign_id, v_slug, v_info ->> 'title', v_info ->> 'edition', v_info ->> 'source',
+            v_info ->> 'license', v_info ->> 'attribution', v_info ->> 'version', 1, v_asset_list)
+    on conflict (campaign_id, adventure_slug) do update
+      set title = excluded.title, edition = excluded.edition, source = excluded.source,
+          license = excluded.license, attribution = excluded.attribution, version = excluded.version,
+          assets = excluded.assets, updated_at = now()
+    returning id into v_install;
+  end if;
 
   -- Scenes in package order, the starting scene last (it becomes the newest map).
   for v_scene, v_ord in
@@ -971,7 +1096,7 @@ begin
      where o.install_id = v_install and o.object_type = 'scene' and o.source_key = v_scene ->> 'key';
     if found then
       s_scenes := s_scenes + 1;
-      if exists (select 1 from public.maps m where m.id = v_existing) then
+      if exists (select 1 from public.maps m where m.id = v_existing and m.campaign_id = p_campaign_id) then
         v_map := v_existing;
       else
         v_map := null;
@@ -1027,7 +1152,7 @@ begin
          where o.install_id = v_install and o.object_type = 'token' and o.source_key = v_okey;
         if found then
           s_tokens := s_tokens + 1;
-          if not exists (select 1 from public.tokens t2 where t2.id = v_existing) then s_deleted := s_deleted + 1; end if;
+          if not exists (select 1 from public.tokens t2 where t2.id = v_existing and t2.campaign_id = p_campaign_id) then s_deleted := s_deleted + 1; end if;
           continue;
         end if;
         v_pos := v_tok #> array['positions', (v_n - 1)::text];
@@ -1097,7 +1222,7 @@ begin
      where o.install_id = v_install and o.object_type = 'encounter' and o.source_key = v_enc ->> 'key';
     if found then
       s_encounters := s_encounters + 1;
-      if not exists (select 1 from public.adventure_encounters ae where ae.id = v_existing) then s_deleted := s_deleted + 1; end if;
+      if not exists (select 1 from public.adventure_encounters ae where ae.id = v_existing and ae.campaign_id = p_campaign_id) then s_deleted := s_deleted + 1; end if;
       continue;
     end if;
     v_enc_map := (v_scene_maps ->> (v_enc ->> 'scene'))::uuid;
@@ -1122,25 +1247,37 @@ begin
 
   -- Book: new, or replaced whole when its version changed (read-only text, nothing to lose).
   if p_book is not null and jsonb_typeof(p_book) <> 'null' then
-    select b.id, b.version into v_book, v_book_version from public.books b
+    select b.id, b.version, b.install_id into v_book, v_book_version, v_book_install from public.books b
      where b.campaign_id = p_campaign_id and b.slug = p_book #>> '{book,slug}';
     v_book_found := found;
+    -- A book slug owned by another installed adventure of this campaign is never taken over.
+    if v_book_found and v_book_install is distinct from v_install then
+      perform public.adventure_fail('book.slug', 'belongs to another installed adventure');
+    end if;
     if not v_book_found then
       insert into public.books (campaign_id, install_id, slug, title, edition, source, license, attribution, version)
       values (p_campaign_id, v_install, p_book #>> '{book,slug}', p_book #>> '{book,title}', p_book #>> '{book,edition}',
               p_book #>> '{book,source}', p_book #>> '{book,license}', p_book #>> '{book,attribution}', p_book #>> '{book,version}')
       returning id into v_book;
     elsif v_book_version is distinct from p_book #>> '{book,version}' then
+      if v_downgrade then
+        null;  -- already warned for the adventure; the Book stays as it is
+      elsif string_to_array(p_book #>> '{book,version}', '.')::int[] < string_to_array(v_book_version, '.')::int[] then
+        v_warnings := v_warnings || jsonb_build_object('code', 'version_downgrade', 'path', 'book.version',
+          'from', v_book_version, 'to', p_book #>> '{book,version}');
+      else
+      v_book_swap := true;
       delete from public.book_sections where book_id = v_book;
       update public.books
-         set install_id = v_install, title = p_book #>> '{book,title}', edition = p_book #>> '{book,edition}',
+         set title = p_book #>> '{book,title}', edition = p_book #>> '{book,edition}',
              source = p_book #>> '{book,source}', license = p_book #>> '{book,license}',
              attribution = p_book #>> '{book,attribution}', version = p_book #>> '{book,version}'
        where id = v_book;
       v_warnings := v_warnings || jsonb_build_object('code', 'book_replaced', 'path', 'book',
         'from', v_book_version, 'to', p_book #>> '{book,version}');
+      end if;
     end if;
-    if not v_book_found or v_book_version is distinct from p_book #>> '{book,version}' then
+    if not v_book_found or v_book_swap then
       for v_sec, v_ord in select s, o from jsonb_array_elements(p_book -> 'sections') with ordinality t(s, o) loop
         insert into public.book_sections (book_id, campaign_id, section_key, position, level, title, scene_key, blocks)
         values (v_book, p_campaign_id, v_sec ->> 'id', v_ord, (v_sec ->> 'level')::int, v_sec ->> 'title',
