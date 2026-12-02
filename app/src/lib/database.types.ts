@@ -1326,6 +1326,119 @@ export type Database = {
           },
         ];
       };
+      library_characters: {
+        Row: {
+          id: string;
+          owner_user_id: string;
+          name: string;
+          race: string | null;
+          class: string | null;
+          background: string | null;
+          alignment: string | null;
+          level: number;
+          str_score: number;
+          dex_score: number;
+          con_score: number;
+          int_score: number;
+          wis_score: number;
+          cha_score: number;
+          hit_points_max: number;
+          speed: number;
+          hit_dice: string;
+          saving_throw_proficiencies: Json;
+          skill_proficiencies: Json;
+          proficiencies_languages: string;
+          personality_traits: string;
+          ideals: string;
+          bonds: string;
+          flaws: string;
+          equipment: string;
+          features_traits: string;
+          spellcasting_ability: string | null;
+          items: Json;
+          spells: Json;
+          spell_slots: Json;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          owner_user_id: string;
+          name: string;
+          race?: string | null;
+          class?: string | null;
+          background?: string | null;
+          alignment?: string | null;
+          level?: number;
+          str_score?: number;
+          dex_score?: number;
+          con_score?: number;
+          int_score?: number;
+          wis_score?: number;
+          cha_score?: number;
+          hit_points_max?: number;
+          speed?: number;
+          hit_dice?: string;
+          saving_throw_proficiencies?: Json;
+          skill_proficiencies?: Json;
+          proficiencies_languages?: string;
+          personality_traits?: string;
+          ideals?: string;
+          bonds?: string;
+          flaws?: string;
+          equipment?: string;
+          features_traits?: string;
+          spellcasting_ability?: string | null;
+          items?: Json;
+          spells?: Json;
+          spell_slots?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          owner_user_id?: string;
+          name?: string;
+          race?: string | null;
+          class?: string | null;
+          background?: string | null;
+          alignment?: string | null;
+          level?: number;
+          str_score?: number;
+          dex_score?: number;
+          con_score?: number;
+          int_score?: number;
+          wis_score?: number;
+          cha_score?: number;
+          hit_points_max?: number;
+          speed?: number;
+          hit_dice?: string;
+          saving_throw_proficiencies?: Json;
+          skill_proficiencies?: Json;
+          proficiencies_languages?: string;
+          personality_traits?: string;
+          ideals?: string;
+          bonds?: string;
+          flaws?: string;
+          equipment?: string;
+          features_traits?: string;
+          spellcasting_ability?: string | null;
+          items?: Json;
+          spells?: Json;
+          spell_slots?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'library_characters_owner_user_id_fkey';
+            columns: ['owner_user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       maps: {
         Row: {
           ambient_light: string;
@@ -1577,6 +1690,7 @@ export type Database = {
       };
     };
     Functions: {
+      import_library_character: { Args: { p_campaign_id: string; p_library_id: string }; Returns: string };
       install_adventure: { Args: { p_adventure: Json; p_assets: Json; p_book: Json; p_campaign_id: string }; Returns: Json };
       add_encounter_monsters: { Args: { p_map_id: string; p_monsters: Json }; Returns: string[] };
       clear_chat_log: { Args: { p_campaign_id: string }; Returns: undefined };

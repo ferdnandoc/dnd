@@ -26,7 +26,20 @@ export type ClassRef = {
   saving_throw_proficiencies: AbilityKey[];
   skill_choices: { count: number; from: string[] };
   starting_equipment: StartingOption[];
-  spellcasting?: { ability: AbilityKey } | null;
+  spellcasting?: SpellcastingRef | null;
+};
+
+/** What the creator needs of a class's level 1 spellcasting. Missing numbers mean "not in the data". */
+export type SpellcastingRef = {
+  ability: AbilityKey;
+  /** The class list the spells come from (the class name when absent). */
+  spell_list?: string;
+  /** Cantrips known at level 1. */
+  cantrips?: number;
+  /** Prepared (or known) level 1 spells at level 1. */
+  spells?: number;
+  /** Level 1 spell slots at level 1. */
+  slots?: number;
 };
 
 export type BackgroundRef = {
@@ -36,6 +49,8 @@ export type BackgroundRef = {
   ability_score_options: AbilityKey[];
   origin_feat_slug?: string;
   starting_equipment?: StartingOption[];
+  /** True when the background gives no ability options (a 2014 one): +2/+1 on any ability, no "+1 on three". */
+  bonus_free?: boolean;
 };
 
 export type SpeciesRef = { slug: string; name: string; speed: { walk: number } };
@@ -56,6 +71,13 @@ export type CreatorDraft = {
   skillChoices: string[];
   classEquipment: string | null;
   backgroundEquipment: string | null;
+  /** Level 1 spells picked from the class list (slugs). Absent for classes without spellcasting. */
+  cantrips?: string[];
+  spells?: string[];
+  /** Optional details of the last step. */
+  alignment?: string;
+  extraEquipment?: string;
+  personality?: { traits?: string; ideals?: string; bonds?: string; flaws?: string };
 };
 
 export type CharacterInsert = {
@@ -79,6 +101,11 @@ export type CharacterInsert = {
   spellcasting_ability: AbilityKey | null;
   equipment: string;
   features_traits: string;
+  alignment: string | null;
+  personality_traits: string;
+  ideals: string;
+  bonds: string;
+  flaws: string;
 };
 
 export type ItemInsert = { item_slug: string; quantity: number };
@@ -89,6 +116,12 @@ export type BuildResult =
 
 export function hitPointsAtFirstLevel(hitDie: number, conScore: number): number {
   return Math.max(1, hitDie + abilityModifier(conScore));
+}
+
+/** The background bonus rules, plus: a background without ability options cannot give "+1 on three". */
+export function validateBonusForBackground(plan: BonusPlan, bg: BackgroundRef): Result {
+  if (bg.bonus_free && plan.mode === 'one-each') return { ok: false, error: 'Put the +2 and the +1 on two abilities.' };
+  return validateBackgroundBonus(plan, bg.ability_score_options);
 }
 
 const skillName = (key: string) => key.replace(/_/g, ' ');
@@ -141,7 +174,7 @@ export function buildCharacter(
   fail(scoresCheck);
 
   if (!draft.bonusPlan) errors.push('Choose how the background raises your abilities.');
-  else fail(validateBackgroundBonus(draft.bonusPlan, bg.ability_score_options));
+  else fail(validateBonusForBackground(draft.bonusPlan, bg));
 
   fail(validateSkillChoices(draft.skillChoices, cls, bg));
 
@@ -189,8 +222,13 @@ export function buildCharacter(
       saving_throw_proficiencies: [...cls.saving_throw_proficiencies],
       skill_proficiencies: skills,
       spellcasting_ability: cls.spellcasting?.ability ?? null,
-      equipment: goldGp > 0 ? `Gold: ${goldGp} gp` : '',
+      equipment: [goldGp > 0 ? `Gold: ${goldGp} gp` : '', (draft.extraEquipment ?? '').trim()].filter(Boolean).join('\n'),
       features_traits: bg.origin_feat_slug ? `Origin feat: ${bg.origin_feat_slug}` : '',
+      alignment: (draft.alignment ?? '').trim() || null,
+      personality_traits: (draft.personality?.traits ?? '').trim(),
+      ideals: (draft.personality?.ideals ?? '').trim(),
+      bonds: (draft.personality?.bonds ?? '').trim(),
+      flaws: (draft.personality?.flaws ?? '').trim(),
     },
   };
 }
