@@ -10,6 +10,7 @@ import { CompendiumPanel } from '@/components/compendium/CompendiumPanel';
 import { useCompendiumBridge } from '@/components/compendium/CompendiumBridge';
 import { MapBanners, PlayerBlankNotice } from './MapBanners';
 import { TokenPanel } from './TokenPanel';
+import { TokenVisionPanel } from './vision/TokenVisionPanel';
 import { TokenCreateForm, type CompendiumMonsterOption, type NewTokenDraft } from '@/components/TokenCreateForm';
 import { MapSettingsForm } from '@/components/MapSettingsForm';
 import { Button } from '@/components/ui/Button';
@@ -205,6 +206,19 @@ export function MapTable({
     if (failedIds.length < ids.length) notifyTokensChanged();
     return { revealed: ids.length - failedIds.length, failed: failedIds.length };
   }
+  // Vision sits right after the token panel, or after the combatant panel that replaces it in combat.
+  const inCombatPanel = isDm && !!selectedCombatant && !!encounter.encounter;
+  const visionPanel =
+    selectedToken && (isDm || selectedToken.owner_user_id === userId) ? (
+      <TokenVisionPanel
+        supabase={supabase}
+        token={selectedToken}
+        isDm={isDm}
+        userId={userId}
+        characterOptions={dmTools?.characterOptions ?? []}
+        setTokens={setTokens}
+      />
+    ) : null;
   const hasTracker = isDm || encounter.encounter !== null;
 
   // The compendium tab is for everyone, so the side column is always there.
@@ -335,6 +349,7 @@ export function MapTable({
                 onTokenChanged={notifyTokensChanged}
               />
             )}
+            {!inCombatPanel && visionPanel}
             {hasTracker && (
               <InitiativeTracker
                 encounter={encounter}
@@ -368,6 +383,7 @@ export function MapTable({
                 campaignId={campaignId}
               />
             )}
+            {inCombatPanel && visionPanel}
             {dmTools && (
               <details
                 open={settingsOpen}
@@ -378,7 +394,11 @@ export function MapTable({
                   Map settings
                 </summary>
                 <div className="p-2">
-                  <MapSettingsForm map={map} onFogChange={(enabled) => setMap((m) => ({ ...m, fog_enabled: enabled }))} />
+                  <MapSettingsForm
+                    map={map}
+                    onFogChange={(enabled) => setMap((m) => ({ ...m, fog_enabled: enabled }))}
+                    onMapChange={(patch) => setMap((m) => ({ ...m, ...patch }))}
+                  />
                 </div>
               </details>
             )}
