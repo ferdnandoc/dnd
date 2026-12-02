@@ -19,6 +19,7 @@ import { type ValidationResult, validatePackage } from './validate';
 import { readDndmod } from './zip';
 import type { PackageFiles } from './zip';
 import type { Issue } from './messages';
+import { LIBRARY_BUCKET, type LibraryEntry, type LibraryRowInput, checkDownloaded, checkDownloadedFile } from './library';
 
 /** Browser side of the installer: reads the file, asks the database what exists, uploads, installs. */
 
@@ -30,7 +31,11 @@ export interface LoadedFile {
 
 /** Unzips and validates a .dndmod entirely in the browser; nothing leaves the machine. */
 export async function loadDndmod(file: File): Promise<LoadedFile> {
-  const bytes = new Uint8Array(await file.arrayBuffer());
+  return loadDndmodBytes(new Uint8Array(await file.arrayBuffer()));
+}
+
+/** The same for bytes already in memory (a package downloaded from the library). */
+export function loadDndmodBytes(bytes: Uint8Array): LoadedFile {
   const { files, issues: zipIssues } = readDndmod(bytes);
   const result = validatePackage(files);
   return { files, result, zipIssues };
@@ -203,3 +208,77 @@ export async function callInstall(
 }
 
 export { buildUploads };
+
+/**
+ * Library: downloads a package with the game master's own session (the storage policy lets a
+ * game master read an object only when a library row points at it), checks it is the file the row
+ * describes, then validates it exactly like an uploaded file. Nothing is saved anywhere.
+ */
+export async function loadFromLibrary(
+  supabase: SupabaseClient,
+  entry: Pick<LibraryEntry, 'slug' | 'version' | 'package_path' | 'package_sha256' | 'package_bytes'>,
+): Promise<{ loaded: LoadedFile | null; error: { message?: string; code?: string; statusCode?: string } | null; mismatch: string | null }> {
+  const { data, error } = await supabase.storage.from(LIBRARY_BUCKET).download(entry.package_path);
+  if (error || !data) return { loaded: null, error: (error as { message?: string }) ?? { message: 'empty' }, mismatch: null };
+  // Size first (cheap), then the hash, and only then unzip and parse: a swapped or truncated file
+  // never reaches the zip reader.
+  const sizeMismatch = checkDownloadedFile(entry, data.size, null);
+  if (sizeMismatch) return { loaded: null, error: null, mismatch: sizeMismatch };
+  const bytes = new Uint8Array(await data.arrayBuffer());
+  const sha = await sha256Hex(bytes);
+  const fileMismatch = checkDownloadedFile(entry, bytes.length, sha);
+  if (fileMismatch) return { loaded: null, error: null, mismatch: fileMismatch };
+  let loaded: LoadedFile;
+  try {
+    loaded = loadDndmodBytes(bytes);
+  } catch {
+    return { loaded: null, error: null, mismatch: 'The package in the library cannot be read. Ask the site owner to upload it again.' };
+  }
+  const mismatch = checkDownloaded(entry, loaded.result.adventure);
+  return { loaded: mismatch ? null : loaded, error: null, mismatch };
+}
+
+/**
+ * Admin: sends the package object, then writes the library row (upsert by slug). An object that
+ * already exists (same hash) counts as sent. When a version replaced another, the old object is
+ * removed last, so a failure never leaves the row pointing at nothing.
+ */
+export async function saveToLibrary(
+  supabase: SupabaseClient,
+  file: File,
+  row: LibraryRowInput,
+  previousPath: string | null,
+): Promise<{
+  error: { message?: string; code?: string; statusCode?: string } | null;
+  /** The row is saved but the previous version's object could not be removed (it is kept, unreachable by game masters). */
+  cleanupError?: { message?: string; code?: string; statusCode?: string } | null;
+}> {
+  const { error: upError } = await supabase.storage.from(LIBRARY_BUCKET).upload(row.package_path, new Blob([file], { type: 'application/zip' }), {
+    contentType: 'application/zip',
+    upsert: false,
+  });
+  const e = upError as { message?: string; statusCode?: string; error?: string } | null;
+  const exists = !!e && (e.statusCode === '409' || e.error === 'Duplicate' || /already exists/i.test(e.message ?? ''));
+  if (upError && !exists) return { error: upError as { message?: string } };
+  const { error: rowError } = await supabase.from('adventure_library').upsert(row, { onConflict: 'slug' });
+  if (rowError) return { error: rowError };
+  if (previousPath && previousPath !== row.package_path) {
+    const { error: removeError } = await supabase.storage.from(LIBRARY_BUCKET).remove([previousPath]);
+    if (removeError) {
+      console.error('adventure library: could not remove the previous package object', previousPath, removeError);
+      return { error: null, cleanupError: removeError as { message?: string } };
+    }
+  }
+  return { error: null, cleanupError: null };
+}
+
+/** Admin: removes the object first (a failure keeps the row), then the row. */
+export async function removeFromLibrary(
+  supabase: SupabaseClient,
+  entry: Pick<LibraryEntry, 'id' | 'package_path'>,
+): Promise<{ error: { message?: string; code?: string } | null }> {
+  const { error: objError } = await supabase.storage.from(LIBRARY_BUCKET).remove([entry.package_path]);
+  if (objError) return { error: objError as { message?: string } };
+  const { error } = await supabase.from('adventure_library').delete().eq('id', entry.id);
+  return { error };
+}
