@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { formatModifier } from '@/lib/dnd';
 import type { computeArmorClass } from '@/lib/inventory';
+import { formatSenses, parseSenses } from '@/lib/senses';
 import { applyDamage, applyHealing, type ComputedSheet } from '@/lib/sheet';
 import type { CharacterPatch } from '@/lib/useCharacter';
 import type { CharacterRow } from '@/lib/types';
@@ -76,6 +77,7 @@ export function CombatBlock({
   const [tempText, setTempText] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const amount = parseInt0(amountText, 1, 9999);
+  const sensesText = formatSenses(parseSenses(character.senses));
 
   async function commit(patch: CharacterPatch) {
     const { error: err } = await save(patch);
@@ -131,6 +133,11 @@ export function CombatBlock({
         <span>
           Speed <span className="num font-semibold">{character.speed}</span>
         </span>
+        {sensesText && (
+          <span>
+            Senses <span className="font-mono">{sensesText}</span>
+          </span>
+        )}
         <span title={mathText(sheet.proficiencyBonus)}>
           Proficiency Bonus <span className="num font-semibold">{formatModifier(sheet.proficiencyBonus.total)}</span>
           <MathLine c={sheet.proficiencyBonus} show={showMath} />

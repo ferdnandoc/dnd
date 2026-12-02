@@ -318,6 +318,25 @@ um jogador mal-intencionado pode rolar com um bônus maior que o real, como
 já pode digitar `/r 1d20+15`. O log sempre mostra a expressão inteira, e o
 mestre vê o bônus usado. Validar o bônus no servidor está fora do escopo.
 
+### 5.2. Sentidos para a visão (fase F1a)
+
+Os sentidos de um personagem (`darkvision`, `blindsight`, `tremorsense`,
+`truesight`, `devils_sight`, inteiros de 0 a 1000 pés) ficam em
+`characters.senses`, o valor final digitado na ficha. Cada token tem a sua
+cópia em `tokens.senses`, mantida por dois gatilhos SECURITY DEFINER:
+`tokens_senses_from_source` (ao inserir ou trocar `character_id` ou
+`monster_slug`, copia da ficha da mesma campanha ou do compêndio) e
+`characters_sync_token_senses` (ao mudar a ficha, atualiza os tokens dela).
+Copiar é necessário porque a RLS de `characters` só mostra a ficha ao dono e ao
+mestre: o cliente de um aliado não leria a ficha, e o `useBoardSync` já escuta
+`tokens`, então uma mudança na ficha chega a todos como um UPDATE de token. O
+jogador nunca escreve `tokens.senses` (o gatilho `tokens_a_guard_owner_columns`
+bloqueia); o mestre pode digitar sentidos num token sem fonte. `maps` ganhou
+`ambient_light` (`bright`, `dim`, `dark`) e `vision_mode` (`manual`,
+`dynamic`), com padrões que não mudam os mapas existentes. Nesta fase os dados
+só são gravados e exibidos: o tabuleiro ainda não muda (visão dinâmica na F1b).
+A névoa manual continua a única fonte da RLS de tokens.
+
 ## 6. Ingestão do compêndio
 
 Duas fontes, **um único formato de saída**. Esta parte ainda não grava no

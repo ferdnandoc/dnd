@@ -455,6 +455,21 @@ search every kind at once, read an entry, **Send to chat** (posts a
 panel if their campaign can read that pack), and, for the DM, **Add to
 encounter** on a monster.
 
+### Senses and vision settings (vision phase F1a)
+- **Sheet.** The edit form has a "Senses" section (Darkvision, Blindsight, Tremorsense,
+  Truesight and Devil's Sight, final values in feet from 0 to 1000; a larger number shows an
+  error and is not saved). Play mode shows them next to Speed. `src/lib/senses.ts` (pure,
+  tested) holds the format, `formatSenses` and `deriveSenses`, which never stacks ranges.
+- **Token.** Selecting a token shows a "Vision" panel after the token panel. The game master
+  picks the linked character (the token owner follows the sheet's owner) and sees the senses
+  with their origin: "From sheet", "From compendium" or "Custom senses" (only a token with
+  no source can be typed by hand). The owner sees the same panel read only; other players
+  get no panel, so a monster's senses never appear in a player's interface. The database
+  copies the senses to `tokens.senses` with triggers when the sheet or the monster changes.
+- **Map settings.** "Vision: Manual | Dynamic" and, in Dynamic, "Ambient light: Bright | Dim |
+  Dark" (game master only, ember). The board does not change yet: dynamic vision arrives in
+  the next phase. Existing maps stay Manual and Bright.
+
 ## What's in the prototype
 
 - Google login, campaigns with DM/Player roles.

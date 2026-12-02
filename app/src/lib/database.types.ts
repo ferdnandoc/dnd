@@ -224,6 +224,7 @@ export type Database = {
           race: string | null;
           roll_adjustments: Json;
           saving_throw_proficiencies: Json;
+          senses: Json;
           skill_proficiencies: Json;
           speed: number;
           spell_attack_adjust: number;
@@ -269,6 +270,7 @@ export type Database = {
           race?: string | null;
           roll_adjustments?: Json;
           saving_throw_proficiencies?: Json;
+          senses?: Json;
           skill_proficiencies?: Json;
           speed?: number;
           spell_attack_adjust?: number;
@@ -314,6 +316,7 @@ export type Database = {
           race?: string | null;
           roll_adjustments?: Json;
           saving_throw_proficiencies?: Json;
+          senses?: Json;
           skill_proficiencies?: Json;
           speed?: number;
           spell_attack_adjust?: number;
@@ -1202,6 +1205,7 @@ export type Database = {
       };
       maps: {
         Row: {
+          ambient_light: string;
           campaign_id: string;
           created_at: string;
           created_by: string;
@@ -1216,8 +1220,10 @@ export type Database = {
           image_path: string;
           name: string;
           updated_at: string;
+          vision_mode: string;
         };
         Insert: {
+          ambient_light?: string;
           campaign_id: string;
           created_at?: string;
           created_by: string;
@@ -1232,8 +1238,10 @@ export type Database = {
           image_path: string;
           name: string;
           updated_at?: string;
+          vision_mode?: string;
         };
         Update: {
+          ambient_light?: string;
           campaign_id?: string;
           created_at?: string;
           created_by?: string;
@@ -1248,6 +1256,7 @@ export type Database = {
           image_path?: string;
           name?: string;
           updated_at?: string;
+          vision_mode?: string;
         };
         Relationships: [
           {
@@ -1329,6 +1338,7 @@ export type Database = {
           map_id: string;
           monster_slug: string | null;
           owner_user_id: string | null;
+          senses: Json;
           size_cells: number;
           updated_at: string;
           visible_to_players: boolean;
@@ -1350,6 +1360,7 @@ export type Database = {
           map_id: string;
           monster_slug?: string | null;
           owner_user_id?: string | null;
+          senses?: Json;
           size_cells?: number;
           updated_at?: string;
           visible_to_players?: boolean;
@@ -1371,6 +1382,7 @@ export type Database = {
           map_id?: string;
           monster_slug?: string | null;
           owner_user_id?: string | null;
+          senses?: Json;
           size_cells?: number;
           updated_at?: string;
           visible_to_players?: boolean;
@@ -1473,6 +1485,8 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      senses_from_monster: { Args: { p: Json }; Returns: Json };
+      senses_is_valid: { Args: { p: Json }; Returns: boolean };
       set_spell_slot_max: { Args: { p_character_id: string; p_level: number; p_max: number }; Returns: undefined };
       spend_spell_slot: { Args: { p_character_id: string; p_level: number }; Returns: undefined };
       token_cells_for_size: { Args: { p_size: string }; Returns: number };
