@@ -120,6 +120,15 @@ toolbar, the Table/Compendium tabs, the character sheet and the admin forms).
   up). A file input is cleared after use by changing its `key`. **Destructive actions never use
   `window.confirm`:** render `ConfirmInline` where the button was (it names the consequence,
   focuses Cancel and closes on Esc). Numbers (AC, HP, scores, bonuses) use `.num`.
+- **Pick lists.** Categorized sheet fields (Race, Class, Background, Alignment) use `Combobox`
+  (`ui/Combobox.tsx`), not free text, in the "New character" form and in the sheet's Identity section.
+  Options come from the compendium (`species`, `class`, `background` entries) plus the nine 5.5e
+  alignments, built by pure code in `src/lib/characterOptions.ts` (dedupe by name, 2024 over 2014,
+  sorted, capped at 100 rows with a search) and loaded once per page by `src/lib/characterPickLists.ts`
+  (four queries, no per-option query). Only public packs and packs linked to the campaign are offered
+  (players cannot read the links, so for them the database's own pack rule applies). The sheet still
+  stores the displayed name as text: "Other..." allows any value, and a stored value outside the list
+  stays selectable as "Current value", so old sheets are never changed by opening them.
 - **Next step rail.** `FirstSessionChecklist` (game master only, top of the campaign page) is the
   one highlighted element: the next pending step with one button, the rest as a compact list. The
   state comes from `deriveFirstSession` in `src/lib/firstSession.ts` (pure, tested); the page

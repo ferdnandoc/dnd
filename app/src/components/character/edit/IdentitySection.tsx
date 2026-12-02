@@ -1,4 +1,6 @@
+import { Combobox } from '@/components/ui/Combobox';
 import { Field } from '@/components/ui/Field';
+import type { PickLists } from '@/lib/characterOptions';
 import { selectClasses } from '@/components/ui/styles';
 import { NumField, Section, TextField, type SectionProps } from './fields';
 
@@ -8,23 +10,25 @@ export function IdentitySection({
   isDm,
   players,
   errors,
+  lists,
 }: Pick<SectionProps, 'form' | 'set'> & {
   isDm: boolean;
   players: { user_id: string; display_name: string }[];
   errors: { name: string | null; level: string | null };
+  lists: PickLists;
 }) {
-  const text = (key: 'name' | 'race' | 'class' | 'background' | 'alignment', label: string, error?: string | null) => (
-    <TextField label={label} value={form[key]} onChange={(v) => set(key, v)} error={error} maxLength={key === 'name' ? 80 : undefined} />
+  const pick = (key: 'race' | 'class' | 'background' | 'alignment', label: string) => (
+    <Combobox label={label} value={form[key]} onChange={(v) => set(key, v)} options={lists[key]} />
   );
   return (
     <Section title="Identity">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {text('name', 'Name', errors.name)}
-        {text('race', 'Race')}
-        {text('class', 'Class')}
+        <TextField label="Name" value={form.name} onChange={(v) => set('name', v)} error={errors.name} maxLength={80} />
+        {pick('race', 'Race')}
+        {pick('class', 'Class')}
         <NumField label="Level" value={form.level} min={1} max={20} onChange={(n) => set('level', n)} error={errors.level} />
-        {text('background', 'Background')}
-        {text('alignment', 'Alignment')}
+        {pick('background', 'Background')}
+        {pick('alignment', 'Alignment')}
         {isDm && (
           <Field label="Player" hint="Who owns this sheet. Without a player only you can see it.">
             {(p) => (
