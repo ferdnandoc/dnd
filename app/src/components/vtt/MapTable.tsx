@@ -26,6 +26,19 @@ import { CombatantPanel } from './combat/CombatantPanel';
 import { EncounterBuilder } from './combat/EncounterBuilder';
 import { hiddenMonsterTokenIds } from '@/lib/combatFlow';
 import { setTokenVisibility } from '@/lib/tokenActions';
+import { computeLightGrid, computeVision } from '@/lib/vision';
+import {
+  lightSourcesFrom,
+  observerOf,
+  observersFor,
+  playerTokenView,
+  previewTokenView,
+  targetsFrom,
+  tokensVisibleAsPlayer,
+  viewAsOptions,
+  visionSummary,
+} from '@/lib/visionInputs';
+import { paintDm, paintPlayer, paintPreview } from '@/lib/visionPaint';
 
 /**
  * Owns the state of the map page (map row, tokens, selection) so that
@@ -72,6 +85,10 @@ export function MapTable({
   tokensRef.current = tokens;
   const boardRef = useRef<HTMLDivElement>(null);
   const [fogRequest, setFogRequest] = useState(0);
+  // Dynamic vision, game master only: look as one player, preview one token, show the light levels.
+  const [viewAs, setViewAs] = useState<string | null>(null);
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const [showLighting, setShowLighting] = useState(false);
   const banners = mapBanners({
     isDm,
     tokens: tokens.length,
@@ -189,6 +206,94 @@ export function MapTable({
     return out;
   }, [encounter.combatants, encounter.encounter, isDm]);
 
+  const dynamic = map.vision_mode === 'dynamic';
+  const previewToken = previewId ? (tokens.find((t) => t.id === previewId) ?? null) : null;
+  useEffect(() => {
+    // Back to manual, or the previewed token is gone: leave the DM-only views.
+    if (!dynamic) {
+      setViewAs(null);
+      setPreviewId(null);
+      setShowLighting(false);
+    } else if (previewId && !previewToken) setPreviewId(null);
+  }, [dynamic, previewId, previewToken]);
+
+  const names = useMemo(() => {
+    const out: Record<string, string> = {};
+    for (const p of dmTools?.players ?? []) out[p.user_id] = p.display_name;
+    return out;
+  }, [dmTools?.players]);
+
+  const vision = useMemo(() => {
+    if (!dynamic) return null;
+    const { cols, rows } = gridDims;
+    if (cols <= 0 || rows <= 0) return null;
+    const grid = (srcTokens: TokenRow[]) =>
+      computeLightGrid({ cols, rows, ambient: map.ambient_light, sources: lightSourcesFrom(srcTokens, []) });
+    if (isDm && previewToken) {
+      const g = grid(tokens);
+      const v = computeVision({ grid: g, observers: [observerOf(previewToken, false)], targets: targetsFrom(tokens) });
+      return {
+        paint: paintPreview({ vision: v }),
+        tokenModes: previewTokenView({ tokens, observerId: previewToken.id, vision: v }),
+        asPlayer: false,
+      };
+    }
+    if (isDm && !viewAs) {
+      const g = showLighting ? grid(tokens) : null;
+      return {
+        paint: paintDm({ cols, rows, fogEnabled: map.fog_enabled, revealed: map.fog_revealed_cells, lighting: g }),
+        tokenModes: null,
+        asPlayer: false,
+      };
+    }
+    const viewer = isDm ? (viewAs as string) : userId;
+    const rowsOf = tokensVisibleAsPlayer(map, tokens, viewer);
+    const g = grid(rowsOf);
+    const v = computeVision({ grid: g, observers: observersFor(rowsOf, viewer, new Set()), targets: targetsFrom(rowsOf) });
+    return {
+      paint: paintPlayer({ cols, rows, fogEnabled: map.fog_enabled, revealed: map.fog_revealed_cells, vision: v }),
+      tokenModes: playerTokenView({ map, tokens, viewerUserId: viewer, vision: v, cols, rows }),
+      asPlayer: isDm,
+    };
+  }, [dynamic, gridDims, map, tokens, isDm, userId, viewAs, previewToken, showLighting]);
+
+  const viewAsList = useMemo(() => viewAsOptions(tokens, names), [tokens, names]);
+  const visionTools =
+    isDm && dynamic
+      ? {
+          viewAs: {
+            options: viewAsList,
+            value: viewAs,
+            onChange: (id: string | null) => {
+              setViewAs(id);
+              if (id) setPreviewId(null);
+            },
+          },
+          preview: {
+            active: previewId !== null,
+            selectedLabel: tokens.find((t) => t.id === selectedId)?.label ?? null,
+            onToggle: () => {
+              if (previewId) setPreviewId(null);
+              else if (selectedId) {
+                setPreviewId(selectedId);
+                setViewAs(null);
+              }
+            },
+          },
+          showLighting: { value: showLighting, onChange: setShowLighting },
+          summary: visionSummary(tokens),
+        }
+      : null;
+  const visionHint =
+    isDm && dynamic
+      ? {
+          tool: previewId ? ('preview' as const) : null,
+          previewLabel: previewToken?.label ?? null,
+          viewAsName: viewAs ? (viewAsList.find((o) => o.userId === viewAs)?.label ?? null) : null,
+          active: previewId !== null || viewAs !== null,
+        }
+      : null;
+
   const selectedToken = tokens.find((t) => t.id === selectedId) ?? null;
   const selectedCombatant = encounter.combatants.find((c) => c.tokenId === selectedId) ?? null;
   const selectedMonster = selectedCombatant?.monsterSlug ? (encounter.monsters[selectedCombatant.monsterSlug] ?? null) : null;
@@ -275,6 +380,13 @@ export function MapTable({
           placement={isDm ? placement : null}
           onGridDims={setGridDims}
           fogRequest={fogRequest}
+          vision={vision}
+          visionTools={visionTools}
+          visionHint={visionHint}
+          onVisionStop={() => {
+            setViewAs(null);
+            setPreviewId(null);
+          }}
         />
         {banners.playerBlank && <PlayerBlankNotice />}
         </div>

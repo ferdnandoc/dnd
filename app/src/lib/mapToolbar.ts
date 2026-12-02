@@ -5,6 +5,8 @@
 
 export type FogMode = 'reveal' | 'hide' | null;
 export type FogTool = 'area' | 'brush';
+/** Vision tools of the DM; lights and walls arrive in later phases. */
+export type VisionTool = 'preview' | 'lights' | 'walls' | null;
 
 export type ToolHint = {
   text: string;
@@ -23,6 +25,9 @@ export function toolHint(s: {
   fogMode: FogMode;
   fogTool: FogTool;
   fogEnabled: boolean;
+  visionTool?: VisionTool;
+  previewLabel?: string | null;
+  viewAsName?: string | null;
 }): ToolHint {
   if (s.placementMessage) return { text: s.placementMessage, tone: 'teal', active: false };
   if (s.calibrating) return { text: CALIBRATE_HINT, tone: 'teal', active: true };
@@ -34,6 +39,22 @@ export function toolHint(s: {
     const base = `${how} ${verb} ${target} ${effect}. Esc to stop.`;
     return {
       text: s.fogEnabled ? base : `Fog is off. ${base}`,
+      tone: 'ember',
+      active: true,
+    };
+  }
+  if (s.visionTool === 'preview') {
+    return {
+      text: s.previewLabel
+        ? `Previewing what ${s.previewLabel} sees. Players do not see this. Esc to stop.`
+        : 'Select a token to preview its vision.',
+      tone: 'ember',
+      active: true,
+    };
+  }
+  if (s.viewAsName) {
+    return {
+      text: `Viewing the map as ${s.viewAsName}. Esc to go back to the DM view.`,
       tone: 'ember',
       active: true,
     };
@@ -65,4 +86,20 @@ export function wholeMapReason(kind: 'reveal' | 'hide', cols: number, revealedCo
 /** Question asked before changing what every player sees at once. */
 export function confirmQuestion(kind: 'reveal' | 'hide'): string {
   return kind === 'reveal' ? 'Reveal the whole map to players?' : 'Hide the whole map from players?';
+}
+
+export function visionCountText(n: number): string {
+  return n === 1 ? '1 token with vision' : `${n} tokens with vision`;
+}
+
+/** Tooltip of the counter when some player tokens have no sheet, else null. */
+export function visionCountTitle(unlinked: number): string | null {
+  if (unlinked <= 0) return null;
+  return `${unlinked} player ${unlinked === 1 ? 'token has' : 'tokens have'} no character linked. They use normal vision.`;
+}
+
+export function previewState(selectedLabel: string | null): { disabled: boolean; title: string } {
+  return selectedLabel
+    ? { disabled: false, title: `Preview what ${selectedLabel} sees. Esc to stop.` }
+    : { disabled: true, title: 'Select a token to preview its vision.' };
 }

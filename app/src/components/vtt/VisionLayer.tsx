@@ -2,16 +2,9 @@
 
 import { useMemo } from 'react';
 import { runsPath, type CellBox } from '@/lib/visionRender';
+import type { VisionPaint } from '@/lib/visionPaint';
 
-/** Per-cell masks, row * cols + col. A 1 paints the cell with that layer. */
-export type VisionPaint = {
-  black: Uint8Array | null; // opaque black
-  memory: Uint8Array | null; // black at 0.8
-  gray: Uint8Array | null; // desaturated (saturation blend) plus black at 0.35
-  dim: Uint8Array | null; // black at 0.35
-  dmFog: Uint8Array | null; // black at 0.55 (fog as the DM sees it)
-  lighting: { light: Uint8Array; magicalDark: Uint8Array } | null; // DM lighting preview
-};
+export type { VisionPaint } from '@/lib/visionPaint';
 
 const isOne = (v: number) => v === 1;
 const isDark = (v: number) => v === 0;

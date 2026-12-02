@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_FOG_UNDO, popFogHistory, pushFogHistory, type FogSnapshot } from './fogHistory';
-import { confirmQuestion, toolHint, undoState, wholeMapReason } from './mapToolbar';
+import {
+  confirmQuestion,
+  previewState,
+  toolHint,
+  undoState,
+  visionCountText,
+  visionCountTitle,
+  wholeMapReason,
+} from './mapToolbar';
 
 const base = { calibrating: false, fogMode: null, fogTool: 'area', fogEnabled: true } as const;
 
@@ -76,5 +84,33 @@ describe('undoState and whole map rules', () => {
   it('asks the same question shape for both', () => {
     expect(confirmQuestion('reveal')).toBe('Reveal the whole map to players?');
     expect(confirmQuestion('hide')).toBe('Hide the whole map from players?');
+  });
+});
+
+describe('vision hints', () => {
+  it('preview and view as come after the fog modes', () => {
+    expect(toolHint({ ...base, visionTool: 'preview', previewLabel: 'Goblin' })).toEqual({
+      text: 'Previewing what Goblin sees. Players do not see this. Esc to stop.',
+      tone: 'ember',
+      active: true,
+    });
+    expect(toolHint({ ...base, visionTool: 'preview', previewLabel: null }).text).toBe('Select a token to preview its vision.');
+    expect(toolHint({ ...base, viewAsName: 'Ana' }).text).toBe('Viewing the map as Ana. Esc to go back to the DM view.');
+    expect(toolHint({ ...base, fogMode: 'reveal', viewAsName: 'Ana' }).text).toContain('reveal');
+    expect(toolHint({ ...base, calibrating: true, visionTool: 'preview' }).tone).toBe('teal');
+    expect(toolHint(base).text).toBe('Fog is on: players only see the cells you reveal.');
+  });
+
+  it('counter text and title', () => {
+    expect(visionCountText(1)).toBe('1 token with vision');
+    expect(visionCountText(3)).toBe('3 tokens with vision');
+    expect(visionCountTitle(0)).toBeNull();
+    expect(visionCountTitle(2)).toBe('2 player tokens have no character linked. They use normal vision.');
+    expect(visionCountTitle(1)).toBe('1 player token has no character linked. They use normal vision.');
+  });
+
+  it('preview needs a selected token', () => {
+    expect(previewState(null).disabled).toBe(true);
+    expect(previewState('Goblin').disabled).toBe(false);
   });
 });
