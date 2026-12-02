@@ -20,6 +20,8 @@ export type FirstSessionInput = {
     fogEnabled: boolean;
     revealedCells: number;
     tokens: number;
+    /** Installed from an adventure package: the grid comes calibrated in the package. */
+    installed?: boolean;
   } | null;
   ownedCharacters: number;
   unownedCharacters: number;
@@ -39,6 +41,8 @@ export type Step = {
   /** Short status shown beside a finished or partly finished step. */
   note?: string;
   action: StepAction | null;
+  /** A second, quieter way to finish the same step ("Install an adventure"). */
+  secondaryAction?: StepAction;
 };
 
 export type FirstSession = {
@@ -61,7 +65,10 @@ export function deriveFirstSession(campaignId: string, s: FirstSessionInput): Fi
   const inviteDone = s.players >= 1 && (s.invitedOthers === null || s.invitedOthers >= 1);
   const calibrated =
     !!s.map &&
-    (s.map.gridCellSizePx !== DEFAULT_CELL_PX || s.map.gridOffsetXPx !== 0 || s.map.gridOffsetYPx !== 0);
+    (!!s.map.installed ||
+      s.map.gridCellSizePx !== DEFAULT_CELL_PX ||
+      s.map.gridOffsetXPx !== 0 ||
+      s.map.gridOffsetYPx !== 0);
   const revealed = !!s.map && (!s.map.fogEnabled || s.map.revealedCells > 0);
   const round = s.encounter?.round ?? 0;
   const encounterReady = !!s.encounter && (round >= 1 || s.encounter.combatants > 0);
@@ -91,6 +98,7 @@ export function deriveFirstSession(campaignId: string, s: FirstSessionInput): Fi
       done: s.maps >= 1,
       optional: false,
       action: { label: 'Upload a map', href: '#add-map' },
+      secondaryAction: { label: 'Install an adventure', href: `${base}/adventures/install` },
     },
     {
       id: 'grid',
