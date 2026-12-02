@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+import { computeLightGrid, type VisionResult } from './vision';
+import { paintDm, paintManual, paintPlayer, paintPreview } from './visionPaint';
+
+function vision(perception: number[]): VisionResult {
+  return {
+    cols: perception.length,
+    rows: 1,
+    perception: Uint8Array.from(perception),
+    visibleIds: new Set(),
+    tint: new Map(),
+    tremorIds: new Set(),
+  };
+}
+
+describe('visionPaint', () => {
+  it('paintManual: player black, DM dmFog, nothing without fog', () => {
+    const a = { cols: 2, rows: 1, revealed: [[0, 0]] as [number, number][] };
+    const p = paintManual({ ...a, fogEnabled: true, isDm: false });
+    expect(Array.from(p.black!)).toEqual([0, 1]);
+    expect([p.memory, p.gray, p.dim, p.dmFog, p.lighting]).toEqual([null, null, null, null, null]);
+    expect(Array.from(paintManual({ ...a, fogEnabled: true, isDm: true }).dmFog!)).toEqual([0, 1]);
+    expect(paintManual({ ...a, fogEnabled: false, isDm: false }).black).toBeNull();
+  });
+
+  it('paintPlayer layers', () => {
+    // cell 0 hidden, then revealed with perception 0, 1, 2, 3
+    const revealed: [number, number][] = [1, 2, 3, 4].map((c) => [c, 0]);
+    const p = paintPlayer({ cols: 5, rows: 1, fogEnabled: true, revealed, vision: vision([3, 0, 1, 2, 3]) });
+    expect(Array.from(p.black!)).toEqual([1, 0, 0, 0, 0]);
+    expect(Array.from(p.memory!)).toEqual([0, 1, 0, 0, 0]);
+    expect(Array.from(p.gray!)).toEqual([0, 0, 1, 0, 0]);
+    expect(Array.from(p.dim!)).toEqual([0, 0, 0, 1, 0]);
+  });
+
+  it('paintPlayer without fog and perception 0 is black', () => {
+    const p = paintPlayer({ cols: 2, rows: 1, fogEnabled: false, revealed: [], vision: vision([0, 3]) });
+    expect(Array.from(p.black!)).toEqual([1, 0]);
+    expect(Array.from(p.memory!)).toEqual([0, 0]);
+  });
+
+  it('paintDm is never opaque', () => {
+    const lighting = computeLightGrid({ cols: 2, rows: 1, ambient: 'dark', sources: [] });
+    for (const l of [null, lighting]) {
+      const p = paintDm({ cols: 2, rows: 1, fogEnabled: true, revealed: [[0, 0]], lighting: l });
+      expect(p.black).toBeNull();
+      expect(p.memory).toBeNull();
+      expect(p.lighting !== null).toBe(l !== null);
+    }
+  });
+
+  it('paintPreview', () => {
+    const p = paintPreview({ vision: vision([0, 3]) });
+    expect(Array.from(p.black!)).toEqual([1, 0]);
+    expect(p.dmFog).toBeNull();
+  });
+});
+
+describe('Roll20 regressions', () => {
+  it('R5 the DM view never covers tokens with an opaque layer', () => {
+    const lighting = computeLightGrid({ cols: 4, rows: 1, ambient: 'dark', sources: [{ col: 0, row: 0, size: 1, kind: 'light', brightFt: 5, dimFt: 5 }] });
+    const p = paintDm({ cols: 4, rows: 1, fogEnabled: true, revealed: [[0, 0]], lighting });
+    expect(p.black).toBeNull();
+    expect(p.memory).toBeNull();
+  });
+});

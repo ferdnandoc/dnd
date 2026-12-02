@@ -48,7 +48,7 @@ valem para o código atual, e o quarto também (a ficha já aponta para o compê
 3. **Regras de D&D como funções puras.** Tudo que é cálculo mora em
    `app/src/lib/`, sem depender de React nem de Supabase, e deve ter
    teste unitário. `dice.ts`, `chat.ts` e as regras da ficha (`sheet.ts`,
-   `sheetRolls.ts`, `sheetForm.ts`, `inventory.ts`, `spells.ts`) têm; `dnd.ts` é puro, mas ainda não tem
+   `sheetRolls.ts`, `sheetForm.ts`, `inventory.ts`, `spells.ts`, `creator/`) têm; `dnd.ts` é puro, mas ainda não tem
    testes unitários (só guarda as listas de atributos e perícias e o cálculo
    do modificador).
 4. **Compêndio por referência, com cópia do que é estado.** A ficha aponta
@@ -337,7 +337,34 @@ bloqueia); o mestre pode digitar sentidos num token sem fonte. `maps` ganhou
 só são gravados e exibidos: o tabuleiro ainda não muda (visão dinâmica na F1b).
 A névoa manual continua a única fonte da RLS de tokens.
 
-### 5.3. Instalador de aventuras e armazenamento privado (fase A2)
+### 5.3. Visão dinâmica no tabuleiro (fase F1b)
+
+Sem migração. A regra mora em funções puras de `src/lib`, todas com Vitest:
+`senses.ts` (formato dos sentidos), `vision.ts` (grade de luz com ambiente e
+fontes, percepção por observador, alvos vistos, `tint` e Tremorsense),
+`visionInputs.ts` (linhas de `tokens` e `maps` para a regra, emulação da RLS
+em `tokensVisibleAsPlayer`, como cada token é desenhado, contador e opções do
+"View as") e `visionPaint.ts` (as máscaras da `VisionLayer` por papel: manual,
+jogador, mestre e prévia). `MapTable` calcula tudo num `useMemo` quando
+`maps.vision_mode = 'dynamic'` e passa as máscaras e o modo de cada token ao
+`Board`; em `manual` o resultado é o de antes (`paintManual`).
+
+- **Jogador:** névoa manual primeiro (célula não revelada é preta), depois o que
+  o personagem percebe: memória (80% escuro) onde não percebe, cinza, penumbra.
+  Só os tokens vistos aparecem, mais os próprios e os aliados (tracejados, sem
+  escurecer). Tremorsense desenha só um anel.
+- **Mestre:** vê tudo, sem camada opaca. "View as" mostra o mapa como um
+  jogador o vê (mesma função, com a RLS emulada, então token escondido nunca
+  entra e o PV exato some). "Preview vision" mostra o que um token qualquer
+  percebe. "Show lighting" desenha os níveis de luz. O contador mostra quantos
+  tokens têm dono e quantos tokens de jogador estão sem ficha.
+- **Limite de segurança (D1):** a visão dinâmica é só visual e calculada no
+  navegador. O que está em célula revelada pela névoa chega ao navegador do
+  jogador: o tabuleiro esconde, o console não. Segredo forte para um monstro é
+  `visible_to_players = false` até a hora de aparecer. Nada da visão dinâmica
+  entra em política, função de RLS ou filtro do banco.
+
+### 5.4. Instalador de aventuras e armazenamento privado (fase A2)
 
 Tudo vem em uma migração aditiva, `20261221120000_adventures_install.sql`, com
 o rollback no cabeçalho. Ela só deve ir à produção **à mão, como arquivo único,
@@ -456,3 +483,13 @@ O roteiro completo (ficha inteligente, tabuleiro, combate e o restante) está
 em `docs/superpowers/specs/2026-11-12-vtt-roadmap-design.md`. Em relação à
 ingestão: se houver uma fonte real e licenciada, basta implementar um novo
 `SourceAdapter` em `scraper/src/sources/`; nenhuma outra peça muda.
+
+## Criador de personagem (funções)
+
+`app/src/lib/creator/` guarda as regras do criador guiado (5.5, regras 5.5e de 2024), todas puras e testadas. Ainda não há tela nem gravação no banco: a tela só deve refletir estas funções.
+
+- `abilities.ts`: array padrão, compra de pontos (27 pontos, de 8 a 15, com `canRaise` e `canLower`), 4d6 descartando o menor (recebe um `Rng`), validação do conjunto de valores e o bônus do antecedente (+2/+1 ou +1/+1/+1, teto 20).
+- `build.ts`: `buildCharacter` junta o rascunho e as entradas do compêndio (classe, antecedente, espécie) e devolve a linha de `characters`, os itens iniciais (`character_items`) e o ouro, ou a lista de todos os erros. Também valida as perícias (as da classe não repetem as do antecedente) e calcula os PV do nível 1.
+- `steps.ts`: os sete passos (espécie, antecedente, classe, atributos, perícias, equipamento, nome), quando um passo está bloqueado, qual é o próximo e `applyChoice`, que limpa o que dependia de uma escolha trocada.
+
+Pendências para a tela: carregar classes, espécies e antecedentes do SRD no compêndio (só monstros, magias e itens estão carregados), gravar `characters` e `character_items` na criação e as ilustrações.

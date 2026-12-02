@@ -2,6 +2,7 @@
 
 import type { TokenRow } from '@/lib/types';
 import { HEALTH_BAND_LABEL, type HealthBand } from '@/lib/combat';
+import type { TokenMode } from '@/lib/visionInputs';
 
 export type TokenCombatOverlay = {
   activeTurn: boolean;
@@ -30,6 +31,8 @@ export function TokenView({
   dragging,
   selected,
   overlay,
+  mode = 'normal',
+  sensesHint,
   onPointerDown,
   onSelect,
 }: {
@@ -43,10 +46,31 @@ export function TokenView({
   dragging: boolean;
   selected: boolean;
   overlay?: TokenCombatOverlay;
+  /** How dynamic vision draws this token. */
+  mode?: TokenMode;
+  /** Senses text, only for the player's own token. */
+  sensesHint?: string;
   onPointerDown: (e: React.PointerEvent) => void;
   onSelect: () => void;
 }) {
   const hidden = !token.visible_to_players;
+
+  if (mode === 'tremor') {
+    // Tremorsense locates, it does not identify: a pulsing ring, nothing else.
+    return (
+      <div
+        style={{ position: 'absolute', left, top, width: sizePx, height: sizePx, zIndex: 9 }}
+        className="pointer-events-none"
+        title="Tremorsense"
+        aria-label="Something moves here"
+      >
+        <span className="absolute inset-0 animate-ping rounded-full border-2 border-bone/70 motion-reduce:animate-none" />
+      </div>
+    );
+  }
+  const filter = mode === 'dim' ? 'brightness(0.65)' : mode === 'gray' ? 'grayscale(1) brightness(0.65)' : undefined;
+  const baseTitle = hidden ? `${token.label} (hidden from players)` : token.label;
+  const title = sensesHint ? `${baseTitle}. ${sensesHint}` : baseTitle;
 
   return (
     <div
@@ -57,18 +81,18 @@ export function TokenView({
         width: sizePx,
         height: sizePx,
         touchAction: 'none',
-        opacity: dragging ? 0.6 : hidden ? 0.7 : 1,
+        opacity: dragging ? 0.6 : mode === 'ally-unseen' ? 0.6 : hidden ? 0.7 : 1,
         cursor: canDrag ? 'grab' : 'default',
         zIndex: dragging ? 20 : selected ? 15 : 10,
       }}
       onPointerDown={canDrag ? onPointerDown : undefined}
       data-no-pan
       onClick={onSelect}
-      title={hidden ? `${token.label} (hidden from players)` : token.label}
+      title={title}
     >
       <div
-        className={`flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 bg-zinc-800 text-xs font-bold shadow-md ${hidden ? 'border-dashed' : ''} ${overlay?.activeTurn ? 'ring-4 ring-amber-400' : selected ? 'ring-2 ring-teal ring-offset-2 ring-offset-ink' : ''}`}
-        style={{ borderColor: hidden ? '#E8873A' : token.locked ? '#9AA6B2' : token.color }}
+        className={`flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 bg-zinc-800 text-xs font-bold shadow-md ${hidden || mode === 'ally-unseen' ? 'border-dashed' : ''} ${overlay?.activeTurn ? 'ring-4 ring-amber-400' : selected ? 'ring-2 ring-teal ring-offset-2 ring-offset-ink' : ''}`}
+        style={{ filter, borderColor: hidden ? '#E8873A' : token.locked ? '#9AA6B2' : token.color }}
       >
         {imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element

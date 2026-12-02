@@ -7,8 +7,12 @@ import {
   wholeMapReason,
   type FogMode,
   type FogTool,
+  previewState,
+  visionCountText,
+  visionCountTitle,
   type ToolHint,
 } from '@/lib/mapToolbar';
+import { compactSelectClasses } from '@/components/ui/styles';
 
 /**
  * Board chrome: three labelled groups (Grid, Fog of war, Zoom) in one stable block, then one
@@ -39,6 +43,13 @@ function Group({ label, children, showLabel = true }: { label: string; children:
   );
 }
 
+export type VisionToolbarProps = {
+  viewAs: { options: { userId: string; label: string }[]; value: string | null; onChange: (id: string | null) => void };
+  preview: { active: boolean; selectedLabel: string | null; onToggle: () => void };
+  showLighting: { value: boolean; onChange: (v: boolean) => void };
+  summary: { withVision: number; unlinkedPlayerTokens: number };
+};
+
 export type BoardToolbarProps = {
   isDm: boolean;
   isLive: boolean;
@@ -51,6 +62,8 @@ export type BoardToolbarProps = {
   revealedCount: number;
   undoDepth: number;
   hint: ToolHint;
+  /** Only for the game master on a Dynamic map. */
+  vision?: VisionToolbarProps | null;
   zoom: { canOut: boolean; canIn: boolean; onOut: () => void; onIn: () => void; onFit: () => void };
   onToggleCalibrate: () => void;
   onFogMode: (mode: 'reveal' | 'hide') => void;
@@ -94,6 +107,11 @@ export function BoardToolbar(p: BoardToolbarProps) {
   const fogTitle = p.fogEnabled
     ? 'Fog of war is on: players only see the cells you reveal. Select to turn it off.'
     : 'Fog of war is off: players see the whole map. Select to turn it on.';
+
+  const v = p.vision ?? null;
+  const preview = previewState(v?.preview.selectedLabel ?? null);
+  const previewDisabled = !!v && !v.preview.active && preview.disabled;
+  const countTitle = v ? visionCountTitle(v.summary.unlinkedPlayerTokens) : null;
 
   const mode = (kind: 'reveal' | 'hide') => {
     const on = p.fogMode === kind;
@@ -204,6 +222,52 @@ export function BoardToolbar(p: BoardToolbarProps) {
                 Undo
               </button>
             </Group>
+            {v && (
+              <Group label="Vision">
+                <label htmlFor="vision-view-as" className="pl-1.5 text-aux text-mist">
+                  View as
+                </label>
+                <select
+                  id="vision-view-as"
+                  title="See the map as one player sees it. Esc to go back."
+                  value={v.viewAs.value ?? ''}
+                  onChange={(e) => v.viewAs.onChange(e.target.value || null)}
+                  className={`${compactSelectClasses} min-h-11 w-auto min-w-24 md:min-h-10 ${v.viewAs.value ? 'border-ember text-ember' : ''}`}
+                >
+                  <option value="">DM</option>
+                  {v.viewAs.options.map((o) => (
+                    <option key={o.userId} value={o.userId}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={startTool(v.preview.onToggle)}
+                  aria-pressed={v.preview.active}
+                  aria-disabled={previewDisabled || undefined}
+                  title={v.preview.active ? 'Stop the preview (Esc)' : preview.title}
+                  className={`${btn} ${v.preview.active ? 'bg-ember text-ink hover:bg-ember-hover' : idle} ${previewDisabled ? disabledLook : ''}`}
+                >
+                  Preview vision
+                </button>
+                <button
+                  type="button"
+                  onClick={plain(() => v.showLighting.onChange(!v.showLighting.value))}
+                  aria-pressed={v.showLighting.value}
+                  title="Show the light levels over the map. Only you see this."
+                  className={`${btn} ${v.showLighting.value ? 'bg-ember text-ink hover:bg-ember-hover' : idle}`}
+                >
+                  Show lighting
+                </button>
+                <span
+                  title={countTitle ?? undefined}
+                  className={`px-1.5 text-aux ${countTitle ? 'text-ember' : 'text-mist'}`}
+                >
+                  {visionCountText(v.summary.withVision)}
+                </span>
+              </Group>
+            )}
           </div>
         )}
 

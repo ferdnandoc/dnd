@@ -1,0 +1,196 @@
+import { ABILITIES, abilityModifier, type AbilityKey } from '@/lib/dnd';
+import {
+  POINT_BUY_BUDGET,
+  STANDARD_ARRAY,
+  applyBackgroundBonus,
+  pointBuyCost,
+  validateBackgroundBonus,
+  validatePool,
+  type AbilityScores,
+  type BonusPlan,
+  type Result,
+} from './abilities';
+
+/**
+ * Turns the choices of the character creator into the row of the `characters` table and the
+ * starting items. Pure: no React, no Supabase. The refs are the compendium entries the player
+ * picked (structural subsets of the class, background and species records).
+ */
+
+export type StartingOption = { option: string; items: { slug: string; quantity: number }[]; gold_gp?: number };
+
+export type ClassRef = {
+  slug: string;
+  name: string;
+  hit_die: 6 | 8 | 10 | 12;
+  saving_throw_proficiencies: AbilityKey[];
+  skill_choices: { count: number; from: string[] };
+  starting_equipment: StartingOption[];
+  spellcasting?: { ability: AbilityKey } | null;
+};
+
+export type BackgroundRef = {
+  slug: string;
+  name: string;
+  skill_proficiencies: string[];
+  ability_score_options: AbilityKey[];
+  origin_feat_slug?: string;
+  starting_equipment?: StartingOption[];
+};
+
+export type SpeciesRef = { slug: string; name: string; speed: { walk: number } };
+
+export type AbilityMethod = 'standard' | 'point-buy' | 'rolled';
+
+export type CreatorDraft = {
+  name: string;
+  speciesSlug: string | null;
+  backgroundSlug: string | null;
+  classSlug: string | null;
+  abilityMethod: AbilityMethod;
+  /** Scores before the background bonus. Partial while the player is still choosing. */
+  baseScores: Partial<Record<AbilityKey, number>>;
+  /** The six totals the player rolled, when the method is `rolled`. */
+  rolledPool: number[];
+  bonusPlan: BonusPlan | null;
+  skillChoices: string[];
+  classEquipment: string | null;
+  backgroundEquipment: string | null;
+};
+
+export type CharacterInsert = {
+  name: string;
+  race: string;
+  class: string;
+  background: string;
+  level: 1;
+  str_score: number;
+  dex_score: number;
+  con_score: number;
+  int_score: number;
+  wis_score: number;
+  cha_score: number;
+  hit_dice: string;
+  hit_points_max: number;
+  hit_points_current: number;
+  speed: number;
+  saving_throw_proficiencies: AbilityKey[];
+  skill_proficiencies: Record<string, 'proficient'>;
+  spellcasting_ability: AbilityKey | null;
+  equipment: string;
+  features_traits: string;
+};
+
+export type ItemInsert = { item_slug: string; quantity: number };
+
+export type BuildResult =
+  | { ok: true; character: CharacterInsert; items: ItemInsert[]; goldGp: number }
+  | { ok: false; errors: string[] };
+
+export function hitPointsAtFirstLevel(hitDie: number, conScore: number): number {
+  return Math.max(1, hitDie + abilityModifier(conScore));
+}
+
+const skillName = (key: string) => key.replace(/_/g, ' ');
+
+/** Class skills are chosen from its list, never repeat, and never overlap the background's. */
+export function validateSkillChoices(chosen: string[], cls: ClassRef, bg: BackgroundRef): Result {
+  const { count, from } = cls.skill_choices;
+  if (chosen.length !== count) return { ok: false, error: `Choose ${count} ${count === 1 ? 'skill' : 'skills'}.` };
+  if (new Set(chosen).size !== chosen.length) return { ok: false, error: 'Pick each skill only once.' };
+  for (const skill of chosen) {
+    if (!from.includes(skill)) return { ok: false, error: 'Pick skills from the class list.' };
+    if (bg.skill_proficiencies.includes(skill)) {
+      return { ok: false, error: `The background already gives you ${skillName(skill)}. Pick another skill.` };
+    }
+  }
+  return { ok: true };
+}
+
+export function pickEquipment(options: StartingOption[] | undefined, key: string | null): StartingOption | null {
+  if (!options || key === null) return null;
+  return options.find((o) => o.option === key) ?? null;
+}
+
+export function validateScores(draft: CreatorDraft): Result {
+  const base = draft.baseScores;
+  if (ABILITIES.some((a) => typeof base[a.key] !== 'number')) return { ok: false, error: 'Assign a value to every ability.' };
+  if (draft.abilityMethod === 'standard') return validatePool(base, STANDARD_ARRAY);
+  if (draft.abilityMethod === 'rolled') return validatePool(base, draft.rolledPool);
+  const cost = pointBuyCost(base as AbilityScores);
+  if (cost === null || cost > POINT_BUY_BUDGET) {
+    return { ok: false, error: `Spend at most ${POINT_BUY_BUDGET} points, with each score from 8 to 15.` };
+  }
+  return { ok: true };
+}
+
+export function buildCharacter(
+  draft: CreatorDraft,
+  refs: { cls: ClassRef; bg: BackgroundRef; species: SpeciesRef },
+): BuildResult {
+  const { cls, bg, species } = refs;
+  const errors: string[] = [];
+  const fail = (r: Result) => {
+    if (!r.ok) errors.push(r.error);
+  };
+
+  const name = draft.name.trim();
+  if (!name) errors.push('Give the character a name.');
+
+  const scoresCheck = validateScores(draft);
+  fail(scoresCheck);
+
+  if (!draft.bonusPlan) errors.push('Choose how the background raises your abilities.');
+  else fail(validateBackgroundBonus(draft.bonusPlan, bg.ability_score_options));
+
+  fail(validateSkillChoices(draft.skillChoices, cls, bg));
+
+  const classOption = pickEquipment(cls.starting_equipment, draft.classEquipment);
+  if (cls.starting_equipment.length > 0 && !classOption) errors.push('Choose the starting equipment of your class.');
+  const bgOption = pickEquipment(bg.starting_equipment, draft.backgroundEquipment);
+  if ((bg.starting_equipment?.length ?? 0) > 0 && !bgOption) errors.push('Choose the starting equipment of your background.');
+
+  if (errors.length > 0 || !draft.bonusPlan) return { ok: false, errors };
+
+  const final = applyBackgroundBonus(draft.baseScores as AbilityScores, draft.bonusPlan, bg.ability_score_options);
+
+  const merged = new Map<string, number>();
+  let goldGp = 0;
+  for (const option of [classOption, bgOption]) {
+    if (!option) continue;
+    goldGp += option.gold_gp ?? 0;
+    for (const item of option.items) merged.set(item.slug, (merged.get(item.slug) ?? 0) + item.quantity);
+  }
+
+  const skills: Record<string, 'proficient'> = {};
+  for (const skill of [...bg.skill_proficiencies, ...draft.skillChoices]) skills[skill] = 'proficient';
+
+  const hp = hitPointsAtFirstLevel(cls.hit_die, final.con);
+  return {
+    ok: true,
+    goldGp,
+    items: [...merged].map(([item_slug, quantity]) => ({ item_slug, quantity })),
+    character: {
+      name,
+      race: species.name,
+      class: cls.name,
+      background: bg.name,
+      level: 1,
+      str_score: final.str,
+      dex_score: final.dex,
+      con_score: final.con,
+      int_score: final.int,
+      wis_score: final.wis,
+      cha_score: final.cha,
+      hit_dice: `1d${cls.hit_die}`,
+      hit_points_max: hp,
+      hit_points_current: hp,
+      speed: species.speed.walk,
+      saving_throw_proficiencies: [...cls.saving_throw_proficiencies],
+      skill_proficiencies: skills,
+      spellcasting_ability: cls.spellcasting?.ability ?? null,
+      equipment: goldGp > 0 ? `Gold: ${goldGp} gp` : '',
+      features_traits: bg.origin_feat_slug ? `Origin feat: ${bg.origin_feat_slug}` : '',
+    },
+  };
+}
