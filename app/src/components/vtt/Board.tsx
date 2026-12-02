@@ -34,7 +34,12 @@ import { saveFogEnabled } from '@/lib/fogActions';
 import { toolHint, type FogMode, type FogTool } from '@/lib/mapToolbar';
 import { BoardToolbar } from './BoardToolbar';
 import { TokenView, type TokenCombatOverlay } from './TokenView';
-import { VisionLayer, type VisionPaint } from './VisionLayer';
+import { VisionLayer } from './VisionLayer';
+import { paintManual, type VisionPaint } from '@/lib/visionPaint';
+import type { TokenMode } from '@/lib/visionInputs';
+import { formatSenses, parseSenses } from '@/lib/senses';
+import type { VisionTool } from '@/lib/mapToolbar';
+import type { VisionToolbarProps } from './BoardToolbar';
 
 type CellPos = { col: number; row: number };
 
@@ -67,6 +72,10 @@ export function Board({
   placement,
   onGridDims,
   fogRequest = 0,
+  vision = null,
+  visionTools = null,
+  visionHint = null,
+  onVisionStop,
 }: {
   map: MapRow;
   setMap: Dispatch<SetStateAction<MapRow>>;
@@ -88,6 +97,12 @@ export function Board({
   onGridDims?: (dims: { cols: number; rows: number }) => void;
   /** Increments when the page asks the board to start painting reveal (the tips strip). */
   fogRequest?: number;
+  /** Dynamic vision: the masks, and how each token is drawn (null modes: the DM sees every token). */
+  vision?: { paint: VisionPaint; tokenModes: Record<string, TokenMode> | null; asPlayer: boolean } | null;
+  visionTools?: VisionToolbarProps | null;
+  /** Preview or "View as" in progress; they share the Esc ladder with the fog tools. */
+  visionHint?: { tool: VisionTool; previewLabel: string | null; viewAsName: string | null; active: boolean } | null;
+  onVisionStop?: () => void;
 }) {
   const supabase = useMemo(() => createClient(), []);
   const [fogMode, setFogMode] = useState<FogMode>(null);
@@ -175,7 +190,8 @@ export function Board({
 
   // Escape, one step at a time: first the drag in progress (rectangle or calibration box),
   // then the active tool. A confirmation in the toolbar handles its own Escape (it calls preventDefault).
-  const toolActive = calibrating || fogMode !== null;
+  const visionActive = visionHint?.active ?? false;
+  const toolActive = calibrating || fogMode !== null || visionActive;
   const escapeRef = useRef<() => void>(() => {});
   escapeRef.current = () => {
     if (areaDragRef.current || calibrationDrag) {
@@ -212,15 +228,19 @@ export function Board({
     [map.fog_revealed_cells],
   );
 
-  // Hidden cells (1 = hidden) cover the whole grid. Players see opaque black;
-  // the DM sees the same cells at 0.55 so the map stays readable.
-  const fogPaint = useMemo<VisionPaint>(() => {
-    const none: VisionPaint = { black: null, memory: null, gray: null, dim: null, dmFog: null, lighting: null };
-    if (!map.fog_enabled) return none;
-    const revealed = levelsFromFog(gridDims.cols, gridDims.rows, map.fog_revealed_cells);
-    const hidden = revealed.map((v) => 1 - v);
-    return isDm ? { ...none, dmFog: hidden } : { ...none, black: hidden };
-  }, [map.fog_enabled, map.fog_revealed_cells, gridDims.cols, gridDims.rows, isDm]);
+  // Manual mode paints the fog exactly as before; dynamic vision brings its own masks.
+  const fogPaint = useMemo<VisionPaint>(
+    () =>
+      paintManual({
+        cols: gridDims.cols,
+        rows: gridDims.rows,
+        fogEnabled: map.fog_enabled,
+        revealed: map.fog_revealed_cells,
+        isDm,
+      }),
+    [map.fog_enabled, map.fog_revealed_cells, gridDims.cols, gridDims.rows, isDm],
+  );
+  const paint = vision?.paint ?? fogPaint;
 
   const clampToGrid = (col: number, row: number) => ({
     col: Math.min(Math.max(col, 0), Math.max(gridDims.cols - 1, 0)),
@@ -449,9 +469,24 @@ export function Board({
   };
 
   const stopTool = () => {
+    onVisionStop?.();
     setFogMode(null);
     setCalibrating(false);
     cancelToolStroke();
+  };
+
+  // Only one tool at a time: turning a vision tool on turns the fog tools and calibration off.
+  const withExclusive = (v: VisionToolbarProps): VisionToolbarProps => {
+    const clear = () => {
+      setFogMode(null);
+      setCalibrating(false);
+      cancelToolStroke();
+    };
+    return {
+      ...v,
+      viewAs: { ...v.viewAs, onChange: (id) => (id && clear(), v.viewAs.onChange(id)) },
+      preview: { ...v.preview, onToggle: () => (clear(), v.preview.onToggle()) },
+    };
   };
 
   const areaRect = (drag: { start: CellPos; current: CellPos }): CellRect | null =>
@@ -646,9 +681,20 @@ export function Board({
   const tokenImageUrl = (path: string | null) =>
     path ? (tokenImageUrls[path] ?? supabase.storage.from('tokens').getPublicUrl(path).data.publicUrl) : null;
 
-  const visibleTokens = tokens.filter(
-    (t) => isDm || !map.fog_enabled || revealedSet.has(cellKey(t.grid_col, t.grid_row)),
-  );
+  const tokenModes = vision?.tokenModes ?? null;
+  const visibleTokens = !vision
+    ? tokens.filter((t) => isDm || !map.fog_enabled || revealedSet.has(cellKey(t.grid_col, t.grid_row)))
+    : tokenModes
+      ? tokens.filter((t) => t.id in tokenModes)
+      : tokens;
+
+  // Tremorsense only locates: no combat overlay. As a player, the DM never sees exact hit points.
+  const overlayFor = (id: string) => {
+    const o = combatOverlay?.[id];
+    if (!o) return undefined;
+    if (tokenModes?.[id] === 'tremor') return undefined;
+    return vision?.asPlayer ? { ...o, hpFraction: null } : o;
+  };
 
   // --- rendering helpers ----------------------------------------------------
 
@@ -693,7 +739,11 @@ export function Board({
           fogMode,
           fogTool,
           fogEnabled: map.fog_enabled,
+          visionTool: visionHint?.tool ?? null,
+          previewLabel: visionHint?.previewLabel ?? null,
+          viewAsName: visionHint?.viewAsName ?? null,
         })}
+        vision={visionTools ? withExclusive(visionTools) : null}
         zoom={{
           canOut: view.scale > MIN_SCALE,
           canIn: view.scale < MAX_SCALE,
@@ -702,11 +752,13 @@ export function Board({
           onFit: resetView,
         }}
         onToggleCalibrate={() => {
+          onVisionStop?.();
           setCalibrating((v) => !v);
           setFogMode(null);
           cancelToolStroke();
         }}
         onFogMode={(kind) => {
+          onVisionStop?.();
           setFogMode(fogMode === kind ? null : kind);
           setCalibrating(false);
           cancelToolStroke();
@@ -793,7 +845,7 @@ export function Board({
               cell={{ size: cellSize, offsetX, offsetY }}
               width={boardWidth}
               height={boardHeight}
-              paint={fogPaint}
+              paint={paint}
             />
 
             {visibleTokens.map((token) => {
@@ -811,10 +863,16 @@ export function Board({
                   top={y + centering}
                   sizePx={sizePx}
                   canDrag={canDragToken(token)}
-                  isDm={isDm}
+                  isDm={isDm && !vision?.asPlayer}
                   imageUrl={tokenImageUrl(token.image_path)}
                   selected={selectedId === token.id}
-                  overlay={combatOverlay?.[token.id]}
+                  overlay={overlayFor(token.id)}
+                  mode={tokenModes?.[token.id]}
+                  sensesHint={
+                    vision && !isDm && token.owner_user_id === userId
+                      ? formatSenses(parseSenses(token.senses)) || undefined
+                      : undefined
+                  }
                   onSelect={() => onSelect(token.id)}
                   dragging={draggingId === token.id}
                   onPointerDown={handleTokenPointerDown(token)}

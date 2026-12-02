@@ -337,6 +337,33 @@ bloqueia); o mestre pode digitar sentidos num token sem fonte. `maps` ganhou
 só são gravados e exibidos: o tabuleiro ainda não muda (visão dinâmica na F1b).
 A névoa manual continua a única fonte da RLS de tokens.
 
+### 5.3. Visão dinâmica no tabuleiro (fase F1b)
+
+Sem migração. A regra mora em funções puras de `src/lib`, todas com Vitest:
+`senses.ts` (formato dos sentidos), `vision.ts` (grade de luz com ambiente e
+fontes, percepção por observador, alvos vistos, `tint` e Tremorsense),
+`visionInputs.ts` (linhas de `tokens` e `maps` para a regra, emulação da RLS
+em `tokensVisibleAsPlayer`, como cada token é desenhado, contador e opções do
+"View as") e `visionPaint.ts` (as máscaras da `VisionLayer` por papel: manual,
+jogador, mestre e prévia). `MapTable` calcula tudo num `useMemo` quando
+`maps.vision_mode = 'dynamic'` e passa as máscaras e o modo de cada token ao
+`Board`; em `manual` o resultado é o de antes (`paintManual`).
+
+- **Jogador:** névoa manual primeiro (célula não revelada é preta), depois o que
+  o personagem percebe: memória (80% escuro) onde não percebe, cinza, penumbra.
+  Só os tokens vistos aparecem, mais os próprios e os aliados (tracejados, sem
+  escurecer). Tremorsense desenha só um anel.
+- **Mestre:** vê tudo, sem camada opaca. "View as" mostra o mapa como um
+  jogador o vê (mesma função, com a RLS emulada, então token escondido nunca
+  entra e o PV exato some). "Preview vision" mostra o que um token qualquer
+  percebe. "Show lighting" desenha os níveis de luz. O contador mostra quantos
+  tokens têm dono e quantos tokens de jogador estão sem ficha.
+- **Limite de segurança (D1):** a visão dinâmica é só visual e calculada no
+  navegador. O que está em célula revelada pela névoa chega ao navegador do
+  jogador: o tabuleiro esconde, o console não. Segredo forte para um monstro é
+  `visible_to_players = false` até a hora de aparecer. Nada da visão dinâmica
+  entra em política, função de RLS ou filtro do banco.
+
 ## 6. Ingestão do compêndio
 
 Duas fontes, **um único formato de saída**. Esta parte ainda não grava no

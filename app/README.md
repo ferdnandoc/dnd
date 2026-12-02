@@ -467,8 +467,20 @@ encounter** on a monster.
   get no panel, so a monster's senses never appear in a player's interface. The database
   copies the senses to `tokens.senses` with triggers when the sheet or the monster changes.
 - **Map settings.** "Vision: Manual | Dynamic" and, in Dynamic, "Ambient light: Bright | Dim |
-  Dark" (game master only, ember). The board does not change yet: dynamic vision arrives in
-  the next phase. Existing maps stay Manual and Bright.
+  Dark" (game master only, ember). Existing maps stay Manual and Bright, and a Manual map
+  draws exactly the fog as before.
+
+### Dynamic vision on the board (vision phase F1b)
+- Pure rules live in `src/lib`: `vision.ts` (light and perception), `visionInputs.ts` (rows to
+  rules, token modes, counter), `visionPaint.ts` (masks per role), each with tests.
+- **Vision toolbar group** (game master only, ember, only on a Dynamic map): "View as" (DM or one
+  player), "Preview vision" (what the selected token perceives, any token), "Show lighting" and
+  a counter such as "2 tokens with vision" (ember with a title when player tokens have no
+  character linked). Only one tool is active at a time; Esc or Stop returns to the DM view.
+- Players see the fog first, then what their character perceives (memory, gray, dim). Tokens
+  they do not see are not drawn; allies show dashed; Tremorsense shows a pulsing ring only.
+- Dynamic vision is drawn in the browser; tokens in revealed fog cells still reach the player's
+  browser. Keep a creature hidden (not visible to players) when it must stay secret.
 
 ## What's in the prototype
 
