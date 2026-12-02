@@ -130,6 +130,44 @@ export function buildLibraryInsert(args: {
   return { ok: true, insert };
 }
 
+/** An insert as it would look once stored (defaults filled in), for the review preview. */
+export function previewRow(i: LibraryInsert): LibraryRow {
+  return {
+    id: 'preview',
+    owner_user_id: i.owner_user_id,
+    name: i.name,
+    race: i.race ?? null,
+    class: i.class ?? null,
+    background: i.background ?? null,
+    alignment: i.alignment ?? null,
+    level: i.level ?? 1,
+    str_score: i.str_score ?? 10,
+    dex_score: i.dex_score ?? 10,
+    con_score: i.con_score ?? 10,
+    int_score: i.int_score ?? 10,
+    wis_score: i.wis_score ?? 10,
+    cha_score: i.cha_score ?? 10,
+    hit_points_max: i.hit_points_max ?? 0,
+    speed: i.speed ?? 30,
+    hit_dice: i.hit_dice ?? '',
+    saving_throw_proficiencies: i.saving_throw_proficiencies ?? [],
+    skill_proficiencies: i.skill_proficiencies ?? {},
+    proficiencies_languages: i.proficiencies_languages ?? '',
+    personality_traits: i.personality_traits ?? '',
+    ideals: i.ideals ?? '',
+    bonds: i.bonds ?? '',
+    flaws: i.flaws ?? '',
+    equipment: i.equipment ?? '',
+    features_traits: i.features_traits ?? '',
+    spellcasting_ability: i.spellcasting_ability ?? null,
+    items: i.items ?? [],
+    spells: i.spells ?? [],
+    spell_slots: i.spell_slots ?? [],
+    created_at: new Date(0).toISOString(),
+    updated_at: new Date(0).toISOString(),
+  };
+}
+
 /** Reads a stored jsonb array of objects, dropping anything that is not an object. */
 function rows(v: Json | undefined): Record<string, unknown>[] {
   return Array.isArray(v) ? v.map(objOf).filter((o) => Object.keys(o).length > 0) : [];

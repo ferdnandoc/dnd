@@ -1,0 +1,95 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from '@/lib/database.types';
+import { alignmentOptions, allowedPackIds, buildOptions, type PackInfo, type PickLists } from '@/lib/characterOptions';
+import type { BackgroundRef, ClassRef, SpeciesRef } from '@/lib/creator/build';
+import {
+  backgroundRefFromEntry,
+  classRefFromEntry,
+  findEntryByName,
+  speciesRefFromEntry,
+  type EntryRow,
+} from '@/lib/creator/refs';
+import type { SpellOption } from '@/lib/creator/spells';
+
+/**
+ * What the character creator needs from the compendium, already reduced to small plain objects
+ * (a class record is large; the screen only needs a few fields). `byName` maps the text a pick
+ * list shows to the entry behind it; a name that is not there is a typed ("Other...") value and
+ * the creator asks for its numbers by hand.
+ */
+export type CreatorData = {
+  lists: PickLists;
+  species: Record<string, SpeciesRef>;
+  classes: Record<string, ClassRef>;
+  backgrounds: Record<string, BackgroundRef>;
+  spells: SpellOption[];
+};
+
+export type CategorizedEntry = EntryRow & { category: string };
+
+/**
+ * Pure part of the loader. Outside a campaign there are no pack links, so the packs offered are
+ * the ones the database lets the reader read (public ones, and campaign packs of campaigns the
+ * reader belongs to): the same rule a player gets on the campaign sheet form.
+ */
+export function buildCreatorData(packs: PackInfo[], entries: CategorizedEntry[], spells: SpellOption[]): CreatorData {
+  const allowed = allowedPackIds(packs, [], false);
+  const of = <T>(category: string, toRef: (row: EntryRow) => T | null) => {
+    const rows = entries.filter((e) => e.category === category);
+    const options = buildOptions(rows, packs, allowed);
+    const refs: Record<string, T> = {};
+    for (const o of options) {
+      const row = findEntryByName(rows, o.value, allowed);
+      const ref = row ? toRef(row) : null;
+      if (ref) refs[o.value] = ref;
+    }
+    return { options, refs };
+  };
+  const species = of('species', speciesRefFromEntry);
+  const classes = of('class', classRefFromEntry);
+  const backgrounds = of('background', backgroundRefFromEntry);
+  return {
+    lists: { race: species.options, class: classes.options, background: backgrounds.options, alignment: alignmentOptions() },
+    species: species.refs,
+    classes: classes.refs,
+    backgrounds: backgrounds.refs,
+    spells,
+  };
+}
+
+const PAGE = 1000;
+
+/** Loads the compendium rows (paged) and reduces them with `buildCreatorData`. */
+export async function loadCreatorData(supabase: SupabaseClient<Database>): Promise<CreatorData> {
+  const packsRes = await supabase.from('compendium_packs').select('id, name, edition, visibility');
+  const packs = (packsRes.data ?? []) as PackInfo[];
+
+  const entries: CategorizedEntry[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase
+      .from('compendium_entries')
+      .select('slug, name, edition, pack_id, category, data')
+      .in('category', ['species', 'class', 'background'])
+      .order('category')
+      .order('slug')
+      .range(from, from + PAGE - 1);
+    if (error || !data) break;
+    entries.push(...data);
+    if (data.length < PAGE) break;
+  }
+
+  const spells: SpellOption[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase
+      .from('compendium_spells')
+      .select('slug, name, level, classes')
+      .lte('level', 1)
+      .order('slug')
+      .range(from, from + PAGE - 1);
+    if (error || !data) break;
+    spells.push(...data);
+    if (data.length < PAGE) break;
+  }
+
+  return buildCreatorData(packs, entries, spells);
+}

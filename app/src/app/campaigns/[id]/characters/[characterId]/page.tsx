@@ -63,9 +63,17 @@ export default async function CharacterPage({
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-6 pb-24 sm:px-6 lg:mr-80 lg:pb-6">
-      <Link href={`/campaigns/${campaignId}`} className="inline-flex min-h-11 items-center text-aux text-mist hover:text-bone">
-        Back to campaign
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-x-4">
+        <Link href={`/campaigns/${campaignId}`} className="inline-flex min-h-11 items-center text-aux text-mist hover:text-bone">
+          Back to campaign
+        </Link>
+        <Link
+          href={`/campaigns/${campaignId}/characters/${characterId}/print`}
+          className="inline-flex min-h-11 items-center text-aux text-mist hover:text-bone"
+        >
+          Print sheet
+        </Link>
+      </div>
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h1 className="min-w-0 break-words text-title">{character.name}</h1>
         <span className="text-aux text-mist">Only the owner and the game master can see this sheet</span>

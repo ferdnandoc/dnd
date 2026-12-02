@@ -42,6 +42,9 @@ export default async function CampaignsPage({
       <header className="mb-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <Wordmark className="text-bone" />
         <nav aria-label="Account and tools" className="-mx-2 flex w-full flex-wrap items-center gap-x-1 sm:mx-0 sm:w-auto">
+          <Link href="/characters" className={navLink}>
+            My characters
+          </Link>
           <Link href="/compendium" className={navLink}>
             Compendium
           </Link>

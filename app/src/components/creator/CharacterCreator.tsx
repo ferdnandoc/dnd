@@ -1,0 +1,371 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { SheetPaper } from '@/components/print/SheetPaper';
+import { Button } from '@/components/ui/Button';
+import { Notice } from '@/components/ui/Notice';
+import { fetchItemsBySlugs } from '@/lib/compendiumLookup';
+import { describeFailureNow } from '@/lib/formMessages';
+import {
+  CREATOR_STEPS,
+  applyChoice,
+  emptyDraft,
+  getStepStates,
+  isStepComplete,
+  type CreatorStep,
+  type StepRefs,
+} from '@/lib/creator/steps';
+import type { BackgroundRef, ClassRef, CreatorDraft, SpeciesRef } from '@/lib/creator/build';
+import { buildLibraryInsert, libraryToPrintSource, previewRow } from '@/lib/creator/library';
+import {
+  EMPTY_MANUAL_BACKGROUND,
+  EMPTY_MANUAL_CLASS,
+  EMPTY_MANUAL_SPECIES,
+  MANUAL_SLUG,
+  manualBackgroundProblem,
+  manualBackgroundRef,
+  manualClassProblem,
+  manualClassRef,
+  manualSpeciesProblem,
+  manualSpeciesRef,
+  type ManualBackground,
+  type ManualClass,
+  type ManualSpecies,
+} from '@/lib/creator/manual';
+import type { CreatorData } from '@/lib/creatorData';
+import type { CompendiumItemInput } from '@/lib/inventory';
+import { buildPrintSheet } from '@/lib/print/sheetPrint';
+import { createClient } from '@/lib/supabase/client';
+import { AbilitiesStep } from './AbilitiesStep';
+import { DetailsStep, EquipmentStep, SkillsStep, SpellsStep } from './ChoiceSteps';
+import { BackgroundStep, ClassStep, SpeciesStep } from './PickSteps';
+
+type Step = CreatorStep | 'review';
+
+const LABELS: Record<Step, string> = {
+  species: 'Species',
+  background: 'Background',
+  class: 'Class',
+  abilities: 'Abilities',
+  skills: 'Skills',
+  spells: 'Spells',
+  equipment: 'Equipment',
+  name: 'Details',
+  review: 'Review',
+};
+
+const INTRO: Record<Step, string> = {
+  species: 'Where your character comes from. It sets your speed.',
+  background: 'What they did before adventuring. It gives two skills, an origin feat and your ability bonus.',
+  class: 'What they do best. It sets hit points, saving throws, skills and spells.',
+  abilities: 'Set your six scores, then apply your background bonus.',
+  skills: 'Pick the skills your class trains.',
+  spells: 'Choose your starting spells.',
+  equipment: 'Pick the starting equipment of your class and background.',
+  name: 'Name your character and add the finishing touches.',
+  review: 'Check the sheet. Nothing is saved until you press Save character.',
+};
+
+/** What is missing on a step, in one sentence for the line next to the disabled button. */
+function missing(step: Step): string {
+  switch (step) {
+    case 'species':
+      return 'Choose a species to continue.';
+    case 'background':
+      return 'Choose a background to continue.';
+    case 'class':
+      return 'Choose a class to continue.';
+    case 'abilities':
+      return 'Set every score and choose how the background bonus is spent to continue.';
+    case 'skills':
+      return 'Choose all your class skills to continue.';
+    case 'spells':
+      return 'Choose all your starting spells to continue.';
+    case 'equipment':
+      return 'Choose an equipment option in each list to continue.';
+    case 'name':
+      return 'Give the character a name to continue.';
+    default:
+      return '';
+  }
+}
+
+export function CharacterCreator({ userId, data }: { userId: string; data: CreatorData }) {
+  const router = useRouter();
+  const [draft, setDraft] = useState<CreatorDraft>(emptyDraft);
+  const [names, setNames] = useState({ species: '', cls: '', bg: '' });
+  const [manualSpecies, setManualSpecies] = useState<ManualSpecies>(EMPTY_MANUAL_SPECIES);
+  const [manualClass, setManualClass] = useState<ManualClass>(EMPTY_MANUAL_CLASS);
+  const [manualBg, setManualBg] = useState<ManualBackground>(EMPTY_MANUAL_BACKGROUND);
+  const [step, setStep] = useState<Step>('species');
+  const [itemDetails, setItemDetails] = useState<Map<string, CompendiumItemInput>>(new Map());
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [tried, setTried] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const firstRender = useRef(true);
+
+  const update = (patch: Partial<CreatorDraft>) => setDraft((d) => applyChoice(d, patch));
+
+  // ---- the refs behind the three names ------------------------------------------------------
+  const speciesListed = names.species ? (data.species[names.species] ?? null) : null;
+  const classListed = names.cls ? (data.classes[names.cls] ?? null) : null;
+  const bgListed = names.bg ? (data.backgrounds[names.bg] ?? null) : null;
+  const species: SpeciesRef | null = speciesListed ?? (names.species.trim() ? manualSpeciesRef(names.species, manualSpecies) : null);
+  const cls: ClassRef | null = classListed ?? (names.cls.trim() ? manualClassRef(names.cls, manualClass) : null);
+  const bg: BackgroundRef | null = bgListed ?? (names.bg.trim() ? manualBackgroundRef(names.bg, manualBg) : null);
+
+  const manualOk = {
+    species: !names.species.trim() || speciesListed !== null || manualSpeciesProblem(manualSpecies) === null,
+    class: !names.cls.trim() || classListed !== null || manualClassProblem(manualClass) === null,
+    background: !names.bg.trim() || bgListed !== null || manualBackgroundProblem(manualBg) === null,
+  };
+
+  const refs: StepRefs = { cls, bg, species, spellOptions: data.spells };
+  // The draft keeps a slug per choice so the rules code can clear what depended on an old choice.
+  const slugFor = (ref: { slug: string } | null, name: string) => (ref ? ref.slug : name.trim() ? `${MANUAL_SLUG}:${name.trim()}` : null);
+  const changeName = (which: 'species' | 'cls' | 'bg', value: string) => {
+    setNames((n) => ({ ...n, [which]: value }));
+    if (which === 'species') update({ speciesSlug: slugFor(data.species[value] ?? null, value) });
+    if (which === 'cls') update({ classSlug: slugFor(data.classes[value] ?? null, value) });
+    if (which === 'bg') update({ backgroundSlug: slugFor(data.backgrounds[value] ?? null, value) });
+  };
+  const effective = draft;
+
+  const casts = !!cls?.spellcasting;
+  const steps: Step[] = [...CREATOR_STEPS.filter((s) => s !== 'spells' || casts), 'review'];
+  const states = getStepStates(effective, refs, step === 'review' ? 'name' : step);
+
+  const complete = (s: Step): boolean => {
+    if (s === 'review') return false;
+    const base = isStepComplete(s, effective, refs);
+    if (s === 'species') return base && manualOk.species;
+    if (s === 'class') return base && manualOk.class;
+    if (s === 'background') return base && manualOk.background;
+    return base;
+  };
+  const available = (s: Step): boolean => {
+    if (s === 'review') return CREATOR_STEPS.every((x) => (x === 'spells' && !casts ? true : complete(x)));
+    return states[s] !== 'locked';
+  };
+
+  // ---- starting equipment names, for the lists and the preview -----------------------------
+  const wanted = useMemo(() => {
+    const slugs = new Set<string>();
+    for (const o of [...(cls?.starting_equipment ?? []), ...(bg?.starting_equipment ?? [])]) for (const i of o.items) slugs.add(i.slug);
+    return [...slugs];
+  }, [cls, bg]);
+  useEffect(() => {
+    const missingSlugs = wanted.filter((s) => !itemDetails.has(s));
+    if (missingSlugs.length === 0) return;
+    let live = true;
+    fetchItemsBySlugs(createClient(), missingSlugs)
+      .then((rows) => {
+        if (!live || rows.size === 0) return;
+        setItemDetails((prev) => {
+          const next = new Map(prev);
+          for (const [slug, row] of rows) next.set(slug, row);
+          return next;
+        });
+      })
+      .catch(() => {
+        // The lists fall back to readable slugs; the sheet still builds.
+      });
+    return () => {
+      live = false;
+    };
+  }, [wanted, itemDetails]);
+  const names2 = useMemo(() => new Map([...itemDetails].map(([slug, d]) => [slug, d.name])), [itemDetails]);
+
+  // Move the focus to the new step's title, but not on first paint.
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    headingRef.current?.focus();
+  }, [step]);
+
+  // ---- review ---------------------------------------------------------------------------------
+  const built =
+    step === 'review' && cls && bg && species
+      ? buildLibraryInsert({ draft, refs: { cls, bg, species }, ownerId: userId, itemDetails, spellOptions: data.spells })
+      : null;
+  let sheet = null;
+  if (built && built.ok) {
+    const spellInfo = new Map(data.spells.map((s) => [s.slug, { name: s.name, level: s.level }]));
+    sheet = buildPrintSheet(libraryToPrintSource(previewRow(built.insert), itemDetails, spellInfo));
+  }
+
+  const save = async () => {
+    if (!built || !built.ok || saving) return;
+    setSaving(true);
+    setSaveError(null);
+    const id = crypto.randomUUID();
+    const { error } = await createClient()
+      .from('library_characters')
+      .insert({ ...built.insert, id });
+    if (error) {
+      setSaving(false);
+      setSaveError(describeFailureNow(error, 'save the character'));
+      return;
+    }
+    // Keep the button busy while the sheet page loads.
+    router.push(`/characters/${id}`);
+  };
+
+  // ---- navigation -----------------------------------------------------------------------------
+  const index = steps.indexOf(step);
+  const prev = index > 0 ? steps[index - 1] : null;
+  const next = index < steps.length - 1 ? steps[index + 1] : null;
+  const canNext = step !== 'review' && complete(step) && next !== null && available(next);
+
+  const goNext = () => {
+    if (!canNext || !next) {
+      setTried(true);
+      return;
+    }
+    setTried(false);
+    setStep(next);
+  };
+  const goTo = (s: Step) => {
+    if (!available(s)) return;
+    setTried(false);
+    setStep(s);
+  };
+
+  const nameError = tried && step === 'name' && !draft.name.trim() ? 'Give the character a name.' : null;
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[14rem_1fr]">
+      <nav aria-label="Creator steps" className="lg:sticky lg:top-6 lg:self-start">
+        <ol className="flex flex-wrap gap-x-1 gap-y-1 lg:flex-col">
+          {steps.map((s, i) => {
+            const isCurrent = s === step;
+            const done = s !== 'review' && complete(s);
+            const ok = available(s);
+            return (
+              <li key={s}>
+                <button
+                  type="button"
+                  onClick={() => goTo(s)}
+                  disabled={!ok}
+                  aria-current={isCurrent ? 'step' : undefined}
+                  className={`flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-aux ${
+                    isCurrent ? 'bg-slate font-semibold text-bone ring-1 ring-teal' : ok ? 'text-bone hover:bg-slate-hover' : 'text-mist opacity-60'
+                  }`}
+                >
+                  <span
+                    aria-hidden
+                    className={`num flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-aux ${
+                      done ? 'border-teal bg-teal text-ink' : 'border-line-strong'
+                    }`}
+                  >
+                    {done ? 'v' : i + 1}
+                  </span>
+                  <span>
+                    {LABELS[s]}
+                    {done && !isCurrent && <span className="sr-only"> (done)</span>}
+                    {!ok && <span className="sr-only"> (locked)</span>}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+
+      <section aria-labelledby="step-heading" className="min-w-0">
+        <h2 id="step-heading" ref={headingRef} tabIndex={-1} className="text-title outline-none">
+          {LABELS[step]}
+        </h2>
+        <p className="mb-5 max-w-measure text-body text-mist">{INTRO[step]}</p>
+
+        {step === 'species' && (
+          <SpeciesStep
+            name={names.species}
+            onName={(v) => changeName('species', v)}
+            options={data.lists.race}
+            ref_={speciesListed}
+            manual={manualSpecies}
+            onManual={setManualSpecies}
+          />
+        )}
+        {step === 'background' && (
+          <BackgroundStep
+            name={names.bg}
+            onName={(v) => changeName('bg', v)}
+            options={data.lists.background}
+            ref_={bgListed}
+            manual={manualBg}
+            onManual={setManualBg}
+          />
+        )}
+        {step === 'class' && (
+          <ClassStep
+            name={names.cls}
+            onName={(v) => changeName('cls', v)}
+            options={data.lists.class}
+            ref_={classListed}
+            manual={manualClass}
+            onManual={setManualClass}
+          />
+        )}
+        {step === 'abilities' && bg && <AbilitiesStep draft={draft} bg={bg} onChange={update} />}
+        {step === 'skills' && cls && bg && <SkillsStep cls={cls} bg={bg} chosen={draft.skillChoices} onChange={(skillChoices) => update({ skillChoices })} />}
+        {step === 'spells' && cls && <SpellsStep cls={cls} spells={data.spells} draft={draft} onChange={update} />}
+        {step === 'equipment' && cls && bg && <EquipmentStep cls={cls} bg={bg} draft={draft} names={names2} onChange={update} />}
+        {step === 'name' && <DetailsStep draft={draft} alignments={data.lists.alignment} nameError={nameError} onChange={update} />}
+
+        {step === 'review' && (
+          <div className="space-y-4">
+            {built && !built.ok && (
+              <Notice tone="error">
+                <p className="font-semibold">Fix these before saving:</p>
+                <ul className="mt-1 list-disc pl-5">
+                  {built.errors.map((e) => (
+                    <li key={e}>{e}</li>
+                  ))}
+                </ul>
+              </Notice>
+            )}
+            {sheet && (
+              <div className="print-root overflow-x-auto rounded-md bg-fog p-3">
+                <SheetPaper sheet={sheet} />
+              </div>
+            )}
+            {saveError && <Notice tone="error">{saveError}</Notice>}
+          </div>
+        )}
+
+        <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-line pt-4">
+          {prev && (
+            <Button variant="secondary" onClick={() => goTo(prev)}>
+              Back
+            </Button>
+          )}
+          {step !== 'review' && next && (
+            <Button onClick={goNext} aria-disabled={!canNext || undefined} className={!canNext ? 'opacity-60' : ''}>
+              Next: {LABELS[next]}
+            </Button>
+          )}
+          {step === 'review' && (
+            <Button onClick={save} loading={saving} disabled={!built || !built.ok}>
+              {saving ? 'Saving...' : 'Save character'}
+            </Button>
+          )}
+          <Link href="/characters" className="ml-auto inline-flex min-h-11 items-center text-aux text-mist hover:text-bone">
+            Cancel
+          </Link>
+          {tried && !canNext && step !== 'review' && (
+            <p role="alert" className="w-full text-aux text-danger-soft">
+              {missing(step)}
+            </p>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
