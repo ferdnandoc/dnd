@@ -111,3 +111,15 @@ export function applyBackgroundBonus(base: AbilityScores, plan: BonusPlan, optio
   }
   return out;
 }
+
+/** Values of the pool still free for `key`: the pool minus what the other abilities hold. */
+export function freeValues(pool: readonly number[], assigned: Partial<Record<AbilityKey, number>>, key: AbilityKey): number[] {
+  const left = [...pool];
+  for (const a of ABILITIES) {
+    if (a.key === key) continue;
+    const v = assigned[a.key];
+    const i = v === undefined ? -1 : left.indexOf(v);
+    if (i >= 0) left.splice(i, 1);
+  }
+  return left.sort((a, b) => b - a);
+}

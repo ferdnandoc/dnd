@@ -8,6 +8,7 @@ import { DeleteMapButton } from '@/components/DeleteMapButton';
 import { CreateCharacterForm } from '@/components/CreateCharacterForm';
 import { InvitePlayers } from '@/components/InvitePlayers';
 import { AnchorButton } from '@/components/ui/AnchorButton';
+import { buttonClasses } from '@/components/ui/styles';
 import { FirstSessionChecklist } from '@/components/FirstSessionChecklist';
 import { deriveFirstSession } from '@/lib/firstSession';
 import { TokenMark } from '@/components/brand/TokenMark';
@@ -225,6 +226,16 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
           </li>
         )}
       </ul>
+
+      <div className="panel flex flex-wrap items-center justify-between gap-3 p-4">
+        <div>
+          <h3 className="text-section">Guided character creator</h3>
+          <p className="max-w-measure text-aux text-mist">Pick species, background and class with pictures, and get a ready sheet.</p>
+        </div>
+        <Link href={`/campaigns/${id}/characters/new`} className={buttonClasses('primary')}>
+          Start the creator
+        </Link>
+      </div>
 
       <CreateCharacterForm campaignId={id} userId={user.id} isDm={isDm} players={playerOptions} />
       <ChatPanel campaignId={id} userId={user.id} isDm={isDm} members={chatMembers} />

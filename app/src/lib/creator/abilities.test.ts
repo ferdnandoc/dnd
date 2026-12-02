@@ -6,6 +6,7 @@ import {
   canLower,
   canRaise,
   defaultPointBuy,
+  freeValues,
   pointBuyCost,
   pointBuyRemaining,
   rollAbilityScore,
@@ -123,5 +124,15 @@ describe('background bonus', () => {
     const base = scores(15, 14, 13, 12, 10, 8);
     applyBackgroundBonus(base, { mode: 'one-each' }, [...options]);
     expect(base).toEqual(scores(15, 14, 13, 12, 10, 8));
+  });
+});
+
+describe('freeValues', () => {
+  it('removes what the other abilities hold, one value at a time', () => {
+    expect(freeValues([15, 14, 13, 12, 10, 8], { str: 15, dex: 14 }, 'con')).toEqual([13, 12, 10, 8]);
+    expect(freeValues([15, 14, 13, 12, 10, 8], { str: 15, dex: 14 }, 'str')).toEqual([15, 13, 12, 10, 8]);
+  });
+  it('handles duplicate rolled values', () => {
+    expect(freeValues([14, 14, 10, 9, 8, 8], { str: 14 }, 'dex')).toEqual([14, 10, 9, 8, 8]);
   });
 });
