@@ -614,6 +614,33 @@ CI (`.github/workflows/ci.yml`) runs `npm run typecheck` and `npm test` only.
 The database tests are not run in CI. Google login does not work on the local
 stack, so manual checks against it need another way to sign in.
 
+## Adventure package validator (phase A1)
+
+Local-only tooling for the adventure and Book package format
+(`docs/adventure-templates/`, spec `docs/superpowers/specs/2026-12-02-aventuras-books-design.md`).
+It touches no database, no Supabase and no network. There is no installer yet.
+
+```bash
+npm run adventure:validate -- path/to/adventure.dndmod
+npm run adventure:validate -- path/to/unzipped-folder
+npm run adventure:validate -- ../docs/adventure-templates   # JSON files only, images not checked
+```
+
+Options: `--lang en|pt` (message language, default `en`), `--json` (machine-readable output),
+`--no-warnings`. Exit code: `0` no errors (warnings do not count), `1` validation errors,
+`2` unreadable input or bad usage. Each problem prints as
+`ERROR adventure.json scenes[1].grid.cols: expected 15 columns ... (code grid_cols)`.
+
+Code lives in `src/lib/adventures/`: `schemas.ts` (strict Zod mirror of the JSON Schemas),
+`validate.ts` (cross-field checks: unique keys, scene/encounter/token/section references, grid
+formula via `gridDimsFor`, token footprint, fog bounds, slug prefixes against
+`compendium_prefixes`, image files vs `assets`, size limits, no monster HP in the file, external
+URLs), `zip.ts` (`.dndmod` reader on `fflate`, with size and path guards), `imageInfo.ts`
+(PNG/JPEG/WebP header reader) and `nodeLoader.ts` (CLI). Tests: `npm test`
+(`src/lib/adventures/*.test.ts`) run the docs example through both Zod and the JSON Schemas (`ajv`).
+Format rules: single map per scene, square grid only, Book is read-only, slug prefix `bk_`.
+Never commit real book content; `*.dndmod` is git-ignored.
+
 ## Real-time (Supabase Realtime)
 
 `Board.tsx` opens one channel per map (`board:{mapId}`) via `postgres_changes`
