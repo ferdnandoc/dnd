@@ -7,11 +7,12 @@
 --   2. storage read policy without the `exists (library row)` clause              -> test "a GM cannot read an object no library row points at";
 --   3. library INSERT/UPDATE/DELETE policies with adventure_library_reader()       -> the "a GM cannot add/edit/remove" tests;
 --   4. reader function dropping `role = 'dm'` (any member counts)                  -> "a player of a campaign reads no library row".
+--   5. reader function without has_site_invite()                                   -> "the reader function itself refuses a DM without an invite (RLS bypassed)"
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(39);
+select plan(50);
 
 create function public.test_rows(p_sql text) returns int language plpgsql as $$
 declare n int;
@@ -99,6 +100,17 @@ select lives_ok($$insert into storage.objects (bucket_id, name) values
 select throws_ok($$insert into storage.objects (bucket_id, name) values ('adventure-library', 'anything.dndmod')$$,
   '42501', null, 'the object name must follow {slug}/{sha256}.dndmod');
 select is((select count(*)::int from storage.objects where bucket_id = 'adventure-library'), 2, 'the admin reads both objects');
+select throws_ok($$update storage.objects set name = 'bad.dndmod' where bucket_id = 'adventure-library' and name like 'homebrew_orphan/%'$$,
+  '42501', null, 'the admin cannot rename an object outside the path rule');
+select throws_ok($$insert into public.adventure_library
+  (slug, title, version, edition, source, license, level_min, level_max, scene_count, package_path, package_sha256, package_bytes, uploaded_by)
+  values ('homebrew_spoof', 'Spoof', '1.0.0', '2024', 'HB', 'own', 1, 3, 1,
+  'homebrew_spoof/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.dndmod',
+  'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 1000, '00000000-0000-0000-0000-0000000000d1')$$,
+  '42501', null, 'uploaded_by must be the caller');
+select lives_ok($$update public.adventure_library set updated_at = '2000-01-01T00:00:00Z' where slug = 'homebrew_cripta-do-sino'$$, 'the admin updates a row');
+select is((select updated_at >= created_at and uploaded_by = '00000000-0000-0000-0000-0000000000e1' from public.adventure_library), true,
+  'the trigger stamps updated_at and uploaded_by (the client value is ignored)');
 
 -- 3 (dmA, GM of a campaign) ---------------------------------------------------------------------
 reset role;
@@ -121,6 +133,22 @@ select throws_ok($$insert into storage.objects (bucket_id, name) values
   '42501', null, 'a GM cannot upload to the library bucket');
 -- (direct deletes on storage.objects are blocked for everyone by storage.protect_delete(); the delete policy is checked in section 1)
 select is(public.test_rows($$update storage.objects set name = name where bucket_id = 'adventure-library'$$), 0, 'a GM cannot update library objects');
+
+-- 3b (dmA after the invite is revoked): still a DM row, but the explicit invite gate closes it ------
+reset role;
+delete from public.site_invites where email = 'dma@example.test';
+set local role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000d1', 'role', 'authenticated')::text, true);
+select is((select count(*)::int from public.adventure_library), 0, 'a GM with a revoked invite reads no library row');
+select is((select count(*)::int from storage.objects where bucket_id = 'adventure-library'), 0, 'a GM with a revoked invite reads no library object');
+
+-- The roster RLS already hides the membership row from a user without an invite, so the explicit
+-- gate is only observable with RLS bypassed: run the function as postgres with the caller's claims.
+reset role;
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000d1', 'role', 'authenticated')::text, true);
+select is(public.adventure_library_reader(), false, 'the reader function itself refuses a DM without an invite (RLS bypassed)');
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000d2', 'role', 'authenticated')::text, true);
+select is(public.adventure_library_reader(), true, 'the reader function accepts an invited DM (RLS bypassed)');
 
 -- 4 (pA, player only) and the outsider -----------------------------------------------------------
 reset role;
@@ -156,6 +184,17 @@ select lives_ok($$update public.adventure_library set version = '1.1.0',
   package_sha256 = 'ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff',
   package_path = 'homebrew_cripta-do-sino/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.dndmod'
   where slug = 'homebrew_cripta-do-sino'$$, 'the admin replaces the package with a new version');
+select lives_ok($$insert into storage.objects (bucket_id, name) values
+  ('adventure-library', 'homebrew_cripta-do-sino/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.dndmod')$$,
+  'the admin uploads the new object');
+-- after the swap a GM reads the new object and no longer the old one (the old object stays in
+-- storage until the admin client removes it through the Storage API)
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000d2', 'role', 'authenticated')::text, true);
+select is((select count(*)::int from storage.objects where bucket_id = 'adventure-library' and name like '%/aaaa%'), 0,
+  'after a version swap a GM cannot read the old object');
+select is((select count(*)::int from storage.objects where bucket_id = 'adventure-library' and name like '%/ffff%'), 1,
+  'after a version swap a GM reads the new object');
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000e1', 'role', 'authenticated')::text, true);
 select is(public.test_rows($$delete from public.adventure_library where slug = 'homebrew_cripta-do-sino'$$), 1, 'the admin removes the row');
 
 -- 7 (dmB, a GM of another campaign: the library is site wide, not campaign scoped) ------------------

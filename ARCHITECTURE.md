@@ -458,10 +458,19 @@ no bucket `adventure-assets`.
   `campaign_members` roda com a RLS de quem chama). Jogador que não é mestre em
   lugar nenhum, quem não tem campanha e `anon` leem zero linhas e nenhum objeto.
   O objeto só é legível para mestre se **uma linha da biblioteca aponta para ele**
-  (um upload sem linha ainda é só do admin). Nunca é público. Consequência a
-  aceitar: qualquer convidado que cria uma campanha vira mestre e pode baixar todo
-  pacote da biblioteca, inclusive um `personal-copy`; a tela de envio avisa o
-  admin antes. Nenhuma função SECURITY DEFINER nova.
+  (um upload sem linha ainda é só do admin). Nunca é público. O gate de convite é
+  explícito: `is_site_admin() or (has_site_invite() and mestre de alguma
+  campanha)`. Consequência a aceitar: **qualquer mestre baixa todos os pacotes da
+  biblioteca**, inclusive um `personal-copy` (não há restrição por licença). Hoje
+  só o admin cria campanha (migração `20261215120000`), então os mestres são o
+  admin e os mestres de campanhas antigas; se a criação de campanha for reaberta,
+  o público se amplia para todo convidado que criar uma. A tela de envio avisa o
+  admin antes. Opção futura, **não implementada**: coluna
+  `adventure_library.shared_with_gms` (ou tabela de vínculo por campanha, como
+  `compendium_pack_campaigns`) checada por `adventure_library_reader()` e pela
+  policy de storage. Nenhuma função SECURITY DEFINER nova. Um trigger BEFORE UPDATE
+  carimba `updated_at` e `uploaded_by`; INSERT e UPDATE exigem
+  `uploaded_by = auth.uid()`.
 - **Instalar não usa função nova.** `install_adventure` já serve como está: recebe
   `adventure`, `book` e `assets` em JSON e imagens já enviadas ao bucket
   `adventure-assets` **da campanha**, com `is_campaign_dm` e validação própria. O

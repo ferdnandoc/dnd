@@ -32,7 +32,7 @@ type Phase =
   | { name: 'invalid'; fileName: string; errors: Issue[]; warnings: Issue[] }
   | { name: 'ready'; file: File; adventure: Adventure; book: Book | undefined; sha256: string; plan: UploadPlan; warnings: Issue[] }
   | { name: 'saving' }
-  | { name: 'done'; title: string; version: string };
+  | { name: 'done'; title: string; version: string; cleanup: string | null };
 
 /** Site admin only. Pick a .dndmod or .zip, check it in the browser, then keep it in the library. */
 export function AdventureLibraryUpload({ existing }: { existing: Existing[] }) {
@@ -81,14 +81,19 @@ export function AdventureLibraryUpload({ existing }: { existing: Existing[] }) {
     setPhase({ name: 'saving' });
     const row = buildLibraryRow(ready.adventure, ready.book, { sha256: ready.sha256, bytes: ready.file.size });
     const previous = existing.find((e) => e.slug === row.slug)?.package_path ?? null;
-    const { error } = await saveToLibrary(supabase, ready.file, row, previous);
+    const { error, cleanupError } = await saveToLibrary(supabase, ready.file, row, previous);
     busyRef.current = false;
     if (error) {
       setFailure(describeFailureNow(error, 'add the adventure to the library'));
       setPhase(ready);
       return;
     }
-    setPhase({ name: 'done', title: row.title, version: row.version });
+    setPhase({
+      name: 'done',
+      title: row.title,
+      version: row.version,
+      cleanup: cleanupError ? describeFailureNow(cleanupError, 'remove the previous file') : null,
+    });
     setInputKey((k) => k + 1);
     router.refresh();
   }
@@ -139,9 +144,17 @@ export function AdventureLibraryUpload({ existing }: { existing: Existing[] }) {
       {phase.name === 'ready' && <ReadyPreview phase={phase} onSave={() => void save()} onCancel={reset} />}
       {phase.name === 'saving' && <Notice tone="info">Saving to the library...</Notice>}
       {phase.name === 'done' && (
-        <Notice tone="success" data-testid="library-saved">
-          {phase.title} {phase.version} is in the library. Game masters see it on the install page of their campaigns.
-        </Notice>
+        <>
+          <Notice tone="success" data-testid="library-saved">
+            {phase.title} {phase.version} is in the library. Game masters see it on the install page of their campaigns.
+          </Notice>
+          {phase.cleanup && (
+            <Notice tone="error">
+              The new version is saved, but the previous file was left behind in storage. {phase.cleanup} Game masters cannot read it;
+              ask a developer to remove it.
+            </Notice>
+          )}
+        </>
       )}
     </section>
   );
@@ -188,6 +201,8 @@ function ReadyPreview({
       {plan.kind === 'same' && <Notice tone="info">This exact file is already in the library. Nothing to do.</Notice>}
       <Notice tone={info.license === 'personal-copy' ? 'error' : 'info'}>
         Every game master on this site can install what is in the library, in any campaign, and can download the package.
+        Today the game masters are you and the masters of campaigns created before campaign creation was limited to the owner; if
+        creating campaigns is ever opened again, every invited user who creates one will be able to download it too.
         {info.license === 'personal-copy'
           ? ' This file is marked personal-copy: only add it if you are allowed to share it with them.'
           : ' Only add files you are allowed to share with them.'}

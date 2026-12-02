@@ -154,15 +154,20 @@ export function AdventureInstaller({
   /** Library: download with the game master's own session, check it is the listed file, then preview it. */
   async function handleLibrary(entry: LibraryEntry) {
     if (busyRef.current) return;
-    setFailure(null);
-    setPhase({ name: 'reading', fileName: entry.title });
-    const { loaded, error, mismatch } = await loadFromLibrary(supabase, entry);
-    if (error || mismatch || !loaded) {
-      setPhase({ name: 'idle' });
-      setFailure(mismatch ?? describeFailureNow(error ?? {}, 'download the adventure from the library'));
-      return;
+    busyRef.current = true;
+    try {
+      setFailure(null);
+      setPhase({ name: 'reading', fileName: entry.title });
+      const { loaded, error, mismatch } = await loadFromLibrary(supabase, entry);
+      if (error || mismatch || !loaded) {
+        setPhase({ name: 'idle' });
+        setFailure(mismatch ?? describeFailureNow(error ?? {}, 'download the adventure from the library'));
+        return;
+      }
+      await preview(entry.title, loaded);
+    } finally {
+      busyRef.current = false;
     }
-    await preview(entry.title, loaded);
   }
 
   async function install() {

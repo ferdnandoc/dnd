@@ -5,6 +5,7 @@ import {
   buildLibraryRow,
   buildOutline,
   checkDownloaded,
+  checkDownloadedFile,
   countText,
   formatSize,
   installedVersions,
@@ -37,7 +38,7 @@ describe('LIBRARY_FILE_RE', () => {
 });
 
 describe('buildLibraryRow', () => {
-  const row = buildLibraryRow(adventure, book, { sha256: SHA, bytes: 1234 }, new Date('2026-12-02T00:00:00Z'));
+  const row = buildLibraryRow(adventure, book, { sha256: SHA, bytes: 1234 });
 
   it('copies the summary of the validated package', () => {
     const info = adventure.adventure;
@@ -51,7 +52,7 @@ describe('buildLibraryRow', () => {
     expect(row.book_section_count).toBe(book.sections.length);
     expect(row.package_path).toBe(libraryPackagePath(info.slug, SHA));
     expect(row.package_bytes).toBe(1234);
-    expect(row.updated_at).toBe('2026-12-02T00:00:00.000Z');
+    expect('updated_at' in row).toBe(false);
   });
 
   it('counts distinct monster slugs, not tokens', () => {
@@ -102,17 +103,29 @@ describe('installedVersions', () => {
   });
 });
 
-describe('checkDownloaded', () => {
-  const entry = { slug: adventure.adventure.slug, version: adventure.adventure.version, package_sha256: SHA };
-  it('accepts the package the entry describes', () => {
-    expect(checkDownloaded(entry, SHA, adventure)).toBeNull();
+describe('checkDownloadedFile', () => {
+  const entry = { package_sha256: SHA, package_bytes: 1234 };
+  it('accepts the file the entry describes', () => {
+    expect(checkDownloadedFile(entry, 1234, SHA)).toBeNull();
   });
-  it('refuses another hash', () => {
-    expect(checkDownloaded(entry, 'b'.repeat(64), adventure)).toMatch(/does not match/);
+  it('checks the size alone before hashing (sha null)', () => {
+    expect(checkDownloadedFile(entry, 1234, null)).toBeNull();
+    expect(checkDownloadedFile(entry, 1233, null)).toMatch(/does not match/);
+  });
+  it('refuses another hash or another size', () => {
+    expect(checkDownloadedFile(entry, 1234, 'b'.repeat(64))).toMatch(/does not match/);
+    expect(checkDownloadedFile(entry, 99, SHA)).toMatch(/does not match/);
+  });
+});
+
+describe('checkDownloaded', () => {
+  const entry = { slug: adventure.adventure.slug, version: adventure.adventure.version };
+  it('accepts the package the entry describes', () => {
+    expect(checkDownloaded(entry, adventure)).toBeNull();
   });
   it('refuses another slug or version inside the file', () => {
-    expect(checkDownloaded({ ...entry, slug: 'homebrew_other' }, SHA, adventure)).toMatch(/does not match/);
-    expect(checkDownloaded({ ...entry, version: '9.9.9' }, SHA, adventure)).toMatch(/does not match/);
+    expect(checkDownloaded({ ...entry, slug: 'homebrew_other' }, adventure)).toMatch(/does not match/);
+    expect(checkDownloaded({ ...entry, version: '9.9.9' }, adventure)).toMatch(/does not match/);
   });
 });
 

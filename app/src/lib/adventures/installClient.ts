@@ -19,7 +19,7 @@ import { type ValidationResult, validatePackage } from './validate';
 import { readDndmod } from './zip';
 import type { PackageFiles } from './zip';
 import type { Issue } from './messages';
-import { LIBRARY_BUCKET, type LibraryEntry, type LibraryRowInput, checkDownloaded } from './library';
+import { LIBRARY_BUCKET, type LibraryEntry, type LibraryRowInput, checkDownloaded, checkDownloadedFile } from './library';
 
 /** Browser side of the installer: reads the file, asks the database what exists, uploads, installs. */
 
@@ -216,19 +216,25 @@ export { buildUploads };
  */
 export async function loadFromLibrary(
   supabase: SupabaseClient,
-  entry: Pick<LibraryEntry, 'slug' | 'version' | 'package_path' | 'package_sha256'>,
+  entry: Pick<LibraryEntry, 'slug' | 'version' | 'package_path' | 'package_sha256' | 'package_bytes'>,
 ): Promise<{ loaded: LoadedFile | null; error: { message?: string; code?: string; statusCode?: string } | null; mismatch: string | null }> {
   const { data, error } = await supabase.storage.from(LIBRARY_BUCKET).download(entry.package_path);
   if (error || !data) return { loaded: null, error: (error as { message?: string }) ?? { message: 'empty' }, mismatch: null };
+  // Size first (cheap), then the hash, and only then unzip and parse: a swapped or truncated file
+  // never reaches the zip reader.
+  const sizeMismatch = checkDownloadedFile(entry, data.size, null);
+  if (sizeMismatch) return { loaded: null, error: null, mismatch: sizeMismatch };
   const bytes = new Uint8Array(await data.arrayBuffer());
   const sha = await sha256Hex(bytes);
+  const fileMismatch = checkDownloadedFile(entry, bytes.length, sha);
+  if (fileMismatch) return { loaded: null, error: null, mismatch: fileMismatch };
   let loaded: LoadedFile;
   try {
     loaded = loadDndmodBytes(bytes);
   } catch {
     return { loaded: null, error: null, mismatch: 'The package in the library cannot be read. Ask the site owner to upload it again.' };
   }
-  const mismatch = checkDownloaded(entry, sha, loaded.result.adventure);
+  const mismatch = checkDownloaded(entry, loaded.result.adventure);
   return { loaded: mismatch ? null : loaded, error: null, mismatch };
 }
 
@@ -242,7 +248,11 @@ export async function saveToLibrary(
   file: File,
   row: LibraryRowInput,
   previousPath: string | null,
-): Promise<{ error: { message?: string; code?: string; statusCode?: string } | null }> {
+): Promise<{
+  error: { message?: string; code?: string; statusCode?: string } | null;
+  /** The row is saved but the previous version's object could not be removed (it is kept, unreachable by game masters). */
+  cleanupError?: { message?: string; code?: string; statusCode?: string } | null;
+}> {
   const { error: upError } = await supabase.storage.from(LIBRARY_BUCKET).upload(row.package_path, new Blob([file], { type: 'application/zip' }), {
     contentType: 'application/zip',
     upsert: false,
@@ -253,9 +263,13 @@ export async function saveToLibrary(
   const { error: rowError } = await supabase.from('adventure_library').upsert(row, { onConflict: 'slug' });
   if (rowError) return { error: rowError };
   if (previousPath && previousPath !== row.package_path) {
-    await supabase.storage.from(LIBRARY_BUCKET).remove([previousPath]);
+    const { error: removeError } = await supabase.storage.from(LIBRARY_BUCKET).remove([previousPath]);
+    if (removeError) {
+      console.error('adventure library: could not remove the previous package object', previousPath, removeError);
+      return { error: null, cleanupError: removeError as { message?: string } };
+    }
   }
-  return { error: null };
+  return { error: null, cleanupError: null };
 }
 
 /** Admin: removes the object first (a failure keeps the row), then the row. */

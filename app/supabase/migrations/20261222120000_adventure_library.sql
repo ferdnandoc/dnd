@@ -16,21 +16,26 @@
 --
 -- PERMISSION CHANGE (every permission item this migration adds; nothing existing is changed):
 --   public.adventure_library_reader(): 1. NEW, SECURITY INVOKER, returns
---       is_site_admin() or "caller is the game master of at least one campaign".
---       It runs with the caller's own RLS (campaign_members is readable by its members), so it
---       cannot see more than the caller already can. Granted to authenticated, not anon.
+--       is_site_admin() or (has_site_invite() and "caller is the game master of at least one
+--       campaign"). The invite gate is explicit, so a revoked user who still has a DM membership
+--       row reads nothing even if another gate is ever loosened. It runs with the caller's own
+--       RLS (campaign_members is readable by its members), so it cannot see more than the caller
+--       already can. Granted to authenticated, not anon.
 --   public.adventure_library, RLS enabled, anon has no grant, 4 policies:
---     2. "library readers can read"    SELECT  adventure_library_reader()
---     3. "site admin adds to library"  INSERT  is_site_admin()
---     4. "site admin edits library"    UPDATE  is_site_admin()
+--     2. "library readers can read"    SELECT  (select adventure_library_reader())
+--     3. "site admin adds to library"  INSERT  is_site_admin() and uploaded_by = auth.uid()
+--     4. "site admin edits library"    UPDATE  is_site_admin() and uploaded_by = auth.uid()
 --     5. "site admin removes from library" DELETE is_site_admin()
 --     A player who is not a game master anywhere gets zero rows and cannot write.
+--     (select ...) wrappers make Postgres evaluate the helpers once per statement (initPlan).
 --   storage.objects, 4 new policies, bucket 'adventure-library' only:
 --     6. "adventure library read"   SELECT  site admin, or a game master AND a library row
 --        points at that exact object (an upload with no row yet is admin-only)
 --     7. "adventure library insert" INSERT  site admin, path {slug}/{sha256}.dndmod
---     8. "adventure library update" UPDATE  site admin, same path rule
+--     8. "adventure library update" UPDATE  site admin, same path rule (also on the new name)
 --     9. "adventure library delete" DELETE  site admin
+--   Trigger adventure_library_touch (BEFORE UPDATE): sets updated_at = now(); the client does
+--   not send it. SECURITY INVOKER, no permission effect.
 --   Bucket 'adventure-library' is private (public = false). No SECURITY DEFINER function is
 --   added: the only DEFINER helpers involved are the existing is_site_admin() and
 --   is_campaign_dm()-style ones, unchanged. Buckets 'maps', 'tokens', 'adventure-assets' and
@@ -44,9 +49,15 @@
 --
 -- Why game masters can read: that is the point of the feature (spec request: "in any campaign
 -- the game master picks from the list"). The package is NEVER public and a player who is not a
--- game master anywhere cannot read it. Consequence for the owner to accept: any invited user who
--- creates a campaign is a game master and can download every package in the library, including a
--- personal-copy one. The admin upload page says so before the upload.
+-- game master anywhere cannot read it. Consequence for the owner to accept: ANY game master
+-- downloads EVERY package in the library, including a personal-copy one. Today only the site
+-- admin creates campaigns (migration 20261215120000), so the game masters are the admin and the
+-- masters of campaigns created before that gate. If campaign creation is ever reopened to every
+-- invited user, this audience widens to all of them. The admin upload page says so before the
+-- upload. This migration deliberately does NOT restrict personal-copy packages.
+-- Future option, NOT implemented here: a column adventure_library.shared_with_gms boolean (or a
+-- per-campaign link table like compendium_pack_campaigns) that adventure_library_reader() and the
+-- storage read policy would check, so the admin can keep a package private to chosen masters.
 --
 -- ROLLBACK (a new migration <ts>_revert_adventure_library.sql, run as postgres in ONE
 -- transaction; nothing else depends on this migration). BEFORE it, empty the bucket through the
@@ -60,6 +71,7 @@
 --   -- (the bucket row itself: delete the bucket through the Storage API after emptying it, or
 --   -- leave the empty private bucket in place)
 --   drop table public.adventure_library;
+--   drop function public.adventure_library_touch();
 --   drop function public.adventure_library_reader();
 --   commit;
 -- Campaigns that installed an adventure from the library keep everything: the install copies
@@ -77,9 +89,12 @@ security invoker
 set search_path = public
 as $$
   select public.is_site_admin()
-      or exists (
-        select 1 from public.campaign_members
-         where user_id = auth.uid() and role = 'dm'
+      or (
+        public.has_site_invite()
+        and exists (
+          select 1 from public.campaign_members
+           where user_id = auth.uid() and role = 'dm'
+        )
       )
 $$;
 
@@ -127,20 +142,38 @@ grant select, insert, update, delete on public.adventure_library to authenticate
 
 create policy "library readers can read" on public.adventure_library
   for select to authenticated
-  using (public.adventure_library_reader());
+  using ((select public.adventure_library_reader()));
 
 create policy "site admin adds to library" on public.adventure_library
   for insert to authenticated
-  with check (public.is_site_admin());
+  with check ((select public.is_site_admin()) and uploaded_by = (select auth.uid()));
 
 create policy "site admin edits library" on public.adventure_library
   for update to authenticated
-  using (public.is_site_admin())
-  with check (public.is_site_admin());
+  using ((select public.is_site_admin()))
+  with check ((select public.is_site_admin()) and uploaded_by = (select auth.uid()));
 
 create policy "site admin removes from library" on public.adventure_library
   for delete to authenticated
-  using (public.is_site_admin());
+  using ((select public.is_site_admin()));
+
+-- Every update stamps updated_at and records who sent the new version (the client sends neither).
+-- The row seen by WITH CHECK is the one after this trigger, so "uploaded_by = auth.uid()" holds.
+create function public.adventure_library_touch() returns trigger
+language plpgsql
+security invoker
+set search_path = public
+as $$
+begin
+  new.updated_at := now();
+  new.uploaded_by := auth.uid();
+  return new;
+end;
+$$;
+
+create trigger adventure_library_touch
+  before update on public.adventure_library
+  for each row execute function public.adventure_library_touch();
 
 -- 3. Storage ---------------------------------------------------------------------------------
 -- Private bucket for the packages. 300 MB matches the package limit of the validator
@@ -158,12 +191,12 @@ on conflict (id) do update
 create policy "adventure library read" on storage.objects
   for select to authenticated
   using (
-    bucket_id = 'adventure-library'
+    objects.bucket_id = 'adventure-library'
     and (
-      public.is_site_admin()
+      (select public.is_site_admin())
       or (
-        public.adventure_library_reader()
-        and exists (select 1 from public.adventure_library l where l.package_path = name)
+        (select public.adventure_library_reader())
+        and exists (select 1 from public.adventure_library l where l.package_path = objects.name)
       )
     )
   );
@@ -171,20 +204,20 @@ create policy "adventure library read" on storage.objects
 create policy "adventure library insert" on storage.objects
   for insert to authenticated
   with check (
-    bucket_id = 'adventure-library'
-    and public.is_site_admin()
-    and name ~ '^[a-z0-9]{1,15}_[a-z0-9]+(-[a-z0-9]+)*/[0-9a-f]{64}\.dndmod$'
+    objects.bucket_id = 'adventure-library'
+    and (select public.is_site_admin())
+    and objects.name ~ '^[a-z0-9]{1,15}_[a-z0-9]+(-[a-z0-9]+)*/[0-9a-f]{64}\.dndmod$'
   );
 
 create policy "adventure library update" on storage.objects
   for update to authenticated
-  using (bucket_id = 'adventure-library' and public.is_site_admin())
+  using (objects.bucket_id = 'adventure-library' and (select public.is_site_admin()))
   with check (
-    bucket_id = 'adventure-library'
-    and public.is_site_admin()
-    and name ~ '^[a-z0-9]{1,15}_[a-z0-9]+(-[a-z0-9]+)*/[0-9a-f]{64}\.dndmod$'
+    objects.bucket_id = 'adventure-library'
+    and (select public.is_site_admin())
+    and objects.name ~ '^[a-z0-9]{1,15}_[a-z0-9]+(-[a-z0-9]+)*/[0-9a-f]{64}\.dndmod$'
   );
 
 create policy "adventure library delete" on storage.objects
   for delete to authenticated
-  using (bucket_id = 'adventure-library' and public.is_site_admin());
+  using (objects.bucket_id = 'adventure-library' and (select public.is_site_admin()));

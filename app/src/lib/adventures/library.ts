@@ -88,7 +88,6 @@ export interface LibraryRowInput {
   package_path: string;
   package_sha256: string;
   package_bytes: number;
-  updated_at: string;
 }
 
 /** The row to upsert for a validated package; `sha256` and `bytes` describe the file as uploaded. */
@@ -96,7 +95,6 @@ export function buildLibraryRow(
   adventure: Adventure,
   book: Book | undefined,
   file: { sha256: string; bytes: number },
-  now: Date = new Date(),
 ): LibraryRowInput {
   const info = adventure.adventure;
   return {
@@ -118,7 +116,6 @@ export function buildLibraryRow(
     package_path: libraryPackagePath(info.slug, file.sha256),
     package_sha256: file.sha256,
     package_bytes: file.bytes,
-    updated_at: now.toISOString(),
   };
 }
 
@@ -152,14 +149,22 @@ export function installedVersions(rows: ReadonlyArray<{ adventure_slug: string; 
  * Null when the downloaded package is the one the library row describes; otherwise the message for
  * the game master. Guards against a swapped or truncated file before the install preview.
  */
-export function checkDownloaded(
-  entry: Pick<LibraryEntry, 'slug' | 'version' | 'package_sha256'>,
-  sha256: string,
-  adventure: Adventure | undefined,
+export function checkDownloadedFile(
+  entry: Pick<LibraryEntry, 'package_sha256' | 'package_bytes'>,
+  size: number,
+  sha256: string | null,
 ): string | null {
-  if (sha256 !== entry.package_sha256) {
+  if (size !== entry.package_bytes || (sha256 !== null && sha256 !== entry.package_sha256)) {
     return 'The downloaded file does not match the library entry. Try again, and if it keeps happening ask the site owner to upload it again.';
   }
+  return null;
+}
+
+/** Slug and version inside the (already hash-checked) package against the library entry. */
+export function checkDownloaded(
+  entry: Pick<LibraryEntry, 'slug' | 'version'>,
+  adventure: Adventure | undefined,
+): string | null {
   if (adventure && (adventure.adventure.slug !== entry.slug || adventure.adventure.version !== entry.version)) {
     return 'The file in the library does not match its entry. Ask the site owner to upload it again.';
   }

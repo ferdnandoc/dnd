@@ -722,9 +722,12 @@ running (installing stays additive and idempotent, see the installer above).
   (`adventure_library`), a private bucket (`adventure-library`, 300 MB, zip only), their policies and
   one SECURITY INVOKER helper. `install_adventure` and its policies are untouched.
 - Permissions: only a site admin writes. A site admin or the game master of at least one campaign
-  reads the table; a package object is readable only when a library row points at it. Players who
-  are not game masters anywhere, people without a campaign, and anon read nothing. Anyone invited who
-  creates a campaign is a game master, so they can all download the packages.
+  reads the table (the invite gate is explicit in `adventure_library_reader()`); a package object is
+  readable only when a library row points at it. Players who are not game masters anywhere, people
+  without a campaign, revoked users and anon read nothing. Any game master downloads every package,
+  personal-copy ones included. Today only the owner creates campaigns, so game masters are the owner
+  and the masters of older campaigns; reopening campaign creation widens that. A future
+  `shared_with_gms` column could restrict a package to chosen masters (not implemented).
 - The bucket limit is 300 MB but the Supabase project-wide upload limit (50 MB locally in
   `config.toml` and on the free plan) also applies: raise it for packages with large maps.
 - Pure logic: `src/lib/adventures/library.ts` (tests in `library.test.ts`); browser I/O in
