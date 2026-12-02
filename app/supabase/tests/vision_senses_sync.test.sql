@@ -3,21 +3,20 @@
 --
 -- Mental mutation check (each change below makes at least one assertion fail):
 --   * drop the "same source" early return    -> case 13 (GM senses overwritten when an update repeats the same source; verified by running the mutation)
---   * drop "and c.campaign_id = new.campaign_id" in the copy -> a foreign sheet could leak (the
---     same-campaign guard fires first, so this is defence in depth; covered by the sync update
---     filter below)
---   * drop "t.campaign_id = new.campaign_id" in the sync   -> tokens of other campaigns change
+--   * drop "t.campaign_id = new.campaign_id" in the sync -> a token moved to another campaign
+--     still follows the sheet (case 19; verified by running the mutation)
+--   * drop "and c.campaign_id = new.campaign_id" in the copy -> only defence in depth: the
+--     same-campaign guard fires first and rejects a foreign sheet (case 17b)
 --   * make the sync function SECURITY INVOKER -> case 3 (p1 cannot write the token)
 --   * grant execute to authenticated         -> case 18
---   * rename the trigger so it fires before tokens_monster_pack_visible -> a monster of an
---     invisible pack would be read first (see compendium_token_guard.test.sql); order is asserted
---     by the trigger name list in case 1b
+--   * trigger names: the assertion on the before-insert trigger order (case 1) fails if
+--     tokens_senses_from_source stops sorting after tokens_monster_pack_visible
 --   * unlink writes '{}'                     -> case 11
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(42);
+select plan(46);
 
 -- Fixtures ------------------------------------------------------------------
 -- dm = ...d1 (GM of c1 and c2)  p1 = ...a1, p2 = ...a2 (members of c1)  out = ...f1 (no campaign)
@@ -200,6 +199,20 @@ select throws_ok($$insert into public.tokens (map_id, campaign_id, kind, label, 
   values ('20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000c1', 'player', 'tp1x', 7, 7, 1,
           '00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000a1')$$,
   '42501', null, 'a player cannot create a token');
+
+-- 19. a token moved to another campaign no longer follows the sheet (postgres)
+reset role;
+insert into public.maps (id, campaign_id, name, image_path, fog_enabled, created_by) values
+  ('20000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-0000000000c2', 'Map three', 'm3.png', false, '00000000-0000-0000-0000-0000000000d1');
+select lives_ok($$update public.tokens set map_id = '20000000-0000-0000-0000-000000000003',
+  campaign_id = '00000000-0000-0000-0000-0000000000c2' where id = '10000000-0000-0000-0000-0000000000a2'$$,
+  'a token linked to s1 is moved to campaign two');
+select lives_ok($$update public.characters set senses = '{"darkvision":77}' where id = '00000000-0000-0000-0000-0000000000b1'$$,
+  'the sheet senses change again');
+select is((select senses from public.tokens where id = '10000000-0000-0000-0000-0000000000a2'),
+  '{"darkvision":120,"truesight":30}'::jsonb, 'the token of another campaign keeps its senses (the sync filters by campaign)');
+select is((select senses from public.tokens where label = 'tnew'),
+  '{"darkvision":77}'::jsonb, 'the token of the same campaign follows');
 
 -- 18. no direct execute ------------------------------------------------------------
 reset role;

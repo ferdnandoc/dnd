@@ -17,14 +17,15 @@
 --   drop function if exists public.senses_is_valid(jsonb);
 -- Rolling back loses the senses typed on sheets (they can be typed again).
 
--- The case is required: SQL does not guarantee the order of OR, and casting "60" (a string) to
+-- Both CASEs are required: SQL does not guarantee the order of AND/OR, so jsonb_each must never see a
+-- non object, and casting "60" (a string) to
 -- numeric would raise instead of returning false.
 create function public.senses_is_valid(p jsonb) returns boolean
 language sql immutable set search_path = public as $$
   select coalesce(
     jsonb_typeof(p) = 'object'
     and not exists (
-      select 1 from jsonb_each(p) e
+      select 1 from jsonb_each(case when jsonb_typeof(p) = 'object' then p else '{}'::jsonb end) e
       where e.key not in ('darkvision','blindsight','tremorsense','truesight','devils_sight')
          or case when jsonb_typeof(e.value) = 'number'
                  then (e.value::text)::numeric <> trunc((e.value::text)::numeric)
