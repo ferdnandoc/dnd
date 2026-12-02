@@ -701,6 +701,36 @@ hashes the images, uploads them to the private `adventure-assets` bucket, and ca
   `installClient.ts`. pgTAP: `supabase/tests/adventure_install.test.sql` embeds the docs example
   (a Vitest guard fails if it drifts from `docs/adventure-templates/`).
 
+## Adventure library
+
+The site owner uploads an adventure package once; every game master can then install it in any
+campaign from a list, without sending the file again, including campaigns that are already
+running (installing stays additive and idempotent, see the installer above).
+
+- Owner: `/admin/adventures` (linked from Admin). Pick a `.dndmod` or `.zip`; it is validated in the
+  browser with the A1 code and previewed before anything is saved. Sending a new version of the
+  same slug replaces the file and the row. Each adventure has Details (scenes, monsters, Book
+  outline) and a Remove button with inline confirmation. Removing does not touch campaigns that
+  already installed it. The page warns that every game master can install and download what is in
+  the library.
+- Game master: `/campaigns/{id}/adventures/install` shows the library first. Each row says whether
+  it is installed in this campaign, installed in the same version, or has a new version. Install
+  downloads the package with your own session, checks it against the library entry (hash, slug,
+  version), validates it and shows the same preview as a file. "Or upload a file" stays below.
+- Migration: `supabase/migrations/20261222120000_adventure_library.sql` (rollback in its header).
+  Deploy rule: apply by hand to production as a single file, after review. It only adds a table
+  (`adventure_library`), a private bucket (`adventure-library`, 300 MB, zip only), their policies and
+  one SECURITY INVOKER helper. `install_adventure` and its policies are untouched.
+- Permissions: only a site admin writes. A site admin or the game master of at least one campaign
+  reads the table; a package object is readable only when a library row points at it. Players who
+  are not game masters anywhere, people without a campaign, and anon read nothing. Anyone invited who
+  creates a campaign is a game master, so they can all download the packages.
+- The bucket limit is 300 MB but the Supabase project-wide upload limit (50 MB locally in
+  `config.toml` and on the free plan) also applies: raise it for packages with large maps.
+- Pure logic: `src/lib/adventures/library.ts` (tests in `library.test.ts`); browser I/O in
+  `installClient.ts` (`loadFromLibrary`, `saveToLibrary`, `removeFromLibrary`). pgTAP:
+  `supabase/tests/adventure_library.test.sql`.
+
 ## Real-time (Supabase Realtime)
 
 `Board.tsx` opens one channel per map (`board:{mapId}`) via `postgres_changes`

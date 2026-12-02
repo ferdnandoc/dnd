@@ -3,10 +3,10 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { describeFailureNow, formatMegabytes } from '@/lib/formMessages';
+import { describeFailureNow } from '@/lib/formMessages';
 import { Button } from '@/components/ui/Button';
 import { ConfirmInline } from '@/components/ui/ConfirmInline';
-import { type LibraryEntry, type LibraryOutline, countText, levelsText } from '@/lib/adventures/library';
+import { type LibraryEntry, type LibraryOutline, countText, formatSize, levelsText } from '@/lib/adventures/library';
 import { removeFromLibrary } from '@/lib/adventures/installClient';
 
 /** One adventure of the library: summary, lazy details (scenes, monsters, Book) and inline removal. */
@@ -51,7 +51,7 @@ export function AdventureLibraryRow({ entry }: { entry: LibraryEntry }) {
           <p className="text-aux text-mist">
             {countText(entry.scene_count, 'scene')}, {countText(entry.monster_count, 'monster')},{' '}
             {entry.book_title ? `Book with ${countText(entry.book_section_count, 'section')}` : 'no Book'} ·{' '}
-            {formatMegabytes(entry.package_bytes)}
+            {formatSize(entry.package_bytes)}
           </p>
           {entry.summary && <p className="mt-1 max-w-measure text-aux">{entry.summary}</p>}
         </div>

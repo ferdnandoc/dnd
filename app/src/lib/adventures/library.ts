@@ -183,6 +183,13 @@ export function planUpload(
   return { kind: 'replace', from: cur.version, direction: d > 0 ? 'newer' : d < 0 ? 'older' : 'same_version' };
 }
 
+/** "320 KB" under a megabyte, "4.3 MB" above: package sizes in the admin lists. */
+export function formatSize(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  const mb = bytes / (1024 * 1024);
+  return `${Number.isInteger(mb) ? mb : mb.toFixed(1)} MB`;
+}
+
 /** "Levels 1 to 3" / "Level 5". */
 export function levelsText(min: number, max: number): string {
   return min === max ? `Level ${min}` : `Levels ${min} to ${max}`;

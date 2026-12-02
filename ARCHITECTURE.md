@@ -426,6 +426,65 @@ depois da revisão do Opus**; nada é aplicado automaticamente.
 - **Risco R3**: "Montar combate" num mapa instalado adiciona todos os monstros,
   inclusive os ocultos; o rastreador mostra um aviso em âmbar.
 
+### 5.5. Biblioteca de aventuras
+
+O administrador do site envia um pacote (`.dndmod` ou `.zip`) **uma vez**; ele
+fica guardado e, em qualquer campanha, o mestre escolhe da lista e instala sem
+reenviar arquivo, inclusive em campanha já em andamento (a instalação continua
+aditiva e idempotente, seção 5.4). Migração aditiva própria,
+`20261222120000_adventure_library.sql`, com rollback no cabeçalho; só vai à
+produção à mão, como arquivo único, depois da revisão do Opus. Ela **não toca**
+em `install_adventure`, em `adventure_validate`, nas tabelas `adventure_*` nem
+no bucket `adventure-assets`.
+
+- **Tabela `adventure_library`** (uma linha por `slug`; versão nova substitui a
+  linha e o arquivo): título, versão, edição, fonte, licença, atribuição,
+  resumo, níveis, contagem de cenas, de monstros distintos e de seções do Book,
+  `outline` (só títulos: nomes de cenas, slugs de monstros, títulos de seções;
+  nunca imagem nem texto do Book), `package_path`, `package_sha256`,
+  `package_bytes`. CHECKs fecham o formato (slug com prefixo, semver, níveis) e
+  `package_path = slug/sha256.dndmod`.
+- **Bucket próprio `adventure-library`** (privado, 300 MB, só `application/zip`)
+  em vez de uma pasta de `adventure-assets`: todas as políticas daquele bucket
+  derivam a campanha do primeiro segmento do caminho e a função DEFINER
+  `adventure_asset_readable` conhece só `maps`/`tokens`; uma pasta de biblioteca
+  exigiria um caso especial dentro de políticas já revisadas. Bucket separado
+  também tem limite de tamanho e lista de MIME próprios e não vaza para o bucket
+  da campanha. O limite de upload global do projeto Supabase (50 MB no plano
+  gratuito) precisa ser maior ou igual ao pacote.
+- **Quem lê e quem escreve.** Só `is_site_admin()` insere, altera e apaga linha e
+  objeto. Lê quem é admin ou **mestre de alguma campanha** (função
+  `adventure_library_reader()`, SECURITY **INVOKER**: o `exists` sobre
+  `campaign_members` roda com a RLS de quem chama). Jogador que não é mestre em
+  lugar nenhum, quem não tem campanha e `anon` leem zero linhas e nenhum objeto.
+  O objeto só é legível para mestre se **uma linha da biblioteca aponta para ele**
+  (um upload sem linha ainda é só do admin). Nunca é público. Consequência a
+  aceitar: qualquer convidado que cria uma campanha vira mestre e pode baixar todo
+  pacote da biblioteca, inclusive um `personal-copy`; a tela de envio avisa o
+  admin antes. Nenhuma função SECURITY DEFINER nova.
+- **Instalar não usa função nova.** `install_adventure` já serve como está: recebe
+  `adventure`, `book` e `assets` em JSON e imagens já enviadas ao bucket
+  `adventure-assets` **da campanha**, com `is_campaign_dm` e validação própria. O
+  fluxo é: o navegador do mestre baixa o pacote da biblioteca (com a sessão dele,
+  `storage.download`, sem expor URL), confere o SHA-256 e o slug/versão contra a
+  linha, valida com o validador A1 e segue exatamente o caminho de upload mais RPC
+  do instalador por arquivo. Assim a RLS e a função já revisadas não mudam e nada
+  fora da campanha é gravado. Custo: o pacote passa pelo navegador do mestre uma
+  vez por campanha (reenviar uma imagem de mesmo hash é pulado).
+- **Telas.** `/admin/adventures` (só admin, estilo de `/admin/invites`): enviar
+  com validação e prévia no navegador, listar, detalhes (cenas, monstros, Book) e
+  remover com confirmação inline (apagar não mexe em campanha que já instalou).
+  `/campaigns/{id}/adventures/install`: lista da biblioteca primeiro, com botão
+  Install (mesma prévia do arquivo) e estado por campanha (não instalada,
+  instalada na versão X, versão nova disponível, instalada mais nova que a
+  biblioteca, comparando semver em inteiros); "Upload a file" fica como
+  alternativa.
+- **Lógica pura** em `app/src/lib/adventures/library.ts` (linha da biblioteca,
+  outline, estado por campanha, plano de substituição, checagem do arquivo
+  baixado), testada com Vitest. RLS testada em
+  `app/supabase/tests/adventure_library.test.sql` (admin, mestre, outro mestre,
+  jogador, quem não tem campanha, anon).
+
 ## 6. Ingestão do compêndio
 
 Duas fontes, **um único formato de saída**. Esta parte ainda não grava no

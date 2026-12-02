@@ -18,6 +18,7 @@ import {
   type UploadPlan,
   buildLibraryRow,
   countText,
+  formatSize,
   levelsText,
   planUpload,
 } from '@/lib/adventures/library';
@@ -138,7 +139,7 @@ export function AdventureLibraryUpload({ existing }: { existing: Existing[] }) {
       {phase.name === 'ready' && <ReadyPreview phase={phase} onSave={() => void save()} onCancel={reset} />}
       {phase.name === 'saving' && <Notice tone="info">Saving to the library...</Notice>}
       {phase.name === 'done' && (
-        <Notice tone="success">
+        <Notice tone="success" data-testid="library-saved">
           {phase.title} {phase.version} is in the library. Game masters see it on the install page of their campaigns.
         </Notice>
       )}
@@ -169,7 +170,7 @@ function ReadyPreview({
       <h3 className="text-section">{info.title}</h3>
       <p className="num text-aux text-mist">
         Edition {info.edition} · {info.source} · {info.license} · {levelsText(info.levels.min, info.levels.max)} · version {info.version} ·{' '}
-        {formatMegabytes(file.size)}
+        {formatSize(file.size)}
       </p>
       <p className="text-aux text-mist">
         {countText(adventure.scenes.length, 'scene')}, {countText(monsters, 'monster')} in tokens

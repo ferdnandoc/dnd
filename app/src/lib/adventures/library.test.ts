@@ -6,6 +6,7 @@ import {
   buildOutline,
   checkDownloaded,
   countText,
+  formatSize,
   installedVersions,
   levelsText,
   libraryPackagePath,
@@ -123,6 +124,15 @@ describe('planUpload', () => {
     expect(planUpload({ slug: 'hb_x', version: '1.2.0', sha256: 'b'.repeat(64) }, have)).toEqual({ kind: 'replace', from: '1.1.0', direction: 'newer' });
     expect(planUpload({ slug: 'hb_x', version: '1.0.0', sha256: 'b'.repeat(64) }, have)).toEqual({ kind: 'replace', from: '1.1.0', direction: 'older' });
     expect(planUpload({ slug: 'hb_x', version: '1.1.0', sha256: 'b'.repeat(64) }, have)).toEqual({ kind: 'replace', from: '1.1.0', direction: 'same_version' });
+  });
+});
+
+describe('formatSize', () => {
+  it('uses KB under a megabyte and MB above', () => {
+    expect(formatSize(20299)).toBe('20 KB');
+    expect(formatSize(1)).toBe('1 KB');
+    expect(formatSize(4.5 * 1024 * 1024)).toBe('4.5 MB');
+    expect(formatSize(20 * 1024 * 1024)).toBe('20 MB');
   });
 });
 

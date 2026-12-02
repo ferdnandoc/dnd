@@ -243,7 +243,7 @@ export async function saveToLibrary(
   row: LibraryRowInput,
   previousPath: string | null,
 ): Promise<{ error: { message?: string; code?: string; statusCode?: string } | null }> {
-  const { error: upError } = await supabase.storage.from(LIBRARY_BUCKET).upload(row.package_path, file, {
+  const { error: upError } = await supabase.storage.from(LIBRARY_BUCKET).upload(row.package_path, new Blob([file], { type: 'application/zip' }), {
     contentType: 'application/zip',
     upsert: false,
   });
