@@ -263,7 +263,7 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
                       done ? 'border-teal bg-teal text-ink' : 'border-line-strong'
                     }`}
                   >
-                    {done ? 'v' : i + 1}
+                    {done ? '\u2713' : i + 1}
                   </span>
                   <span>
                     {LABELS[s]}

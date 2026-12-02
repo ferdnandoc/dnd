@@ -286,9 +286,14 @@
 }
 
 @media print {
+  :root {
+    color-scheme: light;
+  }
   html,
-  body {
+  body,
+  .print-root {
     background: #fff !important;
+    color: #111418 !important;
   }
   .no-print {
     display: none !important;
