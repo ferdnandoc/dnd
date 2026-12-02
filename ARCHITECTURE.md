@@ -48,7 +48,7 @@ valem para o código atual, e o quarto também (a ficha já aponta para o compê
 3. **Regras de D&D como funções puras.** Tudo que é cálculo mora em
    `app/src/lib/`, sem depender de React nem de Supabase, e deve ter
    teste unitário. `dice.ts`, `chat.ts` e as regras da ficha (`sheet.ts`,
-   `sheetRolls.ts`, `sheetForm.ts`, `inventory.ts`, `spells.ts`) têm; `dnd.ts` é puro, mas ainda não tem
+   `sheetRolls.ts`, `sheetForm.ts`, `inventory.ts`, `spells.ts`, `creator/`) têm; `dnd.ts` é puro, mas ainda não tem
    testes unitários (só guarda as listas de atributos e perícias e o cálculo
    do modificador).
 4. **Compêndio por referência, com cópia do que é estado.** A ficha aponta
@@ -375,3 +375,13 @@ O roteiro completo (ficha inteligente, tabuleiro, combate e o restante) está
 em `docs/superpowers/specs/2026-11-12-vtt-roadmap-design.md`. Em relação à
 ingestão: se houver uma fonte real e licenciada, basta implementar um novo
 `SourceAdapter` em `scraper/src/sources/`; nenhuma outra peça muda.
+
+## Criador de personagem (funções)
+
+`app/src/lib/creator/` guarda as regras do criador guiado (5.5, regras 5.5e de 2024), todas puras e testadas. Ainda não há tela nem gravação no banco: a tela só deve refletir estas funções.
+
+- `abilities.ts`: array padrão, compra de pontos (27 pontos, de 8 a 15, com `canRaise` e `canLower`), 4d6 descartando o menor (recebe um `Rng`), validação do conjunto de valores e o bônus do antecedente (+2/+1 ou +1/+1/+1, teto 20).
+- `build.ts`: `buildCharacter` junta o rascunho e as entradas do compêndio (classe, antecedente, espécie) e devolve a linha de `characters`, os itens iniciais (`character_items`) e o ouro, ou a lista de todos os erros. Também valida as perícias (as da classe não repetem as do antecedente) e calcula os PV do nível 1.
+- `steps.ts`: os sete passos (espécie, antecedente, classe, atributos, perícias, equipamento, nome), quando um passo está bloqueado, qual é o próximo e `applyChoice`, que limpa o que dependia de uma escolha trocada.
+
+Pendências para a tela: carregar classes, espécies e antecedentes do SRD no compêndio (só monstros, magias e itens estão carregados), gravar `characters` e `character_items` na criação e as ilustrações.
