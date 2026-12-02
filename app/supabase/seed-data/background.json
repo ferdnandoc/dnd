@@ -1,0 +1,228 @@
+[
+  {
+    "slug": "acolyte",
+    "name": "Acolyte",
+    "summary": "You spent your early life serving in a temple, learning rites and scripture.",
+    "source": "SRD 5.2 (CC-BY-4.0)",
+    "skill_proficiencies": [
+      "insight",
+      "religion"
+    ],
+    "ability_score_options": [
+      "int",
+      "wis",
+      "cha"
+    ],
+    "origin_feat_slug": "magic-initiate",
+    "starting_equipment": [
+      {
+        "option": "A",
+        "items": [
+          {
+            "slug": "srd_calligraphers-supplies",
+            "quantity": 1
+          },
+          {
+            "slug": "srd_book",
+            "quantity": 1
+          },
+          {
+            "slug": "holy-symbol-amulet",
+            "quantity": 1
+          },
+          {
+            "slug": "parchment",
+            "quantity": 1
+          },
+          {
+            "slug": "robe",
+            "quantity": 1
+          }
+        ],
+        "gold_gp": 8
+      },
+      {
+        "option": "B",
+        "items": [],
+        "gold_gp": 50
+      }
+    ],
+    "tool_proficiency": {
+      "slug": "srd_calligraphers-supplies"
+    },
+    "extra": {
+      "origin_feat_choice": "Cleric"
+    }
+  },
+  {
+    "slug": "criminal",
+    "name": "Criminal",
+    "summary": "You earned a living outside the law, learning to move unseen and pick locks.",
+    "source": "SRD 5.2 (CC-BY-4.0)",
+    "skill_proficiencies": [
+      "sleight_of_hand",
+      "stealth"
+    ],
+    "ability_score_options": [
+      "dex",
+      "con",
+      "int"
+    ],
+    "origin_feat_slug": "alert",
+    "starting_equipment": [
+      {
+        "option": "A",
+        "items": [
+          {
+            "slug": "srd_dagger",
+            "quantity": 2
+          },
+          {
+            "slug": "srd_thieves-tools",
+            "quantity": 1
+          },
+          {
+            "slug": "srd_crowbar",
+            "quantity": 1
+          },
+          {
+            "slug": "srd_pouch",
+            "quantity": 2
+          },
+          {
+            "slug": "srd_clothes-travelers",
+            "quantity": 1
+          }
+        ],
+        "gold_gp": 16
+      },
+      {
+        "option": "B",
+        "items": [],
+        "gold_gp": 50
+      }
+    ],
+    "tool_proficiency": {
+      "slug": "srd_thieves-tools"
+    }
+  },
+  {
+    "slug": "sage",
+    "name": "Sage",
+    "summary": "You studied in libraries and academies, and know a little about everything.",
+    "source": "SRD 5.2 (CC-BY-4.0)",
+    "skill_proficiencies": [
+      "arcana",
+      "history"
+    ],
+    "ability_score_options": [
+      "con",
+      "int",
+      "wis"
+    ],
+    "origin_feat_slug": "magic-initiate",
+    "starting_equipment": [
+      {
+        "option": "A",
+        "items": [
+          {
+            "slug": "srd_quarterstaff",
+            "quantity": 1
+          },
+          {
+            "slug": "srd_calligraphers-supplies",
+            "quantity": 1
+          },
+          {
+            "slug": "srd_book",
+            "quantity": 1
+          },
+          {
+            "slug": "parchment",
+            "quantity": 1
+          },
+          {
+            "slug": "robe",
+            "quantity": 1
+          }
+        ],
+        "gold_gp": 8
+      },
+      {
+        "option": "B",
+        "items": [],
+        "gold_gp": 50
+      }
+    ],
+    "tool_proficiency": {
+      "slug": "srd_calligraphers-supplies"
+    },
+    "extra": {
+      "origin_feat_choice": "Wizard"
+    }
+  },
+  {
+    "slug": "soldier",
+    "name": "Soldier",
+    "summary": "You trained and fought in an army, and know discipline and the field.",
+    "source": "SRD 5.2 (CC-BY-4.0)",
+    "skill_proficiencies": [
+      "athletics",
+      "intimidation"
+    ],
+    "ability_score_options": [
+      "str",
+      "dex",
+      "con"
+    ],
+    "origin_feat_slug": "savage-attacker",
+    "starting_equipment": [
+      {
+        "option": "A",
+        "items": [
+          {
+            "slug": "srd_spear",
+            "quantity": 1
+          },
+          {
+            "slug": "srd_shortbow",
+            "quantity": 1
+          },
+          {
+            "slug": "arrows-20",
+            "quantity": 1
+          },
+          {
+            "slug": "srd_healers-kit",
+            "quantity": 1
+          },
+          {
+            "slug": "srd_quiver",
+            "quantity": 1
+          },
+          {
+            "slug": "srd_clothes-travelers",
+            "quantity": 1
+          }
+        ],
+        "gold_gp": 14
+      },
+      {
+        "option": "B",
+        "items": [],
+        "gold_gp": 50
+      }
+    ],
+    "extra": {
+      "starting_equipment_text": {
+        "raw": "*Choose A or B:* (A) Spear, Shortbow, 20 Arrows, Gaming Set (same as above), Healer's Kit, Quiver, Traveler's Clothes, 14 GP; or (B) 50 GP",
+        "unresolved": {
+          "A": [
+            "Gaming Set (same as above)"
+          ]
+        }
+      },
+      "tool_proficiency_text": "Choose one kind of Gaming Set"
+    }
+  }
+]
