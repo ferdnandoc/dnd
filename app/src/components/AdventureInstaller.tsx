@@ -92,9 +92,9 @@ export function AdventureInstaller({ campaignId }: { campaignId: string }) {
       setPhase({ name: 'idle' });
       return;
     }
-    if (!/\.dndmod$/i.test(file.name)) {
+    if (!/\.(dndmod|zip)$/i.test(file.name)) {
       setPhase({ name: 'idle' });
-      setFailure('Choose a file that ends in .dndmod.');
+      setFailure('Choose a file that ends in .dndmod or .zip.');
       return;
     }
     if (file.size > LIMITS.packageBytes) {
@@ -108,7 +108,7 @@ export function AdventureInstaller({ campaignId }: { campaignId: string }) {
       loaded = await loadDndmod(file);
     } catch {
       setPhase({ name: 'idle' });
-      setFailure('That file is not a readable .dndmod (zip). Export it again from your converter.');
+      setFailure('That file is not a readable adventure package (zip). Export it again from your converter.');
       return;
     }
     const errors = [...loaded.zipIssues, ...loaded.result.errors];
@@ -175,7 +175,7 @@ export function AdventureInstaller({ campaignId }: { campaignId: string }) {
             Choose the adventure file
           </h2>
           <Field
-            label="Adventure file (.dndmod)"
+            label="Adventure file (.dndmod or .zip)"
             hint={`The file is opened in your browser and checked here. Nothing is saved until you press Install. Up to ${formatMegabytes(LIMITS.packageBytes)}.`}
           >
             {(props) => (
@@ -183,7 +183,7 @@ export function AdventureInstaller({ campaignId }: { campaignId: string }) {
                 {...props}
                 key={inputKey}
                 type="file"
-                accept=".dndmod"
+                accept=".dndmod,.zip"
                 disabled={phase.name === 'installing' || phase.name === 'reading'}
                 onChange={(e) => void handleFile(e.target.files?.[0] ?? null)}
                 className={fileInputClasses}
