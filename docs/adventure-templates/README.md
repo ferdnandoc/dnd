@@ -2,7 +2,7 @@
 
 Formato de arquivo para levar uma aventura pronta para uma campanha do VTT: mapas já com grade, névoa inicial, monstros escondidos no lugar certo, encontros preparados e um livro de consulta do mestre (o **Book**).
 
-Estado: **formato proposto, `schema_version: 1`**. O instalador ainda não existe; ele entra nas fases A1 a A4 da spec `docs/superpowers/specs/2026-12-02-aventuras-books-design.md`. Os arquivos desta pasta já validam contra os schemas desta pasta, então o gerador pode ser escrito e testado agora.
+Estado: **formato proposto, `schema_version: 1`**. O validador local (fase A1) já existe; o instalador ainda não: ele entra nas fases A2 a A4 da spec `docs/superpowers/specs/2026-12-02-aventuras-books-design.md`. Os arquivos desta pasta já validam contra os schemas desta pasta, então o gerador pode ser escrito e testado agora.
 
 | Arquivo | O que é |
 |---|---|
@@ -29,7 +29,6 @@ cripta-do-sino.dndmod            (zip comum, sem senha, sem pasta raiz extra)
   adventure.json                 obrigatório
   book.json                      opcional (sem ele não há Book)
   images/maps/capela.webp        mapas que os jogadores veem
-  images/maps/cripta-gm.webp     versão do mestre do mapa (opcional)
   images/tokens/irmao-tobias.png arte de token (opcional)
   images/book/sino-rachado.jpg   ilustrações do Book
   images/handouts/carta.jpg      handouts
@@ -43,7 +42,30 @@ Regras:
 4. Nomes de arquivo só com `a-z`, `0-9`, `-`, `_` e `/`, extensão `.png`, `.jpg`, `.jpeg` ou `.webp`, tudo minúsculo.
 5. JSON em UTF-8, sem BOM, sem comentários, sem vírgula final.
 
-## Como validar hoje (antes do validador A1)
+## Decisões do dono (2026-12-02)
+
+- Um único mapa por cena (sem versão separada do mestre).
+- Só grade quadrada.
+- O Book é somente consulta: sem edição no app (no máximo comentários, no futuro).
+- Primeira aventura pequena, níveis 1 a 5 (o formato aceita 1 a 20).
+- Prefixo de slugs: `bk_`.
+
+## Validador local (fase A1)
+
+Roda no seu PC, sem rede, sem banco e sem credencial. A partir de `app/`:
+
+```
+npm install
+npm run adventure:validate -- caminho/aventura.dndmod
+npm run adventure:validate -- caminho/pasta-descompactada
+npm run adventure:validate -- ../docs/adventure-templates      # só os JSON (sem imagens)
+```
+
+Aceita um `.dndmod` ou uma pasta com `adventure.json`, `book.json` e `images/`. Cada problema sai numa linha com o caminho do campo, por exemplo `ERROR scenes[1].tokens[0].positions[0]: token footprint (large, 2x2) does not fit the grid (code token_out_of_grid)`. Código de saída: 0 sem erros (avisos não contam), 1 com erros de validação, 2 arquivo ou pasta ilegível. Opções: `--json` (saída em JSON), `--no-warnings`, `--lang pt` (mensagens em português).
+
+Conferências além do JSON Schema: chaves únicas, referências entre cenas, tokens, encontros e seções, imagens do zip contra `assets` (existência, tipo e tamanho reais lidos do cabeçalho), fórmula da grade, pegada dos tokens, névoa dentro da grade, prefixos de slug, links do Book, nada de PV no arquivo, limites de tamanho. Para ver quais formas o schema aceita, o código fica em `app/src/lib/adventures/`.
+
+## Como validar só a forma (sem o validador)
 
 Com Node (sem instalar nada no projeto):
 
@@ -64,7 +86,7 @@ for name in ("adventure", "book"):
         print(name, list(e.absolute_path), e.message)
 ```
 
-O JSON Schema confere a forma de cada campo. As regras entre campos (chave repetida, referência a cena inexistente, token fora da grade, link quebrado, imagem com tamanho diferente do declarado) não cabem em JSON Schema: estão na checklist abaixo e o validador da fase A1 (`npm run validate:adventure -- caminho.dndmod`, a criar) confere todas.
+O JSON Schema confere a forma de cada campo. As regras entre campos (chave repetida, referência a cena inexistente, token fora da grade, link quebrado, imagem com tamanho diferente do declarado) não cabem em JSON Schema: estão na checklist abaixo e o validador da fase A1 (`npm run adventure:validate -- caminho.dndmod`, já disponível; veja "Validador local") confere todas.
 
 ## Convenções gerais
 
@@ -116,7 +138,7 @@ O JSON Schema confere a forma de cada campo. As regras entre campos (chave repet
 | `path` | texto | sim | `images/...` dentro do zip, minúsculo, `.png`/`.jpg`/`.jpeg`/`.webp` |
 | `media_type` | `image/png`, `image/jpeg`, `image/webp` | sim | Tem de bater com o conteúdo do arquivo (o validador lê o cabeçalho) |
 | `width`, `height` | inteiro 1 a 16384 | sim | Tamanho REAL em pixels do arquivo. O validador lê a imagem e compara |
-| `use` | `map`, `gm-map`, `token`, `book-image`, `handout` | sim | Decide onde a imagem é guardada e quem pode lê-la (ver "Imagens") |
+| `use` | `map`, `token`, `book-image`, `handout` | sim | Decide onde a imagem é guardada e quem pode lê-la (ver "Imagens") |
 
 Limite por imagem: 20 MB (o mesmo do upload de mapa atual).
 
@@ -128,8 +150,7 @@ Cada cena vira um mapa (`maps`) na campanha.
 |---|---|---|---|
 | `key` | chave | sim | Única entre as cenas |
 | `name` | texto 1 a 80 | sim | Nome do mapa |
-| `map.asset` | id de asset `use: map` | sim | O que os jogadores veem |
-| `map.gm_asset` | id de asset `use: gm-map` | não | Versão do mestre (com números, portas secretas). Mesmo `width` e `height` do `map.asset` |
+| `map.asset` | id de asset `use: map` | sim | O mapa da cena. É um só, igual para mestre e jogadores: não existe versão separada do mestre. Sem legendas que entreguem a cena (a névoa esconde o resto) |
 | `grid` | objeto | sim | Abaixo |
 | `fog` | objeto | sim | Abaixo |
 | `lighting.ambient` | `bright`, `dim`, `dark` | não | RESERVADO para a visão 5.5e (F1). Aceito e guardado; sem efeito até a F1 existir |
@@ -152,7 +173,7 @@ Cada cena vira um mapa (`maps`) na campanha.
 
 | Campo | Regra |
 |---|---|
-| `type` | Só `"square"`. Mapa hexagonal é erro |
+| `type` | Só `"square"`. Grade hexagonal não existe no formato e é erro |
 | `cell_size_px` | 16 a 400. Tamanho de uma célula de 5 pés na imagem, em pixels da imagem |
 | `offset_x_px`, `offset_y_px` | 0 até `cell_size_px - 1`. Onde começa a primeira linha de grade. Se seu dado tem offset negativo ou maior que a célula, normalize: `offset mod cell_size_px` |
 | `cols` | Exatamente `ceil((width - offset_x_px) / cell_size_px)` do asset do mapa |
@@ -276,7 +297,6 @@ Os links do pacote (`scene`, `encounter`, `section`) são uma extensão que a fa
 |---|---|---|
 | `map` | `table` | Mestre; membros da campanha quando o mapa está mostrado aos jogadores |
 | `token` | `table` | Mestre; membros |
-| `gm-map` | `gm` | Só o mestre |
 | `book-image` | `gm` | Só o mestre; um jogador só depois de o mestre usar "Show to players" num bloco `shareable` |
 | `handout` | `gm` | Idem |
 
@@ -316,9 +336,9 @@ Forma (o JSON Schema pega):
 Coerência (o validador A1 pega; o JSON Schema não):
 
 8. Chaves únicas: assets, cenas, tokens dentro da cena, encontros, seções, handouts.
-9. `starting_scene`, `encounters[].scene`, `sections[].scene`, `book_section`, `map.asset`, `map.gm_asset`, `image`, `asset` de bloco apontam para algo que existe, com o `use` certo.
+9. `starting_scene`, `encounters[].scene`, `sections[].scene`, `book_section`, `map.asset`, `image`, `asset` de bloco apontam para algo que existe, com o `use` certo.
 10. Cada arquivo em `images/` está em `assets` e vice-versa; `width`, `height` e `media_type` batem com o arquivo.
-11. `cols` e `rows` seguem a fórmula com o asset do mapa; offsets menores que a célula; `gm_asset` do mesmo tamanho do mapa.
+11. `cols` e `rows` seguem a fórmula com o asset do mapa; offsets menores que a célula.
 12. Retângulos e células de névoa, pins, tokens (pegada inteira) e reforços dentro da grade.
 13. `encounters[].tokens` só com chaves de token da mesma cena; total de reforços até 50.
 14. Todo `monster_slug` e todo link de compêndio usa um prefixo listado em `compendium_prefixes`.

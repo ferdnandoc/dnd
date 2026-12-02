@@ -172,7 +172,7 @@
         "media_type": { "enum": ["image/png", "image/jpeg", "image/webp"] },
         "width": { "type": "integer", "minimum": 1, "maximum": 16384 },
         "height": { "type": "integer", "minimum": 1, "maximum": 16384 },
-        "use": { "enum": ["map", "gm-map", "token", "book-image", "handout"] }
+        "use": { "enum": ["map", "token", "book-image", "handout"] }
       }
     },
     "grid": {
@@ -255,8 +255,7 @@
           "additionalProperties": false,
           "required": ["asset"],
           "properties": {
-            "asset": { "$ref": "#/$defs/key" },
-            "gm_asset": { "$ref": "#/$defs/key" }
+            "asset": { "$ref": "#/$defs/key" }
           }
         },
         "grid": { "$ref": "#/$defs/grid" },

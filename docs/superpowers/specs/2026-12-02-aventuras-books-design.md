@@ -19,7 +19,7 @@ Foco em PC (desktop, `lg` e acima). Celular fica para depois: nesta entrega o Bo
 
 O roteiro 5.8 mandava esperar o tabuleiro v2 (5.4, cenas) e o diário (5.6, handouts). O combate (5.3) já existe; desta vez entra só o mínimo dessas duas peças que a aventura precisa: mapa escondido dos jogadores (`maps.visible_to_players`, no lugar de "cena que os jogadores veem") e handout compartilhado (`book_shares`). Quando 5.4 e 5.6 vierem, elas reaproveitam essas colunas e tabelas.
 
-Fora do escopo: exportar uma campanha como pacote, editar o Book no app, paredes e luz (visão 5.5e, `2026-12-01-visao-design.md`), monstros homebrew dentro do pacote (vão pelo importador do compêndio, como hoje), marketplace ou compartilhamento de pacotes.
+Fora do escopo: exportar uma campanha como pacote, editar o Book no app (o Book é só consulta; no máximo comentários, em fase futura), mapa separado do mestre, grade hexagonal, paredes e luz (visão 5.5e, `2026-12-01-visao-design.md`), monstros homebrew dentro do pacote (vão pelo importador do compêndio, como hoje), marketplace ou compartilhamento de pacotes.
 
 ## 2. O que já existe no código (conferido)
 
@@ -57,7 +57,7 @@ Por quê:
 Detalhe campo a campo no README. Pontos de projeto:
 
 - Identidade estável: `adventure.slug` (com prefixo, como os pacotes `personal-copy` do compêndio) identifica a aventura na campanha; `key` de cena, token, encontro, pin e `id` de seção identificam cada objeto entre versões. É isso que torna a reinstalação aditiva.
-- Cena: `map.asset` (o que o jogador vê), `map.gm_asset` opcional (versão do mestre), grade quadrada (`cell_size_px`, offsets, `cols`, `rows` pela fórmula de `gridDimsFor`), névoa (`enabled`, retângulos e células reveladas), notas do mestre (Intro, Purpose, Outcomes), pins, `lighting.ambient` reservado para a F1 da visão (opcional, guardado sem efeito).
+- Cena: `map.asset` (um único mapa por cena, o mesmo para mestre e jogadores; a névoa é o que esconde o resto), grade quadrada (`cell_size_px`, offsets, `cols`, `rows` pela fórmula de `gridDimsFor`), névoa (`enabled`, retângulos e células reveladas), notas do mestre (Intro, Purpose, Outcomes), pins, `lighting.ambient` reservado para a F1 da visão (opcional, guardado sem efeito).
 - Token: `kind` com os mesmos valores da coluna, `monster_slug` opcional, `size` obrigatório sem slug, `positions` (uma cópia por posição: é a quantidade), `visible_to_players` com padrão **false**, `gm_note`, `image`. PV, CA e iniciativa não existem no formato.
 - Encontro: chaves de tokens da mesma cena, reforços (slug, rótulo, posições), dificuldade em texto do autor, notas.
 - Book: seções em ordem com `level` 1 a 3, blocos `markdown`, `read_aloud`, `image`, `handout`; `shareable` por bloco (padrão false); links `[[kind:slug|Nome]]` do compêndio e `[[scene:...]]`, `[[encounter:...]]`, `[[section:...]]` do pacote.
@@ -74,7 +74,7 @@ Todas as tabelas novas têm `campaign_id` (RLS por `is_campaign_dm`/`is_campaign
 Storage:
 
 - Bucket novo `adventure-assets` com `public = false`, `file_size_limit` 20 MB, `allowed_mime_types` `image/png`, `image/jpeg`, `image/webp`.
-- Caminho: `{campaign_id}/{adventure_slug}/{area}/{sha256}.{ext}`, `area` em `table` (mapas de jogador e arte de token) ou `gm` (mapa do mestre, imagens do Book, handouts).
+- Caminho: `{campaign_id}/{adventure_slug}/{area}/{sha256}.{ext}`, `area` em `table` (mapas e arte de token) ou `gm` (imagens do Book e handouts).
 - Políticas em `storage.objects` para `bucket_id = 'adventure-assets'`:
   - insert, update, delete: `is_campaign_dm((storage.foldername(name))[1]::uuid)`;
   - select: mestre da campanha, ou membro quando `area = 'table'` e `public.adventure_asset_readable(name)` (SECURITY DEFINER, só lê `maps` e `tokens` da campanha do caminho e devolve booleano: existe mapa com `visible_to_players` e `image_path = name`, ou token com `visible_to_players` e `image_path = name`; como DEFINER ignora RLS, a função repete essas condições explicitamente e responde false para quem não é membro, como `token_cell_revealed`). A4 acrescenta o caso do handout compartilhado.
@@ -83,7 +83,6 @@ Storage:
 Colunas novas:
 
 - `maps.image_bucket text not null default 'maps' check (image_bucket in ('maps','adventure-assets'))`.
-- `maps.gm_image_path text` (nulo; só o mestre consegue baixar, pela política do storage).
 - `maps.visible_to_players boolean not null default true` e troca da política "members can see campaign maps" por `is_campaign_dm(campaign_id) or (visible_to_players and is_campaign_member(campaign_id))` (D12). Sem isso, instalar 12 cenas mostra aos jogadores o nome e a imagem de todas antes da hora. Mapas existentes continuam visíveis. Na mesma migração, `token_cell_revealed` passa a responder false quando o mapa tem `visible_to_players = false`: sem isso, um PNJ visível numa área revelada de uma cena escondida continuaria legível pela API.
 - `tokens.image_bucket text not null default 'tokens' check (image_bucket in ('tokens','adventure-assets'))`.
 
@@ -198,7 +197,7 @@ Regras:
 
 ### 6.1. Mapa
 
-- A página do mapa gera URL assinada (`createSignedUrl`, 1 hora) quando `image_bucket = 'adventure-assets'`, no servidor com a sessão do usuário; para o mestre usa `gm_image_path` quando existe, com um botão "Player view" para ver o mapa dos jogadores. O `Board` troca `getPublicUrl` dos tokens por um mapa de URLs assinadas em lote (`createSignedUrls`), renovado aos 50 minutos ou no erro de carregamento da imagem.
+- A página do mapa gera URL assinada (`createSignedUrl`, 1 hora) quando `image_bucket = 'adventure-assets'`, no servidor com a sessão do usuário. O `Board` troca `getPublicUrl` dos tokens por um mapa de URLs assinadas em lote (`createSignedUrls`), renovado aos 50 minutos ou no erro de carregamento da imagem.
 - Mestre: botão "Show to players" / "Hide from players" no cabeçalho do mapa (coluna `maps.visible_to_players`). Na lista de mapas da campanha, mapas escondidos aparecem só para o mestre, com a marca "Hidden".
 - "Scene notes" (mestre): painel com Intro, Purpose, Outcomes e "Open in Book" (seção da cena).
 - Pins (mestre): camada ligável "Pins" no tabuleiro; clicar mostra nome, nota e "Open in Book". Jogadores não veem pins na v1 (D16).
@@ -217,7 +216,7 @@ Regras:
 
 ### 6.3. Jogadores
 
-- Não veem a aba Book, nenhuma tabela de aventura, nem `gm_note`, notas, pins, mapa do mestre ou imagens do livro (RLS e storage, não só interface).
+- Não veem a aba Book, nenhuma tabela de aventura, nem `gm_note`, notas, pins ou imagens do livro (RLS e storage, não só interface).
 - Veem um handout compartilhado (A4) num painel "Handouts" da mesa, com o que foi mostrado e quando.
 - Observação herdada (D10 do combate): o jogador pode ler no compêndio o stat block de um monstro cujo token ele vê, inclusive de um pacote `personal-copy` ligado à campanha. Aceito como hoje.
 
@@ -229,9 +228,9 @@ Três camadas com as mesmas regras:
 2. Navegador (prévia): o mesmo módulo TypeScript do CLI, mais as checagens que só o navegador faz (imagem real, compêndio do banco).
 3. Banco: `install_adventure` repete forma, limites e referências.
 
-Módulo puro `app/src/lib/adventure/` (A1): schemas zod `.strict()` (o mesmo padrão de `app/src/lib/compendium/schemas/`), `validateAdventurePackage(files)` que devolve `{errors, warnings}` com caminho e mensagem em inglês, funções puras reaproveitadas pela instalação (`expandFog`, `tokenFootprint`, `numberedLabels`, `gridDimsFor` existente).
+Módulo puro `app/src/lib/adventures/` (A1): schemas zod `.strict()` (o mesmo padrão de `app/src/lib/compendium/schemas/`), `validateAdventurePackage(files)` que devolve `{errors, warnings}` com caminho e mensagem em inglês, funções puras reaproveitadas pela instalação (`expandFog`, `tokenFootprint`, `numberedLabels`, `gridDimsFor` existente).
 
-CLI: `app/scripts/validate-adventure.ts`, rodado com `npm run validate:adventure -- caminho.dndmod` ou uma pasta descompactada; opção `--compendium export.json` (arquivo do "Export JSON" de um pacote) para conferir slugs sem banco. Saída com código 0 (sem erro), 1 (erros), 2 (arquivo ilegível). Roda no PC do dono, sem rede e sem credencial.
+CLI: `app/scripts/validate-adventure.ts`, rodado com `npm run adventure:validate -- caminho.dndmod` ou uma pasta descompactada; opção `--compendium export.json` (arquivo do "Export JSON" de um pacote) para conferir slugs sem banco. Saída com código 0 (sem erro), 1 (erros), 2 (arquivo ilegível). Roda no PC do dono, sem rede e sem credencial.
 
 ## 8. Testes
 
@@ -258,8 +257,8 @@ pgTAP (A2, A4), em `app/supabase/tests/adventure_install.test.sql` e `adventure_
 
 | Fase | Entrega | Tamanho | Migração |
 |---|---|---|---|
-| A1 | Formato `schema_version 1` congelado, módulo `app/src/lib/adventure/` (zod, validador puro), CLI `validate:adventure`, testes Vitest, schemas e exemplos desta pasta testados | M | Nenhuma |
-| A2 | Instalador: rota de instalação com prévia, upload privado, `install_adventure`, mapas com grade e névoa, tokens escondidos, notas e pins do mestre, mapa do mestre, "Show to players" do mapa, URLs assinadas no mapa e nos tokens, ação no "Next step", tabelas do Book já gravadas | G | **Sim: bucket privado e políticas de storage, `maps.visible_to_players` com troca de política de leitura e de `token_cell_revealed`, colunas `image_bucket`/`gm_image_path`, 5 tabelas, função. Mudança de permissão: revisão do Opus e autorização do dono** |
+| A1 | Formato `schema_version 1` congelado, módulo `app/src/lib/adventures/` (zod, validador puro), CLI `adventure:validate`, testes Vitest, schemas e exemplos desta pasta testados | M | Nenhuma |
+| A2 | Instalador: rota de instalação com prévia, upload privado, `install_adventure`, mapas com grade e névoa, tokens escondidos, notas e pins do mestre, "Show to players" do mapa, URLs assinadas no mapa e nos tokens, ação no "Next step", tabelas do Book já gravadas | G | **Sim: bucket privado e políticas de storage, `maps.visible_to_players` com troca de política de leitura e de `token_cell_revealed`, coluna `image_bucket`, 5 tabelas, função. Mudança de permissão: revisão do Opus e autorização do dono** |
 | A3 | Aba Book: índice, busca, "For this scene", leitura com links, "Send to table log", "Open in Book" nas notas e pins | M | Pequena ou nenhuma (índice de busca já vem na A2; só se a busca pedir ajuste) |
 | A4 | Encontros preparados (cartão, "Start encounter", reforços), `open_encounter` com lista, handouts e blocos compartilháveis, painel "Handouts" dos jogadores | M | **Sim: troca de assinatura de `open_encounter`, `start_adventure_encounter`, `book_shares`, política de storage para handout. Mudança de permissão: revisão do Opus e autorização do dono** |
 
@@ -284,7 +283,7 @@ Padrão: aceitar a recomendação. Responda só as que quiser mudar.
 | D2 | Onde guardar o Book | (a) tabelas `books` + `book_sections` | (b) um jsonb em `adventure_installs` (sem busca indexada, baixa o livro inteiro) |
 | D3 | Escopo do Book | (a) cópia por campanha (RLS simples por `campaign_id`) | (b) biblioteca do dono ligada a campanhas, como os pacotes do compêndio (sem duplicar texto; RLS mais complexa) |
 | D4 | Imagens | (a) bucket privado novo `adventure-assets` com URL assinada; `maps`/`tokens` intocados | (b) tornar `maps` e `tokens` privados (migra todo mapa existente e toda leitura); (c) usar os buckets públicos (não recomendado: imagem de livro comercial com URL pública) |
-| D5 | Mapa do mestre (`gm_asset`) | (a) aceitar; o mestre vê a versão dele, os jogadores a deles | (b) só um mapa por cena |
+| D5 | Mapa do mestre (`gm_asset`) | DECIDIDO pelo dono: (b) só um mapa por cena; `gm_asset` e `use: gm-map` saem do formato | (a) mapa separado do mestre |
 | D6 | Formatos de imagem | (a) PNG, JPEG e WebP (5etools usa WebP) | (b) só PNG e JPEG, como o upload manual (o gerador converte) |
 | D7 | Monstro ausente no compêndio | (a) instala com aviso; slug inexistente fica no token, pacote não ligado tira o slug | (b) bloquear a instalação até tudo existir; (c) sempre token livre sem slug |
 | D8 | Reinstalação e objetos apagados pelo mestre | (a) nunca recriar | (b) recriar; (c) botão "Restore missing" numa fase futura |
@@ -299,13 +298,24 @@ Padrão: aceitar a recomendação. Responda só as que quiser mudar.
 | D17 | Cor padrão dos tokens | (a) monstro `#b91c1c`, PNJ `#3b82f6`, custom `#a3a3a3` | (b) todos `#3b82f6` (padrão da tabela) |
 | D18 | Texto para ler em voz alta | (a) "Send to table log" já na A3 e "Show to players" na A4 | (b) só "Show to players" na A4 |
 
+### Decisões do dono (2026-12-02)
+
+| # | Decisão | Efeito |
+|---|---|---|
+| D19 | Mapas em versão única, sem mapa separado do mestre | `map.gm_asset` e `use: gm-map` removidos do formato, dos schemas e do exemplo; `maps.gm_image_path` não existe |
+| D20 | Só grade quadrada, sem hexagonal | `grid.type` é a constante `"square"`; hexagonal é erro de validação (já era; nenhum campo hex existe) |
+| D21 | Book é somente consulta (sem edição; no máximo comentários no futuro) | Book substituído por inteiro quando a `version` muda (D9); nenhuma coluna ou política de escrita para texto do Book |
+| D22 | Primeira aventura pequena, níveis 1 a 5 | O formato continua aceitando `levels` de 1 a 20; o limite de 5 vale só para a aventura de teste do dono |
+| D23 | Prefixo de slugs `bk_` | `adventure.slug`, `book.slug`, `book.adventure` e slugs de monstros do pacote de compêndio usam `bk_` |
+| D24 | CLI da A1: `npm run adventure:validate -- <arquivo.dndmod ou pasta>`; módulo em `app/src/lib/adventures/` | Substitui o nome `validate:adventure` e o caminho `lib/adventure/` citados antes nas seções 7 e 9 (já ajustadas) |
+
 ## 12. O que o gerador do dono deve produzir
 
 1. Um zip `.dndmod` com `adventure.json` na raiz, `book.json` na raiz (se houver livro) e só imagens declaradas sob `images/`.
 2. `adventure.json` que passa em `adventure.schema.json`; `book.json` que passa em `book.schema.json`.
 3. `adventure.slug`, `book.slug` e `book.adventure` com o prefixo do seu pacote (ex.: `bk_`), `license: "personal-copy"`, `edition` e `source` corretos, `version` subindo a cada envio.
 4. Chaves estáveis (kebab-case) para cenas, tokens, encontros, pins, seções e handouts, iguais entre versões.
-5. Para cada mapa: asset com `width`/`height` reais; grade quadrada com `cols`/`rows` pela fórmula; offsets normalizados; `gm_asset` do mesmo tamanho quando houver versão do mestre.
+5. Para cada mapa: asset com `width`/`height` reais; grade quadrada com `cols`/`rows` pela fórmula; offsets normalizados; um único mapa por cena.
 6. Névoa: `enabled: true` e só a área de entrada revelada.
 7. Tokens: `monster_slug` exatamente como no seu pacote do compêndio; `size` quando não houver slug; posições `[col,row]` com a pegada dentro da grade; `visible_to_players` ausente (escondido) exceto o que o grupo vê ao chegar; nenhum PV ou estatística.
 8. Encontros com chaves de tokens da mesma cena e reforços por slug.
@@ -316,12 +326,12 @@ Padrão: aceitar a recomendação. Responda só as que quiser mudar.
 
 ## 13. Perguntas em aberto para o dono
 
-1. Seus mapas do 5etools vêm com versão do jogador e do mestre separadas? Se não, o `gm_asset` fica sem uso no começo.
-2. A grade dos seus dados é sempre quadrada? Quantos mapas hexagonais existem nas aventuras que quer testar (ficam de fora na v1)?
+1. (Respondida, ver D19) Mapa único por cena, sem versão do mestre.
+2. (Respondida, ver D19) Só grade quadrada.
 3. O prefixo do seu pacote de compêndio é `bk_` para todos os livros ou um por livro (`bkmm_`, `bkphb_`)? O formato aceita vários em `compendium_prefixes`.
 4. A primeira aventura de teste tem quantas cenas, tokens e quantos MB de imagem? Serve para conferir os limites (50 cenas, 2000 tokens, 300 MB).
 5. Quer que os jogadores vejam pins (nomes de lugar) já na v1?
-6. O Book deve ser editável pelo mestre no app algum dia? Se sim, D9 muda (substituir apagaria edições).
+6. (Respondida, ver D19) O Book é só consulta; se um dia ganhar comentários, eles ficam em tabela própria e D9 continua valendo.
 7. Uma campanha com duas aventuras instaladas ao mesmo tempo é caso real? O formato aceita; a interface mostra um seletor de livro.
 8. Tamanho de mapa: algum passa de 16384 px num lado ou de 20 MB? Se sim, o gerador precisa reduzir e reescalar a grade.
 
@@ -330,7 +340,7 @@ Padrão: aceitar a recomendação. Responda só as que quiser mudar.
 | # | Risco | Mitigação |
 |---|---|---|
 | R1 | Mudanças de permissão (bucket privado, leitura de mapas, storage de handout) com erro de política expõem conteúdo comercial ou escondem o mapa do jogador | Revisão do Opus, autorização do dono, pgTAP de cada caso da seção 8 antes de produção |
-| R2 | Jogador baixa a imagem inteira do mapa e vê salas ainda cobertas pela névoa (já acontece hoje com qualquer mapa) | Mapa do jogador sem legendas (`gm_asset` separado); a névoa por imagem fica fora do escopo |
+| R2 | Jogador baixa a imagem inteira do mapa e vê salas ainda cobertas pela névoa (já acontece hoje com qualquer mapa) | Mapa único: o gerador deve produzir o mapa sem legendas que entreguem a cena; a névoa por imagem fica fora do escopo |
 | R3 | "Start combat" num mapa instalado puxa todos os monstros escondidos para o tracker até a A4 | Aviso no cartão de combate dos mapas instalados na A2; A4 resolve |
 | R4 | Gerador erra slugs e os tokens chegam sem ficha | Prévia lista cada slug; `--compendium` no CLI confere offline; slug inexistente fica no token e passa a funcionar quando o pacote for importado |
 | R5 | Corpo da chamada RPC grande demais (Book de 5 MB) | Plano B: `install_book` separada; medir com o primeiro pacote real |
