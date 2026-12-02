@@ -221,7 +221,7 @@ export function EncounterBuilder({
   }
 
   return (
-    <div className="space-y-3 rounded-md border border-line bg-slate p-3">
+    <div className="space-y-3 panel p-3">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-section">Build encounter</h2>
         <Button variant="secondary" onClick={onClose} aria-label="Close encounter builder">

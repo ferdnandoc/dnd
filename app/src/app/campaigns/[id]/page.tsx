@@ -10,6 +10,7 @@ import { InvitePlayers } from '@/components/InvitePlayers';
 import { AnchorButton } from '@/components/ui/AnchorButton';
 import { FirstSessionChecklist } from '@/components/FirstSessionChecklist';
 import { deriveFirstSession } from '@/lib/firstSession';
+import { TokenMark } from '@/components/brand/TokenMark';
 
 export default async function CampaignPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -118,25 +119,30 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
   }
 
   return (
+    <>
+    <div aria-hidden className="table-band" />
     <main className="mx-auto max-w-2xl px-4 py-6 pb-24 sm:px-6 lg:mr-80 lg:pb-6">
       <Link href="/campaigns" className="inline-flex min-h-11 items-center text-aux text-mist hover:text-bone">
         Back to campaigns
       </Link>
-      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h1 className="min-w-0 break-words text-title">{campaign.name}</h1>
-        <span className="text-aux text-mist">{isDm ? 'Game master' : 'Player'}</span>
+      <div className="mb-8 mt-4 flex items-center gap-4">
+        <TokenMark name={campaign.name} size="lg" />
+        <div className="min-w-0">
+          <h1 className="break-words text-display">{campaign.name}</h1>
+          <span className="text-aux text-mist">{isDm ? 'Game master' : 'Player'}</span>
+        </div>
       </div>
       {firstSession && <FirstSessionChecklist campaignId={id} session={firstSession} />}
       {isDm && <InvitePlayers campaignId={id} campaignName={campaign.name} isAdmin={isAdmin} />}
 
-      <h2 className="mb-2 text-section">Maps</h2>
-      <ul className="mb-6 divide-y divide-line rounded-md border border-line bg-slate">
+      <h2 className="section-rule mb-2 text-section">Maps</h2>
+      <ul className="mb-6 divide-y divide-line panel">
         {maps?.length ? (
           maps.map((map) => (
             <li key={map.id} className="flex flex-wrap items-center">
               <Link
                 href={`/campaigns/${id}/maps/${map.id}`}
-                className="flex min-w-[12rem] flex-1 items-center justify-between px-4 py-3 hover:bg-slate-hover"
+                className="row-link flex min-w-[12rem] flex-1 items-center justify-between px-4 py-3 hover:bg-slate-hover"
               >
                 <span>{map.name}</span>
                 <span className="text-aux text-mist">
@@ -166,8 +172,8 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
 
       {isDm && <MapUploadForm campaignId={id} userId={user.id} />}
 
-      <h2 className="mb-1 mt-10 text-section">Players ({playerOptions.length})</h2>
-      <ul className="mb-8 divide-y divide-line rounded-md border border-line bg-slate" data-testid="player-list">
+      <h2 className="section-rule mb-2 mt-10 text-section">Players ({playerOptions.length})</h2>
+      <ul className="mb-8 divide-y divide-line panel" data-testid="player-list">
         {playerOptions.length ? (
           playerOptions.map((p) => (
             <li key={p.user_id} className="px-4 py-3 text-body">
@@ -179,9 +185,9 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
         )}
       </ul>
 
-      <h2 className="mb-1 mt-10 text-section">Character sheets</h2>
+      <h2 className="section-rule mb-1 mt-10 text-section">Character sheets</h2>
       <p className="mb-2 text-aux text-mist">Only the owner and the game master can see each sheet.</p>
-      <ul className="mb-4 divide-y divide-line rounded-md border border-line bg-slate">
+      <ul className="mb-4 divide-y divide-line panel">
         {characters?.length ? (
           characters.map((character) => {
             const owner = Array.isArray(character.profiles) ? character.profiles[0] : character.profiles;
@@ -189,7 +195,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
               <li key={character.id}>
                 <Link
                   href={`/campaigns/${id}/characters/${character.id}`}
-                  className="flex items-center justify-between px-4 py-3 hover:bg-slate-hover"
+                  className="row-link flex items-center justify-between px-4 py-3 hover:bg-slate-hover"
                 >
                   <span>
                     {character.name}
@@ -223,5 +229,6 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
       <CreateCharacterForm campaignId={id} userId={user.id} isDm={isDm} players={playerOptions} />
       <ChatPanel campaignId={id} userId={user.id} isDm={isDm} members={chatMembers} />
     </main>
+    </>
   );
 }

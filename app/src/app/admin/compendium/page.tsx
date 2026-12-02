@@ -74,7 +74,7 @@ export default async function AdminCompendiumPage() {
           </div>
           <PackForm userId={user.id} />
           {packs.map((pack) => (
-            <details key={pack.id} className="rounded-md border border-line bg-slate p-3 text-aux" data-testid={`pack-${pack.slug}`}>
+            <details key={pack.id} className="panel p-3 text-aux" data-testid={`pack-${pack.slug}`}>
               <summary className="cursor-pointer text-bone">
                 {pack.name}{' '}
                 <span className="text-aux text-mist">

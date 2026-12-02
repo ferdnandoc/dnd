@@ -33,7 +33,7 @@ export function CharacterSheet({
 
   if (deleted) {
     return (
-      <div className="rounded-md border border-line bg-slate p-6 text-center">
+      <div className="panel p-6 text-center">
         <p className="mb-3 text-body">This sheet was deleted.</p>
         <Link href={`/campaigns/${campaignId}`} className={buttonClasses('secondary')}>
           Back to campaign

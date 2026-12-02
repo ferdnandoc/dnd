@@ -1,0 +1,318 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dnd-vtt.local/schemas/adventure.schema.json",
+  "title": "Pacote de aventura (adventure.json), schema_version 1",
+  "description": "Valida a forma do adventure.json. Regras entre campos (chaves unicas, referencias, limites da grade, arquivos do zip) ficam no validador A1; veja a checklist do README.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "schema_version", "adventure", "assets", "scenes"],
+  "properties": {
+    "$schema": { "type": "string", "maxLength": 200 },
+    "format": { "const": "dnd-vtt-adventure" },
+    "schema_version": { "const": 1 },
+    "adventure": { "$ref": "#/$defs/adventureInfo" },
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 300,
+      "items": { "$ref": "#/$defs/asset" }
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/scene" }
+    },
+    "encounters": {
+      "type": "array",
+      "maxItems": 100,
+      "items": { "$ref": "#/$defs/encounter" }
+    }
+  },
+  "$defs": {
+    "key": {
+      "description": "Chave local do pacote: kebab-case minusculo, estavel entre versoes (o reinstalador casa por ela).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "prefixedSlug": {
+      "description": "Slug com prefixo de pacote obrigatorio (bk_, homebrew_, ...).",
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 120,
+      "pattern": "^[a-z0-9]{1,15}_[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "compendiumSlug": {
+      "description": "Slug de entrada do compendio, como esta no banco (SRD sem prefixo, livro do dono com bk_...).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$"
+    },
+    "label": {
+      "description": "Texto curto de uma linha: 1 a 80 caracteres, sem espaco nas pontas, sem caractere de controle.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[^\\s\\u0000-\\u001F\\u007F]([^\\u0000-\\u001F\\u007F]*[^\\s\\u0000-\\u001F\\u007F])?$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[^\\s\\u0000-\\u001F\\u007F]([^\\u0000-\\u001F\\u007F]*[^\\s\\u0000-\\u001F\\u007F])?$"
+    },
+    "edition": { "enum": ["2024", "2014"] },
+    "license": { "enum": ["personal-copy", "own", "cc-by-4.0"] },
+    "sourceCode": {
+      "description": "Sigla do livro de origem (ex.: HB para homebrew).",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]{1,16}$"
+    },
+    "semver": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,3})\\.(0|[1-9][0-9]{0,3})\\.(0|[1-9][0-9]{0,3})$" },
+    "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "size": { "enum": ["tiny", "small", "medium", "large", "huge", "gargantuan"] },
+    "coord": {
+      "description": "Inteiro 0-based, coluna ou linha da grade.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 299
+    },
+    "cell": {
+      "description": "[col, row], 0-based, a partir do canto superior esquerdo do mapa (depois do offset).",
+      "type": "array",
+      "prefixItems": [{ "$ref": "#/$defs/coord" }, { "$ref": "#/$defs/coord" }],
+      "items": false,
+      "minItems": 2
+    },
+    "rect": {
+      "description": "[col_inicial, row_inicial, col_final, row_final], inclusivo nas duas pontas.",
+      "type": "array",
+      "prefixItems": [
+        { "$ref": "#/$defs/coord" },
+        { "$ref": "#/$defs/coord" },
+        { "$ref": "#/$defs/coord" },
+        { "$ref": "#/$defs/coord" }
+      ],
+      "items": false,
+      "minItems": 4
+    },
+    "md": {
+      "description": "Markdown seguro do projeto (markdownLite). Sem HTML, sem imagem, sem link externo.",
+      "type": "string",
+      "maxLength": 5000
+    },
+    "adventureInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slug",
+        "title",
+        "edition",
+        "source",
+        "license",
+        "attribution",
+        "version",
+        "levels",
+        "starting_scene",
+        "compendium_prefixes",
+        "converter"
+      ],
+      "properties": {
+        "slug": { "$ref": "#/$defs/prefixedSlug" },
+        "title": { "$ref": "#/$defs/title" },
+        "edition": { "$ref": "#/$defs/edition" },
+        "source": { "$ref": "#/$defs/sourceCode" },
+        "license": { "$ref": "#/$defs/license" },
+        "attribution": { "type": "string", "maxLength": 1000 },
+        "version": { "$ref": "#/$defs/semver" },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "levels": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["min", "max"],
+          "properties": {
+            "min": { "type": "integer", "minimum": 1, "maximum": 20 },
+            "max": { "type": "integer", "minimum": 1, "maximum": 20 }
+          }
+        },
+        "starting_scene": { "$ref": "#/$defs/key" },
+        "compendium_prefixes": {
+          "description": "Prefixos de slug que o pacote usa nos monstros e links (\"\" para o SRD sem prefixo).",
+          "type": "array",
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^([a-z0-9]{1,15}_)?$" }
+        },
+        "converter": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "version"],
+          "properties": {
+            "name": { "$ref": "#/$defs/label" },
+            "version": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[A-Za-z0-9._+-]+$" }
+          }
+        }
+      }
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "path", "media_type", "width", "height", "use"],
+      "properties": {
+        "id": { "$ref": "#/$defs/key" },
+        "path": {
+          "description": "Caminho dentro do zip, sempre sob images/, minusculo.",
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^images/[a-z0-9]+([-_/][a-z0-9]+)*\\.(png|jpg|jpeg|webp)$"
+        },
+        "media_type": { "enum": ["image/png", "image/jpeg", "image/webp"] },
+        "width": { "type": "integer", "minimum": 1, "maximum": 16384 },
+        "height": { "type": "integer", "minimum": 1, "maximum": 16384 },
+        "use": { "enum": ["map", "gm-map", "token", "book-image", "handout"] }
+      }
+    },
+    "grid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "cell_size_px", "offset_x_px", "offset_y_px", "cols", "rows"],
+      "properties": {
+        "type": { "const": "square" },
+        "cell_size_px": { "type": "integer", "minimum": 16, "maximum": 400 },
+        "offset_x_px": { "type": "integer", "minimum": 0, "maximum": 399 },
+        "offset_y_px": { "type": "integer", "minimum": 0, "maximum": 399 },
+        "cols": { "type": "integer", "minimum": 1, "maximum": 300 },
+        "rows": { "type": "integer", "minimum": 1, "maximum": 300 }
+      }
+    },
+    "fog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "revealed_rects": { "type": "array", "maxItems": 500, "items": { "$ref": "#/$defs/rect" } },
+        "revealed_cells": { "type": "array", "maxItems": 10000, "items": { "$ref": "#/$defs/cell" } }
+      }
+    },
+    "pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "name", "cell"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "name": { "$ref": "#/$defs/label" },
+        "cell": { "$ref": "#/$defs/cell" },
+        "note_md": { "type": "string", "maxLength": 2000 },
+        "book_section": { "$ref": "#/$defs/key" }
+      }
+    },
+    "token": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "kind", "label", "positions"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "kind": { "enum": ["monster", "npc", "custom"] },
+        "monster_slug": { "$ref": "#/$defs/compendiumSlug" },
+        "label": { "$ref": "#/$defs/label" },
+        "size": { "$ref": "#/$defs/size" },
+        "color": { "$ref": "#/$defs/color" },
+        "positions": {
+          "description": "Uma celula [col,row] por copia do token (canto superior esquerdo da pegada).",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": { "$ref": "#/$defs/cell" }
+        },
+        "visible_to_players": { "type": "boolean" },
+        "gm_note": { "type": "string", "maxLength": 1000 },
+        "image": { "$ref": "#/$defs/key" }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["monster_slug"] },
+          "else": { "required": ["size"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "custom" } } },
+          "then": { "not": { "required": ["monster_slug"] } }
+        }
+      ]
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "name", "map", "grid", "fog", "notes", "tokens"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "name": { "$ref": "#/$defs/label" },
+        "map": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["asset"],
+          "properties": {
+            "asset": { "$ref": "#/$defs/key" },
+            "gm_asset": { "$ref": "#/$defs/key" }
+          }
+        },
+        "grid": { "$ref": "#/$defs/grid" },
+        "fog": { "$ref": "#/$defs/fog" },
+        "lighting": {
+          "description": "RESERVADO para a visao 5.5e (F1). Opcional; ignorado ate a F1 existir.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ambient"],
+          "properties": { "ambient": { "enum": ["bright", "dim", "dark"] } }
+        },
+        "notes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "intro_md": { "$ref": "#/$defs/md" },
+            "purpose_md": { "$ref": "#/$defs/md" },
+            "outcomes_md": { "$ref": "#/$defs/md" }
+          }
+        },
+        "book_section": { "$ref": "#/$defs/key" },
+        "pins": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/pin" } },
+        "tokens": { "type": "array", "maxItems": 300, "items": { "$ref": "#/$defs/token" } }
+      }
+    },
+    "reinforcement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["monster_slug", "label", "positions"],
+      "properties": {
+        "monster_slug": { "$ref": "#/$defs/compendiumSlug" },
+        "label": { "$ref": "#/$defs/label" },
+        "positions": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "$ref": "#/$defs/cell" } },
+        "visible_to_players": { "type": "boolean" }
+      }
+    },
+    "encounter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "name", "scene", "tokens"],
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "name": { "$ref": "#/$defs/label" },
+        "scene": { "$ref": "#/$defs/key" },
+        "difficulty": { "type": "string", "maxLength": 80 },
+        "tokens": {
+          "description": "Chaves de tokens da mesma cena (todas as copias de cada chave entram).",
+          "type": "array",
+          "maxItems": 50,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/key" }
+        },
+        "reinforcements": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/reinforcement" } },
+        "notes_md": { "$ref": "#/$defs/md" },
+        "book_section": { "$ref": "#/$defs/key" }
+      }
+    }
+  }
+}

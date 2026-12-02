@@ -28,7 +28,7 @@ const disabledLook = 'cursor-not-allowed opacity-50';
 
 function Group({ label, children, showLabel = true }: { label: string; children: ReactNode; showLabel?: boolean }) {
   return (
-    <div role="group" aria-label={label} className="flex max-w-full flex-wrap items-center gap-1 rounded-md border border-line bg-slate p-1">
+    <div role="group" aria-label={label} className="flex max-w-full flex-wrap items-center gap-1 panel-bar p-1">
       {showLabel && (
         <span className="px-1.5 text-aux text-mist" aria-hidden>
           {label}

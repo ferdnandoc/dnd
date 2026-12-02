@@ -100,7 +100,7 @@ export function PackForm({ pack, userId }: { pack?: CompendiumPackRow; userId: s
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3 rounded-md border border-line bg-slate p-3 text-aux" data-testid={pack ? `pack-form-${pack.slug}` : 'pack-form-new'}>
+    <form onSubmit={handleSubmit} className="space-y-3 panel p-3 text-aux" data-testid={pack ? `pack-form-${pack.slug}` : 'pack-form-new'}>
       {!pack && <h3 className="text-section">New pack</h3>}
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Slug" hint={pack ? 'The slug cannot change.' : 'Lowercase, used in links and imports.'}>

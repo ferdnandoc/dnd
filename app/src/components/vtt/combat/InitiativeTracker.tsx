@@ -63,7 +63,7 @@ export function InitiativeTracker({
   if (!enc) {
     if (!isDm) return null;
     return (
-      <section className="space-y-3 rounded-md border border-line bg-slate p-3" aria-label="Combat">
+      <section className="space-y-3 panel p-3" aria-label="Combat">
         <h2 className="text-section">Combat</h2>
         <p className="text-aux text-mist">No combat yet. Build an encounter from the compendium, or set up combat with the tokens already on the map.</p>
         <div className="flex flex-wrap gap-2">
@@ -108,7 +108,7 @@ export function InitiativeTracker({
   const rollLabel = rollButtonLabel(phase.allRolled, rolling);
 
   return (
-    <section className="space-y-3 rounded-md border border-line bg-slate p-3" aria-label="Combat">
+    <section className="space-y-3 panel p-3" aria-label="Combat">
       <h2 className="text-section">{setup ? COMBAT_WORDS.setUp : `Round ${enc.round}`}</h2>
 
       {isDm && setup && (

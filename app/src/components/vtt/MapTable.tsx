@@ -267,7 +267,7 @@ export function MapTable({
       </div>
       {hasSide && (
         <div ref={sideRef} className="min-h-0 min-w-0 space-y-3 lg:overflow-y-auto lg:pr-1">
-          <div role="tablist" aria-label="Side panel" className="flex gap-1 rounded-md border border-line bg-slate p-1">
+          <div role="tablist" aria-label="Side panel" className="flex gap-1 panel-bar p-1">
             {(
               [
                 ['table', 'Table'],
@@ -372,7 +372,7 @@ export function MapTable({
               <details
                 open={settingsOpen}
                 onToggle={(e) => setSettingsOpen(e.currentTarget.open)}
-                className="rounded-md border border-line bg-slate"
+                className="panel-bar"
               >
                 <summary className="flex min-h-11 cursor-pointer items-center px-3 text-aux font-semibold hover:bg-slate-hover">
                   Map settings

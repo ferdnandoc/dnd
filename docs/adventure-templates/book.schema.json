@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dnd-vtt.local/schemas/book.schema.json",
+  "title": "Livro de consulta do mestre (book.json), schema_version 1",
+  "description": "Valida a forma do book.json. Ids unicos, links [[...]] e referencias a assets, cenas e encontros do adventure.json ficam no validador A1; veja a checklist do README.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "schema_version", "book", "sections"],
+  "properties": {
+    "$schema": { "type": "string", "maxLength": 200 },
+    "format": { "const": "dnd-vtt-book" },
+    "schema_version": { "const": 1 },
+    "book": { "$ref": "#/$defs/bookInfo" },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1000,
+      "items": { "$ref": "#/$defs/section" }
+    }
+  },
+  "$defs": {
+    "key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "prefixedSlug": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 120,
+      "pattern": "^[a-z0-9]{1,15}_[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[^\\s\\u0000-\\u001F\\u007F]([^\\u0000-\\u001F\\u007F]*[^\\s\\u0000-\\u001F\\u007F])?$"
+    },
+    "bookInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slug", "adventure", "title", "edition", "source", "license", "attribution", "version"],
+      "properties": {
+        "slug": { "$ref": "#/$defs/prefixedSlug" },
+        "adventure": { "$ref": "#/$defs/prefixedSlug" },
+        "title": { "$ref": "#/$defs/title" },
+        "edition": { "enum": ["2024", "2014"] },
+        "source": { "type": "string", "pattern": "^[A-Za-z0-9]{1,16}$" },
+        "license": { "enum": ["personal-copy", "own", "cc-by-4.0"] },
+        "attribution": { "type": "string", "maxLength": 1000 },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,3})\\.(0|[1-9][0-9]{0,3})\\.(0|[1-9][0-9]{0,3})$"
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "level", "blocks"],
+      "properties": {
+        "id": { "$ref": "#/$defs/key" },
+        "title": { "$ref": "#/$defs/title" },
+        "level": {
+          "description": "1 = capitulo, 2 = secao, 3 = subsecao. Nunca pula nivel (1 -> 3 e erro).",
+          "enum": [1, 2, 3]
+        },
+        "scene": { "$ref": "#/$defs/key" },
+        "blocks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 60,
+          "items": { "$ref": "#/$defs/block" }
+        }
+      }
+    },
+    "block": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["markdown", "read_aloud", "image", "handout"] }
+      },
+      "oneOf": [
+        { "$ref": "#/$defs/markdownBlock" },
+        { "$ref": "#/$defs/readAloudBlock" },
+        { "$ref": "#/$defs/imageBlock" },
+        { "$ref": "#/$defs/handoutBlock" }
+      ]
+    },
+    "markdownBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "md"],
+      "properties": {
+        "type": { "const": "markdown" },
+        "md": { "type": "string", "minLength": 1, "maxLength": 20000 }
+      }
+    },
+    "readAloudBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "md"],
+      "properties": {
+        "type": { "const": "read_aloud" },
+        "md": { "type": "string", "minLength": 1, "maxLength": 5000 },
+        "shareable": { "type": "boolean" }
+      }
+    },
+    "imageBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "asset"],
+      "properties": {
+        "type": { "const": "image" },
+        "asset": { "$ref": "#/$defs/key" },
+        "caption": { "type": "string", "maxLength": 300 },
+        "shareable": { "type": "boolean" }
+      }
+    },
+    "handoutBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "key", "title"],
+      "anyOf": [{ "required": ["md"] }, { "required": ["asset"] }],
+      "properties": {
+        "type": { "const": "handout" },
+        "key": { "$ref": "#/$defs/key" },
+        "title": { "$ref": "#/$defs/title" },
+        "md": { "type": "string", "minLength": 1, "maxLength": 5000 },
+        "asset": { "$ref": "#/$defs/key" },
+        "shareable": { "type": "boolean" }
+      }
+    }
+  }
+}

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/logo.svg" alt="D&D VTT" width="128" height="128">
+</p>
+
 # D&D VTT
 
 Mesa virtual para D&D 5.5e com compêndio de regras importado dos seus

@@ -124,7 +124,7 @@ export function MapUploadForm({ campaignId, userId }: { campaignId: string; user
   };
 
   return (
-    <form id="add-map" onSubmit={handleSubmit} noValidate className="space-y-3 rounded-md border border-line bg-slate p-4">
+    <form id="add-map" onSubmit={handleSubmit} noValidate className="space-y-3 panel p-4">
       <h3 className="text-section">Add map</h3>
       <Field label="Map name" error={errors.name}>
         {(props) => (

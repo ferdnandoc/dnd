@@ -70,7 +70,7 @@ export function FirstSessionChecklist({ campaignId, session }: { campaignId: str
     return (
       <section
         aria-label="First session"
-        className="mb-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-md border border-line bg-slate px-4 py-3"
+        className="mb-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 panel-bar px-4 py-3"
       >
         <p className="flex flex-wrap items-baseline gap-x-2 text-body">
           <span className="font-semibold">You are ready.</span>
@@ -95,7 +95,7 @@ export function FirstSessionChecklist({ campaignId, session }: { campaignId: str
   const done = session.steps.filter((s) => s.done).length;
 
   return (
-    <section aria-labelledby="next-step-heading" className="mb-8 rounded-md border border-teal/40 bg-slate p-5">
+    <section aria-labelledby="next-step-heading" className="mb-8 panel border-teal/40 p-5">
       {next ? (
         <div className="mb-5">
           <p id="next-step-heading" className="mb-1 text-aux text-mist">

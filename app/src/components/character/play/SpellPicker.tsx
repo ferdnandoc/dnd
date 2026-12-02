@@ -51,7 +51,7 @@ export function SpellPicker({
   };
 
   return (
-    <div className="mt-3 rounded-md border border-line bg-slate p-4">
+    <div className="mt-3 panel p-4">
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <input
           aria-label="Search spells"
