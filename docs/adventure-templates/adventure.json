@@ -27,19 +27,11 @@
     },
     {
       "id": "map-cripta",
-      "path": "images/maps/cripta-players.webp",
+      "path": "images/maps/cripta.webp",
       "media_type": "image/webp",
       "width": 1050,
       "height": 840,
       "use": "map"
-    },
-    {
-      "id": "map-cripta-gm",
-      "path": "images/maps/cripta-gm.webp",
-      "media_type": "image/webp",
-      "width": 1050,
-      "height": 840,
-      "use": "gm-map"
     },
     {
       "id": "token-tobias",
@@ -130,7 +122,7 @@
     {
       "key": "cripta",
       "name": "A Cripta",
-      "map": { "asset": "map-cripta", "gm_asset": "map-cripta-gm" },
+      "map": { "asset": "map-cripta" },
       "grid": {
         "type": "square",
         "cell_size_px": 70,
