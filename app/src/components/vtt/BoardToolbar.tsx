@@ -232,7 +232,7 @@ export function BoardToolbar(p: BoardToolbarProps) {
                   title="See the map as one player sees it. Esc to go back."
                   value={v.viewAs.value ?? ''}
                   onChange={(e) => v.viewAs.onChange(e.target.value || null)}
-                  className={`${compactSelectClasses} min-h-11 w-auto md:min-h-10 ${v.viewAs.value ? 'border-ember text-ember' : ''}`}
+                  className={`${compactSelectClasses} min-h-11 w-auto min-w-24 md:min-h-10 ${v.viewAs.value ? 'border-ember text-ember' : ''}`}
                 >
                   <option value="">DM</option>
                   {v.viewAs.options.map((o) => (
