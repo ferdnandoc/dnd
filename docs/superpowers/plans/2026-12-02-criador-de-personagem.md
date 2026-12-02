@@ -40,10 +40,13 @@ Armadilhas do ambiente (aprendidas):
 | Identidade "luz na névoa" nas páginas de entrada (login, welcome, campanhas, campanha) | #34 | Mesclado |
 | Painéis refeitos como `.panel` e `.panel-bar` em 33 arquivos | #35 | Mesclado |
 | Regras do criador como funções puras (`app/src/lib/creator/`, 52 testes) | #37 | Aberto, CI verde |
-| Dados do SRD 5.2 de classes, subclasses, espécies, antecedentes e talentos | (próximo) | Em andamento |
-| Tela do criador (assistente passo a passo) | - | Não iniciado |
-| Gravação da ficha e dos itens | - | Não iniciado |
-| Ilustrações e ícones em SVG | - | Não iniciado |
+| Dados do SRD 5.2 de classes, subclasses, espécies, antecedentes e talentos (`seed-data/*.json` e conversor) | #39 | Aberto |
+| Ilustrações e ícones em SVG (`app/src/components/brand/art/`), empilhado sobre #39 | #41 | Aberto |
+| Tela do criador e gravação da ficha e dos itens (`/campaigns/[id]/characters/new`), empilhado sobre #41 e #37 | #42 | Aberto, falta teste visual com Supabase real |
+| Este documento | #38 | Aberto |
+| Magias e espaços iniciais, subida de nível | - | Não iniciado |
+
+Ordem de merge: #37, #39, #41, #42 (cada um depende do anterior). Os dados do SRD só chegam ao banco quando alguém roda o seed; sem isso a tela mostra um aviso de compendium vazio.
 
 ### 2.1. O que o PR #37 entrega
 
