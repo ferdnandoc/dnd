@@ -1,0 +1,205 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import {
+  ADVENTURE_BUCKET,
+  type ExistingInstall,
+  type InstallReport,
+  type MonsterFact,
+  type MonsterPreviewRow,
+  type PackFact,
+  type UploadedAsset,
+  bookCompendiumLinks,
+  buildRpcArgs,
+  buildUploads,
+  classifyMonster,
+  monsterSlugs,
+  objectId,
+} from './install';
+import type { Adventure, Book } from './schemas';
+import { type ValidationResult, validatePackage } from './validate';
+import { readDndmod } from './zip';
+import type { PackageFiles } from './zip';
+import type { Issue } from './messages';
+
+/** Browser side of the installer: reads the file, asks the database what exists, uploads, installs. */
+
+export interface LoadedFile {
+  files: PackageFiles;
+  result: ValidationResult;
+  zipIssues: Issue[];
+}
+
+/** Unzips and validates a .dndmod entirely in the browser; nothing leaves the machine. */
+export async function loadDndmod(file: File): Promise<LoadedFile> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const { files, issues: zipIssues } = readDndmod(bytes);
+  const result = validatePackage(files);
+  return { files, result, zipIssues };
+}
+
+export async function sha256Hex(bytes: Uint8Array): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', bytes as BufferSource);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function hashAssets(adventure: Adventure, files: PackageFiles): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  for (const a of adventure.assets) {
+    const bytes = files.get(a.path);
+    if (!bytes) throw new Error(`missing image ${a.path}`);
+    out.set(a.id, await sha256Hex(bytes));
+  }
+  return out;
+}
+
+const chunk = <T,>(items: T[], size: number): T[][] => {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+};
+
+export interface PreviewContext {
+  monsters: MonsterPreviewRow[];
+  unresolvedLinks: { kind: string; slug: string }[];
+  existing: ExistingInstall | null;
+}
+
+/** Everything the preview needs from the database, read with the game master's own session. */
+export async function loadPreviewContext(
+  supabase: SupabaseClient,
+  campaignId: string,
+  adventure: Adventure,
+  book: Book | undefined,
+): Promise<PreviewContext> {
+  // Monsters: which slugs the game master can read, and whether their packs are linked here.
+  const slugCounts = monsterSlugs(adventure);
+  const slugs = [...slugCounts.keys()];
+  const monsters = new Map<string, MonsterFact>();
+  for (const part of chunk(slugs, 100)) {
+    const { data } = await supabase.from('compendium_monsters').select('slug, pack_id').in('slug', part);
+    for (const m of data ?? []) monsters.set(m.slug as string, m as MonsterFact);
+  }
+  const packIds = [...new Set([...monsters.values()].map((m) => m.pack_id))];
+  const packs = new Map<string, PackFact>();
+  if (packIds.length) {
+    const { data } = await supabase.from('compendium_packs').select('id, visibility').in('id', packIds);
+    for (const p of data ?? []) packs.set(p.id as string, p as PackFact);
+  }
+  const { data: links } = await supabase.from('compendium_pack_campaigns').select('pack_id').eq('campaign_id', campaignId);
+  const linked = new Set((links ?? []).map((l) => l.pack_id as string));
+  const monsterRows: MonsterPreviewRow[] = slugs.map((slug) => ({
+    slug,
+    tokens: slugCounts.get(slug) ?? 0,
+    status: classifyMonster(slug, monsters, packs, linked),
+  }));
+
+  // Book links into the compendium that do not resolve (a warning, never an error).
+  const wanted = bookCompendiumLinks(book);
+  const found = new Set<string>();
+  for (const part of chunk([...new Set(wanted.map((l) => l.slug))], 100)) {
+    for (const table of ['compendium_monsters', 'compendium_spells', 'compendium_items', 'compendium_entries']) {
+      const { data } = await supabase.from(table).select('slug').in('slug', part);
+      for (const r of data ?? []) found.add((r as { slug: string }).slug);
+    }
+  }
+  const unresolvedLinks = wanted.filter((l) => !found.has(l.slug));
+
+  // Re-install: what this campaign already has from this adventure.
+  const { data: install } = await supabase
+    .from('adventure_installs')
+    .select('id, version')
+    .eq('campaign_id', campaignId)
+    .eq('adventure_slug', adventure.adventure.slug)
+    .maybeSingle();
+  let existing: ExistingInstall | null = null;
+  if (install) {
+    const objects = new Set<string>();
+    const sceneTargets = new Map<string, string>();
+    for (let from = 0; ; from += 1000) {
+      const { data } = await supabase
+        .from('adventure_objects')
+        .select('object_type, source_key, target_id')
+        .eq('install_id', install.id)
+        .order('source_key')
+        .range(from, from + 999);
+      for (const o of data ?? []) {
+        objects.add(objectId(o.object_type as 'scene' | 'token' | 'encounter', o.source_key as string));
+        if (o.object_type === 'scene') sceneTargets.set(o.source_key as string, o.target_id as string);
+      }
+      if (!data || data.length < 1000) break;
+    }
+    const deletedScenes = new Set<string>();
+    if (sceneTargets.size) {
+      const { data: maps } = await supabase.from('maps').select('id').in('id', [...sceneTargets.values()]);
+      const alive = new Set((maps ?? []).map((m) => m.id as string));
+      for (const [key, id] of sceneTargets) if (!alive.has(id)) deletedScenes.add(key);
+    }
+    let bookVersion: string | null = null;
+    if (book) {
+      const { data: b } = await supabase
+        .from('books')
+        .select('version')
+        .eq('campaign_id', campaignId)
+        .eq('slug', book.book.slug)
+        .maybeSingle();
+      bookVersion = (b?.version as string | undefined) ?? null;
+    }
+    existing = { version: install.version as string, objects, deletedScenes, bookVersion };
+  }
+  return { monsters: monsterRows, unresolvedLinks, existing };
+}
+
+export interface UploadProgress {
+  done: number;
+  total: number;
+  name: string;
+}
+
+/**
+ * Sends every image to the private bucket under its hash. An object that already exists (same hash:
+ * a retry, or the same image used twice) counts as sent. Stops at the first real failure; images
+ * already sent are reused by the next attempt.
+ */
+export async function uploadAssets(
+  supabase: SupabaseClient,
+  adventure: Adventure,
+  files: PackageFiles,
+  uploads: UploadedAsset[],
+  onProgress: (p: UploadProgress) => void,
+): Promise<{ error: { message?: string; code?: string; statusCode?: string } | null }> {
+  const byId = new Map(adventure.assets.map((a) => [a.id, a]));
+  const sent = new Set<string>();
+  let done = 0;
+  for (const u of uploads) {
+    const asset = byId.get(u.id)!;
+    onProgress({ done, total: uploads.length, name: asset.path });
+    if (!sent.has(u.storage_path)) {
+      const bytes = files.get(asset.path)!;
+      const { error } = await supabase.storage
+        .from(ADVENTURE_BUCKET)
+        .upload(u.storage_path, new Blob([bytes as BlobPart], { type: asset.media_type }), {
+          contentType: asset.media_type,
+          upsert: false,
+        });
+      const e = error as { message?: string; statusCode?: string; error?: string } | null;
+      const exists = !!e && (e.statusCode === '409' || e.error === 'Duplicate' || /already exists/i.test(e.message ?? ''));
+      if (error && !exists) return { error: error as { message?: string; code?: string } };
+      sent.add(u.storage_path);
+    }
+    done++;
+  }
+  onProgress({ done, total: uploads.length, name: '' });
+  return { error: null };
+}
+
+export async function callInstall(
+  supabase: SupabaseClient,
+  campaignId: string,
+  adventure: Adventure,
+  book: Book | undefined,
+  uploads: UploadedAsset[],
+): Promise<{ report: InstallReport | null; error: { message?: string; code?: string } | null }> {
+  const { data, error } = await supabase.rpc('install_adventure', buildRpcArgs(campaignId, adventure, book, uploads));
+  return { report: error ? null : (data as unknown as InstallReport), error };
+}
+
+export { buildUploads };

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { CONDITIONS } from '@/lib/combat';
 import { useEncounter } from '@/lib/useEncounter';
 import { createClient } from '@/lib/supabase/client';
@@ -9,6 +10,7 @@ import { useBoardSync } from '@/lib/useBoardSync';
 import { CompendiumPanel } from '@/components/compendium/CompendiumPanel';
 import { useCompendiumBridge } from '@/components/compendium/CompendiumBridge';
 import { MapBanners, PlayerBlankNotice } from './MapBanners';
+import { MapVisibilityBar } from './MapVisibilityBar';
 import { TokenPanel } from './TokenPanel';
 import { TokenVisionPanel } from './vision/TokenVisionPanel';
 import { TokenCreateForm, type CompendiumMonsterOption, type NewTokenDraft } from '@/components/TokenCreateForm';
@@ -58,7 +60,15 @@ export function MapTable({
   } | null;
 }) {
   const supabase = useMemo(() => createClient(), []);
+  const router = useRouter();
   const [map, setMap] = useState(initialMap);
+  // Signed URLs of an installed adventure last one hour: ask the server for fresh ones at 50 minutes.
+  const privateImages = initialMap.image_bucket === 'adventure-assets';
+  useEffect(() => {
+    if (!privateImages) return;
+    const id = window.setInterval(() => router.refresh(), 50 * 60 * 1000);
+    return () => window.clearInterval(id);
+  }, [privateImages, router]);
   const [tokens, setTokens] = useState(initialTokens);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const draggingIdRef = useRef<string | null>(null);
@@ -234,6 +244,7 @@ export function MapTable({
       }`}
     >
       <div className="flex min-w-0 flex-col gap-2 lg:min-h-0">
+        {isDm && <MapVisibilityBar map={map} setMap={setMap} supabase={supabase} />}
         {isDm && (
           <MapBanners
             mapId={map.id}
@@ -358,6 +369,7 @@ export function MapTable({
                 onSelectToken={setSelectedId}
                 onBuild={() => setBuilderOpen(true)}
                 hiddenMonsters={hiddenMonsterIds.length}
+                installedMap={map.image_bucket === 'adventure-assets'}
                 onRevealAll={revealAllMonsters}
               />
             )}

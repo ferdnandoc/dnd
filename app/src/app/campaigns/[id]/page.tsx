@@ -110,6 +110,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
             fogEnabled: latestMap.fog_enabled,
             revealedCells: revealed,
             tokens: tokensRes?.count ?? 0,
+            installed: latestMap.image_bucket === 'adventure-assets',
           }
         : null,
       ownedCharacters: (characters ?? []).filter((c) => c.owner_user_id).length,
@@ -145,13 +146,16 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
                 className="row-link flex min-w-[12rem] flex-1 items-center justify-between px-4 py-3 hover:bg-slate-hover"
               >
                 <span>{map.name}</span>
-                <span className="text-aux text-mist">
-                  {map.grid_cols}×{map.grid_rows}
+                <span className="flex items-center gap-3 text-aux text-mist">
+                  {!map.visible_to_players && <span className="text-ember">Hidden</span>}
+                  <span>
+                    {map.grid_cols}×{map.grid_rows}
+                  </span>
                 </span>
               </Link>
               {isDm && (
                 <div className="px-3 py-1">
-                  <DeleteMapButton mapId={map.id} mapName={map.name} imagePath={map.image_path} />
+                  <DeleteMapButton mapId={map.id} mapName={map.name} imagePath={map.image_path} imageBucket={map.image_bucket} />
                 </div>
               )}
             </li>
@@ -170,6 +174,14 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
         )}
       </ul>
 
+      {isDm && (
+        <p className="mb-3 text-aux text-mist">
+          Have a ready-made adventure file?{' '}
+          <Link href={`/campaigns/${id}/adventures/install`} className="font-semibold text-teal underline underline-offset-2 hover:text-teal-hover">
+            Install an adventure
+          </Link>
+        </p>
+      )}
       {isDm && <MapUploadForm campaignId={id} userId={user.id} />}
 
       <h2 className="section-rule mb-2 mt-10 text-section">Players ({playerOptions.length})</h2>

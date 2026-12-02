@@ -643,8 +643,15 @@ export function Board({
 
   // Resolved on the client so tokens created after the page loaded (arriving
   // via realtime) get their image too. getPublicUrl is a pure string build.
-  const tokenImageUrl = (path: string | null) =>
-    path ? (tokenImageUrls[path] ?? supabase.storage.from('tokens').getPublicUrl(path).data.publicUrl) : null;
+  // Art from the private adventure bucket only has a signed URL (made by the page); a token that
+  // arrives later through realtime shows the colored circle until the page reloads.
+  const tokenImageUrl = (token: TokenRow) =>
+    token.image_path
+      ? (tokenImageUrls[token.image_path] ??
+        (token.image_bucket === 'adventure-assets'
+          ? null
+          : supabase.storage.from('tokens').getPublicUrl(token.image_path).data.publicUrl))
+      : null;
 
   const visibleTokens = tokens.filter(
     (t) => isDm || !map.fog_enabled || revealedSet.has(cellKey(t.grid_col, t.grid_row)),
@@ -812,7 +819,7 @@ export function Board({
                   sizePx={sizePx}
                   canDrag={canDragToken(token)}
                   isDm={isDm}
-                  imageUrl={tokenImageUrl(token.image_path)}
+                  imageUrl={tokenImageUrl(token)}
                   selected={selectedId === token.id}
                   overlay={combatOverlay?.[token.id]}
                   onSelect={() => onSelect(token.id)}

@@ -7,6 +7,7 @@ import {
   buildUploads,
   classifyMonster,
   describeDiff,
+  describeInstallError,
   diffInstall,
   expandFog,
   gridMatchesAsset,
@@ -141,5 +142,16 @@ describe('diffInstall', () => {
     const text = describeDiff(d, book);
     expect(text).toContain('1 scene deleted by you (not restored)');
     expect(text).toContain('Book 0.9.0 -> 1.0.0');
+  });
+});
+
+describe('describeInstallError', () => {
+  it('shows what the database says about the package', () => {
+    expect(describeInstallError({ message: 'invalid adventure: scenes.0.grid.cols: must be 20' })).toContain('scenes.0.grid.cols: must be 20');
+  });
+  it('explains a refused game master check and leaves other errors generic', () => {
+    expect(describeInstallError({ message: 'not the campaign dm' })).toMatch(/game master/);
+    expect(describeInstallError({ message: 'connection reset' })).toBeNull();
+    expect(describeInstallError(null)).toBeNull();
   });
 });

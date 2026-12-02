@@ -340,3 +340,18 @@ export function describeWarning(w: InstallReport['warnings'][number]): string {
 export function isInstalledMap(map: { image_bucket?: string | null }): boolean {
   return map.image_bucket === ADVENTURE_BUCKET;
 }
+
+/**
+ * Message for an install_adventure failure, or null when the generic one should be used. The database
+ * refuses a package with `invalid adventure: <path>: <reason>`; that text is about the file, not about
+ * the system, so it is safe and useful to show.
+ */
+export function describeInstallError(err: { message?: string; code?: string } | null | undefined): string | null {
+  const message = err?.message ?? '';
+  const m = /^invalid adventure: (.+)$/.exec(message);
+  if (m) {
+    return `The database refused this package at ${m[1]}. Run npm run adventure:validate on the file and fix what it reports, then try again.`;
+  }
+  if (/not the campaign dm/i.test(message)) return 'Only the game master of this campaign can install an adventure.';
+  return null;
+}

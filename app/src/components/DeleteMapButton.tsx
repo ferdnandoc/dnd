@@ -11,10 +11,13 @@ export function DeleteMapButton({
   mapId,
   mapName,
   imagePath,
+  imageBucket = 'maps',
 }: {
   mapId: string;
   mapName: string;
   imagePath: string;
+  /** Images of an installed adventure stay in the private bucket: another scene (or a re-install) may use the same file. */
+  imageBucket?: string;
 }) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
@@ -38,7 +41,8 @@ export function DeleteMapButton({
     }
 
     // The map row is already gone; a failed file cleanup must not undo that.
-    const { error: removeError } = await supabase.storage.from('maps').remove([imagePath]);
+    const { error: removeError } =
+      imageBucket === 'maps' ? await supabase.storage.from('maps').remove([imagePath]) : { error: null };
     setPending(false);
     setConfirming(false);
     if (removeError) setWarning('The map was deleted, but its image file could not be removed. It is safe to ignore.');
