@@ -23,6 +23,7 @@ export function InitiativeTracker({
   onBuild,
   hiddenMonsters = 0,
   onRevealAll,
+  installedMap = false,
 }: {
   encounter: ReturnType<typeof useEncounter>;
   isDm: boolean;
@@ -33,6 +34,8 @@ export function InitiativeTracker({
   hiddenMonsters?: number;
   /** Makes every hidden monster of the fight visible; resolves with how many worked and failed. */
   onRevealAll?: () => Promise<{ revealed: number; failed: number }>;
+  /** The map came from an adventure: "Set up combat" would pull every hidden monster of every room. */
+  installedMap?: boolean;
 }) {
   const { encounter: enc, combatants, rolling } = encounter;
   const [busy, setBusy] = useState(false);
@@ -83,6 +86,12 @@ export function InitiativeTracker({
           </Button>
         </div>
         {onBuild && <p className="text-aux text-mist">{BUILD_HELP}</p>}
+        {installedMap && (
+          <p role="note" className="text-aux text-ember">
+            This map came from an adventure. Set up combat adds every monster on the map, hidden ones included. Prepared encounters
+            arrive in a later update; until then build the fight with the encounter builder.
+          </p>
+        )}
         {(message || encounter.error) && (
           <p role="alert" className="text-aux text-danger-soft">
             {message ?? encounter.error}

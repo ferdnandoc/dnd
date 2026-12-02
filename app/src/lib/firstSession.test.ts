@@ -20,6 +20,7 @@ const map = {
   fogEnabled: true,
   revealedCells: 0,
   tokens: 0,
+  installed: false,
 };
 const nextId = (s: FirstSessionInput) => deriveFirstSession(CID, s).next?.id ?? null;
 
@@ -67,6 +68,13 @@ describe('deriveFirstSession', () => {
     expect(grid({ gridOffsetXPx: 5 }).done).toBe(true);
     expect(grid({ gridOffsetYPx: -3 }).done).toBe(true);
     expect(grid({}).done).toBe(false);
+    expect(grid({ installed: true }).done).toBe(true);
+  });
+
+  it('offers installing an adventure next to the map upload', () => {
+    const r = deriveFirstSession(CID, fresh);
+    const step = r.steps.find((x) => x.id === 'map')!;
+    expect(step.secondaryAction).toEqual({ label: 'Install an adventure', href: '/campaigns/c1/adventures/install' });
   });
 
   it('characters count only with an owner and warn about the rest', () => {

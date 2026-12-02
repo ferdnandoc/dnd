@@ -72,12 +72,28 @@ export default async function MapPage({
     owner_user_id: c.owner_user_id ?? '',
   }));
 
-  const mapImageUrl = supabase.storage.from('maps').getPublicUrl(map.image_path).data.publicUrl;
+  // Buckets `maps` and `tokens` are public; images from an installed adventure live in the private
+  // bucket and are read through signed URLs made here with the user's own session (1 hour; the map
+  // page refreshes them before they expire). A failed signing leaves the URL empty: the board then
+  // shows its "could not load" state instead of a broken link.
+  const SIGNED_SECONDS = 60 * 60;
+  let mapImageUrl: string;
+  if (map.image_bucket === 'adventure-assets') {
+    const { data: signed } = await supabase.storage.from('adventure-assets').createSignedUrl(map.image_path, SIGNED_SECONDS);
+    mapImageUrl = signed?.signedUrl ?? '';
+  } else {
+    mapImageUrl = supabase.storage.from('maps').getPublicUrl(map.image_path).data.publicUrl;
+  }
   const tokenImageUrls: Record<string, string> = {};
+  const privatePaths = new Set<string>();
   for (const token of tokens) {
-    if (token.image_path && !tokenImageUrls[token.image_path]) {
-      tokenImageUrls[token.image_path] = supabase.storage.from('tokens').getPublicUrl(token.image_path).data.publicUrl;
-    }
+    if (!token.image_path || tokenImageUrls[token.image_path]) continue;
+    if (token.image_bucket === 'adventure-assets') privatePaths.add(token.image_path);
+    else tokenImageUrls[token.image_path] = supabase.storage.from('tokens').getPublicUrl(token.image_path).data.publicUrl;
+  }
+  if (privatePaths.size > 0) {
+    const { data: signed } = await supabase.storage.from('adventure-assets').createSignedUrls([...privatePaths], SIGNED_SECONDS);
+    for (const row of signed ?? []) if (row.path && row.signedUrl) tokenImageUrls[row.path] = row.signedUrl;
   }
 
   const { data: chatRows } = await supabase

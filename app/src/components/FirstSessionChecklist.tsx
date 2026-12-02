@@ -103,7 +103,14 @@ export function FirstSessionChecklist({ campaignId, session }: { campaignId: str
           </p>
           <h2 className="mb-1 text-section">{next.title}</h2>
           <p className={`mb-4 max-w-measure text-body ${next.id === 'reveal' ? 'text-ember' : 'text-mist'}`}>{next.help}</p>
-          <ActionLink step={next} />
+          <div className="flex flex-wrap items-center gap-3">
+            <ActionLink step={next} />
+            {next.secondaryAction && (
+              <Link href={next.secondaryAction.href} className={buttonClasses('secondary')}>
+                {next.secondaryAction.label}
+              </Link>
+            )}
+          </div>
         </div>
       ) : (
         <h2 id="next-step-heading" className="mb-5 text-section">

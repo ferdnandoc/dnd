@@ -645,7 +645,8 @@ stack, so manual checks against it need another way to sign in.
 
 Local-only tooling for the adventure and Book package format
 (`docs/adventure-templates/`, spec `docs/superpowers/specs/2026-12-02-aventuras-books-design.md`).
-It touches no database, no Supabase and no network. There is no installer yet.
+The CLI touches no database, no Supabase and no network. The installer (phase A2) is described in
+the next section.
 
 ```bash
 npm run adventure:validate -- path/to/adventure.dndmod
@@ -667,6 +668,38 @@ URLs), `zip.ts` (`.dndmod` reader on `fflate`, with size and path guards), `imag
 (`src/lib/adventures/*.test.ts`) run the docs example through both Zod and the JSON Schemas (`ajv`).
 Format rules: single map per scene, square grid only, Book is read-only, slug prefix `bk_`.
 Never commit real book content; `*.dndmod` is git-ignored.
+
+## Adventure installer (phase A2)
+
+The game master opens `/campaigns/{id}/adventures/install` (also linked from the maps section and
+the first-session checklist), picks a `.dndmod`, and the browser validates it with the A1 code.
+The page then previews what will be created (scenes with grid and fog, visible and hidden tokens,
+monsters found or missing in the compendium, Book links that do not resolve, and the diff against
+what is already installed). Errors block the Install button; warnings do not. On confirm it
+hashes the images, uploads them to the private `adventure-assets` bucket, and calls the
+`install_adventure` RPC.
+
+- Migration: `supabase/migrations/20261221120000_adventures_install.sql` (rollback in its header).
+  Deploy rule: apply it by hand to production as a single file, after review. Never automatically.
+- Maps and tokens of an installed adventure use signed URLs (1 hour, refreshed every 50 minutes).
+  `maps.visible_to_players` hides a scene and everything on it from players; the game master
+  toggles it in the map page. Installed scenes start hidden except the starting one.
+- Reinstalling the same slug is additive by `key`: it never deletes, moves, re-hides or changes
+  fog of anything. A scene the game master deleted is not restored.
+- Versions are compared as integers (1.10.0 is newer than 1.9.0). An older file only adds new
+  keys and warns `version_downgrade`; it never replaces the Book or the adventure details. A Book
+  slug owned by another install of the campaign is refused.
+- Hiding a map is not retroactive for a player who already loaded it: the player's board checks
+  the map again when the tab regains focus and shows a friendly message when it is gone.
+- Do not delete rows of `adventure_installs` to reset an adventure: that erases the idempotency
+  memory and the next install recreates everything.
+- The database repeats the structural validation (`adventure_validate`); it does not lint Markdown
+  links, the browser validator does.
+- "Set up combat" on an installed map adds every monster, hidden ones included. The combat panel
+  shows an ember warning about it.
+- Pure logic: `src/lib/adventures/install.ts` (tests in `install.test.ts`); browser I/O:
+  `installClient.ts`. pgTAP: `supabase/tests/adventure_install.test.sql` embeds the docs example
+  (a Vitest guard fails if it drifts from `docs/adventure-templates/`).
 
 ## Real-time (Supabase Realtime)
 

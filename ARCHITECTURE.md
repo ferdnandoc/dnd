@@ -364,6 +364,68 @@ jogador, mestre e prévia). `MapTable` calcula tudo num `useMemo` quando
   `visible_to_players = false` até a hora de aparecer. Nada da visão dinâmica
   entra em política, função de RLS ou filtro do banco.
 
+### 5.4. Instalador de aventuras e armazenamento privado (fase A2)
+
+Tudo vem em uma migração aditiva, `20261221120000_adventures_install.sql`, com
+o rollback no cabeçalho. Ela só deve ir à produção **à mão, como arquivo único,
+depois da revisão do Opus**; nada é aplicado automaticamente.
+
+- **Bucket privado `adventure-assets`** (png, jpeg, webp, 20 MB). Caminho
+  `{campanha}/{slug}/{area}/{sha256}.{ext}`, `area` = `table` (mapas e tokens) ou
+  `gm` (handouts e imagens do Book). Só o mestre da campanha escreve. Um membro
+  lê pela URL assinada (1 hora, renovada a cada 50 minutos com `router.refresh`),
+  e só quando a função `adventure_asset_readable` (a única SECURITY DEFINER nova,
+  espelho de `token_cell_revealed`) diz que o mapa está visível e, para arte de
+  token, que o token está visível e numa célula revelada. Os assets de `gm` são
+  legíveis só pelo mestre.
+- **`maps.visible_to_players`** (padrão `true`). Um mapa oculto some da RLS para
+  jogadores, junto com os tokens dele (`token_cell_revealed` foi recriada com
+  `m.visible_to_players and ...`) e as imagens. Cenas instaladas nascem ocultas,
+  exceto a inicial. `maps.image_bucket` e `tokens.image_bucket` distinguem
+  `maps` (público, legado) de `adventure-assets`; um CHECK impede caminho de
+  outra campanha.
+- **Tabelas só do mestre** (uma política "for all" cada, anon revogado):
+  `adventure_installs`, `adventure_objects` (anotações, pins, iluminação e
+  `gm_note` ficam em `gm_data`), `adventure_encounters`, `books` e
+  `book_sections` (com `tsvector` para busca). Um gatilho garante que as filhas
+  pertençam à mesma campanha.
+- **`install_adventure(campanha, aventura, book, assets)`** é SECURITY INVOKER
+  (D11): roda com a RLS do chamador e exige `is_campaign_dm`. O banco repete a
+  validação (`adventure_validate`: formato, campos desconhecidos, limites,
+  unicidade, referências, caminho de storage, fórmula da grade); ele **não**
+  confere links Markdown, isso é do validador do navegador (A1).
+- **Idempotência.** Cada objeto criado é registrado em `adventure_objects` por
+  `(install_id, tipo, key)`; tokens usam `cena/token#n`. Reinstalar o mesmo slug
+  só cria as chaves novas e **nunca apaga, move, reoculta ou refaz névoa**.
+  Cena apagada pelo mestre não volta (aviso `scene_deleted_by_dm`). O Book só é
+  trocado inteiro quando a versão muda. Um `pg_advisory_xact_lock` serializa
+  instalações concorrentes. Token cujo monstro não está no pacote vinculado à
+  campanha é criado sem o slug, com aviso.
+- **Versão e Book.** A versão é comparada como semver em inteiros (1.10.0 é maior
+  que 1.9.0). Um pacote mais antigo que o instalado ainda adiciona chaves novas,
+  mas não troca o Book nem os metadados e devolve o aviso `version_downgrade`. Um
+  slug de Book que já pertence a outra instalação da campanha é recusado
+  (`book.slug: belongs to another installed adventure`).
+- **Limites e acesso.** `adventure_validate` só roda para o mestre (42501 para os
+  demais), recusa `adventure.json` acima de 2 MB e `book.json` acima de 8 MB antes
+  de qualquer laço, e limita a soma das áreas dos retângulos de névoa a `cols *
+  rows` por cena. Os helpers `adventure_chk_*` só executam dentro dessa função
+  (configuração local `adventure.validating`), então não viram endpoint de CPU
+  para jogadores. `campaign_id` de `adventure_installs` e `books` é imutável
+  (gatilho), e os CHECKs de caminho exigem
+  `{campanha}/{slug}/table/{sha256}.{ext}` com índices parciais por `image_path`.
+- **Esconder um mapa não é retroativo.** Quem já abriu o mapa o mantém na tela; o
+  cliente do jogador consulta o mapa de novo ao voltar o foco da aba e, se a RLS
+  não o devolve mais, troca o tabuleiro por uma mensagem amigável.
+- **Apagar `adventure_installs` apaga a memória de idempotência**: a próxima
+  instalação do slug recria tudo. Não faça isso para "zerar" uma aventura.
+- **Fluxo no navegador** (`/campaigns/{id}/adventures/install`, só mestre): lê o
+  `.dndmod` com o validador A1, mostra a prévia (cenas, monstros achados ou
+  ausentes, links do Book, diff da reinstalação), calcula o SHA-256, envia as
+  imagens e chama o RPC. O monstro nunca tem PV no arquivo.
+- **Risco R3**: "Montar combate" num mapa instalado adiciona todos os monstros,
+  inclusive os ocultos; o rastreador mostra um aviso em âmbar.
+
 ## 6. Ingestão do compêndio
 
 Duas fontes, **um único formato de saída**. Esta parte ainda não grava no

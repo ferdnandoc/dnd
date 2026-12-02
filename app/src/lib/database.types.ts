@@ -9,6 +9,129 @@ export type Database = {
   };
   public: {
     Tables: {
+      adventure_installs: {
+        Row: {
+          adventure_slug: string;
+          assets: Json;
+          attribution: string;
+          campaign_id: string;
+          edition: string;
+          id: string;
+          installed_at: string;
+          installed_by: string | null;
+          last_report: Json;
+          license: string;
+          schema_version: number;
+          source: string;
+          starting_map_id: string | null;
+          title: string;
+          updated_at: string;
+          version: string;
+        };
+        Insert: {
+          adventure_slug: string;
+          assets?: Json;
+          attribution: string;
+          campaign_id: string;
+          edition: string;
+          id?: string;
+          installed_at?: string;
+          installed_by?: string | null;
+          last_report?: Json;
+          license: string;
+          schema_version: number;
+          source: string;
+          starting_map_id?: string | null;
+          title: string;
+          updated_at?: string;
+          version: string;
+        };
+        Update: {
+          adventure_slug?: string;
+          assets?: Json;
+          attribution?: string;
+          campaign_id?: string;
+          edition?: string;
+          id?: string;
+          installed_at?: string;
+          installed_by?: string | null;
+          last_report?: Json;
+          license?: string;
+          schema_version?: number;
+          source?: string;
+          starting_map_id?: string | null;
+          title?: string;
+          updated_at?: string;
+          version?: string;
+        };
+        Relationships: [];
+      };
+      adventure_objects: {
+        Row: {
+          campaign_id: string;
+          gm_data: Json;
+          install_id: string;
+          object_type: string;
+          source_key: string;
+          target_id: string;
+        };
+        Insert: {
+          campaign_id: string;
+          gm_data?: Json;
+          install_id: string;
+          object_type: string;
+          source_key: string;
+          target_id: string;
+        };
+        Update: {
+          campaign_id?: string;
+          gm_data?: Json;
+          install_id?: string;
+          object_type?: string;
+          source_key?: string;
+          target_id?: string;
+        };
+        Relationships: [];
+      };
+      books: {
+        Row: {
+          attribution: string;
+          campaign_id: string;
+          edition: string;
+          id: string;
+          install_id: string;
+          license: string;
+          slug: string;
+          source: string;
+          title: string;
+          version: string;
+        };
+        Insert: {
+          attribution: string;
+          campaign_id: string;
+          edition: string;
+          id?: string;
+          install_id: string;
+          license: string;
+          slug: string;
+          source: string;
+          title: string;
+          version: string;
+        };
+        Update: {
+          attribution?: string;
+          campaign_id?: string;
+          edition?: string;
+          id?: string;
+          install_id?: string;
+          license?: string;
+          slug?: string;
+          source?: string;
+          title?: string;
+          version?: string;
+        };
+        Relationships: [];
+      };
       campaign_members: {
         Row: {
           campaign_id: string;
@@ -1217,10 +1340,12 @@ export type Database = {
           grid_offset_y_px: number;
           grid_rows: number;
           id: string;
+          image_bucket: string;
           image_path: string;
           name: string;
           updated_at: string;
           vision_mode: string;
+          visible_to_players: boolean;
         };
         Insert: {
           ambient_light?: string;
@@ -1235,10 +1360,12 @@ export type Database = {
           grid_offset_y_px?: number;
           grid_rows?: number;
           id?: string;
+          image_bucket?: string;
           image_path: string;
           name: string;
           updated_at?: string;
           vision_mode?: string;
+          visible_to_players?: boolean;
         };
         Update: {
           ambient_light?: string;
@@ -1253,10 +1380,12 @@ export type Database = {
           grid_offset_y_px?: number;
           grid_rows?: number;
           id?: string;
+          image_bucket?: string;
           image_path?: string;
           name?: string;
           updated_at?: string;
           vision_mode?: string;
+          visible_to_players?: boolean;
         };
         Relationships: [
           {
@@ -1331,6 +1460,7 @@ export type Database = {
           grid_col: number;
           grid_row: number;
           id: string;
+          image_bucket: string;
           image_path: string | null;
           kind: string;
           label: string;
@@ -1353,6 +1483,7 @@ export type Database = {
           grid_col?: number;
           grid_row?: number;
           id?: string;
+          image_bucket?: string;
           image_path?: string | null;
           kind?: string;
           label: string;
@@ -1375,6 +1506,7 @@ export type Database = {
           grid_col?: number;
           grid_row?: number;
           id?: string;
+          image_bucket?: string;
           image_path?: string | null;
           kind?: string;
           label?: string;
@@ -1445,6 +1577,7 @@ export type Database = {
       };
     };
     Functions: {
+      install_adventure: { Args: { p_adventure: Json; p_assets: Json; p_book: Json; p_campaign_id: string }; Returns: Json };
       add_encounter_monsters: { Args: { p_map_id: string; p_monsters: Json }; Returns: string[] };
       clear_chat_log: { Args: { p_campaign_id: string }; Returns: undefined };
       combat_apply_damage: { Args: { p_amount: number; p_combatant_id: string }; Returns: Json };
