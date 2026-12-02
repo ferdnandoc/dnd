@@ -4,12 +4,20 @@ import { createClient } from '@/lib/supabase/server';
 import { CreateCampaignForm } from '@/components/CreateCampaignForm';
 import { JoinCampaignForm } from '@/components/JoinCampaignForm';
 import { SignOutButton } from '@/components/SignOutButton';
+import { Notice } from '@/components/ui/Notice';
+import { campaignDeletedNotice } from '@/lib/campaignDelete';
 import { TokenMark } from '@/components/brand/TokenMark';
 import { Wordmark } from '@/components/brand/Wordmark';
 
 const navLink = 'inline-flex min-h-11 items-center rounded-md px-2 text-aux text-mist hover:text-bone';
 
-export default async function CampaignsPage() {
+export default async function CampaignsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ deleted?: string | string[] }>;
+}) {
+  const { deleted } = await searchParams;
+  const deletedName = Array.isArray(deleted) ? deleted[0] : deleted;
   const supabase = await createClient();
   const {
     data: { user },
@@ -54,6 +62,12 @@ export default async function CampaignsPage() {
         </nav>
         <h1 className="mt-6 w-full text-display">Your campaigns</h1>
       </header>
+
+      {deletedName !== undefined && (
+        <Notice tone="success" className="mb-6">
+          {campaignDeletedNotice(deletedName)}
+        </Notice>
+      )}
 
       {hasCampaigns && (
         <ul className="mb-10 divide-y divide-line overflow-hidden panel">

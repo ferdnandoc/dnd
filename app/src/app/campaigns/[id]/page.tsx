@@ -10,6 +10,7 @@ import { InvitePlayers } from '@/components/InvitePlayers';
 import { AnchorButton } from '@/components/ui/AnchorButton';
 import { FirstSessionChecklist } from '@/components/FirstSessionChecklist';
 import { deriveFirstSession } from '@/lib/firstSession';
+import { DeleteCampaign } from '@/components/DeleteCampaign';
 import { TokenMark } from '@/components/brand/TokenMark';
 
 export default async function CampaignPage({ params }: { params: Promise<{ id: string }> }) {
@@ -240,6 +241,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
 
       <CreateCharacterForm campaignId={id} userId={user.id} isDm={isDm} players={playerOptions} />
       <ChatPanel campaignId={id} userId={user.id} isDm={isDm} members={chatMembers} />
+      {isDm && <DeleteCampaign campaignId={id} campaignName={campaign.name} />}
     </main>
     </>
   );
