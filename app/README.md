@@ -171,6 +171,12 @@ toolbar, the Table/Compendium tabs, the character sheet and the admin forms).
   "Saved"; "Create campaign"; "Join campaign"). The campaign's code is always the "invite
   code". Errors say what went wrong and what to do, never the raw database message. Empty
   states invite the next action.
+- **Delete campaign** (`DeleteCampaign`, game master only, "Danger zone" at the end of the campaign
+  page). The inline confirmation lists what goes away and asks for the exact campaign name
+  (`campaignNameMatches` in `src/lib/campaignDelete.ts`: extra spaces ignored, letter case counts);
+  the final button stays off until it matches. The delete uses `select()` so a delete ignored by RLS
+  shows an error instead of a false success, and success redirects to `/campaigns?deleted=<name>`
+  with a success notice. Foreign keys cascade, so no migration is involved.
 
 ## Usernames
 
@@ -743,6 +749,12 @@ to be added to the `supabase_realtime` publication (migration
 
 ## Known limitations (next steps)
 
+- Deleting a campaign leaves its files behind in Storage (buckets `maps`, `tokens` and
+  `adventure-assets`). The storage delete policies check `is_campaign_dm` / `is_campaign_member`
+  of the campaign in the file path, which stops working once the campaign row is gone, and
+  removing the files first could leave a campaign without images if the row delete then fails.
+  So the client does not clean up; a server-side job (service role) that removes the
+  `{campaign_id}/` prefix of each bucket is the proper fix.
 - Invite-only access, known limits (informational): the `maps` and `tokens` storage
   buckets are public, so image URLs work for anyone who has the URL; the Realtime
   broadcast channels have no auth of their own; the proxy calls `has_site_invite`
