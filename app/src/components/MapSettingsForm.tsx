@@ -37,24 +37,26 @@ function ChoiceGroup<T extends string>({
   describedBy?: string;
 }) {
   return (
-    <div role="group" aria-label={label} aria-describedby={describedBy} className="flex flex-wrap items-center gap-2">
-      <span className="text-body">{label}</span>
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          aria-pressed={value === o.value}
-          disabled={disabled}
-          onClick={() => value !== o.value && onChange(o.value)}
-          className={`min-h-11 rounded-md px-4 text-aux font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-            value === o.value
-              ? 'bg-ember text-ink hover:bg-ember-hover'
-              : 'border border-line-strong bg-slate text-bone hover:bg-slate-hover'
-          }`}
-        >
-          {o.label}
-        </button>
-      ))}
+    <div role="group" aria-label={label} aria-describedby={describedBy} className="space-y-1">
+      <span className="block text-aux font-semibold text-bone">{label}</span>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            aria-pressed={value === o.value}
+            disabled={disabled}
+            onClick={() => value !== o.value && onChange(o.value)}
+            className={`min-h-11 rounded-md px-4 text-aux font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+              value === o.value
+                ? 'bg-ember text-ink hover:bg-ember-hover'
+                : 'border border-line-strong bg-slate text-bone hover:bg-slate-hover'
+            }`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

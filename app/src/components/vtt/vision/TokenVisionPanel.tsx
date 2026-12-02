@@ -73,7 +73,7 @@ export function TokenVisionPanel({
       </h3>
       {isDm && (
         <CharacterLink
-          key={token.id}
+          key={`link-${token.id}`}
           supabase={supabase}
           token={token}
           characterOptions={characterOptions}
@@ -85,7 +85,13 @@ export function TokenVisionPanel({
         <span className="num font-semibold">{text || 'None'}</span>
       </p>
       {isDm && source === 'custom' && (
-        <CustomSenses key={token.id} supabase={supabase} token={token} senses={senses} setTokens={setTokens} />
+        <CustomSenses
+          key={`senses-${token.id}`}
+          supabase={supabase}
+          token={token}
+          senses={senses}
+          setTokens={setTokens}
+        />
       )}
     </section>
   );
@@ -113,7 +119,12 @@ function CharacterLink({
     };
     const chosen = characterOptions.find((c) => c.id === characterId);
     if (chosen) patch.owner_user_id = chosen.owner_user_id;
-    const { data, error: failure } = await supabase.from('tokens').update(patch).eq('id', token.id).select('*').single();
+    const { data, error: failure } = await supabase
+      .from('tokens')
+      .update(patch)
+      .eq('id', token.id)
+      .select('*')
+      .single();
     setPending(false);
     if (failure || !data) {
       setError(SAVE_ERROR);
