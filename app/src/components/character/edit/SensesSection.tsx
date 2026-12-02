@@ -30,7 +30,7 @@ export function SensesSection({ form, set }: Pick<SectionProps, 'form' | 'set'>)
   };
 
   return (
-    <section aria-labelledby="senses-title" className="flex flex-col gap-3 rounded-md border border-line bg-slate p-4">
+    <section aria-labelledby="senses-title" className="flex flex-col gap-3 panel p-4">
       <h2 id="senses-title" className="text-section">
         Senses
       </h2>
