@@ -517,6 +517,16 @@ depois da revisão do Opus**; nada é aplicado automaticamente.
   gerado, assina imagens do bucket privado e publica texto de leitura em voz alta no chat pela
   ponte do compêndio (limite de 2000 caracteres do chat). Compartilhar com jogadores e
   encontros preparados continuam na A4.
+- **Aba Sheet (mapa).** Sem migração e sem mudança de RLS. A coluna lateral do mapa ganha a aba
+  `Sheet` (entre Table e Compendium) para o jogador: a página do mapa lê só `id, name, owner_user_id`
+  dos personagens que a RLS deixa ver (jogador: os próprios; mestre: todos) e a aba lê a ficha completa
+  com a sessão do usuário. `CompactSheet` reaproveita `useCharacter` (Realtime e gravação) e `PlayView`
+  (com `compact`, uma coluna), então rolagens, PV, espaços, itens e magias são os da página da ficha; a
+  edição completa abre a página da ficha em outra aba. Mais de um personagem: seletor (a escolha fica no
+  `localStorage`). Sem personagem: convite para criar ou importar da biblioteca. O mestre só vê a aba se
+  tiver ficha própria ou ao usar "View as" (mostra as fichas do jogador emulado). Atalho `Alt+S`. A coluna
+  lateral alarga (22rem em lg, 28rem em xl) enquanto a aba está aberta. Regras puras em
+  `app/src/lib/sheetTab.ts` (com Vitest).
 
 ### 5.5. Biblioteca de aventuras
 

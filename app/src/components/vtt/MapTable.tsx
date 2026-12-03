@@ -19,6 +19,16 @@ import { TokenVisionPanel } from './vision/TokenVisionPanel';
 import { LightsPanel } from './vision/LightsPanel';
 import { TokenCreateForm, type CompendiumMonsterOption, type NewTokenDraft } from '@/components/TokenCreateForm';
 import { BookPanel } from './book/BookPanel';
+import { PlayerSheetPanel } from './sheet/PlayerSheetPanel';
+import {
+  isSheetShortcut,
+  SHEET_SHORTCUT_LABEL,
+  sheetCharactersFor,
+  sheetViewer,
+  showSheetTab,
+  sideColumnClasses,
+  type SheetOption,
+} from '@/lib/sheetTab';
 import { SceneNotesPanel } from './book/SceneNotesPanel';
 import type { BookOpenRequest, BookPanelData } from './book/types';
 import { MapSettingsForm } from '@/components/MapSettingsForm';
@@ -67,6 +77,7 @@ export function MapTable({
   mapImageUrl,
   tokenImageUrls,
   book = null,
+  sheetCharacters = [],
   dmTools,
 }: {
   map: MapRow;
@@ -78,6 +89,8 @@ export function MapTable({
   tokenImageUrls: Record<string, string>;
   /** The installed Book(s) of the campaign. Only the game master's page passes it; null for a player. */
   book?: BookPanelData | null;
+  /** Characters the user can read (id, name, owner): own sheets for a player, every sheet for the game master. */
+  sheetCharacters?: SheetOption[];
   /** Game master data for the new-token form and the owner pickers. */
   dmTools?: {
     isAdmin: boolean;
@@ -143,10 +156,11 @@ export function MapTable({
 
   // Side column tabs: the table tools, and the compendium (mounted on first use, then kept so its search stays).
   const bridge = useCompendiumBridge();
-  type Tab = 'table' | 'compendium' | 'book';
+  type Tab = 'table' | 'compendium' | 'book' | 'sheet';
   const [tab, setTab] = useState<Tab>('table');
   const [compendiumUsed, setCompendiumUsed] = useState(false);
   const [bookUsed, setBookUsed] = useState(false);
+  const [sheetUsed, setSheetUsed] = useState(false);
   const [bookRequest, setBookRequest] = useState<BookOpenRequest | null>(null);
   const [addRequest, setAddRequest] = useState<{ slug: string; n: number } | null>(null);
   const sideRef = useRef<HTMLDivElement>(null);
@@ -163,6 +177,7 @@ export function MapTable({
     setTab(next);
     if (next === 'compendium') setCompendiumUsed(true);
     if (next === 'book') setBookUsed(true);
+    if (next === 'sheet') setSheetUsed(true);
   }
 
   function openInBook(sectionKey: string) {
@@ -288,6 +303,26 @@ export function MapTable({
   useEffect(() => {
     if (!showBook && tab === 'book') setTab('table');
   }, [showBook, tab]);
+
+  // The Sheet tab: the player's own sheets (or, for the game master, their own and the ones of the player
+  // they look as). "View as" shows the emulated player's tab.
+  const sheetViewerId = sheetViewer({ isDm, userId, viewAs });
+  const mySheets = useMemo(() => sheetCharactersFor(sheetCharacters, sheetViewerId), [sheetCharacters, sheetViewerId]);
+  const showSheet = showSheetTab({ isDm, mineCount: mySheets.length, viewAs });
+  useEffect(() => {
+    if (!showSheet && tab === 'sheet') setTab('table');
+  }, [showSheet, tab]);
+  useEffect(() => {
+    if (!showSheet) return;
+    function onKey(e: KeyboardEvent) {
+      if (!isSheetShortcut(e)) return;
+      e.preventDefault();
+      setTab((cur) => (cur === 'sheet' ? 'table' : 'sheet'));
+      setSheetUsed(true);
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showSheet]);
 
   const names = useMemo(() => {
     const out: Record<string, string> = {};
@@ -434,9 +469,12 @@ export function MapTable({
 
   // The compendium tab is for everyone, so the side column is always there.
   const hasSide = true;
-  const tabs: readonly (readonly [Tab, string])[] = showBook
-    ? [['table', 'Table'], ['compendium', 'Compendium'], ['book', 'Book']]
-    : [['table', 'Table'], ['compendium', 'Compendium']];
+  const tabs: readonly (readonly [Tab, string])[] = [
+    ['table', 'Table'],
+    ...(showSheet ? ([['sheet', 'Sheet']] as const) : []),
+    ['compendium', 'Compendium'],
+    ...(showBook ? ([['book', 'Book']] as const) : []),
+  ];
 
   if (gone) {
     return (
@@ -458,7 +496,7 @@ export function MapTable({
     <div
       className={`grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-3 lg:grid-rows-[minmax(0,1fr)] ${
         hasSide
-          ? `lg:grid-cols-[minmax(0,1fr)_17rem] ${tab === 'book' && showBook ? 'xl:grid-cols-[minmax(0,1fr)_28rem]' : 'xl:grid-cols-[minmax(0,1fr)_20rem]'}`
+          ? sideColumnClasses(tab === 'sheet' && showSheet ? 'sheet' : tab === 'book' && showBook ? 'book' : 'none')
           : ''
       }`}
     >
@@ -540,6 +578,8 @@ export function MapTable({
                     document.getElementById(`side-tab-${target}`)?.focus();
                   }
                 }}
+                title={key === 'sheet' ? `Your character sheet (${SHEET_SHORTCUT_LABEL})` : undefined}
+                aria-keyshortcuts={key === 'sheet' ? 'Alt+S' : undefined}
                 className={`min-h-11 flex-1 rounded px-3 text-aux font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
                   tab === key ? 'bg-slate-hover text-bone ring-1 ring-inset ring-line-strong' : 'text-mist hover:bg-slate-hover hover:text-bone'
                 }`}
@@ -658,6 +698,20 @@ export function MapTable({
           <div role="tabpanel" id="side-panel-compendium" aria-labelledby="side-tab-compendium" hidden={tab !== 'compendium'}>
             {compendiumUsed && <CompendiumPanel openRequest={request} isDm={isDm} onAddToEncounter={addToEncounter} />}
           </div>
+
+          {showSheet && (
+            <div role="tabpanel" id="side-panel-sheet" aria-labelledby="side-tab-sheet" hidden={tab !== 'sheet'}>
+              {sheetUsed && (
+                <PlayerSheetPanel
+                  key={sheetViewerId}
+                  campaignId={campaignId}
+                  userId={userId}
+                  mine={mySheets}
+                  asPlayerName={isDm && viewAs ? (names[viewAs] ?? 'This player') : null}
+                />
+              )}
+            </div>
+          )}
 
           {showBook && book && (
             <div role="tabpanel" id="side-panel-book" aria-labelledby="side-tab-book" hidden={tab !== 'book'}>
