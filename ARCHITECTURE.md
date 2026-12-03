@@ -431,6 +431,14 @@ depois da revisão do Opus**; nada é aplicado automaticamente.
 - **Risco R3**: "Montar combate" num mapa instalado adiciona todos os monstros,
   inclusive os ocultos; o rastreador mostra um aviso em âmbar.
 
+- **Aba Book (fase A3).** Só leitura e só do mestre, sem migração. A página do mapa consulta
+  `books` e `adventure_objects` apenas quando o usuário é mestre e entrega o resultado ao
+  `MapTable`; para jogador não há consulta nem aba (as cinco tabelas já são `dm manages ...` na
+  RLS). "View as player" desmonta a aba. O painel lê `book_sections` por seção, busca no `tsvector`
+  gerado, assina imagens do bucket privado e publica texto de leitura em voz alta no chat pela
+  ponte do compêndio (limite de 2000 caracteres do chat). Compartilhar com jogadores e
+  encontros preparados continuam na A4.
+
 ### 5.5. Biblioteca de aventuras
 
 O administrador do site envia um pacote (`.dndmod` ou `.zip`) **uma vez**; ele

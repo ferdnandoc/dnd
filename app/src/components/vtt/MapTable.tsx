@@ -16,6 +16,9 @@ import { MapVisibilityBar } from './MapVisibilityBar';
 import { TokenPanel } from './TokenPanel';
 import { TokenVisionPanel } from './vision/TokenVisionPanel';
 import { TokenCreateForm, type CompendiumMonsterOption, type NewTokenDraft } from '@/components/TokenCreateForm';
+import { BookPanel } from './book/BookPanel';
+import { SceneNotesPanel } from './book/SceneNotesPanel';
+import type { BookOpenRequest, BookPanelData } from './book/types';
 import { MapSettingsForm } from '@/components/MapSettingsForm';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
@@ -57,6 +60,7 @@ export function MapTable({
   campaignId,
   mapImageUrl,
   tokenImageUrls,
+  book = null,
   dmTools,
 }: {
   map: MapRow;
@@ -66,6 +70,8 @@ export function MapTable({
   campaignId: string;
   mapImageUrl: string;
   tokenImageUrls: Record<string, string>;
+  /** The installed Book(s) of the campaign. Only the game master's page passes it; null for a player. */
+  book?: BookPanelData | null;
   /** Game master data for the new-token form and the owner pickers. */
   dmTools?: {
     isAdmin: boolean;
@@ -130,8 +136,11 @@ export function MapTable({
 
   // Side column tabs: the table tools, and the compendium (mounted on first use, then kept so its search stays).
   const bridge = useCompendiumBridge();
-  const [tab, setTab] = useState<'table' | 'compendium'>('table');
+  type Tab = 'table' | 'compendium' | 'book';
+  const [tab, setTab] = useState<Tab>('table');
   const [compendiumUsed, setCompendiumUsed] = useState(false);
+  const [bookUsed, setBookUsed] = useState(false);
+  const [bookRequest, setBookRequest] = useState<BookOpenRequest | null>(null);
   const [addRequest, setAddRequest] = useState<{ slug: string; n: number } | null>(null);
   const sideRef = useRef<HTMLDivElement>(null);
   const request = bridge?.request ?? null;
@@ -143,9 +152,16 @@ export function MapTable({
     sideRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }, [request]);
 
-  function showTab(next: 'table' | 'compendium') {
+  function showTab(next: Tab) {
     setTab(next);
     if (next === 'compendium') setCompendiumUsed(true);
+    if (next === 'book') setBookUsed(true);
+  }
+
+  function openInBook(sectionKey: string) {
+    setBookRequest((prev) => ({ sectionKey, n: (prev?.n ?? 0) + 1 }));
+    showTab('book');
+    sideRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
 
   function addToEncounter(slug: string) {
@@ -248,6 +264,13 @@ export function MapTable({
       setShowLighting(false);
     } else if (previewId && !previewToken) setPreviewId(null);
   }, [dynamic, previewId, previewToken]);
+
+  // The Book is for the game master only, and looking "as a player" must look like a player's screen:
+  // no tab, and the panel is unmounted (a player's page never asks for it).
+  const showBook = isDm && book !== null && viewAs === null;
+  useEffect(() => {
+    if (!showBook && tab === 'book') setTab('table');
+  }, [showBook, tab]);
 
   const names = useMemo(() => {
     const out: Record<string, string> = {};
@@ -360,6 +383,9 @@ export function MapTable({
 
   // The compendium tab is for everyone, so the side column is always there.
   const hasSide = true;
+  const tabs: readonly (readonly [Tab, string])[] = showBook
+    ? [['table', 'Table'], ['compendium', 'Compendium'], ['book', 'Book']]
+    : [['table', 'Table'], ['compendium', 'Compendium']];
 
   if (gone) {
     return (
@@ -380,7 +406,9 @@ export function MapTable({
   return (
     <div
       className={`grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-3 lg:grid-rows-[minmax(0,1fr)] ${
-        hasSide ? 'lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_20rem]' : ''
+        hasSide
+          ? `lg:grid-cols-[minmax(0,1fr)_17rem] ${tab === 'book' && showBook ? 'xl:grid-cols-[minmax(0,1fr)_28rem]' : 'xl:grid-cols-[minmax(0,1fr)_20rem]'}`
+          : ''
       }`}
     >
       <div className="flex min-w-0 flex-col gap-2 lg:min-h-0">
@@ -440,12 +468,7 @@ export function MapTable({
       {hasSide && (
         <div ref={sideRef} className="min-h-0 min-w-0 space-y-3 lg:overflow-y-auto lg:pr-1">
           <div role="tablist" aria-label="Side panel" className="flex gap-1 panel-bar p-1">
-            {(
-              [
-                ['table', 'Table'],
-                ['compendium', 'Compendium'],
-              ] as const
-            ).map(([key, label]) => (
+            {tabs.map(([key, label]) => (
               <button
                 key={key}
                 type="button"
@@ -456,7 +479,13 @@ export function MapTable({
                 tabIndex={tab === key ? 0 : -1}
                 onClick={() => showTab(key)}
                 onKeyDown={(e) => {
-                  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') showTab(key === 'table' ? 'compendium' : 'table');
+                  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                    const i = tabs.findIndex(([k]) => k === key);
+                    const step = e.key === 'ArrowRight' ? 1 : -1;
+                    const target = tabs[(i + step + tabs.length) % tabs.length][0];
+                    showTab(target);
+                    document.getElementById(`side-tab-${target}`)?.focus();
+                  }
                 }}
                 className={`min-h-11 flex-1 rounded px-3 text-aux font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
                   tab === key ? 'bg-slate-hover text-bone ring-1 ring-inset ring-line-strong' : 'text-mist hover:bg-slate-hover hover:text-bone'
@@ -495,6 +524,7 @@ export function MapTable({
                 )}
               </div>
             )}
+            {showBook && book?.scene && <SceneNotesPanel gm={book.scene.gm} onOpenInBook={openInBook} />}
             {message && (!message.forId || message.forId === selectedId) && <Notice tone={message.tone}>{message.text}</Notice>}
             {selectedToken && !(isDm && selectedCombatant && encounter.encounter) && (
               <TokenPanel
@@ -566,6 +596,12 @@ export function MapTable({
           <div role="tabpanel" id="side-panel-compendium" aria-labelledby="side-tab-compendium" hidden={tab !== 'compendium'}>
             {compendiumUsed && <CompendiumPanel openRequest={request} isDm={isDm} onAddToEncounter={addToEncounter} />}
           </div>
+
+          {showBook && book && (
+            <div role="tabpanel" id="side-panel-book" aria-labelledby="side-tab-book" hidden={tab !== 'book'}>
+              {bookUsed && <BookPanel campaignId={campaignId} data={book} openRequest={bookRequest} active={tab === 'book'} />}
+            </div>
+          )}
         </div>
       )}
     </div>

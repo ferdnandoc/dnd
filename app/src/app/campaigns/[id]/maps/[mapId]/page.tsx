@@ -4,6 +4,9 @@ import { MapPageShell } from '@/components/vtt/MapPageShell';
 import type { ChatMember } from '@/lib/chat';
 import { MapTable } from '@/components/vtt/MapTable';
 import type { MapRow, TokenRow } from '@/lib/types';
+import { fetchBooks } from '@/lib/adventures/bookQuery';
+import { parseSceneGm } from '@/lib/adventures/sceneGm';
+import type { BookPanelData } from '@/components/vtt/book/types';
 
 export default async function MapPage({
   params,
@@ -96,6 +99,28 @@ export default async function MapPage({
     for (const row of signed ?? []) if (row.path && row.signedUrl) tokenImageUrls[row.path] = row.signedUrl;
   }
 
+  // The Book of an installed adventure is for the game master only. A player gets no query here and
+  // no prop: the Book tab does not exist for them (the tables are also DM-only in the database).
+  let book: BookPanelData | null = null;
+  if (isDm) {
+    const books = await fetchBooks(supabase, campaignId).catch(() => []);
+    if (books.length > 0) {
+      const { data: sceneRow } = await supabase
+        .from('adventure_objects')
+        .select('install_id, source_key, gm_data')
+        .eq('campaign_id', campaignId)
+        .eq('object_type', 'scene')
+        .eq('target_id', mapId)
+        .maybeSingle();
+      book = {
+        books,
+        scene: sceneRow
+          ? { installId: sceneRow.install_id, key: sceneRow.source_key, gm: parseSceneGm(sceneRow.gm_data) }
+          : null,
+      };
+    }
+  }
+
   const { data: chatRows } = await supabase
     .from('campaign_members')
     .select('user_id, role, profiles(display_name)')
@@ -119,6 +144,7 @@ export default async function MapPage({
         campaignId={campaignId}
         mapImageUrl={mapImageUrl}
         tokenImageUrls={tokenImageUrls}
+        book={book}
         dmTools={
           isDm
             ? {

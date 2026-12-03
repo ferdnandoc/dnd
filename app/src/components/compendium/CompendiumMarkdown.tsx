@@ -45,11 +45,14 @@ function renderInline(nodes: Inline[], onLink?: (l: LinkTarget) => void): ReactN
 export function CompendiumMarkdown({
   source,
   onLink,
+  bookLinks = false,
 }: {
   source: string;
   onLink?: (l: LinkTarget) => void;
+  /** Book only: also parse the scene, encounter and section links of an adventure package. */
+  bookLinks?: boolean;
 }): ReactElement {
-  const blocks = parseMarkdownLite(source);
+  const blocks = parseMarkdownLite(source, { bookLinks });
   return (
     <div className="space-y-2 text-sm text-zinc-300">
       {blocks.map((b, i) => {

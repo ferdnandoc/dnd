@@ -168,6 +168,43 @@ export type Database = {
         };
         Relationships: [];
       };
+      book_sections: {
+        Row: {
+          blocks: Json;
+          book_id: string;
+          campaign_id: string;
+          id: string;
+          level: number;
+          position: number;
+          scene_key: string | null;
+          search: unknown;
+          section_key: string;
+          title: string;
+        };
+        Insert: {
+          blocks: Json;
+          book_id: string;
+          campaign_id: string;
+          id?: string;
+          level: number;
+          position: number;
+          scene_key?: string | null;
+          section_key: string;
+          title: string;
+        };
+        Update: {
+          blocks?: Json;
+          book_id?: string;
+          campaign_id?: string;
+          id?: string;
+          level?: number;
+          position?: number;
+          scene_key?: string | null;
+          section_key?: string;
+          title?: string;
+        };
+        Relationships: [];
+      };
       books: {
         Row: {
           attribution: string;
