@@ -15,6 +15,7 @@ import { EquipmentBlock } from './EquipmentBlock';
 import { LevelUpBlock } from './LevelUpBlock';
 import { RestBlock } from './RestBlock';
 import { RollToolbar } from './RollToolbar';
+import { SheetExtras } from './SheetExtras';
 import { SkillsBlock } from './SkillsBlock';
 import { SpellsBlock } from './SpellsBlock';
 import { TextBlock } from './TextBlock';
@@ -71,8 +72,10 @@ export function PlayView({
       <CombatBlock {...common} character={character} armorClass={armorClass}
         armorPending={inventory.itemsLoading || inventory.itemsError !== null}
         save={save} />
+      <SheetExtras character={character} save={save} />
       <ConcentrationBlock character={character} conSaveBonus={sheet.abilities.con.save.total} save={save} />
-      <LevelUpBlock character={character} conMod={sheet.abilities.con.modifier} save={save} />
+      <LevelUpBlock character={character} conMod={sheet.abilities.con.modifier} save={save}
+        slots={inventory.slots} setSlotMax={inventory.setSlotMax} />
       <RestBlock
         character={character}
         conMod={sheet.abilities.con.modifier}
@@ -86,7 +89,7 @@ export function PlayView({
       </div>
       <AttacksBlock {...common} weaponAttacks={weaponAttacks} />
       <EquipmentBlock entries={inventory.items} strScore={character.str_score} inventory={inventory} />
-      <SpellsBlock {...common} inventory={inventory} concentratingOn={character.concentrating_on} onConcentrate={(spell) => save({ concentrating_on: spell })} />
+      <SpellsBlock {...common} inventory={inventory} className={character.class} level={character.level}concentratingOn={character.concentrating_on} onConcentrate={(spell) => save({ concentrating_on: spell })} />
       <TextBlock title="Spell notes" text={character.spells} />
       <TextBlock title="Features & Traits" text={character.features_traits} />
       <TextBlock title="Equipment notes" text={character.equipment} />

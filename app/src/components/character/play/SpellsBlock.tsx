@@ -18,7 +18,11 @@ export function SpellsBlock({
   inventory,
   concentratingOn = null,
   onConcentrate,
+  className = null,
+  level = 1,
 }: {
+  className?: string | null;
+  level?: number;
   sheet: ComputedSheet;
   roller: Roller;
   showMath: boolean;
@@ -77,6 +81,7 @@ export function SpellsBlock({
         slots={inventory.slots}
         loaded={inventory.slotsLoaded}
         loadError={inventory.slotsError}
+        className={className} level={level}
         setSlotMax={inventory.setSlotMax} restoreSlots={inventory.restoreSlots} />
       <div role="group" aria-label="Filter spells by action" className="mb-2 flex flex-wrap gap-1">
         {ACTION_FILTERS.map((f) => (

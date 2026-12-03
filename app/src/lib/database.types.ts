@@ -497,6 +497,9 @@ export type Database = {
           cha_score: number;
           class: string | null;
           concentrating_on: string | null;
+          conditions: string[];
+          defenses: string;
+          heroic_inspiration: boolean;
           con_score: number;
           created_at: string;
           created_by: string;
@@ -546,6 +549,9 @@ export type Database = {
           cha_score?: number;
           class?: string | null;
           concentrating_on?: string | null;
+          conditions?: string[];
+          defenses?: string;
+          heroic_inspiration?: boolean;
           con_score?: number;
           created_at?: string;
           created_by: string;
@@ -595,6 +601,9 @@ export type Database = {
           cha_score?: number;
           class?: string | null;
           concentrating_on?: string | null;
+          conditions?: string[];
+          defenses?: string;
+          heroic_inspiration?: boolean;
           con_score?: number;
           created_at?: string;
           created_by?: string;
