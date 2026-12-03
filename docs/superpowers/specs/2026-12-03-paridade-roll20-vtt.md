@@ -88,14 +88,12 @@ no token e testar com a prévia do jogador.
 |---|---|---|---|
 | Ligar a iluminação dinâmica por página, com a página escurecendo | Feito: o mapa tem modo manual ou dinâmico e luz ambiente | Nada. Conferir que o escurecimento fica claro ao ligar | feito |
 | Visão do token (enxergar no escuro) | Feito: sentidos no token (visão no escuro, visão às cegas, sentido de tremor, visão verdadeira) | Nada | feito |
-| Token que emite luz, com alcance (tocha de 20 pés) | Luzes são objetos do mapa, não saem de um token | Luz presa a um token: alcance, tipo e liga ou desliga, que acompanha o token ao mover | M |
-| Visão e luz juntas por token, em uma aba | Sentidos no token e luzes no mapa, em lugares separados | Aba única de luz e visão no painel do token | M |
+| Token que emite luz, com alcance (tocha de 20 pés) | Feito: o token tem luz brilhante e luz fraca em pés (`tokens.light_bright_ft`, `light_dim_ft`), editadas no painel de visão do token, e a luz acompanha o token | Nada | feito |
+| Visão e luz juntas por token, em uma aba | Feito: sentidos e luz do token no mesmo painel (`TokenVisionPanel`) | Nada | feito |
 | Prévia do que o jogador vê, com atalho Ctrl+L no token | Feito: "Ver como" e prévia do token, só pelo botão | Atalho de teclado que liga e desliga a prévia do token selecionado | P |
 | Exigir plano pago | Não se aplica: todo recurso é do mesmo site | Nada | n/a |
 
-O que mais pesa: a luz presa ao token, porque tochas e magias de luz andam com o personagem e hoje o
-mestre teria de mover uma luz solta do mapa junto. Precisa de coluna nova em `map_lights` (token a que
-a luz segue) e de ajuste no cálculo de visão. Entra junto do lote M.
+Correção: uma versão anterior deste quadro dizia que faltava a luz presa ao token. Já existe, com raio brilhante e fraco. O que falta é a luz direcional e a rotação do token, no acréscimo mais abaixo.
 
 ## Acréscimo: paredes e barreiras da iluminação dinâmica (resumo colado pelo dono)
 
@@ -111,7 +109,7 @@ luz, e colocar fontes de luz como objetos.
 | Estilo da parede: cor, preenchimento, espessura | A parede só bloqueia, o mestre a vê em destaque | Cor e espessura só para a vista do mestre. Jogador não vê a linha, só o efeito, como na Roll20 | P |
 | Desenhar sobre a parede da arte ou um pouco para dentro | Decisão de uso | Dica no tutorial do app, sem recurso novo | n/a |
 | Fonte de luz como objeto em camada própria, invisível ao jogador, só o efeito | Feito: luzes do mapa (`map_lights`) são invisíveis aos jogadores | Nada | feito |
-| Objeto visível (tocha na parede) vira token para o jogador interagir | Token comum já faz isso | Permitir "token emite luz" na aba única de luz e visão | M |
+| Objeto visível (tocha na parede) vira token para o jogador interagir | Feito: token comum com luz própria | Nada | feito |
 | Copiar e colar luzes para espalhar pelo mapa | Sem copiar e colar | Copiar e colar luzes, junto do copiar e colar de tokens | P |
 | Tipos de barreira: parede, porta, janela, cortina | Previstos em `vision.ts` | Primeira versão com parede e porta (abrir e fechar). Janela e cortina depois | G |
 
@@ -120,11 +118,28 @@ ferramenta de paredes entrega as arestas que essa função consome. A parte dif�
 (encaixe de pontas, fresta, performance com muitas arestas, `vision.bench.ts` já existe para medir),
 então começa por uma biblioteca pura `lib/walls.ts` com testes, antes de qualquer tabela ou tela.
 
+## Acréscimo: token que emite luz (resumo colado pelo dono)
+
+Resumo do vídeo de luz do token: luz brilhante e baixa, luz direcional e rotação do token.
+
+| Recurso mostrado | Hoje no nosso VTT | Proposta | Esforço |
+|---|---|---|---|
+| Luz brilhante em raio, visível a quem tem visão | Feito (`light_bright_ft`) | Nada | feito |
+| Luz baixa como extensão da brilhante, ou sozinha | Feito (`light_dim_ft`, funciona sozinha) | Nada | feito |
+| Luz direcional (lanterna, farol) com ângulo, por exemplo 45 graus | Não: a luz é um círculo | Colunas `light_angle` (1 a 360, padrão 360) e `light_direction` (0 a 359) no token. `vision.ts` já recebe a posição de cada luz, então o cone vira um filtro por ângulo na mesma varredura. Testes de geometria antes da tela | M |
+| Direção da luz por número, sem girar o token | Não | Campo numérico de direção no painel de visão do token | P |
+| Girar o token: E mais roda do mouse em passos de 45 graus | Token não gira | Rotação do token (`tokens.rotation`), tecla E com a roda, Alt para passo fino, e a luz direcional segue a rotação quando a direção não está fixa | M |
+| Alça de rotação acima do token | Não | Alça no token selecionado, para o mestre e para o dono | M |
+
+A luz direcional e a rotação do token são o mesmo trabalho em dois pedaços: primeiro a rotação do token
+e a direção da luz no banco, depois o filtro de ângulo no cálculo de visão, depois a tela. Só o dono do
+token e o mestre podem girar, igual ao movimento.
+
 ## Ordem sugerida (depois do que já está no PR 63)
 
 1. Lote P de tabuleiro: atalho da prévia do jogador, kit de segurança, rolador rápido, numerar tokens, recentrar com 100%, centrar no token ao entrar, zoom fino,
    tecla V, atalho de abrir ficha, /rh, duplicar no diário. Tudo no cliente, sem migração.
-2. Mapa ativo da campanha (a fita amarela), depois lote M de edição: copiar e colar, rotação e espelho, menu de contexto, seleção múltipla,
+2. Mapa ativo da campanha (a fita amarela), depois lote M de edição, com rotação do token e luz direcional: copiar e colar, rotação e espelho, menu de contexto, seleção múltipla,
    desfazer e refazer.
 3. Paredes e portas (G), começando por `lib/walls.ts` puro, que destrava portas, reações, luz presa ao token e a escuridão com diagnóstico.
 4. Efeitos, primeiro plano e pastas de mapas.
