@@ -16,6 +16,7 @@ import {
 import type { DamageOverride } from '@/lib/combat';
 import { previewDamage } from '@/lib/combat';
 import { GM_ROLL_TAG } from '@/lib/combatFlow';
+import { conditionLine, saveHeadline, saveOutcomeText, suggestSaveOutcome } from '@/lib/spellTargeting';
 import type { AttackCardRow, ResolutionRow, ResolveInput } from '@/lib/useCombatAttacks';
 import type { CombatantView } from '@/lib/encounterActions';
 import { Button } from '@/components/ui/Button';
@@ -91,6 +92,8 @@ export function AttackCardView({
   const parts = parseDamageParts(card.damage);
   const shown = shownResultText({ shown_kind: card.shown_kind, shown_amount: card.shown_amount, target_label: card.target_label });
   const status = statusText({ hit: card.hit, resolved_at: card.resolved_at }, isDm);
+  const isSave = card.kind === 'save';
+  const condition = conditionLine(card);
   const outcomeTone = card.hit === false ? 'text-mist' : card.crit ? 'text-teal font-semibold' : 'text-teal';
   const showOn = (id: string | null) => {
     const t = tokenOf?.(id) ?? null;
@@ -98,26 +101,33 @@ export function AttackCardView({
   };
   return (
     <article
-      aria-label={`${card.attacker_label} attacks ${card.target_label}`}
+      aria-label={`${card.attacker_label} ${isSave ? 'casts at' : 'attacks'} ${card.target_label}`}
       data-testid="attack-card"
       className="space-y-1 rounded-md border border-line bg-ink p-2 text-aux"
     >
       {card.visibility === 'gm' && <p className="text-ember">{GM_ROLL_TAG}</p>}
       <p className="text-bone">
         <Who label={card.attacker_label} characterId={card.attacker_character_id} campaignId={campaignId} onShow={showOn(card.attacker_combatant_id)} />
-        <span className="text-mist"> attacks </span>
+        <span className="text-mist">{isSave ? ` casts ${card.label} at ` : ' attacks '}</span>
         <Who label={card.target_label} characterId={card.target_character_id} campaignId={campaignId} onShow={showOn(card.target_combatant_id)} />
       </p>
-      <p className="num text-bone">
-        {card.label}: <strong className="font-semibold">{card.attack_total}</strong>
-        <span className="text-mist"> (d20 {card.natural_roll}</span>
-        {card.mode !== 'normal' && <span className="text-mist">, {card.mode}</span>}
-        <span className="text-mist">)</span>
-        {' '}
-        <span className={outcomeTone} data-testid="attack-outcome">
-          {outcomeText({ hit: card.hit, crit: card.crit, natural_roll: card.natural_roll })}
-        </span>
-      </p>
+      {isSave ? (
+        <p className="num text-bone" data-testid="save-line">
+          {saveHeadline(card)}: <span className="text-teal" data-testid="save-outcome">{saveOutcomeText(card, isDm)}</span>
+        </p>
+      ) : (
+        <p className="num text-bone">
+          {card.label}: <strong className="font-semibold">{card.attack_total}</strong>
+          <span className="text-mist"> (d20 {card.natural_roll}</span>
+          {card.mode !== 'normal' && <span className="text-mist">, {card.mode}</span>}
+          <span className="text-mist">)</span>
+          {' '}
+          <span className={outcomeTone} data-testid="attack-outcome">
+            {outcomeText({ hit: card.hit, crit: card.crit, natural_roll: card.natural_roll ?? 0 })}
+          </span>
+        </p>
+      )}
+      {condition && <p className="text-mist" data-testid="spell-condition">{condition}</p>}
       {card.reasons.length > 0 && (
         <ul className="text-mist">
           {card.reasons.map((r) => (
@@ -157,7 +167,7 @@ export function ResolvePanel({
 }) {
   const parts = useMemo(() => parseDamageParts(card.damage), [card.damage]);
   const [overrides, setOverrides] = useState<(DamageOverride | undefined)[]>([]);
-  const [mode, setMode] = useState<ApplyMode>(defaultApplyMode(card.hit));
+  const [mode, setMode] = useState<ApplyMode>(card.kind === 'save' ? suggestSaveOutcome(card.save_success, card.half_on_save) : defaultApplyMode(card.hit));
   const [show, setShow] = useState<'none' | 'hit' | 'damage'>(defaultShow(card.target_character_id !== null, card.hit));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -281,7 +291,7 @@ export function ResolvePanel({
         <span>Show result to table</span>
         <select aria-label="Show result to table" className={select} value={show} onChange={(e) => setShow(e.target.value as typeof show)}>
           <option value="none">Nothing</option>
-          <option value="hit">The attack lands</option>
+          <option value="hit">{card.kind === 'save' ? 'The spell takes effect' : 'The attack lands'}</option>
           {card.target_character_id !== null && <option value="damage">{card.target_label} takes {amount} damage</option>}
         </select>
       </label>

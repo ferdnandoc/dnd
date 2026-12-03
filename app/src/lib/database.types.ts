@@ -758,28 +758,38 @@ export type Database = {
       combat_attacks: {
         Row: {
           attack_message_id: string | null;
-          attack_total: number;
+          attack_total: number | null;
           attacker_character_id: string | null;
           attacker_combatant_id: string | null;
           attacker_label: string;
           attacker_user_id: string;
           auto_mode: string;
           campaign_id: string;
+          condition: string | null;
+          condition_applied_at: string | null;
+          condition_rounds: number | null;
           created_at: string;
           crit: boolean;
           damage: Json;
           damage_total: number;
           encounter_id: string;
+          half_on_save: boolean;
           hit: boolean | null;
           id: string;
+          kind: string;
           label: string;
           mode: string;
-          natural_roll: number;
+          natural_roll: number | null;
           range_kind: string;
           reasons: string[];
           resolved_at: string | null;
+          save_ability: string | null;
+          save_dc: number | null;
+          save_natural: number | null;
+          save_success: boolean | null;
           shown_amount: number | null;
           shown_kind: string | null;
+          slot_level: number | null;
           target_character_id: string | null;
           target_combatant_id: string | null;
           target_label: string;
@@ -791,6 +801,20 @@ export type Database = {
           shown_amount?: number | null;
           shown_kind?: string | null;
         };
+        Relationships: [];
+      };
+      combat_attack_save_rolls: {
+        Row: {
+          attack_id: string;
+          auto_fail: boolean;
+          bonus: number;
+          campaign_id: string;
+          created_at: string;
+          mode: string;
+          total: number | null;
+        };
+        Insert: never;
+        Update: never;
         Relationships: [];
       };
       compendium_entries: {
@@ -1392,9 +1416,11 @@ export type Database = {
           hp_max: number;
           hp_temp: number;
           map_id: string;
+          save_bonuses: Json | null;
         };
         Insert: {
           ac?: number | null;
+          save_bonuses?: Json | null;
           campaign_id: string;
           combatant_id: string;
           hp: number;
@@ -1410,6 +1436,7 @@ export type Database = {
           hp_max?: number;
           hp_temp?: number;
           map_id?: string;
+          save_bonuses?: Json | null;
         };
         Relationships: [
           {
@@ -1439,6 +1466,7 @@ export type Database = {
         Row: {
           campaign_id: string;
           character_id: string | null;
+          condition_expires: Json;
           conditions: string[];
           created_at: string;
           encounter_id: string;
@@ -1455,6 +1483,7 @@ export type Database = {
         Insert: {
           campaign_id: string;
           character_id?: string | null;
+          condition_expires?: Json;
           conditions?: string[];
           created_at?: string;
           encounter_id: string;
@@ -1471,6 +1500,7 @@ export type Database = {
         Update: {
           campaign_id?: string;
           character_id?: string | null;
+          condition_expires?: Json;
           conditions?: string[];
           created_at?: string;
           encounter_id?: string;
@@ -2101,6 +2131,33 @@ export type Database = {
         };
         Returns: Database['public']['Tables']['combat_attacks']['Row'];
       };
+      combat_declare_spell: {
+        Args: {
+          p_auto_mode?: string;
+          p_caster: string;
+          p_condition?: string;
+          p_condition_rounds?: number;
+          p_damage?: Json;
+          p_half_on_save?: boolean;
+          p_kind: string;
+          p_label: string;
+          p_mode?: string;
+          p_range?: string;
+          p_reasons?: string[];
+          p_save_ability?: string;
+          p_save_dc?: number;
+          p_secret?: boolean;
+          p_slot_level?: number;
+          p_target: string;
+          p_target_ac?: number;
+          p_to_hit?: number;
+        };
+        Returns: Database['public']['Tables']['combat_attacks']['Row'];
+      };
+      combat_roll_save: { Args: { p_attack_id: string; p_bonus?: number; p_mode?: string }; Returns: Json };
+      combat_apply_spell_condition: { Args: { p_attack_id: string }; Returns: undefined };
+      combat_monster_save_bonuses: { Args: { p_slug: string }; Returns: Json };
+      combat_spell_damage_ok: { Args: { p_damage: Json }; Returns: boolean };
       combat_resolve_attack: {
         Args: { p_amount: number; p_attack_id: string; p_breakdown?: Json; p_mode: string; p_show?: string };
         Returns: Json;

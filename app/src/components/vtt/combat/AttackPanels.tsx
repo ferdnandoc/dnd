@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 import type { CombatantView } from '@/lib/encounterActions';
 import type { useEncounter } from '@/lib/useEncounter';
 import { AttackCardView, ResolvePanel } from './AttackCard';
+import { ApplyConditionButton, pcSaveBonus, SaveRollPanel, SpellCastSection } from './SpellCards';
 import { AttackButton, ModePicker, TargetPicker, useAttackTargeting } from './AttackTargeting';
 
 const FEED_LIMIT = 6;
@@ -34,7 +35,16 @@ export function AttackFeed({
         {cards.map((card) => (
           <li key={card.id}>
             <AttackCardView card={card} campaignId={campaignId} isDm={isDm} tokenOf={tokenOf} onSelectToken={onSelectToken}>
-              {isDm && card.hit !== false && (
+              {isDm && card.kind === 'save' && (
+                <SaveRollPanel
+                  card={card}
+                  target={encounter.combatants.find((c) => c.id === card.target_combatant_id)}
+                  saveRoll={encounter.attacks.saveRolls[card.id]}
+                  pcBonus={pcSaveBonus(encounter, card)}
+                  onRoll={(bonus, mode) => encounter.attacks.rollSave(card.id, bonus, mode)}
+                />
+              )}
+              {isDm && card.hit !== false && (card.kind !== 'save' || card.save_success !== null) && (
                 <ResolvePanel
                   card={card}
                   target={encounter.combatants.find((c) => c.id === card.target_combatant_id)}
@@ -42,6 +52,9 @@ export function AttackFeed({
                   onResolve={(input) => encounter.attacks.resolve(card.id, input)}
                   onShow={(kind, amount) => encounter.attacks.showResult(card.id, kind, amount)}
                 />
+              )}
+              {isDm && card.hit !== false && (card.kind !== 'save' || card.save_success !== null) && (
+                <ApplyConditionButton card={card} onApply={() => encounter.attacks.applyCondition(card.id)} />
               )}
             </AttackCardView>
           </li>
@@ -83,6 +96,7 @@ function OwnAttacker({ encounter, c }: { encounter: ReturnType<typeof useEncount
           {targeting.target && <ModePicker targeting={targeting} />}
         </>
       )}
+      {targeting.target && <SpellCastSection encounter={encounter} c={c} targeting={targeting} />}
       {failed && (
         <p role="alert" className="text-danger-soft">
           Could not load your attacks. Reload the page.
