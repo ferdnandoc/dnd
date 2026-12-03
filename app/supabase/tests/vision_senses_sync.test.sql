@@ -60,6 +60,9 @@ insert into public.maps (id, campaign_id, name, image_path, fog_enabled, created
   ('20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000c1', 'Map one', 'm1.png', false, '00000000-0000-0000-0000-0000000000d1'),
   ('20000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-0000000000c1', 'Map two', 'm2.png', false, '00000000-0000-0000-0000-0000000000d1');
 
+-- The player guard on other columns is the subject here: keep direct movement allowed (approval has its own test).
+update public.maps set require_move_approval = false;
+
 insert into public.tokens (id, map_id, campaign_id, kind, label, grid_col, grid_row, size_cells, owner_user_id, character_id, monster_slug, senses, visible_to_players, created_by) values
   ('10000000-0000-0000-0000-0000000000a1', '20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000c1',
    'player', 'tp1', 1, 1, 1, '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000b1', null, '{}', true, '00000000-0000-0000-0000-0000000000d1'),

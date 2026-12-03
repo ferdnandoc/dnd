@@ -59,6 +59,7 @@ import {
   visionSummary,
 } from '@/lib/visionInputs';
 import { paintDm, paintPlayer, paintPreview } from '@/lib/visionPaint';
+import { useMoveApproval } from './useMoveApproval';
 
 /** Samples per map square for the painted circles of dynamic vision (the rules use the map grid). */
 const PAINT_SUB = 4;
@@ -397,6 +398,21 @@ export function MapTable({
     requestAnimationFrame(() => document.getElementById('map-settings-panel')?.scrollIntoView({ block: 'nearest' }));
   };
 
+  // Movement with game master approval: the Board prop, the GM's bar and the status line over the map.
+  const move = useMoveApproval({
+    supabase,
+    map,
+    setMap,
+    tokens,
+    setTokens,
+    isDm,
+    userId,
+    gridDims,
+    playerPaint: !isDm && vision ? vision.paint : null,
+    draggingIdRef,
+    notifyTokensChanged,
+  });
+
   const viewAsList = useMemo(() => viewAsOptions(tokens, names), [tokens, names]);
   const visionTools =
     isDm && dynamic
@@ -524,6 +540,7 @@ export function MapTable({
             }}
           />
         )}
+        {move.bar}
         <div ref={boardRef} className="relative min-w-0 flex-1 lg:min-h-0">
         <Board
           map={map}
@@ -546,6 +563,7 @@ export function MapTable({
           vision={vision}
           visionTools={visionTools}
           visionHint={visionHint}
+          moveApproval={move.board}
           lightMarkers={lightMarkers}
           onOpenVisionSettings={openVisionSettings}
           onVisionStop={() => {
@@ -554,6 +572,7 @@ export function MapTable({
           }}
         />
         {banners.playerBlank && <PlayerBlankNotice />}
+        {move.status}
         </div>
       </div>
       {hasSide && (

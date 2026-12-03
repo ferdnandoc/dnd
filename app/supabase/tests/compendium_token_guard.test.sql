@@ -54,6 +54,8 @@ insert into public.maps (id, campaign_id, name, image_path, fog_enabled, created
   ('20000000-0000-0000-0000-0000000000aa', '00000000-0000-0000-0000-0000000000ca', 'Map A', 'ma.png', false, '00000000-0000-0000-0000-0000000000d1'),
   ('20000000-0000-0000-0000-0000000000bb', '00000000-0000-0000-0000-0000000000cb', 'Map B', 'mb.png', false, '00000000-0000-0000-0000-0000000000d2');
 
+-- Direct player movement is the subject of these tests; approval has its own test (token_move_requests).
+update public.maps set require_move_approval = false;
 insert into public.compendium_monsters (slug, name, size, armor_class, hit_points, pack_id) values
   ('goblin-warrior', 'Goblin Warrior', 'small', 15, 10, '5d2a0000-0000-4000-8000-000000000001'),
   ('bka_secret-beast', 'Secret Beast', 'large', 17, 80, '5d2a0000-0000-4000-8000-0000000000a1'),

@@ -120,3 +120,26 @@ describe('format helpers', () => {
     expect(sameCells([[1, 2]], [])).toBe(false);
   });
 });
+
+import { cellsInCircle, revealCells, hideCells } from './fogArea';
+
+describe('circle fog', () => {
+  it('is a disc, not a square: corners beyond the radius stay out', () => {
+    const cells = cellsInCircle({ col: 5, row: 5 }, 3, 20, 20);
+    const has = (c: number, r: number) => cells.some(([a, b]) => a === c && b === r);
+    expect(has(8, 5)).toBe(true);
+    expect(has(5, 2)).toBe(true);
+    expect(has(8, 8)).toBe(false);
+    expect(has(7, 7)).toBe(true);
+    expect(cells.length).toBe(29);
+  });
+  it('clamps to the grid', () => {
+    expect(cellsInCircle({ col: 0, row: 0 }, 2, 3, 3).every(([c, r]) => c < 3 && r < 3)).toBe(true);
+  });
+  it('reveals and hides without duplicates', () => {
+    const cells = cellsInCircle({ col: 2, row: 2 }, 1, 5, 5);
+    const rev = revealCells([[2, 2]], cells);
+    expect(rev.length).toBe(5);
+    expect(hideCells(rev, cells)).toEqual([]);
+  });
+});

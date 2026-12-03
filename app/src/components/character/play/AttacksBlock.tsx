@@ -3,6 +3,7 @@
 import { formatModifier } from '@/lib/dnd';
 import type { weaponAttack } from '@/lib/inventory';
 import type { ComputedSheet } from '@/lib/sheet';
+import { btn } from './styles';
 import { MathLine, mathText, RollButton, type Roller } from './RollButton';
 
 export type WeaponAttackEntry = NonNullable<ReturnType<typeof weaponAttack>> & { id: string };
@@ -31,6 +32,20 @@ export function AttacksBlock({
             return (
               <li key={i} className="flex flex-wrap items-start gap-x-3 gap-y-1">
                 <span className="w-28 text-aux">{attack.name}</span>
+                {attack.damage_dice !== '' && (
+                  <button
+                    type="button"
+                    className={btn}
+                    disabled={roller.pending}
+                    aria-label={`${attack.name} attack and damage`}
+                    onClick={async () => {
+                      await roller.rollD20(`attack.${i}.hit`, `${attack.name} attack`, toHit.total);
+                      await roller.rollDamage(`attack.${i}.damage`, dmgLabel, attack.damage_dice, damageBonus.total);
+                    }}
+                  >
+                    Attack + damage
+                  </button>
+                )}
                 <div>
                   <RollButton
                     label="Attack"
@@ -71,6 +86,20 @@ export function AttacksBlock({
             return (
               <li key={w.id} className="flex flex-wrap items-start gap-x-3 gap-y-1">
                 <span className="w-28 text-aux">{w.name}</span>
+                {w.damageDice !== '' && (
+                  <button
+                    type="button"
+                    className={btn}
+                    disabled={roller.pending}
+                    aria-label={`${w.name} attack and damage`}
+                    onClick={async () => {
+                      await roller.rollD20(`weapon.${w.id}.hit`, `${w.name} attack`, w.toHit.total);
+                      await roller.rollDamage(`weapon.${w.id}.damage`, dmgLabel, w.damageDice, w.damageBonus.total);
+                    }}
+                  >
+                    Attack + damage
+                  </button>
+                )}
                 <div>
                   <RollButton
                     label="Attack"

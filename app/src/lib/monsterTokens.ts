@@ -12,6 +12,22 @@ const ART = new Set<string>(slugs);
 export const MONSTER_TOKEN_DIR = '/monster-tokens';
 
 /**
+ * Monsters whose compendium slug differs from the art file name (bare slug, without the pack
+ * prefix, to the art file). Only unambiguous cases: the same creature under a longer or shorter name.
+ */
+export const TOKEN_ALIASES: Record<string, string> = {
+  'baba-lysaga-s-creeping-hut': 'baba-lysaga-and-creeping-hut',
+  'wasteland-dragonnel': 'dragonnel',
+  'dragon-army-dragonnel': 'dragonnel',
+  hollyphant: 'hollyphant-lulu',
+  'nezznar-the-spider': 'nezznar',
+  'oshundo-the-alhoon': 'oshundo',
+  'ruxithid-the-chosen': 'ruxithid',
+  'vecna-the-archlich': 'vecna',
+  'vampire-mind-flayer': 'vampiric-mind-flayer',
+};
+
+/**
  * Slugs to try for a monster: as it is, without the pack prefix (`bk_`, `phb24_`), without the
  * `-2014` suffix, and without both. Imported books prefix their slugs; the art is named by the bare one.
  */
@@ -19,7 +35,8 @@ export function monsterTokenKeys(slug: string): string[] {
   const noPrefix = slug.replace(/^[a-z0-9]+_/, '');
   const noSuffix = slug.replace(/-2014$/, '');
   const bare = noPrefix.replace(/-2014$/, '');
-  return [...new Set([slug, noPrefix, noSuffix, bare])];
+  const alias = TOKEN_ALIASES[bare];
+  return [...new Set([slug, noPrefix, noSuffix, bare, ...(alias ? [alias] : [])])];
 }
 
 function artKey(slug: string | null | undefined): string | null {

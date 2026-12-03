@@ -15,11 +15,15 @@ export function SpellsBlock({
   roller,
   showMath,
   inventory,
+  concentratingOn = null,
+  onConcentrate,
 }: {
   sheet: ComputedSheet;
   roller: Roller;
   showMath: boolean;
   inventory: ReturnType<typeof useCharacterInventory>;
+  concentratingOn?: string | null;
+  onConcentrate?: (spell: string) => Promise<{ error: string | null }>;
 }) {
   const [picking, setPicking] = useState(false);
   const sc = sheet.spellcasting;
@@ -77,7 +81,7 @@ export function SpellsBlock({
           </h3>
           <ul className="divide-y divide-line">
             {groups.get(k)!.map((e) => (
-              <SpellRow key={e.id} entry={e} sheet={sheet} roller={roller} slots={inventory.slots} inventory={inventory} />
+              <SpellRow key={e.id} entry={e} sheet={sheet} roller={roller} slots={inventory.slots} inventory={inventory} concentratingOn={concentratingOn} onConcentrate={onConcentrate} />
             ))}
           </ul>
         </div>

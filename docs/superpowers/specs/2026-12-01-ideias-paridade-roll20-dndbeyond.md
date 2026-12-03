@@ -1,7 +1,8 @@
 # Ideias de paridade com Roll20 e D&D Beyond
 
 Data: 2026-12-01
-Estado: lista de ideias, não é spec nem plano
+Estado: lista de ideias, não é spec nem plano. A ordem de execução vigente está em
+`../plans/2026-12-03-roteiro-consolidado.md`.
 
 Origem: um plano em 6 fases, com código de exemplo, gerado por outra IA a
 partir só da lista de arquivos do repositório (sem ler o conteúdo). Este
