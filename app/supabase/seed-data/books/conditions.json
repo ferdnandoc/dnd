@@ -1,0 +1,422 @@
+[
+  {
+    "slug": "bk_blinded",
+    "name": "Blinded",
+    "kind": "condition",
+    "icon": "blinded",
+    "source": "XPHB",
+    "data": {
+      "edition": "2024",
+      "book_source": "XPHB"
+    },
+    "condition_key": "blinded",
+    "rules_md": "While you have the Blinded condition, you experience the following effects.\n\n**Can't See.**\n\nYou can't see and automatically fail any ability check that requires sight.\n\n**Attacks Affected.**\n\nAttack rolls against you have Advantage, and your attack rolls have Disadvantage.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_bloodied",
+    "name": "Bloodied",
+    "kind": "status",
+    "icon": "bloodied",
+    "source": "XPHB",
+    "data": {
+      "edition": "2024",
+      "book_source": "XPHB"
+    },
+    "condition_key": "bloodied",
+    "rules_md": "A creature is Bloodied while it has half its Hit Points or fewer remaining.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_blue-mist-fever",
+    "name": "Blue Mist Fever",
+    "kind": "disease",
+    "icon": "blue-mist-fever",
+    "source": "ToA",
+    "data": {
+      "edition": "2014",
+      "book_source": "ToA"
+    },
+    "condition_key": "blue-mist-fever",
+    "rules_md": "A magical mist creeps through the jungles of Chult. Contact with this thin, blue, odorless mist can infect giants and humanoids with blue mist fever. A dispel magic spell destroys the mist in a 20-foot square starting at a point chosen by the caster within the spell's range. An encounter with this mist typically covers 1d6 such areas (400-2,400 square feet).\n\nA giant or humanoid that comes into contact with the mist must succeed on a 13 Constitution saving throw or become infected with blue mist fever. An infected creature begins seeing vivid hallucinations of blue monkeys 1d6 hours after failing the save, and the hallucinations last until the disease ends on the creature. A creature can repeat the saving throw every 24 hours, ending the effect on itself on a success.",
+    "edition": "2014"
+  },
+  {
+    "slug": "bk_cackle-fever",
+    "name": "Cackle Fever",
+    "kind": "disease",
+    "icon": "cackle-fever",
+    "source": "XDMG",
+    "data": {
+      "edition": "2024",
+      "book_source": "XDMG"
+    },
+    "condition_key": "cackle-fever",
+    "rules_md": "Cheaply made potions and elixirs are sometimes tainted by Cackle Fever, which affects Humanoids only (gnomes are strangely immune). A creature suffers the following effects 1d4 days after infection:\n\n**Fever:** The creature gains 1 Exhaustion level, which lasts until the contagion ends on the creature.\n\n**Uncontrollable Laughter:** While the creature has the Exhaustion condition, the creature makes a 13 Constitution saving throw each time it takes damage other than Psychic damage. On a failed save, the creature takes 5 (1d10) Psychic damage and has the Incapacitated condition as it laughs uncontrollably. At the end of each of its turns, the creature repeats the save, ending the effect on itself on a success. After 1 minute, it succeeds automatically.\n\n**Fighting the Contagion.**\n\nAt the end of each Long Rest, an infected creature makes a 13 Constitution saving throw. After the creature succeeds on three of these saves, the contagion ends on it, and the creature is immune to Cackle Fever for 1 year.\n\n**Spreading the Contagion.**\n\nAny Humanoid (other than a gnome) that starts its turn within a 10-foot Emanation [Area of Effect] originating from a creature infected with Cackle Fever must succeed on a 10 Constitution saving throw or also become infected with the contagion. On a successful save, the Humanoid can't catch the contagion from that particular infected creature for the next 24 hours.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_charmed",
+    "name": "Charmed",
+    "kind": "condition",
+    "icon": "charmed",
+    "source": "XPHB",
+    "data": {
+      "edition": "2024",
+      "book_source": "XPHB"
+    },
+    "condition_key": "charmed",
+    "rules_md": "While you have the Charmed condition, you experience the following effects.\n\n**Can't Harm the Charmer.**\n\nYou can't attack the charmer or target the charmer with damaging abilities or Magical Effect.\n\n**Social Advantage.**\n\nThe charmer has Advantage on any ability check to interact with you socially.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_concentration",
+    "name": "Concentration",
+    "kind": "status",
+    "icon": "concentration",
+    "source": "XPHB",
+    "data": {
+      "edition": "2024",
+      "book_source": "XPHB"
+    },
+    "condition_key": "concentration",
+    "rules_md": "Some spells and other effects require Concentration to remain active, as specified in their descriptions. If the effect's creator loses Concentration, the effect ends. If the effect has a maximum duration, the effect's description specifies how long the creator can concentrate on it: up to 1 minute, 1 hour, or some other duration. The creator can end Concentration at any time (no action required). The following factors break Concentration.\n\n**Another Concentration Effect.**\n\nYou lose Concentration on an effect the moment you start casting a spell that requires Concentration or activate another effect that requires Concentration.\n\n**Damage.**\n\nIf you take damage, you must succeed on a Constitution Saving Throw to maintain Concentration. The DC equals 10 or half the damage taken (round down), whichever number is higher, up to a maximum DC of 30.\n\n**Incapacitated or Dead.**\n\nYour Concentration ends if you have the Incapacitated condition or you die.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_deafened",
+    "name": "Deafened",
+    "kind": "condition",
+    "icon": "deafened",
+    "source": "XPHB",
+    "data": {
+      "edition": "2024",
+      "book_source": "XPHB"
+    },
+    "condition_key": "deafened",
+    "rules_md": "While you have the Deafened condition, you experience the following effect.\n\n**Can't Hear.**\n\nYou can't hear and automatically fail any ability check that requires hearing.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_exhaustion",
+    "name": "Exhaustion",
+    "kind": "condition",
+    "icon": "exhaustion",
+    "source": "XPHB",
+    "data": {
+      "edition": "2024",
+      "book_source": "XPHB"
+    },
+    "condition_key": "exhaustion",
+    "rules_md": "While you have the Exhaustion condition, you experience the following effects.\n\n**Exhaustion Levels.**\n\nThis condition is cumulative. Each time you receive it, you gain 1 Exhaustion level. You die if your Exhaustion level is 6.\n\n**D20 Tests Affected.**\n\nWhen you make a D20 Test, the roll is reduced by 2 times your Exhaustion level.\n\n**Speed Reduced.**\n\nYour Speed is reduced by a number of feet equal to 5 times your Exhaustion level.\n\n**Removing Exhaustion Levels.**\n\nFinishing a Long Rest removes 1 of your Exhaustion levels. When your Exhaustion level reaches 0, the condition ends.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_frightened",
+    "name": "Frightened",
+    "kind": "condition",
+    "icon": "frightened",
+    "source": "XPHB",
+    "data": {
+      "edition": "2024",
+      "book_source": "XPHB"
+    },
+    "condition_key": "frightened",
+    "rules_md": "While you have the Frightened condition, you experience the following effects.\n\n**Ability Checks and Attacks Affected.**\n\nYou have Disadvantage on ability checks and attack rolls while the source of fear is within line of sight.\n\n**Can't Approach.**\n\nYou can't willingly move closer to the source of fear.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_grackle-lung",
+    "name": "Grackle-Lung",
+    "kind": "disease",
+    "icon": "grackle-lung",
+    "source": "OotA",
+    "data": {
+      "edition": "2014",
+      "book_source": "OotA"
+    },
+    "condition_key": "grackle-lung",
+    "rules_md": "The constant smog in Gracklstugh causes grackle-lung in living, breathing creatures, resulting in persistent, wracking coughs and the spewing of thick, black phlegm. Whenever a living, breathing creature finishes a long rest in Gracklstugh, it must make a 11 Constitution saving throw. On each failed save, the creature gains one level of exhaustion as its airways become increasingly clogged. A creature that reaches level 6 exhaustion dies, as normal.\n\nA creature with one or more levels of exhaustion brought on by grackle-lung must succeed on a Constitution check to take the Dash action. If the check fails, the action cannot be attempted. If the creature attempts to cast a spell with a verbal component, it must succeed on a Constitution check or be unable to complete the spell, causing the spell to fail with no effect. The DC for each check is 10 + the creature's current exhaustion level.\n\nIf a creature's exhaustion level drops below 1, it no longer suffers the effects of grackle-lung and becomes immune to it for the next week. Duergar and derro are inured to grackle-lung, making Constitution checks against it with advantage. Any spell or effect that cures disease also cures grackle-lung, effectively removing all levels of exhaustion brought on by the affliction.",
+    "edition": "2014"
+  },
+  {
+    "slug": "bk_grappled",
+    "name": "Grappled",
+    "kind": "condition",
+    "icon": "grappled",
+    "source": "XPHB",
+    "data": {
+      "edition": "2024",
+      "book_source": "XPHB"
+    },
+    "condition_key": "grappled",
+    "rules_md": "While you have the Grappled condition, you experience the following effects.\n\n**Speed 0.**\n\nYour Speed is 0 and can't increase.\n\n**Attacks Affected.**\n\nYou have Disadvantage on attack rolls against any target other than the grappler.\n\n**Movable.**\n\nThe grappler can drag or carry you when it moves, but every foot of movement costs it 1 extra foot unless you are Tiny or two or more sizes smaller than it.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_incapacitated",
+    "name": "Incapacitated",
+    "kind": "condition",
+    "icon": "incapacitated",
+    "source": "XPHB",
+    "data": {
+      "edition": "2024",
+      "book_source": "XPHB"
+    },
+    "condition_key": "incapacitated",
+    "rules_md": "While you have the Incapacitated condition, you experience the following effects.\n\n**Inactive.**\n\nYou can't take any Action, Bonus Action, or Reaction.\n\n**No Concentration.**\n\nYour Concentration is broken.\n\n**Speechless.**\n\nYou can't speak.\n\n**Surprised.**\n\nIf you're Incapacitated when you roll Initiative, you have Disadvantage on the roll.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_invisible",
+    "name": "Invisible",
+    "kind": "condition",
+    "icon": "invisible",
+    "source": "XPHB",
+    "data": {
+      "edition": "2024",
+      "book_source": "XPHB"
+    },
+    "condition_key": "invisible",
+    "rules_md": "While you have the Invisible condition, you experience the following effects.\n\n**Surprise.**\n\nIf you're Invisible when you roll Initiative, you have Advantage on the roll.\n\n**Concealed.**\n\nYou aren't affected by any effect that requires its target to be seen unless the effect's creator can somehow see you. Any equipment you are wearing or carrying is also concealed.\n\n**Attacks Affected.**\n\nAttack rolls against you have Disadvantage, and your attack rolls have Advantage. If a creature can somehow see you, you don't gain this benefit against that creature.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_lichen-plague",
+    "name": "Lichen Plague",
+    "kind": "disease",
+    "icon": "lichen-plague",
+    "source": "FRAiF",
+    "data": {
+      "edition": "2024",
+      "book_source": "FRAiF"
+    },
+    "condition_key": "lichen-plague",
+    "rules_md": "A Beast, Giant, Humanoid, or Monstrosity that comes into contact with bile lichen spores is at risk of contracting a horrible disease as the lichen takes root on its body and grows into its brain. A creature suffers the following effects 1d4 days after infection:\n\n**Skinroot:** The contagion first appears as a patch of green-yellow lichen no larger than 1 square inch on a random area of the body. When it finishes a Long Rest, the infected creature must succeed on a 14 Constitution saving throw or gain 1 Exhaustion level as the lichen spreads toward the creature's head. This Exhaustion level lasts until the contagion ends on the creature.\n\n**Mindroot:** A Humanoid that dies while infected with Lichen Plague rises immediately as a Zombie under the DM's control.\n\n**Fighting the Contagion.**\n\nWhen it finishes a Long Rest, an infected creature makes a 14 Constitution saving throw. If the creature succeeds on three of these saving throws, the contagion ends on the creature and the creature is immune to Lichen Plague forever. The successful saves don't need to be consecutive.\n\n**Spreading the Contagion.**\n\nAny Beast, Giant, Humanoid, or Monstrosity that makes skin contact with the lichen on an infected creature must succeed on a 14 Constitution saving throw or be infected with Lichen Plague. On a successful save, the creature can't catch Lichen Plague for the next 24 hours.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_mudpox",
+    "name": "Mudpox",
+    "kind": "disease",
+    "icon": "mudpox",
+    "source": "FRAiF",
+    "data": {
+      "edition": "2024",
+      "book_source": "FRAiF"
+    },
+    "condition_key": "mudpox",
+    "rules_md": "Contact with dead oozes from the Underdark mixed with snowmelt and mud has been making people sick. Any Beast or Humanoid that touches mud contaminated by Mudpox must succeed on a 12 Constitution saving throw or become infected, suffering the following effect:\n\n**Disrupted Digestion:** Daily at dawn, the creature must succeed on a 12 Constitution saving throw or vomit up the food it ate the previous day, gaining 1 Exhaustion level. If the creature succeeds on this saving throw three consecutive times, the contagion ends.\n\n**Fighting the Contagion.**\n\nA Heal or Lesser Restoration spell ends the contagion immediately.\n\n**Spreading the Contagion.**\n\nAny Humanoid that makes skin contact with a creature infected with Mudpox must succeed on a 12 Constitution saving throw or also become infected with the contagion. If the creature succeeds on this save, it can't catch the contagion from that particular infected creature for the next 24 hours.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_paralyzed",
+    "name": "Paralyzed",
+    "kind": "condition",
+    "icon": "paralyzed",
+    "source": "XPHB",
+    "data": {
+      "edition": "2024",
+      "book_source": "XPHB"
+    },
+    "condition_key": "paralyzed",
+    "rules_md": "While you have the Paralyzed condition, you experience the following effects.\n\n**Incapacitated.**\n\nYou have the Incapacitated condition.\n\n**Speed 0.**\n\nYour Speed is 0 and can't increase.\n\n**Saving Throws Affected.**\n\nYou automatically fail Strength and Dexterity Saving Throw.\n\n**Attacks Affected.**\n\nAttack rolls against you have Advantage.\n\n**Automatic Critical Hits.**\n\nAny attack roll that hits you is a Critical Hit if the attacker is within 5 feet of you.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_petrified",
+    "name": "Petrified",
+    "kind": "condition",
+    "icon": "petrified",
+    "source": "XPHB",
+    "data": {
+      "edition": "2024",
+      "book_source": "XPHB"
+    },
+    "condition_key": "petrified",
+    "rules_md": "While you have the Petrified condition, you experience the following effects.\n\n**Turned to Inanimate Substance.**\n\nYou are transformed, along with any nonmagical objects you are wearing and carrying, into a solid inanimate substance (usually stone). Your weight increases by a factor of ten, and you cease aging.\n\n**Incapacitated.**\n\nYou have the Incapacitated condition.\n\n**Speed 0.**\n\nYour Speed is 0 and can't increase.\n\n**Attacks Affected.**\n\nAttack rolls against you have Advantage.\n\n**Saving Throws Affected.**\n\nYou automatically fail Strength and Dexterity Saving Throw.\n\n**Resist Damage.**\n\nYou have Resistance to all damage.\n\n**Poison Immunity.**\n\nYou have Immunity to the Poisoned condition.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_poisoned",
+    "name": "Poisoned",
+    "kind": "condition",
+    "icon": "poisoned",
+    "source": "XPHB",
+    "data": {
+      "edition": "2024",
+      "book_source": "XPHB"
+    },
+    "condition_key": "poisoned",
+    "rules_md": "While you have the Poisoned condition, you experience the following effect.\n\n**Ability Checks and Attacks Affected.**\n\nYou have Disadvantage on attack rolls and ability checks.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_prone",
+    "name": "Prone",
+    "kind": "condition",
+    "icon": "prone",
+    "source": "XPHB",
+    "data": {
+      "edition": "2024",
+      "book_source": "XPHB"
+    },
+    "condition_key": "prone",
+    "rules_md": "While you have the Prone condition, you experience the following effects.\n\n**Restricted Movement.**\n\nYour only movement options are to Crawling or to spend an amount of movement equal to half your Speed (round down) to right yourself and thereby end the condition. If your Speed is 0, you can't right yourself.\n\n**Attacks Affected.**\n\nYou have Disadvantage on attack rolls. An attack roll against you has Advantage if the attacker is within 5 feet of you. Otherwise, that attack roll has Disadvantage.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_restrained",
+    "name": "Restrained",
+    "kind": "condition",
+    "icon": "restrained",
+    "source": "XPHB",
+    "data": {
+      "edition": "2024",
+      "book_source": "XPHB"
+    },
+    "condition_key": "restrained",
+    "rules_md": "While you have the Restrained condition, you experience the following effects.\n\n**Speed 0.**\n\nYour Speed is 0 and can't increase.\n\n**Attacks Affected.**\n\nAttack rolls against you have Advantage, and your attack rolls have Disadvantage.\n\n**Saving Throws Affected.**\n\nYou have Disadvantage on Dexterity Saving Throw.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_sewer-plague",
+    "name": "Sewer Plague",
+    "kind": "disease",
+    "icon": "sewer-plague",
+    "source": "XDMG",
+    "data": {
+      "edition": "2024",
+      "book_source": "XDMG"
+    },
+    "condition_key": "sewer-plague",
+    "rules_md": "Fouled potions and alchemical waste can give rise to Sewer Plague, which incubates in sewers and refuse heaps and is sometimes transmitted by creatures that dwell in such areas, including otyughs and rats. Any Humanoid that is wounded by a creature that carries the contagion or that comes into contact with contaminated filth or offal must succeed on a 11 Constitution saving throw or become infected with Sewer Plague. A creature suffers the following effects 1d4 days after infection:\n\n**Fatigue:** The creature gains 1 Exhaustion level.\n\n**Weakness:** While the creature has any Exhaustion levels, it regains only half the normal number of Hit Points from spending Hit Point Dice.\n\n**Restlessness:** While the creature has any Exhaustion levels, finishing a Long Rest neither restores lost Hit Points nor reduces the creature's Exhaustion level.\n\n**Fighting the Contagion.**\n\nDaily at dawn, an infected creature makes a 11 Constitution saving throw. On a failed save, the creature gains 1 Exhaustion level as its fatigue worsens. On a successful save, the creature's Exhaustion level decreases by 1. If the creature's Exhaustion level is reduced to 0, the contagion ends on the creature.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_shaking-plague",
+    "name": "Shaking Plague",
+    "kind": "disease",
+    "icon": "shaking-plague",
+    "source": "FRAiF",
+    "data": {
+      "edition": "2024",
+      "book_source": "FRAiF"
+    },
+    "condition_key": "shaking-plague",
+    "rules_md": "Magical experiments gone awry gave rise to Shaking Plague, which affects Humanoids. A creature suffers the following effects 1d4 days after infection:\n\n**Fatigue:** The creature gains 1 Exhaustion level. While the creature has any Exhaustion levels, finishing a Long Rest doesn't reduce the creature's Exhaustion level.\n\n**Pus Boils:** While the creature has any Exhaustion levels, its skin is covered in pus-filled boils.\n\n**Shaking:** While the creature has any Exhaustion levels, magic-dampening tremors afflict it. The creature has Disadvantage on Dexterity checks and saving throws, and whenever the creature casts a spell with a Somatic component, it must succeed on a 11 Constitution saving throw, or the spell dissipates with no effect and the action, Bonus Action, or Reaction used to cast it is wasted. If that spell was cast with a spell slot, that slot isn't expended.\n\n**Fighting the Contagion.**\n\nDaily at dawn, an infected creature makes a 11 Constitution saving throw. On a failed save, the creature gains 1 Exhaustion level as its fatigue worsens. On a successful save, the creature's Exhaustion level decreases by 1. If the creature's Exhaustion level is reduced to 0, the contagion ends on the creature.\n\n**Spreading the Contagion.**\n\nAny Humanoid that makes skin contact with a creature infected with Shaking Plague must succeed on a 11 Constitution saving throw or also become infected with the contagion. On a successful save, the Humanoid can't catch the contagion from that particular infected creature for the next 24 hours.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_shivering-sickness",
+    "name": "Shivering Sickness",
+    "kind": "disease",
+    "icon": "shivering-sickness",
+    "source": "ToA",
+    "data": {
+      "edition": "2014",
+      "book_source": "ToA"
+    },
+    "condition_key": "shivering-sickness",
+    "rules_md": "Insects native to the jungles and marshes of Chult carry this disease, shivering sickness. The easiest protection against it is a coating of insect-repelling salve on all exposed skin (for the cost of insect repellent, see \"Buying a Special Item\").\n\nA giant or humanoid that takes damage from Swarm of Insects or from giant centipede, giant scorpion, or giant wasp is exposed to the disease at the end of the encounter. Those who haven't applied insect repellent since their previous long rest are exposed to the disease when they finish a long rest.\n\nA giant or humanoid exposed to the disease must succeed on a 11 Constitution saving throw or become infected. A creature with natural armor has advantage on the saving throw. It takes 2d6 hours for symptoms to manifest in an infected creature. Symptoms include blurred vision, disorientation, and a sudden drop in body temperature that causes uncontrollable shivering and chattering of the teeth.\n\nOnce symptoms begin, the infected creature regains only half the normal number of hit points from spending Hit Dice and no hit points from a long rest. The infected creature also has disadvantage on ability checks and attack rolls. At the end of a long rest, an infected creature repeats the saving throw, shaking off the disease on a successful save.",
+    "edition": "2014"
+  },
+  {
+    "slug": "bk_sight-rot",
+    "name": "Sight Rot",
+    "kind": "disease",
+    "icon": "sight-rot",
+    "source": "XDMG",
+    "data": {
+      "edition": "2024",
+      "book_source": "XDMG"
+    },
+    "condition_key": "sight-rot",
+    "rules_md": "Any Beast or Humanoid that drinks water tainted by Sight Rot must succeed on a 15 Constitution saving throw or have the Blinded condition until the contagion ends.\n\n**Fighting the Contagion.**\n\nMagic such as a Heal or Lesser Restoration spell ends the contagion immediately. A character who is proficient with an Herbalism Kit can use it to create one dose of nonmagical ointment, which takes 1 hour. When applied to the eyes of a creature suffering from Sight Rot, the ointment suppresses the contagion on that creature for 24 hours. If the contagion is suppressed in this way for a total of 72 hours (requiring three doses and applications of the ointment), the contagion ends on the creature.\n\n**Spreading the Contagion.**\n\nAny Humanoid that makes skin contact with a creature infected with Sight Rot must succeed on a 15 Constitution saving throw or also become infected with the contagion. On a successful save, the Humanoid can't catch the contagion from that particular infected creature for the next 24 hours.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_spider-eggs",
+    "name": "Spider Eggs",
+    "kind": "disease",
+    "icon": "spider-eggs",
+    "source": "WDMM",
+    "data": {
+      "edition": "2014",
+      "book_source": "WDMM"
+    },
+    "condition_key": "spider-eggs",
+    "rules_md": "If the party is defeated, stabilized characters awaken after 1d4 hours to find themselves cocooned in sticky webs and suspended 10 feet off the floor, with spider eggs implanted in their bodies. A cocooned character is restrained and can use its action to try to escape by making a successful 15 Strength check.\n\nSpider eggs implanted in a host hatch in 2d12 hours, killing the host as the baby spiders chew their way out. This infestation functions like a disease. A lesser restoration spell or similar magic cast upon the host kills the spider eggs, ending the threat.",
+    "edition": "2014"
+  },
+  {
+    "slug": "bk_stunned",
+    "name": "Stunned",
+    "kind": "condition",
+    "icon": "stunned",
+    "source": "XPHB",
+    "data": {
+      "edition": "2024",
+      "book_source": "XPHB"
+    },
+    "condition_key": "stunned",
+    "rules_md": "While you have the Stunned condition, you experience the following effects.\n\n**Incapacitated.**\n\nYou have the Incapacitated condition.\n\n**Saving Throws Affected.**\n\nYou automatically fail Strength and Dexterity Saving Throw.\n\n**Attacks Affected.**\n\nAttack rolls against you have Advantage.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_surprised",
+    "name": "Surprised",
+    "kind": "status",
+    "icon": "surprised",
+    "source": "XPHB",
+    "data": {
+      "edition": "2024",
+      "book_source": "XPHB"
+    },
+    "condition_key": "surprised",
+    "rules_md": "If a creature is caught unawares by the start of combat, that creature is surprised, which causes it to have Disadvantage on its Initiative roll.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_the-rusting",
+    "name": "The Rusting",
+    "kind": "disease",
+    "icon": "the-rusting",
+    "source": "FRAiF",
+    "data": {
+      "edition": "2024",
+      "book_source": "FRAiF"
+    },
+    "condition_key": "the-rusting",
+    "rules_md": "The Rusting manifests as a thin, iron coating that grows over a victim's body. When exposed to moisture, this iron skin corrodes into a rust-colored plaque. As the Rusting covers the victim, the victim eventually transforms into a type of creature known as a Rusted (see chapter 9).\n\nAny creature that is wounded by a Rusted creature or spends 1 hour in an area where the Rusting has manifested makes a 10 Constitution saving throw. Constructs and Undead automatically succeed on this save. On a failed save, the creature is afflicted by the Rusting and suffers the following effects:\n\n**Curse:** The creature gains 1 Exhaustion level and is cursed. While the creature is cursed, finishing a Long Rest doesn't reduce the creature's Exhaustion level.\n\n**Plated Joints:** The creature's Speed is reduced by 5 feet.\n\n**Rusted Fate:** When a cursed creature's Exhaustion level reaches 6, it doesn't die. Instead, the creature transforms into a Rusted version of its former self; its creature type becomes Construct, and it gains Immunity to Poison damage and the Exhaustion, Petrified, and Poisoned conditions. The curse then ends for that creature.\n\n**Fighting the Contagion.**\n\nDaily at dawn, an afflicted creature makes a 10 Constitution saving throw. On a failed save, the creature gains 1 Exhaustion level as more iron coats its skin. On a successful save, the creature's Exhaustion level decreases by 1. If the creature's Exhaustion level is reduced to 0, the contagion ends on the creature.\n\nRemoving the curse immediately ends the contagion for a creature.",
+    "edition": "2024"
+  },
+  {
+    "slug": "bk_throat-leeches",
+    "name": "Throat Leeches",
+    "kind": "disease",
+    "icon": "throat-leeches",
+    "source": "ToA",
+    "data": {
+      "edition": "2014",
+      "book_source": "ToA"
+    },
+    "condition_key": "throat-leeches",
+    "rules_md": "Minuscule parasites known as throat leeches infect the water in Chult's forests, swamps, and rivers. Any giant or humanoid that swallows tainted water must succeed on a 12 Constitution saving throw or be infested with throat leeches. Immediate symptoms include throat inflammation and shortness of breath. After 1d6 hours, the infected character gains 1 level of exhaustion that can't be removed (except as described below) until the disease is cured. At the end of each long rest, the infected creature must repeat the saving throw. On a failed save, the creature's exhaustion increases by 1 level; on a successful save, the creature's exhaustion decreases by 1 level. If a successful saving throw reduces the infected creature's level of exhaustion below 1, the creature recovers from the disease.\n\nExplorers can avoid contracting throat leeches by drinking only rainwater or water that's been boiled or magically purified.",
+    "edition": "2014"
+  },
+  {
+    "slug": "bk_unconscious",
+    "name": "Unconscious",
+    "kind": "condition",
+    "icon": "unconscious",
+    "source": "XPHB",
+    "data": {
+      "edition": "2024",
+      "book_source": "XPHB"
+    },
+    "condition_key": "unconscious",
+    "rules_md": "While you have the Unconscious condition, you experience the following effects.\n\n**Inert.**\n\nYou have the Incapacitated and Prone conditions, and you drop whatever you're holding. When this condition ends, you remain Prone.\n\n**Speed 0.**\n\nYour Speed is 0 and can't increase.\n\n**Attacks Affected.**\n\nAttack rolls against you have Advantage.\n\n**Saving Throws Affected.**\n\nYou automatically fail Strength and Dexterity Saving Throw.\n\n**Automatic Critical Hits.**\n\nAny attack roll that hits you is a Critical Hit if the attacker is within 5 feet of you.\n\n**Unaware.**\n\nYou're unaware of your surroundings.",
+    "edition": "2024"
+  }
+]

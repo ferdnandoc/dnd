@@ -1,0 +1,1444 @@
+[
+  {
+    "slug": "bk_arcane-study-charm",
+    "name": "Arcane Study Charm",
+    "edition": "2024",
+    "source": "XDMG",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "arcane-study-charm",
+        "name": "Arcane Study Charm",
+        "desc": "After spending a Long Rest in your 7, you gain a magical Charm (see \"2|Supernatural Gifts\" in 2) that lasts for 7 days or until you use it. The Charm allows you to cast Identify without expending a spell slot or using Material components. You can't gain this Charm again while you still have it."
+      }
+    ]
+  },
+  {
+    "slug": "bk_blasphemous-charm",
+    "name": "Blasphemous Charm",
+    "edition": "2024",
+    "source": "RHW",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "blasphemous-charm",
+        "name": "Blasphemous Charm",
+        "desc": "You can use this Charm as a Magic action to cast Hunger of Hadar without requiring Material components. You can't gain this Charm again while you have it."
+      }
+    ]
+  },
+  {
+    "slug": "bk_blessing-of-bloody-might",
+    "name": "Blessing of Bloody Might",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "blessing",
+    "benefits": [
+      {
+        "key": "blessing-of-bloody-might",
+        "name": "Blessing of Bloody Might",
+        "desc": "Your Strength score increases by 2, to a maximum of 22.\n\n**Consequence.**\n\nThe character is cursed with werewolf lycanthropy (see the Monster Manual) until the blessing ends on them. On nights when the moon is full, the cursed character flies into a rage that lasts until dawn; while in this state, the character becomes an NPC under the DM's control."
+      }
+    ]
+  },
+  {
+    "slug": "bk_blessing-of-dumathoin",
+    "name": "Blessing of Dumathoin",
+    "edition": "2014",
+    "source": "PaBTSO",
+    "gift_kind": "blessing",
+    "benefits": [
+      {
+        "key": "blessing-of-dumathoin",
+        "name": "Blessing of Dumathoin",
+        "desc": "Your eyes become keen enough to pick out hidden secrets. You gain darkvision. If you already had darkvision, you can see in color in the dark. In addition, you can use an action to gain truesight for 1 minute. Once you gain truesight in this way, you can't do so again until you finish a long rest."
+      }
+    ]
+  },
+  {
+    "slug": "bk_blessing-of-health",
+    "name": "Blessing of Health",
+    "edition": "2024",
+    "source": "XDMG",
+    "gift_kind": "blessing",
+    "benefits": [
+      {
+        "key": "blessing-of-health",
+        "name": "Blessing of Health",
+        "desc": "Your Constitution score increases by 2, up to a maximum of 22."
+      }
+    ]
+  },
+  {
+    "slug": "bk_blessing-of-lonely-genius",
+    "name": "Blessing of Lonely Genius",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "blessing",
+    "benefits": [
+      {
+        "key": "blessing-of-lonely-genius",
+        "name": "Blessing of Lonely Genius",
+        "desc": "Your Intelligence score increases by 2, to a maximum of 22.\n\n**Consequence.**\n\nThe character's intellect rubs old friends the wrong way. Three NPCs of the DM's choice become indifferent or hostile toward the character, and the character automatically fails any Charisma check made to improve their attitudes."
+      }
+    ]
+  },
+  {
+    "slug": "bk_blessing-of-magic-resistance",
+    "name": "Blessing of Magic Resistance",
+    "edition": "2024",
+    "source": "XDMG",
+    "gift_kind": "blessing",
+    "benefits": [
+      {
+        "key": "blessing-of-magic-resistance",
+        "name": "Blessing of Magic Resistance",
+        "desc": "You have Advantage on saving throws against spells and other magical effects."
+      }
+    ]
+  },
+  {
+    "slug": "bk_blessing-of-protection",
+    "name": "Blessing of Protection",
+    "edition": "2024",
+    "source": "XDMG",
+    "gift_kind": "blessing",
+    "benefits": [
+      {
+        "key": "blessing-of-protection",
+        "name": "Blessing of Protection",
+        "desc": "You gain a +1 bonus to AC and saving throws."
+      }
+    ]
+  },
+  {
+    "slug": "bk_blessing-of-the-lone-champion",
+    "name": "Blessing of the Lone Champion",
+    "edition": "2024",
+    "source": "DrDe",
+    "gift_kind": "blessing",
+    "benefits": [
+      {
+        "key": "blessing-of-the-lone-champion",
+        "name": "Blessing of the Lone Champion",
+        "desc": "You gain the following benefits:\n\n- **Heroic Inspiration:** You gain Heroic Inspiration when you finish a Short or Long Rest and whenever the DM has you roll Initiative.\n\n- **Temporary Hit Points:** You gain a number of Temporary Hit Points equal to 10 times your level when you gain this blessing and when you gain a level."
+      }
+    ]
+  },
+  {
+    "slug": "bk_blessing-of-the-solipsistic-mind",
+    "name": "Blessing of the Solipsistic Mind",
+    "edition": "2014",
+    "source": "PaBTSO",
+    "gift_kind": "blessing",
+    "benefits": [
+      {
+        "key": "blessing-of-the-solipsistic-mind",
+        "name": "Blessing of the Solipsistic Mind",
+        "desc": "You access esoteric truths from an ancient tome by focusing deeply on your own thoughts. You can take an action to focus your inner mind. This focus lasts for 1 hour. While your inner mind is focused, you can't take reactions. For the duration, when you make an Intelligence check, Wisdom check, Intelligence saving throw, or Wisdom saving throw, you can roll a d8 and add the number rolled to the ability check or saving throw. You regain the ability to focus your inner mind when you finish a long rest."
+      }
+    ]
+  },
+  {
+    "slug": "bk_blessing-of-understanding",
+    "name": "Blessing of Understanding",
+    "edition": "2024",
+    "source": "XDMG",
+    "gift_kind": "blessing",
+    "benefits": [
+      {
+        "key": "blessing-of-understanding",
+        "name": "Blessing of Understanding",
+        "desc": "Your Wisdom score increases by 2, up to a maximum of 22."
+      }
+    ]
+  },
+  {
+    "slug": "bk_blessing-of-unearned-riches",
+    "name": "Blessing of Unearned Riches",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "blessing",
+    "benefits": [
+      {
+        "key": "blessing-of-unearned-riches",
+        "name": "Blessing of Unearned Riches",
+        "desc": "The next time you search among or retrieve something from your belongings, you find an unmarked pouch containing five 1,000 gp gemstones.\n\n**Consequence.**\n\nThe character's new fortune garners unwanted attention from a guild of violent mercenaries, who claim to have been robbed of exactly 5,000 gp worth of gems the same day as the character found the windfall. Every night for the next 7 days, the character is attacked by 1d4 neutral evil veterans. When the attacks end, so does this blessing."
+      }
+    ]
+  },
+  {
+    "slug": "bk_blessing-of-valhalla",
+    "name": "Blessing of Valhalla",
+    "edition": "2024",
+    "source": "XDMG",
+    "gift_kind": "blessing",
+    "benefits": [
+      {
+        "key": "blessing-of-valhalla",
+        "name": "Blessing of Valhalla",
+        "desc": "This Blessing grants you the power to summon spirit warriors, as if you are blowing a silver Horn of Valhalla. Once you use this Blessing, you can't use it again until 7 days have passed."
+      }
+    ]
+  },
+  {
+    "slug": "bk_blessing-of-weapon-enhancement",
+    "name": "Blessing of Weapon Enhancement",
+    "edition": "2024",
+    "source": "XDMG",
+    "gift_kind": "blessing",
+    "benefits": [
+      {
+        "key": "blessing-of-weapon-enhancement",
+        "name": "Blessing of Weapon Enhancement",
+        "desc": "One nonmagical weapon in your possession becomes a +1 Weapon while you wield it."
+      }
+    ]
+  },
+  {
+    "slug": "bk_blessing-of-wound-closure",
+    "name": "Blessing of Wound Closure",
+    "edition": "2024",
+    "source": "XDMG",
+    "gift_kind": "blessing",
+    "benefits": [
+      {
+        "key": "blessing-of-wound-closure",
+        "name": "Blessing of Wound Closure",
+        "desc": "This Blessing grants you the benefits of a Periapt of Wound Closure."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-agelessness",
+    "name": "Charm of Agelessness",
+    "edition": "2014",
+    "source": "BGDIA",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-agelessness",
+        "name": "Charm of Agelessness",
+        "desc": "While you have this charm, you don't age naturally, and your skin gains the waxy complexion of a doll. Magical aging still affects you, however. This charm vanishes from you when you die."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-animal-conjuring",
+    "name": "Charm of Animal Conjuring",
+    "edition": "2024",
+    "source": "XDMG",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-animal-conjuring",
+        "name": "Charm of Animal Conjuring",
+        "desc": "This Charm allows you to cast Conjure Animals. Once used three times, the Charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-balance",
+    "name": "Charm of Balance",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-balance",
+        "name": "Charm of Balance",
+        "desc": "When a creature you can see within 60 feet of you damages you, you can use your reaction to deal an amount of force damage to that creature equal to half the damage you took. Once used three times, the charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-cozmioko-s-glory",
+    "name": "Charm of Cozmioko's Glory",
+    "edition": "2024",
+    "source": "DrDe",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-cozmioko-s-glory",
+        "name": "Charm of Cozmioko's Glory",
+        "desc": "This charm infuses you with the righteous vengeance of the brass dragon Cozmioko. You can use it as a Magic action and choose one of the following effects:\n\n- **Cozmioko's Fire:** You cast the Wall of Fire spell (level 7 version, spell save 20), requiring no spell components.\n\n- **Cozmioko's Light:** You regain 28 (8d6) Hit Points.\n\n- **Cozmioko's Revenge:** One Melee weapon you are holding is infused with supernatural might for 1 minute or until you aren't holding the weapon. Once per turn, when you hit a Dragon with this weapon, the Dragon takes an extra 3d6 damage of the weapon's type.\n\nOnce you use the charm, it vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-darkvision",
+    "name": "Charm of Darkvision",
+    "edition": "2024",
+    "source": "XDMG",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-darkvision",
+        "name": "Charm of Darkvision",
+        "desc": "This Charm allows you to cast Darkvision. Once used three times, the Charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-diabolical-inspiration",
+    "name": "Charm of Diabolical Inspiration",
+    "edition": "2014",
+    "source": "BGDIA",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-diabolical-inspiration",
+        "name": "Charm of Diabolical Inspiration",
+        "desc": "You grow a short, vestigial tail when you receive this charm unless you have a tail already. When you make an ability check, an attack roll, or a saving throw, you can use this charm to gain advantage on the roll. Once used nine times, the charm vanishes from you, as does your vestigial tail."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-electromancy",
+    "name": "Charm of Electromancy",
+    "edition": "2024",
+    "source": "RHW",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-electromancy",
+        "name": "Charm of Electromancy",
+        "desc": "This Charm has 3 charges. You can expend 1 charge from this Charm to cast the Telekinesis spell. Once all its charges are expended, the Charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-euryale",
+    "name": "Charm of Euryale",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-euryale",
+        "name": "Charm of Euryale",
+        "desc": "As an action, you can unleash a petrifying wave of magic from your eyes in a 30-foot cone. Each creature in that area must make a 15 Constitution saving throw. On a failed save, a creature has the petrified condition for 1 hour. On a successful save, a creature is partially turned to stone and has the restrained condition. A restrained creature can repeat the save at the end of each of its turns, ending the effect on itself on a success.\n\nOnce you use this charm, it vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-exorcism",
+    "name": "Charm of Exorcism",
+    "edition": "2024",
+    "source": "RHW",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-exorcism",
+        "name": "Charm of Exorcism",
+        "desc": "You can use the Charm as a Magic action to cast Dispel Evil and Good or Remove Curse without requiring Material components. The Charm lasts for 7 days or until you use it. Intelligence, Wisdom, or Charisma is your spellcasting ability for the Charm's spells (choose each time you gain this Charm)."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-feather-falling",
+    "name": "Charm of Feather Falling",
+    "edition": "2024",
+    "source": "XDMG",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-feather-falling",
+        "name": "Charm of Feather Falling",
+        "desc": "This Charm grants you the benefits of a Ring of Feather Falling. These benefits last for 10 days, after which the Charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-greater-conscription",
+    "name": "Charm of Greater Conscription",
+    "edition": "2014",
+    "source": "BGDIA",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-greater-conscription",
+        "name": "Charm of Greater Conscription",
+        "desc": "While you have this charm, you attract flies. As an action, you activate this charm to summon a horned devil. This devil appears in an unoccupied space within 30 feet of you, obeys your commands begrudgingly, and serves you under protest for 9 days or until it dies, whereupon it disappears. When the devil disappears, this charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-hellish-rebuke",
+    "name": "Charm of Hellish Rebuke",
+    "edition": "2014",
+    "source": "BGDIA",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-hellish-rebuke",
+        "name": "Charm of Hellish Rebuke",
+        "desc": "A fiery halo appears above your head when you receive this charm. This charm allows you to cast the hellish rebuke spell (9th-level version) as a reaction. Once used nine times, the charm vanishes from you, as does the fiery halo."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-heroism",
+    "name": "Charm of Heroism",
+    "edition": "2024",
+    "source": "XDMG",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-heroism",
+        "name": "Charm of Heroism",
+        "desc": "This Charm allows you to give yourself the benefit of a Potion of Heroism as a Magic action. Once you do so, the Charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-lesser-conscription",
+    "name": "Charm of Lesser Conscription",
+    "edition": "2014",
+    "source": "BGDIA",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-lesser-conscription",
+        "name": "Charm of Lesser Conscription",
+        "desc": "While you have this charm, you attract flies. As an action, you activate this charm to summon a barbed devil, two bearded devils, or three spined devils. All devils appear at once in unoccupied spaces within 30 feet of you. Each devil obeys your commands and serves you eagerly for 9 days or until it dies, whereupon the devil disappears. Once all devils summoned by this charm disappear, the charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-malediction",
+    "name": "Charm of Malediction",
+    "edition": "2024",
+    "source": "RHW",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-malediction",
+        "name": "Charm of Malediction",
+        "desc": "You can use the Charm as a Magic action to cast Hex (level 3 version) or Bestow Curse without requiring Material components. The Charm lasts for 7 days or until you use it. Intelligence, Wisdom, or Charisma is your spellcasting ability for the Charm's spells (choose each time you gain this Charm)."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-many-things",
+    "name": "Charm of Many Things",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-many-things",
+        "name": "Charm of Many Things",
+        "desc": "You are infused with a burst of magic from a Deck of Many Things. As an action, you can touch a willing creature other than yourself and bestow the effect of a single randomly determined card from the deck upon the target. Once you use this charm, it vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-many-tongues",
+    "name": "Charm of Many Tongues",
+    "edition": "2014",
+    "source": "BGDIA",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-many-tongues",
+        "name": "Charm of Many Tongues",
+        "desc": "You can speak and understand all languages, you gain proficiency in the Deception and Persuasion skills, and you can add double your normal proficiency bonus when using those skills. This charm vanishes from you when you die."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-nine-lives",
+    "name": "Charm of Nine Lives",
+    "edition": "2014",
+    "source": "ToA",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-nine-lives",
+        "name": "Charm of Nine Lives",
+        "desc": "When you drop to 0 hit points as a result of taking damage, you can choose to drop to 1 hit point instead. Once used nine times, the charm goes away."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-restoration",
+    "name": "Charm of Restoration",
+    "edition": "2024",
+    "source": "XDMG",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-restoration",
+        "name": "Charm of Restoration",
+        "desc": "This Charm has 3 charges. You can expend some of its charges to cast one of the following spells: Greater Restoration (2 charges) or Lesser Restoration (1 charge). Once all its charges have been expended, the Charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-ruin",
+    "name": "Charm of Ruin",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-ruin",
+        "name": "Charm of Ruin",
+        "desc": "As an action, you can touch a nonmagical object, or a section of a larger nonmagical object, that fits in a 5-foot cube. The target is reduced to dust. Once used three times, the charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-adamant",
+    "name": "Charm of the Adamant",
+    "edition": "2014",
+    "source": "BGDIA",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-adamant",
+        "name": "Charm of the Adamant",
+        "desc": "This charm has 9 charges. You can use an action to expend 1 charge from the charm to gain 30 temporary hit points. For the next hour, your eyes become voids of utter darkness, and you can't be charmed or frightened. Once all its charges have been expended, the charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-black-rose",
+    "name": "Charm of the Black Rose",
+    "edition": "2024",
+    "source": "RHW",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-black-rose",
+        "name": "Charm of the Black Rose",
+        "desc": "You can expend this charm to gain one of the following effects:\n\n- You have Advantage on ability checks made to influence Lord Soth's attitude for 24 hours.\n\n- You cast Dissonant Whispers (level 5 version, spell save 17).\n\nThe Charm vanishes once you use either effect."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-comet",
+    "name": "Charm of the Comet",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-comet",
+        "name": "Charm of the Comet",
+        "desc": "As an action, you can force a creature you can see within 60 feet of you to focus on you. For 1 minute, creatures other than you and the target are invisible to the target. The effect ends if any creature other than you damages the target or forces the target to make a saving throw. Once used three times, the charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-creeping-hand",
+    "name": "Charm of the Creeping Hand",
+    "edition": "2024",
+    "source": "VNotEE",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-creeping-hand",
+        "name": "Charm of the Creeping Hand",
+        "desc": "Once per turn, when you hit a creature with an attack roll using a weapon or an unarmed strike, you can infuse your strike with life-stealing energy. Your attack then deals an extra 1d10 necrotic damage, and you gain 5 9|Temporary Hit Points. Once used five times, the charm vanishes."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-crystal-heart",
+    "name": "Charm of the Crystal Heart",
+    "edition": "2014",
+    "source": "ToA",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-crystal-heart",
+        "name": "Charm of the Crystal Heart",
+        "desc": "This charm grants you immunity to piercing and slashing damage from nonmagical attacks, but you gain vulnerability to bludgeoning damage. These effects last for 10 days, after which the charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-donjon",
+    "name": "Charm of the Donjon",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-donjon",
+        "name": "Charm of the Donjon",
+        "desc": "You can cast Otiluke's Resilient Sphere, requiring no spell components and using your Intelligence, Wisdom, or Charisma as the spellcasting ability (your choice). Once used three times, the charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-eldritch-eye",
+    "name": "Charm of the Eldritch Eye",
+    "edition": "2024",
+    "source": "VNotEE",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-eldritch-eye",
+        "name": "Charm of the Eldritch Eye",
+        "desc": "You can cast Clairvoyance as an action, without using a spell slot and requiring no material components. Once used three times, the charm vanishes."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-fates",
+    "name": "Charm of the Fates",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-fates",
+        "name": "Charm of the Fates",
+        "desc": "You can tug on the threads of fate to tweak circumstance in your favor. After you make an ability check, an attack roll, or a saving throw, you can roll a d10 and add it to the total, potentially turning failure into success. Once used three times, the charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-flames",
+    "name": "Charm of the Flames",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-flames",
+        "name": "Charm of the Flames",
+        "desc": "As an action, you can summon two bearded devils. The summoned devils appear in unoccupied spaces within 60 feet of you, obey your commands, and can't summon other devils. The devils take their turns immediately after yours on the initiative count. A summoned devil remains for 10 minutes, until it or you die, or until you dismiss one or both summoned devils as an action. Once used three times, the charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-fool",
+    "name": "Charm of the Fool",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-fool",
+        "name": "Charm of the Fool",
+        "desc": "You can cast Major Image, requiring no spell components and using your Intelligence, Wisdom, or Charisma as the spellcasting ability (your choice). When you cast the spell in this way, it lasts its full duration with no concentration required. Once used three times, the charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-gem",
+    "name": "Charm of the Gem",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-gem",
+        "name": "Charm of the Gem",
+        "desc": "As an action, you create a spray of 4d10 gems in a 30-foot cone originating from you. Each creature in that area must make a 15 Dexterity saving throw. On a failed save, a creature takes an amount of bludgeoning damage equal to the number of gems created. On a successful save, a creature takes half as much damage. The gems remain after the effect ends, and each one is worth 10 gp. Once used three times, the charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-ghoul",
+    "name": "Charm of the Ghoul",
+    "edition": "2014",
+    "source": "ToA",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-ghoul",
+        "name": "Charm of the Ghoul",
+        "desc": "This charm allows you to use an action to eat a mouthful of flesh from a humanoid that has been dead no longer than 1 day. When you do, you regain 3d8 + 3 hit points. Once used three times, the charm goes away."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-jester",
+    "name": "Charm of the Jester",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-jester",
+        "name": "Charm of the Jester",
+        "desc": "You can cast Tasha's Hideous Laughter, requiring no spell components and using your Intelligence, Wisdom, or Charisma as the spellcasting ability (your choice). Once used three times, the charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-key",
+    "name": "Charm of the Key",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-key",
+        "name": "Charm of the Key",
+        "desc": "As a bonus action, you can touch a nonmagical melee weapon and imbue it with magic for 1 hour. For the duration, the weapon deals an extra 1d8 force damage on a hit and deals double damage to objects and structures. Once used three times, the charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-knight",
+    "name": "Charm of the Knight",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-knight",
+        "name": "Charm of the Knight",
+        "desc": "As an action, you can summon two neutral good knights that are Celestials instead of Humanoids. The knights appear in unoccupied spaces within 60 feet of you and act as your allies. They take their turns immediately after yours on your initiative count. The knights remain for 10 minutes, until they or you die, or until you dismiss one or both of them as an action. Once used three times, the charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-maimed",
+    "name": "Charm of the Maimed",
+    "edition": "2014",
+    "source": "ToA",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-maimed",
+        "name": "Charm of the Maimed",
+        "desc": "This charm allows you to regrow a lost appendage or organ, such as an arm, a foot, or an eye. After it is used once, the charm goes away."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-moon",
+    "name": "Charm of the Moon",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-moon",
+        "name": "Charm of the Moon",
+        "desc": "As an action, you make a minor wish. When you do, you create the effects of a spell of 5th level or lower. The spell takes effect as part of this action and requires no spell components. Your Intelligence, Wisdom, or Charisma is the spellcasting ability for this spell (your choice). Once you use this charm, it vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-puzzle",
+    "name": "Charm of the Puzzle",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-puzzle",
+        "name": "Charm of the Puzzle",
+        "desc": "You can cast Hypnotic Pattern, requiring no spell components and using your Intelligence, Wisdom, or Charisma as the spellcasting ability (your choice). Once used three times, the charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-rogue",
+    "name": "Charm of the Rogue",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-rogue",
+        "name": "Charm of the Rogue",
+        "desc": "You can cast Mislead, requiring no spell components and using your Intelligence, Wisdom, or Charisma as the spellcasting ability (your choice). When you cast the spell in this way, it lasts its full duration with no concentration required. Once used three times, the charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-sage",
+    "name": "Charm of the Sage",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-sage",
+        "name": "Charm of the Sage",
+        "desc": "You can cast Divination, requiring no material components and using your Intelligence as the spellcasting ability. Once you cast the spell three times, the charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-skull",
+    "name": "Charm of the Skull",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-skull",
+        "name": "Charm of the Skull",
+        "desc": "As a bonus action, you can transform into a deathly apparition. Your game statistics are replaced by those of a wraith, except for your alignment and personality; your Intelligence, Wisdom, and Charisma scores; and your passive Wisdom (Perception) score and languages. You don't have the wraith's Create Specter ability. Your equipment vanishes when you transform but returns when the transformation ends. The transformation lasts for 1 minute, until your wraith form is reduced to 0 hit points, or until you use a bonus action to end it. If the wraith form is reduced to 0 hit points and there is still damage left over, the remaining damage applies to your normal hit points. Once used three times, the charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-slayer",
+    "name": "Charm of the Slayer",
+    "edition": "2024",
+    "source": "XDMG",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-slayer",
+        "name": "Charm of the Slayer",
+        "desc": "One weapon in your possession becomes a Dragon Slayer or Giant Slayer (DM's choice) for the next 9 days. The Charm then vanishes from you, and the weapon returns to normal."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-star",
+    "name": "Charm of the Star",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-star",
+        "name": "Charm of the Star",
+        "desc": "You can cast Enhance Ability, requiring no spell components and using your Intelligence, Wisdom, or Charisma as the spellcasting ability (your choice). When you cast the spell in this way, it lasts its full duration with no concentration required. Once used three times, the charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-sun",
+    "name": "Charm of the Sun",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-sun",
+        "name": "Charm of the Sun",
+        "desc": "You learn the Light cantrip if you don't already know it. You can cast Sunburst, requiring no spell components and using your Intelligence, Wisdom, or Charisma as the spellcasting ability (your choice). Once used, the charm vanishes from you, and you unlearn the Light cantrip gained from this charm."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-swollen-hag",
+    "name": "Charm of the Swollen Hag",
+    "edition": "2014",
+    "source": "ToA",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-swollen-hag",
+        "name": "Charm of the Swollen Hag",
+        "desc": "This charm allows you to spit up a frog as an action. The frog understands you and obeys your commands. Once used three times, the charm goes away."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-talons",
+    "name": "Charm of the Talons",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-talons",
+        "name": "Charm of the Talons",
+        "desc": "As an action, you can cast Dispel Magic, requiring no spell components and using your Intelligence, Wisdom, or Charisma as the spellcasting ability (your choice). If you successfully end any spells with it, you gain 1d6 9|Temporary Hit Points for each spell level of the highest-level spell ended. Once used three times, the charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-throne",
+    "name": "Charm of the Throne",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-throne",
+        "name": "Charm of the Throne",
+        "desc": "You can cast Mordenkainen's Magnificent Mansion, requiring no spell components and using your Intelligence, Wisdom, or Charisma as the spellcasting ability (your choice). Once used three times, the charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-the-void",
+    "name": "Charm of the Void",
+    "edition": "2014",
+    "source": "BMT",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-the-void",
+        "name": "Charm of the Void",
+        "desc": "You can cast Banishment, requiring no material components and using your Intelligence, Wisdom, or Charisma as the spellcasting ability (your choice). Once used three times, the charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-treasure-sense",
+    "name": "Charm of Treasure Sense",
+    "edition": "2014",
+    "source": "ToA",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-treasure-sense",
+        "name": "Charm of Treasure Sense",
+        "desc": "While this charm lasts, you can use an action to pinpoint, by scent, the location of precious metals and stones, such as coins and gems, within 30 feet of you. The effect lasts for 3 days, after which the charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_charm-of-vitality",
+    "name": "Charm of Vitality",
+    "edition": "2024",
+    "source": "XDMG",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "charm-of-vitality",
+        "name": "Charm of Vitality",
+        "desc": "This Charm allows you to give yourself the benefit of a Potion of Vitality as a Magic action. Once you do so, the Charm vanishes from you."
+      }
+    ]
+  },
+  {
+    "slug": "bk_clay-no-face-s-charm",
+    "name": "Clay No-Face's Charm",
+    "edition": "2014",
+    "source": "ToA",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "clay-no-face-s-charm",
+        "name": "Clay No-Face's Charm",
+        "desc": "While you have Clay No-Face in your possession, you don't need to eat, drink, or breathe. These benefits last for 30 days while the doll is in your possession, after which the charm vanishes from you.\n\nThe doll is a Tiny construct. Destroying the doll causes the child's soul within it to become trapped in 5|The Soulmonger."
+      }
+    ]
+  },
+  {
+    "slug": "bk_dark-gift-of-dahlver-nar-he-of-the-many-teeth",
+    "name": "Dark Gift of Dahlver-Nar, He of the Many Teeth",
+    "edition": "2014",
+    "source": "CoS",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "dark-gift-of-dahlver-nar-he-of-the-many-teeth",
+        "name": "Dark Gift of Dahlver-Nar, He of the Many Teeth",
+        "desc": "Dahlver-Nar's gift is the power to live many lives. Upon receiving this dark gift, the beneficiary instantly reincarnates when it dies, as though it was the target of a reincarnate spell. The new body appears within 10 feet of the old one. After it has been used three times, the dark gift vanishes.\n\nThe beneficiary of this dark gift loses all of its teeth until it reincarnates for the third and final time."
+      }
+    ]
+  },
+  {
+    "slug": "bk_dark-gift-of-delban-the-star-of-ice-and-hate",
+    "name": "Dark Gift of Delban, the Star of Ice and Hate",
+    "edition": "2014",
+    "source": "CoS",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "dark-gift-of-delban-the-star-of-ice-and-hate",
+        "name": "Dark Gift of Delban, the Star of Ice and Hate",
+        "desc": "Delban's gift is the power to unleash deadly cold. This dark gift allows its beneficiary to cast the cone of cold spell as an action. After it has been used seven times, the dark gift vanishes. Until it vanishes, the beneficiary also gains the benefits of a ring of warmth.\n\nThe beneficiary of this dark gift gains the following flaw: \"Fire terrifies me.\""
+      }
+    ]
+  },
+  {
+    "slug": "bk_dark-gift-of-drizlash-the-nine-eyed-spider",
+    "name": "Dark Gift of Drizlash, the Nine-Eyed Spider",
+    "edition": "2014",
+    "source": "CoS",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "dark-gift-of-drizlash-the-nine-eyed-spider",
+        "name": "Dark Gift of Drizlash, the Nine-Eyed Spider",
+        "desc": "Drizlash's gift is the power to walk on walls and ceilings. This dark gift allows its beneficiary to climb difficult surfaces, including upside down on ceilings, without needing to make an ability check.\n\nThe beneficiary of this dark gift grows an extra eye somewhere on its body. The eye is blind and ever open."
+      }
+    ]
+  },
+  {
+    "slug": "bk_dark-gift-of-fekre-queen-of-poxes",
+    "name": "Dark Gift of Fekre, Queen of Poxes",
+    "edition": "2014",
+    "source": "CoS",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "dark-gift-of-fekre-queen-of-poxes",
+        "name": "Dark Gift of Fekre, Queen of Poxes",
+        "desc": "Fekre's gift is the power of spreading disease. This dark gift allows its beneficiary to cast the contagion spell as an action. After it has been used three times, the dark gift vanishes.\n\nThe beneficiary of this dark gift reeks of filth."
+      }
+    ]
+  },
+  {
+    "slug": "bk_dark-gift-of-great-taar-haak-the-five-headed-destroyer",
+    "name": "Dark Gift of Great Taar Haak, the Five-Headed Destroyer",
+    "edition": "2014",
+    "source": "CoS",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "dark-gift-of-great-taar-haak-the-five-headed-destroyer",
+        "name": "Dark Gift of Great Taar Haak, the Five-Headed Destroyer",
+        "desc": "Taar Haak's gift is great strength. This dark gift grants its beneficiary the benefit of a belt of fire giant strength. This benefit lasts for 10 days, after which the dark gift vanishes.\n\nThe beneficiary of this dark gift the following flaw: \"I like to bully others and make them feel weak and inferior.\""
+      }
+    ]
+  },
+  {
+    "slug": "bk_dark-gift-of-khirad-the-star-of-secrets",
+    "name": "Dark Gift of Khirad, the Star of Secrets",
+    "edition": "2014",
+    "source": "CoS",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "dark-gift-of-khirad-the-star-of-secrets",
+        "name": "Dark Gift of Khirad, the Star of Secrets",
+        "desc": "Khirad's gift is the power of divination. This gift allows its beneficiary to cast the scrying spell as an action. After it has been used three times, the dark gift vanishes.\n\nThe beneficiary's voice becomes a low whisper, and its smile becomes cruel and evil."
+      }
+    ]
+  },
+  {
+    "slug": "bk_dark-gift-of-norganas-the-finger-of-oblivion",
+    "name": "Dark Gift of Norganas, the Finger of Oblivion",
+    "edition": "2014",
+    "source": "CoS",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "dark-gift-of-norganas-the-finger-of-oblivion",
+        "name": "Dark Gift of Norganas, the Finger of Oblivion",
+        "desc": "Norganas's gift is the power to turn life into undeath. This dark gift allows its beneficiary to cast the finger of death spell as an action. After it has been used three times, the dark gift vanishes. When it vanishes, the beneficiary must succeed on a 15 Constitution saving throw or drop to 0 hit points.\n\nThis dark gift turns the beneficiary's blood pitch black and viscid, like tar."
+      }
+    ]
+  },
+  {
+    "slug": "bk_dark-gift-of-savnok-the-inscrutable",
+    "name": "Dark Gift of Savnok the Inscrutable",
+    "edition": "2014",
+    "source": "CoS",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "dark-gift-of-savnok-the-inscrutable",
+        "name": "Dark Gift of Savnok the Inscrutable",
+        "desc": "Savnok's gift is the power to shield the mind. This dark gift takes the form of a mind blank spell cast on the beneficiary. The spell has an extended duration of 1 year, after which the dark gift vanishes.\n\nThe beneficiary's eyes melt away upon receiving this dark gift, leaving empty sockets that can still see."
+      }
+    ]
+  },
+  {
+    "slug": "bk_dark-gift-of-seriach-the-hell-hound-whisperer",
+    "name": "Dark Gift of Seriach, the Hell Hound Whisperer",
+    "edition": "2014",
+    "source": "CoS",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "dark-gift-of-seriach-the-hell-hound-whisperer",
+        "name": "Dark Gift of Seriach, the Hell Hound Whisperer",
+        "desc": "Seriach's gift is the power to summon and control hell hounds. As an action, the beneficiary of this dark gift can summon and control two hell hounds. Both hounds appear at the same time. The beneficiary can summon hounds only once, and the dark gift vanishes when they die.\n\nThe beneficiary gains the ability to speak and understand Infernal, if he or she doesn't already know the language. (The hell hounds understand no other language.) Sulfurous smoke issues from the beneficiary's pores whenever he or she speaks Infernal."
+      }
+    ]
+  },
+  {
+    "slug": "bk_dark-gift-of-shami-amourae-the-lady-of-delights",
+    "name": "Dark Gift of Shami-Amourae, the Lady of Delights",
+    "edition": "2014",
+    "source": "CoS",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "dark-gift-of-shami-amourae-the-lady-of-delights",
+        "name": "Dark Gift of Shami-Amourae, the Lady of Delights",
+        "desc": "Shami-Amourae's gift is the power of persuasion. This dark gift allows its beneficiary to cast the suggestion spell as an action, and saving throws against the spell have disadvantage. After it has been used three times, the dark gift vanishes.\n\nThe beneficiary of this dark gift gains an extra finger on each hand, as well as the following flaw: \"I can't get enough pleasure. I desire others to create beauty for me at all times.\""
+      }
+    ]
+  },
+  {
+    "slug": "bk_dark-gift-of-sykane-the-soul-hungerer",
+    "name": "Dark Gift of Sykane, the Soul Hungerer",
+    "edition": "2014",
+    "source": "CoS",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "dark-gift-of-sykane-the-soul-hungerer",
+        "name": "Dark Gift of Sykane, the Soul Hungerer",
+        "desc": "Sykane's gift is the power to raise the recently deceased. This dark gift allows its beneficiary to cast the raise dead spell as an action. After it has been used three times, the dark gift vanishes.\n\nAs soon as this dark gift is received, the beneficiary's eyes glow a sickly yellow until the dark gift vanishes. The beneficiary also gains the following flaw: \"If I help someone, I expect payment in return.\""
+      }
+    ]
+  },
+  {
+    "slug": "bk_dark-gift-of-tarakamedes-the-grave-wyrm",
+    "name": "Dark Gift of Tarakamedes, the Grave Wyrm",
+    "edition": "2014",
+    "source": "CoS",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "dark-gift-of-tarakamedes-the-grave-wyrm",
+        "name": "Dark Gift of Tarakamedes, the Grave Wyrm",
+        "desc": "Tarakamedes's gift is the power of flight. The beneficiary of this dark gift grows skeletal wings and gains a flying speed of 50 feet.\n\nThe beneficiary of this dark gift must eat bones or grave dirt to survive. At dawn, if the creature has not eaten at least 1 pound of bones or grave dirt in the past 24 hours, it dies."
+      }
+    ]
+  },
+  {
+    "slug": "bk_dark-gift-of-vaund-the-evasive",
+    "name": "Dark Gift of Vaund the Evasive",
+    "edition": "2014",
+    "source": "CoS",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "dark-gift-of-vaund-the-evasive",
+        "name": "Dark Gift of Vaund the Evasive",
+        "desc": "Vaund's gift is the power of evasion. This dark gift grants its beneficiary the benefits of an amulet of proof against detection and location and a ring of evasion. These benefits last for 10 days, after which the dark gift vanishes.\n\nThe beneficiary of this dark gift becomes twitchy and nervous, and also gains the following flaw: \"I can't give a straight answer to any question put to me.\""
+      }
+    ]
+  },
+  {
+    "slug": "bk_dark-gift-of-yog-the-invincible",
+    "name": "Dark Gift of Yog the Invincible",
+    "edition": "2014",
+    "source": "CoS",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "dark-gift-of-yog-the-invincible",
+        "name": "Dark Gift of Yog the Invincible",
+        "desc": "Yog's gift is one of physical resilience. This dark gift increases the beneficiary's hit point maximum by 30. This benefit lasts for 10 days, after which the dark gift vanishes.\n\nOily black fur covers the beneficiary's face and body."
+      }
+    ]
+  },
+  {
+    "slug": "bk_dark-gift-of-yrrga-the-eye-of-shadows",
+    "name": "Dark Gift of Yrrga, the Eye of Shadows",
+    "edition": "2014",
+    "source": "CoS",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "dark-gift-of-yrrga-the-eye-of-shadows",
+        "name": "Dark Gift of Yrrga, the Eye of Shadows",
+        "desc": "Yrrga's gift is the power of true seeing. This dark gift grants its beneficiary the benefits of truesight out to a range of 60 feet. These benefits last for 30 days, after which the dark gift vanishes.\n\nThe eyes of the beneficiary become starry voids until the dark gift vanishes. The beneficiary of this dark gift also gains the following flaw: \"I believe that all life is pointless and look forward to death when it finally comes.\""
+      }
+    ]
+  },
+  {
+    "slug": "bk_dark-gift-of-zantras-the-kingmaker",
+    "name": "Dark Gift of Zantras, the Kingmaker",
+    "edition": "2014",
+    "source": "CoS",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "dark-gift-of-zantras-the-kingmaker",
+        "name": "Dark Gift of Zantras, the Kingmaker",
+        "desc": "Zantras's gift is power that comes from great presence and force of personality. This dark gift increases the beneficiary's Charisma by 4, up to a maximum of 22.\n\nThe beneficiary of this dark gift gains the following flaw: \"I won't take no for an answer.\""
+      }
+    ]
+  },
+  {
+    "slug": "bk_dark-gift-of-zrin-hala-the-howling-storm",
+    "name": "Dark Gift of Zrin-Hala, the Howling Storm",
+    "edition": "2014",
+    "source": "CoS",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "dark-gift-of-zrin-hala-the-howling-storm",
+        "name": "Dark Gift of Zrin-Hala, the Howling Storm",
+        "desc": "Zrin-Hala's gift is the power to create lightning. This dark gift allows its beneficiary to cast the lightning bolt spell as an action. After it has been used three times, the dark gift vanishes.\n\nAs soon as this dark gift is received, one side of the beneficiary's face sags and loses all feeling."
+      }
+    ]
+  },
+  {
+    "slug": "bk_dragon-queen-s-will",
+    "name": "Dragon Queen's Will",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "dragon-queen-s-will",
+        "name": "Dragon Queen's Will",
+        "desc": "You've seen a glimpse of the Dragon Queen's ambitions. It haunts your dreams but steels your will to oppose her. This charm grants you a +4 bonus on Wisdom saving throws. Once used three times, the charm vanishes. While you have this charm, you suffer unsettling but harmless dreams of ravenous dragons. You also permanently gain the ability to speak Draconic if you couldn't already."
+      }
+    ]
+  },
+  {
+    "slug": "bk_favor-of-the-heroic-steed",
+    "name": "Favor of the Heroic Steed",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "favor-of-the-heroic-steed",
+        "name": "Favor of the Heroic Steed",
+        "desc": "Two heroic steeds find you worthy and agree to serve you. This charm has 2 charges. As an action, you can expend 1 charge to summon a warhorse wearing plate barding (AC 18). The warhorse serves you for 24 hours, then vanishes."
+      }
+    ]
+  },
+  {
+    "slug": "bk_habbakuk-s-blessing",
+    "name": "Habbakuk's Blessing",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "habbakuk-s-blessing",
+        "name": "Habbakuk's Blessing",
+        "desc": "Habbakuk blesses your travels through the Northern Wastes. This charm grants you advantage on Wisdom (Survival) checks made to notice the Wash's waters filling chasms.\n\nAdditionally, while traveling, you and up to 5 other creatures with you ignore 8|Difficult Terrain outdoors in the Northern Wastes, allowing you to move at double the pace listed on the Northern Wastes Land Travel table (see the \"5|Into the Wastes\" section earlier in this chapter).\n\nThis charm vanishes 24 hours after you leave the Northern Wastes."
+      }
+    ]
+  },
+  {
+    "slug": "bk_i-jin",
+    "name": "I'jin",
+    "edition": "2014",
+    "source": "ToA",
+    "gift_kind": "other",
+    "benefits": [
+      {
+        "key": "i-jin",
+        "name": "I'jin",
+        "desc": "- **Gender::** Female\n\n- **Alignment::** CN\n\n- **Personality::** Fickle and unpredictable\n\n- **Inherited flaw::** \"I never stick to a plan.\"\n\n- **Enemy::** Obo'laka\n\n- **Power::** The host's Dexterity score becomes 23, unless it is already higher."
+      }
+    ]
+  },
+  {
+    "slug": "bk_joho-s-charm",
+    "name": "Joho's Charm",
+    "edition": "2014",
+    "source": "ToA",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "joho-s-charm",
+        "name": "Joho's Charm",
+        "desc": "While you have Joho in your possession, it grants you the benefit of a helm of comprehending languages. This benefit lasts for 7 days while the doll is in your possession, after which the charm vanishes from you.\n\nThe doll is a Tiny construct. Destroying the doll causes the child's soul within it to become trapped in 5|The Soulmonger."
+      }
+    ]
+  },
+  {
+    "slug": "bk_kubazan",
+    "name": "Kubazan",
+    "edition": "2014",
+    "source": "ToA",
+    "gift_kind": "other",
+    "benefits": [
+      {
+        "key": "kubazan",
+        "name": "Kubazan",
+        "desc": "- **Gender::** Male\n\n- **Alignment::** CG\n\n- **Personality::** Wild and spirited\n\n- **Inherited flaw::** \"I am fearless and not afraid to take great risks.\"\n\n- **Enemy::** Papazotl\n\n- **Power::** The host's Strength score becomes 23, unless it is already higher."
+      }
+    ]
+  },
+  {
+    "slug": "bk_moa",
+    "name": "Moa",
+    "edition": "2014",
+    "source": "ToA",
+    "gift_kind": "other",
+    "benefits": [
+      {
+        "key": "moa",
+        "name": "Moa",
+        "desc": "- **Gender::** Male\n\n- **Alignment::** LG\n\n- **Personality::** Truthful and kind\n\n- **Inherited flaw::** \"I must always speak the truth.\"\n\n- **Enemy::** Wongo\n\n- **Power::** The host can use an action to turn invisible. Anything the host is wearing or carrying is invisible as long as it is on the host's person. The effect ends if the host attacks, casts a spell, forces a saving throw, or deals damage."
+      }
+    ]
+  },
+  {
+    "slug": "bk_nangnang",
+    "name": "Nangnang",
+    "edition": "2014",
+    "source": "ToA",
+    "gift_kind": "other",
+    "benefits": [
+      {
+        "key": "nangnang",
+        "name": "Nangnang",
+        "desc": "- **Gender::** Female\n\n- **Alignment::** NE\n\n- **Personality::** Selfish and cruel\n\n- **Inherited flaw::** \"I won't share with others.\"\n\n- **Enemy::** Shagambi\n\n- **Power::** The host can move up, down, and across vertical surfaces and upside down along ceilings, while leaving its hands free. It gains a climbing speed equal to its walking speed."
+      }
+    ]
+  },
+  {
+    "slug": "bk_obo-laka",
+    "name": "Obo'laka",
+    "edition": "2014",
+    "source": "ToA",
+    "gift_kind": "other",
+    "benefits": [
+      {
+        "key": "obo-laka",
+        "name": "Obo'laka",
+        "desc": "- **Gender::** Female\n\n- **Alignment::** LN\n\n- **Personality::** Nervous and obsessive\n\n- **Inherited flaw::** \"I am risk-averse and a slave to routine.\"\n\n- **Enemy::** I'jin\n\n- **Power::** The host can attune to one additional magic item. When Obo'laka leaves the host, all magic items to which the host is attuned are no longer attuned to it."
+      }
+    ]
+  },
+  {
+    "slug": "bk_observatory-charm",
+    "name": "Observatory Charm",
+    "edition": "2024",
+    "source": "XDMG",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "observatory-charm",
+        "name": "Observatory Charm",
+        "desc": "You can use your Observatory to peer into the far corners of 5|Wildspace and the 5|Astral Plane. After spending a Long Rest in your Observatory, you gain a magical Charm (see \"2|Supernatural Gifts\" in 2) that lasts for 7 days or until you use it. The Charm allows you to cast Contact Other Plane without expending a spell slot. You can't gain this Charm again while you still have it."
+      }
+    ]
+  },
+  {
+    "slug": "bk_papazotl",
+    "name": "Papazotl",
+    "edition": "2014",
+    "source": "ToA",
+    "gift_kind": "other",
+    "benefits": [
+      {
+        "key": "papazotl",
+        "name": "Papazotl",
+        "desc": "- **Gender::** Male\n\n- **Alignment::** LE\n\n- **Personality::** Shrewd and conniving\n\n- **Inherited flaw::** \"I bow before no one and expect others to do as I command.\"\n\n- **Enemy::** Kubazan\n\n- **Power::** The host can't be surprised, gains advantage on all Wisdom checks, and never takes damage from falling."
+      }
+    ]
+  },
+  {
+    "slug": "bk_reliquary-charm",
+    "name": "Reliquary Charm",
+    "edition": "2024",
+    "source": "XDMG",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "reliquary-charm",
+        "name": "Reliquary Charm",
+        "desc": "After spending a Long Rest in your 7, you gain a magical Charm (see \"2|Supernatural Gifts\" in 2) that lasts for 7 days or until you use it. The Charm allows you to cast Greater Restoration once without expending a spell slot or using Material components. You can't gain this Charm again while you still have it."
+      }
+    ]
+  },
+  {
+    "slug": "bk_sanctuary-charm",
+    "name": "Sanctuary Charm",
+    "edition": "2024",
+    "source": "XDMG",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "sanctuary-charm",
+        "name": "Sanctuary Charm",
+        "desc": "After spending a Long Rest in your 7, you gain a magical Charm (see \"2|Supernatural Gifts\" in 2) that lasts for 7 days or until you use it. The Charm allows you to cast Healing Word once without expending a spell slot. You can't gain this Charm again while you still have it."
+      }
+    ]
+  },
+  {
+    "slug": "bk_sanctum-charm",
+    "name": "Sanctum Charm",
+    "edition": "2024",
+    "source": "XDMG",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "sanctum-charm",
+        "name": "Sanctum Charm",
+        "desc": "After spending a Long Rest in your 7, you gain a magical Charm (see \"2|Supernatural Gifts\" in 2) that lasts for 7 days or until you use it. The Charm allows you to cast Heal once without expending a spell slot. You can't gain this Charm again while you still have it."
+      }
+    ]
+  },
+  {
+    "slug": "bk_shagambi",
+    "name": "Shagambi",
+    "edition": "2014",
+    "source": "ToA",
+    "gift_kind": "other",
+    "benefits": [
+      {
+        "key": "shagambi",
+        "name": "Shagambi",
+        "desc": "- **Gender::** Female\n\n- **Alignment::** NG\n\n- **Personality::** Wise and virtuous\n\n- **Inherited flaw::** \"I never show mercy to evildoers.\"\n\n- **Enemy::** Nangnang\n\n- **Power::** The host can make one extra attack when taking the Attack action on its turn."
+      }
+    ]
+  },
+  {
+    "slug": "bk_strawbundle-s-charm",
+    "name": "Strawbundle's Charm",
+    "edition": "2014",
+    "source": "ToA",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "strawbundle-s-charm",
+        "name": "Strawbundle's Charm",
+        "desc": "While you have Strawbundle in your possession, this charm allows you to cast the etherealness spell as an action, no components required. After it is used three times, the charm vanishes.\n\nThe doll is a Tiny construct. Destroying the doll causes the child's soul within it to become trapped in 5|The Soulmonger."
+      }
+    ]
+  },
+  {
+    "slug": "bk_traveling-snacks",
+    "name": "Traveling Snacks",
+    "edition": "2024",
+    "source": "AU",
+    "gift_kind": "charm",
+    "benefits": [
+      {
+        "key": "traveling-snacks",
+        "name": "Traveling Snacks",
+        "desc": "After spending a Long Rest in your Bastion, you gain a magical Charm that lasts for 7 days or until you use it. The Charm allows you to cast Goodberry once without expending a spell slot."
+      }
+    ]
+  },
+  {
+    "slug": "bk_unkh",
+    "name": "Unkh",
+    "edition": "2014",
+    "source": "ToA",
+    "gift_kind": "other",
+    "benefits": [
+      {
+        "key": "unkh",
+        "name": "Unkh",
+        "desc": "- **Gender::** Female\n\n- **Alignment::** N\n\n- **Personality::** Self-absorbed and indecisive\n\n- **Inherited flaw::** \"I am incapable of making decisions.\"\n\n- **Enemy::** None\n\n- **Power::** The host's Constitution score becomes 23, unless it is already higher."
+      }
+    ]
+  },
+  {
+    "slug": "bk_wongo",
+    "name": "Wongo",
+    "edition": "2014",
+    "source": "ToA",
+    "gift_kind": "other",
+    "benefits": [
+      {
+        "key": "wongo",
+        "name": "Wongo",
+        "desc": "- **Gender::** Male\n\n- **Alignment::** CE\n\n- **Personality::** Violent and deranged\n\n- **Inherited flaw::** \"I act without concern for the well-being of others.\"\n\n- **Enemy::** Moa\n\n- **Power::** The host can use an action to unleash a psionic assault on a creature it can see within 60 feet of it. The target must succeed on a 16 Wisdom saving throw or be stunned until the end of the target's next turn."
+      }
+    ]
+  },
+  {
+    "slug": "bk_yuan-ti-pureblood-transformation",
+    "name": "Yuan-Ti Pureblood Transformation",
+    "edition": "2014",
+    "source": "ToA",
+    "gift_kind": "other",
+    "benefits": [
+      {
+        "key": "yuan-ti-pureblood-transformation",
+        "name": "Yuan-Ti Pureblood Transformation",
+        "desc": "A human can be transformed into a yuan-ti pureblood. The transformation can be undone only by a wish spell or divine intervention. A character who survives it gains a random form of indefinite madness (see \"8|Madness\" in chapter 8 of the Dungeon Master's Guide). A human that undergoes and survives the ritual retains its traits and gains the following yuan-ti racial traits.\n\n**Darkvision.**\n\nYou can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You can't discern color in darkness, only shades of gray.\n\n**Innate Spellcasting.**\n\nYou know the poison spray cantrip. You can cast animal friendship an unlimited number of times with this trait, but you can target only snakes with it. Starting at 3rd level, you can also cast suggestion with this trait. Once you cast it, you can't do so again until you finish a long rest. Charisma is your spellcasting ability for these spells.\n\n**Magic Resistance.**\n\nYou have advantage on saving throws against spells and other magical effects.\n\n**Poison Immunity.**\n\nYou are immune to poison damage and the poisoned condition."
+      }
+    ]
+  }
+]

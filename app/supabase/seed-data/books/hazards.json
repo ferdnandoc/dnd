@@ -1,0 +1,386 @@
+[
+  {
+    "slug": "bk_avalanche",
+    "name": "Avalanche",
+    "edition": "2014",
+    "source": "TCE",
+    "hazard_kind": "dungeon",
+    "effect_md": "A typical avalanche (or rockslide) is 300 feet wide, 150 feet long, and 30 feet thick. Creatures in the path of an avalanche can avoid it or escape it if they're close to its edge, but outrunning one is almost impossible.\n\nWhen an avalanche occurs, all nearby creatures must roll initiative. Twice each round, on initiative counts 10 and 0, the avalanche travels 300 feet until it can travel no more. When an avalanche moves, any creature in its space moves along with it and falls prone, and the creature must make a 15 Strength saving throw, taking 1d10 bludgeoning damage on a failed save, or half as much damage on a successful one.\n\nWhen an avalanche stops, the snow and other debris settle and bury creatures. A creature buried in this way is blinded and restrained, and it has 3||total cover. The creature gains 1 level of exhaustion for every 5 minutes it spends buried. It can try to dig itself free as an action, breaking the surface and ending the blinded and restrained conditions on itself with a successful 15 Strength (Athletics) check. A creature that fails this check three times can't attempt to dig itself out again.\n\nA creature that is not restrained or incapacitated can spend 1 minute freeing a buried creature. Once free, that creature is no longer blinded or restrained by the avalanche."
+  },
+  {
+    "slug": "bk_bile-lichen",
+    "name": "Bile Lichen",
+    "edition": "2024",
+    "source": "FRAiF",
+    "hazard_kind": "dungeon",
+    "effect_md": "Bile lichen is a toxic, green-yellow substance resembling vomit. It flourishes where extreme heat and cold mingle, such as at the steam-vent openings to Icewind Dale's Underdark. One patch of bile lichen covers a 5-foot square.\n\nIf a patch of bile lichen is touched, it releases a cloud of spores that fills a 10-foot Cube and dissipates after 1d4 hours. When a creature enters the cloud for the first time on a turn or starts its turn there, the creature makes a 14 Constitution saving throw, taking 11 (2d10) Poison damage and contracting Lichen Plague on a failed save (see \"3|Magical Contagions\" later in this chapter). On a successful save, the creature takes half as much damage only."
+  },
+  {
+    "slug": "bk_brown-mold",
+    "name": "Brown Mold",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "Brown mold resembles a furry, light-brown carpet. This fungus feeds on warmth, drawing heat from anything around itself. One patch of brown mold covers a 10-foot square, and the temperature within 30 feet of it is always frigid.\n\nWhen a creature enters a space within 5 feet of the mold for the first time on a turn or starts its turn there, the creature makes a 12 Constitution saving throw, taking 22 (4d10) Cold damage on a failed save or half as much damage on a successful one.\n\nBrown mold has Immunity to Fire damage, and any source of fire brought within 5 feet of it causes the mold to instantly expand across a surface and toward the fire, creating a new patch that covers a 10-foot square. A patch of brown mold exposed to an effect that deals any amount of Cold damage is destroyed instantly."
+  },
+  {
+    "slug": "bk_burning",
+    "name": "Burning",
+    "edition": "2024",
+    "source": "XPHB",
+    "hazard_kind": "dungeon",
+    "effect_md": "A burning creature or object takes 1d4 Fire damage at the start of each of its turns. As an action, you can extinguish fire on yourself by giving yourself the Prone condition and rolling on the ground. The fire also goes out if it is doused, submerged, or suffocated."
+  },
+  {
+    "slug": "bk_calim-sandstorm",
+    "name": "Calim Sandstorm",
+    "edition": "2024",
+    "source": "FRAiF",
+    "hazard_kind": "dungeon",
+    "effect_md": "Sandstorms arise quickly in the Calim desert, scouring the flesh of those caught inside. A Calim sandstorm is typically at least 300 feet in diameter and lasts 1d6 hours.\n\nThe area of a Calim sandstorm is Heavily Obscured, and open flames in the area are extinguished. A creature makes a 10 Constitution saving throw after each hour spent in a sandstorm's area. On a failed save, the creature gains 1 Exhaustion level."
+  },
+  {
+    "slug": "bk_dead-magic-zone",
+    "name": "Dead Magic Zone",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "A dead magic zone is an area where the fabric of magic is torn. The effect is the same as the Antimagic Field spell, except that it is permanent and typically covers an area no more than 300 feet in diameter."
+  },
+  {
+    "slug": "bk_deep-water",
+    "name": "Deep Water",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "Swimming through deep water (more than 100 feet deep) presents additional challenges because of the water's pressure and cold temperature. After each hour of swimming in deep water, a creature that lacks a Swim Speed must succeed on a 10 Constitution saving throw or gain 1 Exhaustion level."
+  },
+  {
+    "slug": "bk_dehydration",
+    "name": "Dehydration",
+    "edition": "2024",
+    "source": "XPHB",
+    "hazard_kind": "dungeon",
+    "effect_md": "A creature requires an amount of water per day based on its size, as shown in the Water Needs per Day table. A creature that drinks less than half the required water for a day gains 1 Exhaustion level at the day's end. Exhaustion caused by dehydration can't be removed until the creature drinks the full amount of water required for a day.\n\n| Size | Water |\n\n|---|---|\n\n| Tiny | 1/4 gallon |\n\n| Small | 1 gallon |\n\n| Medium | 1 gallon |\n\n| Large | 4 gallons |\n\n| Huge | 16 gallons |\n\n| Gargantuan | 64 gallons |"
+  },
+  {
+    "slug": "bk_demon-ichor",
+    "name": "Demon Ichor",
+    "edition": "2014",
+    "source": "BGDIA",
+    "hazard_kind": "dungeon",
+    "effect_md": "Demon ichor is what remains behind after a demon dies. It's a reduction of demonic blood, viscera, and bodily fluids with the consistency and odor of bile.\n\nEnough demons die in Avernus that their ichor forms pools and small lakes. Although the ichor is harmless on most planes of existence, it can warp creatures on the Lower Planes. Devils and other creatures have found ways to use demon ichor in rituals and to improve the performance of infernal war machines (as described in 11).\n\nWhen a creature comes in direct contact with demon ichor in Avernus, it must make a 10 Constitution saving throw. Fiends, oozes, plants, and undead automatically succeed on the saving throw. On a failed save, the creature is magically warped by the ichor, as determined by rolling on the Flesh Warping table. A spell that removes a curse ends all ichor-related warping effects on a creature.\n\n**Ichor-Coated Weapons.**\n\nDemon ichor is sticky enough to adhere to most weapons. A creature in Avernus that takes damage from a weapon coated with demon ichor suffers a flesh-warping transformation if it fails its saving throw (as described above). After hitting its target, the weapon is no longer coated with demon ichor.\n\n| d100 | Effect |\n\n|---|---|\n\n| 01–05 | The color of the target's hair, eyes, and skin becomes blue, red, yellow, or patterned. |\n\n| 06–10 | The target's eyes push out of its head on the end of stalks. |\n\n| 11–15 | The target's hands grow claws, which can be used as daggers. |\n\n| 16–20 | One of the target's legs grows longer than the other, reducing its walking speed by 10 feet. |\n\n| 21–25 | The target's eyes become beacons, filling a 15-foot cone with dim light when they are open. |\n\n| 26–30 | A pair of wings, either feathered or leathery, sprout from the target's back, granting it a flying speed of 30 feet. |\n\n| 31–35 | The target's ears tear free from its head and scurry away; the target is deafened. |\n\n| 36–40 | Two of the target's teeth turn into tusks. |\n\n| 41–45 | The target's skin becomes scabby, granting it a +1 bonus to AC but reducing its Charisma by 2 (to a minimum of 1). |\n\n| 46–50 | The target's arms and legs switch places, preventing the target from moving unless it crawls. |\n\n| 51–55 | The target's arms become tentacles with fingers on the ends, increasing its reach by 5 feet. |\n\n| 56–60 | The target's legs grow incredibly long and springy, increasing its walking speed by 10 feet. |\n\n| 61–65 | The target grows a whiplike tail, which it can use as a whip. |\n\n| 66–70 | The target's eyes turn black, and it gains darkvision out to a range of 120 feet. |\n\n| 71–75 | The target swells, tripling its weight. |\n\n| 76–80 | The target becomes thin and skeletal, halving its weight. |\n\n| 81–85 | The target's head doubles in size. |\n\n| 86–90 | The target's ears become wings, giving it a flying speed of 5 feet. |\n\n| 91–95 | The target's body becomes unusually brittle, causing the target to gain vulnerability to bludgeoning, piercing, and slashing damage. |\n\n| 96–00 | The target grows another head, causing it to have advantage on saving throws against being charmed, frightened, or stunned. |"
+  },
+  {
+    "slug": "bk_extreme-cold",
+    "name": "Extreme Cold",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "When the temperature is 0 degrees Fahrenheit or lower, a creature exposed to the extreme cold must succeed on a 10 Constitution saving throw at the end of each hour or gain 1 Exhaustion level. Creatures that have Resistance or Immunity to Cold damage automatically succeed on the save."
+  },
+  {
+    "slug": "bk_extreme-heat",
+    "name": "Extreme Heat",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "When the temperature is 100 degrees Fahrenheit or higher, a creature exposed to the extreme heat and without access to drinkable water must succeed on a Constitution saving throw at the end of each hour or gain 1 Exhaustion level. The DC is 5 for the first hour and increases by 1 for each additional hour. Creatures wearing Medium or Heavy armor have Disadvantage on the save. Creatures that have Resistance or Immunity to Fire damage automatically succeed on the save."
+  },
+  {
+    "slug": "bk_falling",
+    "name": "Falling",
+    "edition": "2024",
+    "source": "XPHB",
+    "hazard_kind": "dungeon",
+    "effect_md": "A creature that falls takes 1d6 Bludgeoning damage at the end of the fall for every 10 feet it fell, to a maximum of 20d6. When the creature lands, it has the Prone condition unless it avoids taking any damage from the fall.\n\nA creature that falls into water or another liquid can use its Reaction to make a 15 Strength (Athletics) or Dexterity (Acrobatics) check to hit the surface head or feet first. On a successful check, any damage resulting from the fall is halved."
+  },
+  {
+    "slug": "bk_falling-into-water",
+    "name": "Falling into Water",
+    "edition": "2014",
+    "source": "TCE",
+    "hazard_kind": "dungeon",
+    "effect_md": "A creature that falls into water or another liquid can use its reaction to make a 15 Strength (Athletics) or Dexterity (Acrobatics) check to hit the surface head or feet first. On a successful check, any damage resulting from the fall is halved."
+  },
+  {
+    "slug": "bk_falling-onto-a-creature",
+    "name": "Falling onto a Creature",
+    "edition": "2014",
+    "source": "TCE",
+    "hazard_kind": "dungeon",
+    "effect_md": "If a creature falls into the space of a second creature and neither of them is Tiny, the second creature must succeed on a 15 Dexterity saving throw or be impacted by the falling creature, and any damage resulting from the fall is divided evenly between them. The impacted creature is also knocked prone, unless it is two or more sizes larger than the falling creature."
+  },
+  {
+    "slug": "bk_fireball-fungus",
+    "name": "Fireball Fungus",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "A fireball fungus is a Small, inanimate mushroom that can grow anywhere fungi are found in abundance. Its luminous, orange cap sheds Bright Light in a 15-foot radius and Dim Light for an additional 15 feet.\n\nA fireball fungus has AC 10, HP 6, and Immunity to Psychic damage. When it drops to 0 Hit Points, the fungus explodes as if a Fireball spell (save 15) had been centered on it.\n\n**At Higher Levels.**\n\nThe explosion of a fireball fungus causes other fireball fungi in the area of effect to explode as well. You can scale the hazard for higher levels by adding one additional fungus at levels 11–16 or three additional fungi at levels 17–20."
+  },
+  {
+    "slug": "bk_flame-storm",
+    "name": "Flame Storm",
+    "edition": "2014",
+    "source": "TCE",
+    "hazard_kind": "dungeon",
+    "effect_md": "Sooty thunderclouds shot through with red and orange lightning release a deluge of fiery droplets. Any creature caught in the burning rain takes 2d6 fire damage at the start of each of its turns. The droplets ignite any flammable objects that aren't being worn or carried; otherwise, the droplets burn out immediately. The smoke, soot, crackle, and low roar of the storm impose disadvantage on Wisdom (Perception) checks and ranged attack rolls.\n\nA flame storm usually lasts 2d4 minutes, though the originating storm clouds can persist for days, creating multiple flame storms."
+  },
+  {
+    "slug": "bk_flaywind",
+    "name": "Flaywind",
+    "edition": "2014",
+    "source": "TCE",
+    "hazard_kind": "dungeon",
+    "effect_md": "Supernaturally powerful winds—like those from planes such as Pandemonium or Minethys, the third layer of Carceri—can spawn flaywinds. A flaywind is an intense sandstorm, gathering large rocks and other debris in addition to sand or grit. The area within the storm is heavily obscured, and a creature exposed to the storm takes 1d4 slashing damage at the start of each of its turns. Only substantial cover or shelter offers protection against the flensing grit.\n\nA flaywind leaves 4d6 feet of sand or debris in its wake. A successful 15 Intelligence (Arcana) or (Nature) check or Wisdom (Survival) check allows a character to recognize a flaywind 1 minute before it strikes, allowing time to seek shelter. A flaywind typically lasts 1d4 × 10 hours."
+  },
+  {
+    "slug": "bk_frigid-water",
+    "name": "Frigid Water",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "A creature can be immersed in frigid water for a number of minutes equal to its Constitution score before suffering any ill effects. Each additional minute spent in frigid water requires the creature to succeed on a 10 Constitution saving throw or gain 1 Exhaustion level. Creatures with Resistance or Immunity to Cold damage automatically succeed on the save, as do creatures that are naturally adapted to living in ice-cold water."
+  },
+  {
+    "slug": "bk_green-slime",
+    "name": "Green Slime",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "Acidic green slime devours flesh, organic material, and metal on contact. Bright green, wet, and sticky, it clings to walls, floors, and ceilings in patches.\n\nOne patch of green slime covers a 5-foot square. Green slime has Blindsight with a range of 30 feet, and it drops from walls and ceilings when it detects movement below itself. Beyond that, it can't move. A creature aware of the slime's presence can avoid being struck by it with a successful 10 Dexterity saving throw.\n\nA creature that comes in contact with green slime takes 5 (1d10) Acid damage. The creature takes the damage again at the start of each of its turns until the slime is scraped off (requiring an action) or destroyed. Against wood or metal, green slime deals 11 (2d10) Acid damage each round, and any nonmagical wood or metal item used to scrape off the green slime is destroyed.\n\nDirect sunlight or any amount of Cold, Fire, or Radiant damage destroys a patch of green slime."
+  },
+  {
+    "slug": "bk_hailstorm",
+    "name": "Hailstorm",
+    "edition": "2024",
+    "source": "FRAiF",
+    "hazard_kind": "dungeon",
+    "effect_md": "Hailstorms bombard travelers with falling ice. Creatures exposed to such conditions must succeed on a Constitution saving throw at the end of each hour or gain 1 Exhaustion level. The DC is 5 for the first hour and increases by 1 for each additional hour. Creatures wearing Medium or Heavy armor have Advantage on the save."
+  },
+  {
+    "slug": "bk_heavy-precipitation",
+    "name": "Heavy Precipitation",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "Everything within an area of heavy rain or heavy snowfall is Lightly Obscured, and creatures in the area have Disadvantage on all Wisdom (Perception) checks. Heavy rain also extinguishes open flames."
+  },
+  {
+    "slug": "bk_high-altitude",
+    "name": "High Altitude",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "Traveling at altitudes of 10,000 feet or higher above sea level is taxing for most creatures because of the reduced amount of oxygen in the air. Each hour such a creature spends traveling at high altitude counts as 2 hours for the purpose of determining how long that creature can travel (see \"1|Travel Pace\" in 1).\n\nCreatures can become acclimated to a high altitude by spending 30 days or more at this elevation. Creatures can't become acclimated to elevations above 20,000 feet unless they are native to such environments."
+  },
+  {
+    "slug": "bk_howling-wind",
+    "name": "Howling Wind",
+    "edition": "2024",
+    "source": "FRAiF",
+    "hazard_kind": "dungeon",
+    "effect_md": "Icewind Dale's winds can reach incredible pitch and volume, making it impossible to hear. Creatures outdoors in howling winds have the Deafened condition."
+  },
+  {
+    "slug": "bk_improvised-damage",
+    "name": "Improvised Damage",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "The Improvising Damage table gives guidelines for determining damage on the fly.\n\n| Damage | Examples |\n\n|---|---|\n\n| 1d10 | Burned by coals, hit by a falling bookcase, pricked by a poison needle |\n\n| 2d10 | Struck by lightning, stumbling into a firepit |\n\n| 4d10 | Hit by falling rubble in a collapsing tunnel, tumbling into a vat of acid |\n\n| 10d10 | Crushed by compacting walls, hit by whirling steel blades, wading through lava |\n\n| 18d10 | Submerged in lava, hit by a crashing flying fortress |\n\n| 24d10 | Tumbling into a vortex of fire on the 5|Elemental Plane of Fire, crushed in the jaws of a godlike creature or a moon-size monster |\n\nThe Damage Severity and Level table is a guide to how deadly these damage amounts are for characters of different levels. Cross-reference a character's level with the damage being dealt to gauge the severity of the damage.\n\n| Character Levels | Nuisance | Deadly |\n\n|---|---|---|\n\n| 1–4 | 5 (1d10) | 11 (2d10) |\n\n| 5–10 | 11 (2d10) | 22 (4d10) |\n\n| 11–16 | 22 (4d10) | 55 (10d10) |\n\n| 17–20 | 55 (10d10) | 99 (18d10) |\n\nNuisance damage rarely poses a risk of death to characters of the levels shown, but a severely weakened character might be laid low by this damage.\n\nDeadly damage poses a significant threat to characters of the levels shown and could potentially kill such a character that's missing many Hit Points."
+  },
+  {
+    "slug": "bk_inferno",
+    "name": "Inferno",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "Whenever an uncontrolled fire spreads, it can create an inferno that quickly engulfs creatures, objects, and vegetation.\n\nAn inferno consists of at least four contiguous 10-foot Cubes of fire. Each of the inferno's 10-foot Cubes can be doused with 10 gallons of water. Exposure to a strong wind for 1 minute causes the inferno to grow, adding 1d4 new 10-foot Cubes to its volume. An inferno deprived of fuel burns itself out after 1d10 minutes.\n\nAn inferno damages any vegetation or object that isn't being worn or carried that it touches, dealing 22 (4d10) Fire damage immediately and again at the end of each minute. Any creature that enters the inferno for the first time on a turn or starts its turn there takes 22 (4d10) Fire damage and is burning."
+  },
+  {
+    "slug": "bk_lightning-strikes",
+    "name": "Lightning Strikes",
+    "edition": "2024",
+    "source": "FRAiF",
+    "hazard_kind": "dungeon",
+    "effect_md": "Whenever an area of the Calim Desert is subjected to both strong wind and heavy precipitation (see the 4|Calim Desert Weather), there is a 25 percent chance a lightning storm forms. Creatures within the area of such a storm are at risk of lightning strikes.\n\nA lightning storm lasts for 1 hour. After each minute spent in the area of a lightning storm, a creature rolls 1d6; on a 1, lightning streaks down to strike the creature. The creature makes a 15 Dexterity saving throw, taking 3d10 Lightning damage on a failed save or half as much damage on a successful one.\n\n**Detecting Lightning Storms.**\n\nA creature that succeeds on a 10 Intelligence (Nature) or Wisdom (Survival) check predicts a lightning storm 1d4 hours before it forms in the vicinity."
+  },
+  {
+    "slug": "bk_magical-mirage",
+    "name": "Magical Mirage",
+    "edition": "2024",
+    "source": "FRAiF",
+    "hazard_kind": "dungeon",
+    "effect_md": "Magical mirages are created by ambient magic. Such a mirage seems real, including sounds and smells appropriate to the thing depicted, but it can't deal damage or cause conditions. Physical inspection of the mirage reveals it to be an illusion, for things can pass through it.\n\nFor example, a magical mirage might depict an oasis complete with local flora and fauna, but a creature wading into the oasis's pond would find only a sandy pit.\n\nExamples of magical mirages include lively oases, and pristine ancient temples.\n\n**Seeing through a Mirage.**\n\nAs a Study action, a creature can inspect the image and make a 15 Intelligence (Investigation). If a creature discerns the mirage's nature, the mirage becomes faint to the creature."
+  },
+  {
+    "slug": "bk_malnutrition",
+    "name": "Malnutrition",
+    "edition": "2024",
+    "source": "XPHB",
+    "hazard_kind": "dungeon",
+    "effect_md": "A creature needs an amount of food per day based on its size, as shown in the Food Needs per Day table. A creature that eats but consumes less than half the required food for a day must succeed on a 10 Constitution saving throw or gain 1 Exhaustion level at the day's end. A creature that eats nothing for 5 days automatically gains 1 Exhaustion level at the end of the fifth day as well as an additional level at the end of each subsequent day without food.\n\nExhaustion caused by malnutrition can't be removed until the creature eats the full amount of food required for a day.\n\n| Size | Food |\n\n|---|---|\n\n| Tiny | 1/4 pound |\n\n| Small | 1 pound |\n\n| Medium | 1 pound |\n\n| Large | 4 pounds |\n\n| Huge | 16 pounds |\n\n| Gargantuan | 64 pounds |"
+  },
+  {
+    "slug": "bk_necrotic-tempest",
+    "name": "Necrotic Tempest",
+    "edition": "2014",
+    "source": "TCE",
+    "hazard_kind": "dungeon",
+    "effect_md": "Storms infused with the essence of death roil with dark clouds that manifest leering skulls and bone-white lightning. Any creature exposed to the storm that isn't a construct or an undead must succeed on a 13 Constitution saving throw at the end of each minute or take 3d6 necrotic damage.\n\nA creature that dies in a necrotic tempest rises as a skeleton or zombie (your choice) 1d10 minutes later.\n\nA necrotic tempest lasts for 1d4 hours and leaves crops withered and wells undrinkable for 1d4 days after its passing."
+  },
+  {
+    "slug": "bk_nonmagical-mirage",
+    "name": "Nonmagical Mirage",
+    "edition": "2024",
+    "source": "FRAiF",
+    "hazard_kind": "dungeon",
+    "effect_md": "Nonmagical mirages range from simple illusions—such creating the appearance of shimmering water a few miles away—to complex illusions that mimic towering monsters lumbering across the horizon. Nonmagical mirages make no sound and move out of reach if approached.\n\nExamples of nonmagical mirages include distant shimmering water, far-off dragons, or floating lights."
+  },
+  {
+    "slug": "bk_planar-effects",
+    "name": "Planar Effects",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "Certain planes of existence—and areas on the Material Plane affected by them—have supernatural effects on creatures within them. Several examples are presented below. See 5 for more information about the planes of existence.\n\n**Acheronian Bloodlust.**\n\nThe plane of 5|Acheron rewards a creature for harming other creatures by imbuing it with the strength to keep fighting. While in Acheron or a region under its influence, a creature gains Temporary Hit Points equal to half its Hit Point maximum whenever it reduces another creature to 0 Hit Points.\n\n**Arcadian Vitality.**\n\nOn the plane of 5|Arcadia and in regions where its influence is felt, creatures benefit from supernatural vitality, which grants them Immunity the Frightened and Poisoned conditions.\n\n**Blessed Beneficence.**\n\nOn the plane of 5|Mount Celestia and in regions where its influence is felt, creatures are blessed by the pervasive beneficence of the plane. Creatures other than Fiends and Undead gain the benefit of the Bless spell as long as they remain in an area of blessed beneficence. In addition, such a creature that finishes a Long Rest in the area gains the benefit of a Lesser Restoration spell.\n\n**Gehennan Cruelty.**\n\nOn the plane of 5|Gehenna and in regions where its influence is felt, creatures are driven to loathe helping one another. Whenever a creature subject to Gehennan cruelty casts a spell, including a spell that restores Hit Points or removes a condition other than Invisible, the caster must succeed on a 10 Charisma saving throw, or the spell fails and is wasted.\n\n**Winds of Pandemonium.**\n\nThe winds of 5|Pandemonium are common in Pandemonium and regions where its influence is felt, including parts of the Underdark. A creature makes a 10 Wisdom saving throw after each hour spent among the howling winds. On a failed save, the creature gains 1 Exhaustion level. The winds can't increase a creature's Exhaustion level above 3. Finishing a Long Rest doesn't reduce a creature's Exhaustion level unless the creature can somehow escape the winds."
+  },
+  {
+    "slug": "bk_poisonous-gas",
+    "name": "Poisonous Gas",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "Poisonous gas is usually encountered in an enclosed space, such as a sewer or sealed tomb. The gas fills as much space as it can, up to a maximum of ten 10-foot Cubes. The transparent gas carries a foul odor. The gas is continuously or periodically replenished by some natural or magical source, though a strong wind disperses the gas for 1 minute.\n\nAny creature that enters poisonous gas for the first time on a turn or starts its turn there makes a 12 Constitution saving throw, taking 5 (1d10) Poison damage on a failed save or half as much damage on a successful one. Creatures in the gas also have Disadvantage on Death Saving Throws.\n\n**At Higher Levels.**\n\nYou can scale the hazard for higher levels by increasing the Poison damage and the save DC, as shown in the following table.\n\n| Levels | Poison Damage | Save DC |\n\n|---|---|---|\n\n| 5–10 | 11 (2d10) | 14 |\n\n| 11–16 | 22 (4d10) | 16 |\n\n| 17–20 | 55 (10d10) | 18 |"
+  },
+  {
+    "slug": "bk_psionic-field",
+    "name": "Psionic Field",
+    "edition": "2024",
+    "source": "FRAiF",
+    "hazard_kind": "dungeon",
+    "effect_md": "Resonances from the Underdark touch those who venture too deep underground. Each creature in a psionic field must succeed on an Intelligence saving throw at the end of each hour or gain 1 Exhaustion level. The DC is 5 for the first hour and increases by 1 for each additional hour.\n\nA creature that starts and finishes a Long Rest in a psionic field experiences disturbing dreams and vivid hallucinations. The creature has the Frightened condition for 1d10 minutes after the Long Rest, with the source of its fear being the first creature it saw on finishing the Long Rest."
+  },
+  {
+    "slug": "bk_quicksand-pit",
+    "name": "Quicksand Pit",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "A quicksand pit is 10 feet deep and covers the ground in a 10-foot square. A creature that enters the area sinks 1d4 + 1 feet into the quicksand and has the Restrained condition. At the start of each of the creature's turns, it sinks another 1d4 feet. As long as the creature isn't completely submerged in quicksand, it can take an action to try to escape, doing so with a successful Strength (Athletics) check (10 plus the number of feet the creature has sunk into the quicksand). A creature that is completely submerged in quicksand has Total Cover and the Blinded condition and risks suffocation.\n\nA creature can pull another creature within its reach out of a quicksand pit by taking an action and succeeding on a Strength (Athletics) check (5 plus the number of feet the creature has sunk into the quicksand).\n\n**At Higher Levels.**\n\nYou can scale this hazard for higher levels by making the pit deeper and increasing the number of feet a creature sinks at the start of each of its turns, as shown in the following table.\n\n| Levels | Pit Depth | Sinking Rate |\n\n|---|---|---|\n\n| 5–10 | 15 feet | 1d6 feet |\n\n| 11–16 | 20 feet | 1d8 feet |\n\n| 17–20 | 30 feet | 1d10 feet |"
+  },
+  {
+    "slug": "bk_razorvine",
+    "name": "Razorvine",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "Razorvine is a plant that grows in wild tangles and hedges. It also clings to the sides of buildings and other surfaces as ivy does. A 10-foot-high, 10-foot-wide, 5-foot-thick wall or hedge of razorvine has AC 11; HP 25; and Immunity to Bludgeoning, Piercing, and Psychic damage.\n\nWhen a creature comes into contact with razorvine for the first time on a turn, the creature must succeed on a 10 Dexterity saving throw or take 5 (1d10) Slashing damage from the bladelike thorns."
+  },
+  {
+    "slug": "bk_river-styx",
+    "name": "River Styx",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "The 5|River Styx courses through the Lower Planes. Tasting or touching its waters can shatter a creature's intellect and personality, as well as strip away its memories. Certain Fiends are immune to the river's effects.\n\nUnless immune to the river's effects, a creature that drinks from the Styx, enters the river, or starts its turn in the river makes a 20 Intelligence saving throw. On a failed save, the creature takes 19 (3d12) Psychic damage and can't cast spells or take the Magic action for 30 days. An affected creature can drink from the Styx and swim in its waters without suffering any additional effects.\n\nThe effect can be ended only by the Greater Restoration, Heal, or Wish spell. If the effect isn't ended after 30 days, the effect becomes permanent and the creature loses all its memories. At that point, nothing short of a Wish spell or divine intervention can undo the effect.\n\nWater taken from the River Styx loses its potency after 24 hours, becoming a harmless, foul-tasting liquid. Arcanaloths, night hags, and other fell creatures might know rituals that can prolong the water's potency, at your discretion."
+  },
+  {
+    "slug": "bk_rockslide",
+    "name": "Rockslide",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "When a rockslide occurs, every creature in its path makes a 15 Dexterity saving throw. On a failed save, a creature takes 11 (2d10) Bludgeoning damage, has the Prone condition, and moves with the rockslide. On a successful save, a creature takes half as much damage only.\n\nWhen the rockslide stops, its space becomes Difficult Terrain, and all Prone creatures in its space are buried under rocks and debris. A creature buried in this way has the Restrained condition and has Total Cover. As an action, a creature can try to crawl out from under the rock pile. If the creature succeeds on a 15 Strength (Athletics) check, it is no longer Restrained; instead, it has the Prone condition and is atop the rock pile. If the check fails, the creature remains buried and gains 1 Exhaustion level.\n\nA creature that has neither the Incapacitated nor the Restrained condition can spend 1 minute freeing another creature buried by the rockslide.\n\n**At Higher Levels.**\n\nYou can scale this hazard for higher levels by increasing the Bludgeoning damage as follows: 22 (4d10) at levels 5–10, 55 (10d10) at levels 11–16, and 99 (18d10) at levels 17–20."
+  },
+  {
+    "slug": "bk_sinkhole",
+    "name": "Sinkhole",
+    "edition": "2024",
+    "source": "FRAiF",
+    "hazard_kind": "dungeon",
+    "effect_md": "Sinkholes occur when sand fills the top half of a large cavity in rock or other hard earth. When a creature steps onto the sand, the ground collapses down into the bottom half of the cavity, injuring those caught in the sinkhole and leaving them stranded below the surface.\n\nAs a Search action, a creature can detect a sinkhole with a successful 15 Wisdom (Perception) check. Once a sinkhole is spotted, it can usually be avoided by moving around it.\n\nA creature that walks onto a sinkhole must succeed on a 10 Dexterity check or fall 10 feet to the bottom of the sinkhole. A creature without a Climb Speed can climb out of the sinkhole with a successful 15 Strength (Athletics) check.\n\n**At Higher Levels.**\n\nYou can scale the hazard for higher levels by increasing the sinkhole's depth, as shown in the following table.\n\n| Levels | Sinkhole Depth |\n\n|---|---|\n\n| 5–10 | 30 feet |\n\n| 11–16 | 60 feet |\n\n| 17–20 | 120 feet |"
+  },
+  {
+    "slug": "bk_slippery-ice",
+    "name": "Slippery Ice",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "Slippery ice is Difficult Terrain. A creature that moves onto slippery ice for the first time on a turn or starts its turn there must succeed on a 10 Dexterity saving throw or have the Prone condition."
+  },
+  {
+    "slug": "bk_strong-wind",
+    "name": "Strong Wind",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "Strong wind imposes Disadvantage on ranged attack rolls with weapons. It also extinguishes open flames and disperses fog. A flying creature in a strong wind must land at the end of its turn or fall.\n\nA strong wind in a desert can create a sandstorm that imposes Disadvantage on Wisdom (Perception) checks."
+  },
+  {
+    "slug": "bk_suffocation",
+    "name": "Suffocation",
+    "edition": "2024",
+    "source": "XPHB",
+    "hazard_kind": "dungeon",
+    "effect_md": "A creature can hold its breath for a number of minutes equal to 1 plus its Constitution modifier (minimum of 30 seconds) before suffocation begins. When a creature runs out of breath or is choking, it gains 1 Exhaustion level at the end of each of its turns. When a creature can breathe again, it removes all levels of Exhaustion it gained from suffocating."
+  },
+  {
+    "slug": "bk_thin-ice",
+    "name": "Thin Ice",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "Thin ice has a weight tolerance of 3d10 × 10 pounds per 10-foot-square area. Whenever the total weight on an area of thin ice exceeds its tolerance, the ice in that area breaks. All creatures on broken ice fall through. Below the ice is frigid water."
+  },
+  {
+    "slug": "bk_thrym-s-howl",
+    "name": "Thrym's Howl",
+    "edition": "2014",
+    "source": "TCE",
+    "hazard_kind": "dungeon",
+    "effect_md": "These bone-chilling blizzards drive a wall of wind and snow like a living glacier. The storm projects extreme cold (see the Dungeon Master's Guide). Due to the howling wind and dense blue-white ice particles, the area in the storm is heavily obscured, and ranged attack rolls and Wisdom (Perception) checks made within it have disadvantage.\n\nAny creature exposed to the storm at the start of its turn takes 2d6 cold damage and can't regain hit points until it spends at least 1 hour in a warm environment. A creature that dies in the storm freezes solid. Creatures that are immune to cold damage are immune to the effects of the storm and can see normally within it.\n\nThrym's howl typically lasts 2d10 hours."
+  },
+  {
+    "slug": "bk_vicious-vine",
+    "name": "Vicious Vine",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "Vicious vines are animated by magic. They often cling to doorways, archways, walls, and statuary. Until a vicious vine moves, there's nothing to distinguish it from an inanimate vine.\n\nEach vicious vine has AC 11; HP 16; and Immunity to Bludgeoning, Piercing, and Psychic damage. When a creature enters a space within 5 feet of the vine for the first time on a turn or starts its turn there, the vine tries to coil around that creature. The target must succeed on a 12 Dexterity saving throw or have the Grappled condition (escape 12). While Grappled in this way, the target takes 5 (1d10) Necrotic damage from the vine's life-draining thorns at the start of each of the target's turns. The vine can grapple only one creature at a time.\n\nAs an Influence action, a character under the effect of a Speak with Plants spell or similar magic can try to persuade the vine to release its victim, doing so with a successful 10 Charisma (Persuasion) check. A creature released by the vine in this way won't be attacked by that vine again for the next 24 hours.\n\n**At Higher Levels.**\n\nYou can scale the hazard for higher levels by increasing the Necrotic damage, the save DC, and the escape DC, as shown in the following table.\n\n| Levels | Necrotic Damage | Save/Escape DC |\n\n|---|---|---|\n\n| 5–10 | 11 (2d10) | 14 |\n\n| 11–16 | 22 (4d10) | 16 |\n\n| 17–20 | 55 (10d10) | 18 |"
+  },
+  {
+    "slug": "bk_webs",
+    "name": "Webs",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "Giant spiders weave thick, sticky webs across passages and at the bottom of pits to snare prey. These web-filled areas are Difficult Terrain.\n\nA creature that enters a web-filled area for the first time on a turn or starts its turn there must succeed on a 12 Dexterity saving throw or have the Restrained condition. As an action, a creature Restrained by the webs can try to escape from them, doing so with a successful 12 Strength (Athletics) or Dexterity (Acrobatics) check.\n\nEach 10-foot Cube of webs has AC 10; HP 15; Vulnerability to Fire damage; and Immunity to Piercing, Poison, and Psychic damage."
+  },
+  {
+    "slug": "bk_wild-magic-zone",
+    "name": "Wild Magic Zone",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "A past magical disaster or uncontrolled surge of power in a particular place can cause the fabric of magic to unravel, creating a wild magic zone. In such an area, which is typically no more than 300 feet in diameter, magic behaves unpredictably.\n\nWhenever a creature expends a spell slot to cast a spell in a wild magic zone, roll 1d20. If you roll a 20 on the die, roll on the Wild Magic Surge table in the Player's Handbook to create a magical effect."
+  },
+  {
+    "slug": "bk_yellow-mold",
+    "name": "Yellow Mold",
+    "edition": "2024",
+    "source": "XDMG",
+    "hazard_kind": "dungeon",
+    "effect_md": "Yellow mold grows in dark places, and one patch covers a 5-foot square. If touched, the mold ejects a cloud of spores that fills a 10-foot Cube. Any creature in that area must succeed on a 15 Constitution saving throw or take 11 (2d10) Poison damage and have the Poisoned condition for 1 minute. While Poisoned in this way, the creature takes 5 (1d10) Poison damage at the start of each of its turns. The creature repeats the save at the end of each of its turns, ending the effect on itself on a success.\n\nDirect sunlight or any amount of Fire damage destroys a patch of yellow mold."
+  },
+  {
+    "slug": "bk_zlanic-chardalyn",
+    "name": "Zlanic Chardalyn",
+    "edition": "2024",
+    "source": "FRAiF",
+    "hazard_kind": "dungeon",
+    "effect_md": "When Zlan focuses on a piece of chardalyn, the material becomes charged with negative energy and acts as a conduit for Zlan's will. A creature touching chardalyn charged in this way makes a 12 Charisma saving throw. On a failed save, the creature is subject to one of the following effects (DM's choice), each of which ends 1 minute after the creature ceases to touch the stone:\n\n- The creature has the Frightened condition.\n\n- The creature has the Stunned condition.\n\n- The creature is Charmed by Zlan and regards anyone who would separate it from the chardalyn as an enemy."
+  }
+]

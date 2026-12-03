@@ -1,0 +1,911 @@
+[
+ {
+  "slug": "bk_aarakocra",
+  "name": "Aarakocra",
+  "language_rarity": "standard",
+  "typical_speakers": "Aarakocra Aeromancer, Aarakocra Skirmisher",
+  "source": "XMM",
+  "data": {
+   "edition": "2024",
+   "book_source": "XMM"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_abanasinian",
+  "name": "Abanasinian",
+  "language_rarity": "standard",
+  "typical_speakers": "Abanasinia",
+  "source": "DSotDQ",
+  "data": {
+   "edition": "2014",
+   "book_source": "DSotDQ"
+  },
+  "script": "Common",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_abyssal",
+  "name": "Abyssal",
+  "language_rarity": "rare",
+  "typical_speakers": "Demons of the Abyss",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_aglarondan",
+  "name": "Aglarondan",
+  "language_rarity": "standard",
+  "typical_speakers": "Aglarond",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_alzhedo",
+  "name": "Alzhedo",
+  "language_rarity": "standard",
+  "typical_speakers": "Calimshan",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_blink-dog",
+  "name": "Blink Dog",
+  "language_rarity": "standard",
+  "typical_speakers": "Blink Dog",
+  "source": "XMM",
+  "data": {
+   "edition": "2024",
+   "book_source": "XMM"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_bothii",
+  "name": "Bothii",
+  "language_rarity": "standard",
+  "typical_speakers": "Uthgardt nomads",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_bullywug",
+  "name": "Bullywug",
+  "language_rarity": "standard",
+  "typical_speakers": "Bullywug Bog Sage, Bullywug Warrior",
+  "source": "XMM",
+  "data": {
+   "edition": "2024",
+   "book_source": "XMM"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_celestial",
+  "name": "Celestial",
+  "language_rarity": "rare",
+  "typical_speakers": "Celestials",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_chessentan",
+  "name": "Chessentan",
+  "language_rarity": "standard",
+  "typical_speakers": "Chessenta",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_chondathan",
+  "name": "Chondathan",
+  "language_rarity": "standard",
+  "typical_speakers": "Chondath",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_common",
+  "name": "Common",
+  "language_rarity": "standard",
+  "typical_speakers": "Sigil",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_common-sign-language",
+  "name": "Common Sign Language",
+  "language_rarity": "standard",
+  "typical_speakers": "Sigil",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_damaran",
+  "name": "Damaran",
+  "language_rarity": "standard",
+  "typical_speakers": "Damara",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_dambrathan",
+  "name": "Dambrathan",
+  "language_rarity": "standard",
+  "typical_speakers": "Arkaiun ethnic group",
+  "source": "SCAG",
+  "data": {
+   "edition": "2014",
+   "book_source": "SCAG"
+  },
+  "script": "Espruar",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_deep-crow",
+  "name": "Deep Crow",
+  "language_rarity": "standard",
+  "typical_speakers": "Deep Crow",
+  "source": "AI",
+  "data": {
+   "edition": "2014",
+   "book_source": "AI"
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_deep-speech",
+  "name": "Deep Speech",
+  "language_rarity": "rare",
+  "typical_speakers": "Aberrations",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_draconic",
+  "name": "Draconic",
+  "language_rarity": "standard",
+  "typical_speakers": "Dragons",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "script": "Draconic",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_druidic",
+  "name": "Druidic",
+  "language_rarity": "rare",
+  "typical_speakers": "Druidic circles",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_dwarvish",
+  "name": "Dwarvish",
+  "language_rarity": "standard",
+  "typical_speakers": "Dwarves",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_elvish",
+  "name": "Elvish",
+  "language_rarity": "standard",
+  "typical_speakers": "Elves",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_ergot",
+  "name": "Ergot",
+  "language_rarity": "standard",
+  "typical_speakers": "Northern Ergoth",
+  "source": "DSotDQ",
+  "data": {
+   "edition": "2014",
+   "book_source": "DSotDQ"
+  },
+  "script": "Common",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_giant",
+  "name": "Giant",
+  "language_rarity": "standard",
+  "typical_speakers": "Giants",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_gith",
+  "name": "Gith",
+  "language_rarity": "standard",
+  "typical_speakers": "Githyanki Dracomancer, Githyanki Knight, Githyanki Warrior, Githzerai Monk, Githzerai Psion, Githzerai Zerth",
+  "source": "XMM",
+  "data": {
+   "edition": "2024",
+   "book_source": "XMM"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_gnoll",
+  "name": "Gnoll",
+  "language_rarity": "standard",
+  "typical_speakers": "Gnoll Demoniac, Gnoll Fang of Yeenoghu, Gnoll Pack Lord, Gnoll Warrior",
+  "source": "XMM",
+  "data": {
+   "edition": "2024",
+   "book_source": "XMM"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_gnomish",
+  "name": "Gnomish",
+  "language_rarity": "standard",
+  "typical_speakers": "Gnomes",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_goblin",
+  "name": "Goblin",
+  "language_rarity": "standard",
+  "typical_speakers": "Goblinoids",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_guran",
+  "name": "Guran",
+  "language_rarity": "standard",
+  "typical_speakers": "Gur ethnic group",
+  "source": "SCAG",
+  "data": {
+   "edition": "2014",
+   "book_source": "SCAG"
+  },
+  "script": "Thorass",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_halfling",
+  "name": "Halfling",
+  "language_rarity": "standard",
+  "typical_speakers": "Halflings",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_halruaan",
+  "name": "Halruaan",
+  "language_rarity": "standard",
+  "typical_speakers": "Halruaan ethnic group",
+  "source": "SCAG",
+  "data": {
+   "edition": "2014",
+   "book_source": "SCAG"
+  },
+  "script": "Draconic",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_hook-horror",
+  "name": "Hook Horror",
+  "language_rarity": "standard",
+  "typical_speakers": "Hook Horror",
+  "source": "XMM",
+  "data": {
+   "edition": "2024",
+   "book_source": "XMM"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_ice-toad",
+  "name": "Ice Toad",
+  "language_rarity": "standard",
+  "typical_speakers": "Ice Toad",
+  "source": "RoT",
+  "data": {
+   "edition": "2014",
+   "book_source": "RoT"
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_illuskan",
+  "name": "Illuskan",
+  "language_rarity": "standard",
+  "typical_speakers": "The North",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_infernal",
+  "name": "Infernal",
+  "language_rarity": "rare",
+  "typical_speakers": "Devils of the Nine Hells",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_istarian",
+  "name": "Istarian",
+  "language_rarity": "rare",
+  "typical_speakers": "Ancient Istarians",
+  "source": "DSotDQ",
+  "data": {
+   "edition": "2014",
+   "book_source": "DSotDQ"
+  },
+  "script": "Istarian",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_ixitxachitl",
+  "name": "Ixitxachitl",
+  "language_rarity": "standard",
+  "typical_speakers": "ixitxachitl, Ixitxachitl Cleric, vampiric ixitxachitl, Vampiric Ixitxachitl Cleric",
+  "source": "OotA",
+  "data": {
+   "edition": "2014",
+   "book_source": "OotA"
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_kenderspeak",
+  "name": "Kenderspeak",
+  "language_rarity": "standard",
+  "typical_speakers": "Goodlund, Hylo",
+  "source": "DSotDQ",
+  "data": {
+   "edition": "2014",
+   "book_source": "DSotDQ"
+  },
+  "script": "Common",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_kharolian",
+  "name": "Kharolian",
+  "language_rarity": "standard",
+  "typical_speakers": "Plains of Dust, Tarsis",
+  "source": "DSotDQ",
+  "data": {
+   "edition": "2014",
+   "book_source": "DSotDQ"
+  },
+  "script": "Common",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_khur",
+  "name": "Khur",
+  "language_rarity": "standard",
+  "typical_speakers": "Khur",
+  "source": "DSotDQ",
+  "data": {
+   "edition": "2014",
+   "book_source": "DSotDQ"
+  },
+  "script": "Istarian",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_kothian",
+  "name": "Kothian",
+  "language_rarity": "rare",
+  "typical_speakers": "Minotaurs",
+  "source": "DSotDQ",
+  "data": {
+   "edition": "2014",
+   "book_source": "DSotDQ"
+  },
+  "script": "Kothian",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_lantanese",
+  "name": "Lantanese",
+  "language_rarity": "standard",
+  "typical_speakers": "Lantan",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_midani",
+  "name": "Midani",
+  "language_rarity": "standard",
+  "typical_speakers": "Bedine nomads",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_modron",
+  "name": "Modron",
+  "language_rarity": "standard",
+  "typical_speakers": "Modron Duodrone, Modron Monodrone, Modron Pentadrone, Modron Quadrone, Modron Tridrone",
+  "source": "XMM",
+  "data": {
+   "edition": "2024",
+   "book_source": "XMM"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_mulhorandi",
+  "name": "Mulhorandi",
+  "language_rarity": "standard",
+  "typical_speakers": "Mulhorand",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_nerakese",
+  "name": "Nerakese",
+  "language_rarity": "rare",
+  "typical_speakers": "Neraka",
+  "source": "DSotDQ",
+  "data": {
+   "edition": "2014",
+   "book_source": "DSotDQ"
+  },
+  "script": "Istarian",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_netherese",
+  "name": "Netherese",
+  "language_rarity": "standard",
+  "typical_speakers": "Netheril",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_nordmaarian",
+  "name": "Nordmaarian",
+  "language_rarity": "standard",
+  "typical_speakers": "Nordmaar",
+  "source": "DSotDQ",
+  "data": {
+   "edition": "2014",
+   "book_source": "DSotDQ"
+  },
+  "script": "Istarian",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_ogre",
+  "name": "Ogre",
+  "language_rarity": "rare",
+  "typical_speakers": "Blode, Kern",
+  "source": "DSotDQ",
+  "data": {
+   "edition": "2014",
+   "book_source": "DSotDQ"
+  },
+  "script": "Ogre",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_orc",
+  "name": "Orc",
+  "language_rarity": "standard",
+  "typical_speakers": "Orcs",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_otyugh",
+  "name": "Otyugh",
+  "language_rarity": "standard",
+  "typical_speakers": "Otyugh",
+  "source": "XMM",
+  "data": {
+   "edition": "2024",
+   "book_source": "XMM"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_primordial",
+  "name": "Primordial",
+  "language_rarity": "rare",
+  "typical_speakers": "Elementals",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_rashemi",
+  "name": "Rashemi",
+  "language_rarity": "standard",
+  "typical_speakers": "Rashemen",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_reghedjic",
+  "name": "Reghedjic",
+  "language_rarity": "standard",
+  "typical_speakers": "Reghed nomads",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_roushoum",
+  "name": "Roushoum",
+  "language_rarity": "standard",
+  "typical_speakers": "Imaskari ethnic group",
+  "source": "SCAG",
+  "data": {
+   "edition": "2014",
+   "book_source": "SCAG"
+  },
+  "script": "Thorass",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_sahuagin",
+  "name": "Sahuagin",
+  "language_rarity": "standard",
+  "typical_speakers": "Sahuagin Baron, Sahuagin Priest, Sahuagin Warrior",
+  "source": "XMM",
+  "data": {
+   "edition": "2024",
+   "book_source": "XMM"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_sespech",
+  "name": "Sespech",
+  "language_rarity": "standard",
+  "typical_speakers": "Sespech",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_shaaran",
+  "name": "Shaaran",
+  "language_rarity": "standard",
+  "typical_speakers": "Shaaran ethnic group",
+  "source": "SCAG",
+  "data": {
+   "edition": "2014",
+   "book_source": "SCAG"
+  },
+  "script": "Dethek",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_shou",
+  "name": "Shou",
+  "language_rarity": "standard",
+  "typical_speakers": "Shou ethnic group",
+  "source": "SCAG",
+  "data": {
+   "edition": "2014",
+   "book_source": "SCAG"
+  },
+  "script": "Thorass",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_slaad",
+  "name": "Slaad",
+  "language_rarity": "standard",
+  "typical_speakers": "Blue Slaad, Death Slaad, Gray Slaad, Green Slaad, Red Slaad",
+  "source": "XMM",
+  "data": {
+   "edition": "2024",
+   "book_source": "XMM"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_solamnic",
+  "name": "Solamnic",
+  "language_rarity": "standard",
+  "typical_speakers": "Sancrist, Solamnia",
+  "source": "DSotDQ",
+  "data": {
+   "edition": "2014",
+   "book_source": "DSotDQ"
+  },
+  "script": "Common",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_sylvan",
+  "name": "Sylvan",
+  "language_rarity": "rare",
+  "typical_speakers": "The Feywild",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_thayan",
+  "name": "Thayan",
+  "language_rarity": "standard",
+  "typical_speakers": "Thay",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_thieves-cant",
+  "name": "Thieves' Cant",
+  "language_rarity": "rare",
+  "typical_speakers": "Various criminal guilds",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_thri-kreen",
+  "name": "Thri-kreen",
+  "language_rarity": "standard",
+  "typical_speakers": "Thri-kreen Marauder, Thri-kreen Psion",
+  "source": "XMM",
+  "data": {
+   "edition": "2024",
+   "book_source": "XMM"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_troglodyte",
+  "name": "Troglodyte",
+  "language_rarity": "standard",
+  "typical_speakers": "Troglodyte",
+  "source": "XMM",
+  "data": {
+   "edition": "2024",
+   "book_source": "XMM"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_tuigan",
+  "name": "Tuigan",
+  "language_rarity": "standard",
+  "typical_speakers": "Tuigan ethnic group",
+  "source": "SCAG",
+  "data": {
+   "edition": "2014",
+   "book_source": "SCAG"
+  },
+  "script": "Thorass",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_turmic",
+  "name": "Turmic",
+  "language_rarity": "standard",
+  "typical_speakers": "Turmish",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_uluik",
+  "name": "Uluik",
+  "language_rarity": "standard",
+  "typical_speakers": "Ulutiun ethnic group",
+  "source": "SCAG",
+  "data": {
+   "edition": "2014",
+   "book_source": "SCAG"
+  },
+  "script": "Thorass",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_umber-hulk",
+  "name": "Umber Hulk",
+  "language_rarity": "standard",
+  "typical_speakers": "Umber Hulk",
+  "source": "XMM",
+  "data": {
+   "edition": "2024",
+   "book_source": "XMM"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_undercommon",
+  "name": "Undercommon",
+  "language_rarity": "rare",
+  "typical_speakers": "The Underdark",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_untheric",
+  "name": "Untheric",
+  "language_rarity": "standard",
+  "typical_speakers": "Unther",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_waelan",
+  "name": "Waelan",
+  "language_rarity": "standard",
+  "typical_speakers": "Ffolk ethnic group",
+  "source": "SCAG",
+  "data": {
+   "edition": "2014",
+   "book_source": "SCAG"
+  },
+  "script": "Thorass",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_worg",
+  "name": "Worg",
+  "language_rarity": "standard",
+  "typical_speakers": "Dire Worg, Worg",
+  "source": "XMM",
+  "data": {
+   "edition": "2024",
+   "book_source": "XMM"
+  },
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_yeti",
+  "name": "Yeti",
+  "language_rarity": "standard",
+  "typical_speakers": "Abominable Yeti, Yeti",
+  "source": "XMM",
+  "data": {
+   "edition": "2024",
+   "book_source": "XMM"
+  },
+  "edition": "2024"
+ }
+]
