@@ -7,6 +7,20 @@
 -- The game master (policy "dm manages tokens") always moves directly. Apply by hand to production,
 -- as a single file, after review, and not in the middle of a game session.
 --
+-- DEPLOY ORDER (owner decision: every existing map also starts with approval ON). Apply this file
+-- together with, or right after, the deploy of the app that understands it, and ask everyone with
+-- the table open to reload: an old client that still drags tokens directly gets "Could not move the
+-- token" (the database now returns 0 rows) until it reloads. Do not apply it first and leave the old
+-- app running. A map that should stay free: update maps set require_move_approval = false where id = ...
+--
+-- Decisions kept in the file: approve_token_move also refuses a LOCKED token (the request turns
+-- stale: a GM who locked it meanwhile did not mean to allow the move); decline_token_move accepts an
+-- expired request (declining only closes it); the guard refuses 'approved' unless the token really is
+-- on the request's map and destination cell; a change of owner or map of a token drops its requests.
+-- Never set REPLICA IDENTITY FULL on token_move_requests: Realtime DELETE events are not filtered by
+-- RLS and would then carry the whole row (positions) to every subscriber; with the default identity
+-- they carry only the id (tested through pg_class.relreplident = 'd').
+--
 -- No SECURITY DEFINER is added. The three functions are SECURITY INVOKER: the security lives in
 -- the table policies and in the granted columns, so a direct REST call has no path the functions
 -- do not have. The only existing definer function used is token_cell_revealed (fog rule).
@@ -15,11 +29,17 @@
 --   begin;
 --   drop trigger if exists maps_clear_move_requests on public.maps;
 --   drop function if exists public.maps_clear_move_requests();
+--   drop trigger if exists tokens_clear_move_requests on public.tokens;
+--   drop function if exists public.tokens_clear_move_requests();
 --   drop function if exists public.request_token_move(uuid, int, int);
 --   drop function if exists public.approve_token_move(uuid);
 --   drop function if exists public.decline_token_move(uuid);
---   alter publication supabase_realtime drop table public.token_move_requests;
---   drop table public.token_move_requests;
+--   do $r$ begin
+--     if exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'token_move_requests') then
+--       alter publication supabase_realtime drop table public.token_move_requests;
+--     end if;
+--   end $r$;
+--   drop table if exists public.token_move_requests;
 --   drop function if exists public.token_move_requests_guard();
 --   drop policy "owner can move their unlocked token" on public.tokens;
 --   create policy "owner can move their unlocked token" on public.tokens for update to authenticated
@@ -28,6 +48,8 @@
 --   alter table public.maps drop column require_move_approval;
 --   commit;
 -- Roll the app back first (it reads the column and calls the functions).
+
+begin;
 
 -- 1. Per map setting ------------------------------------------------------------------------
 alter table public.maps add column require_move_approval boolean not null default true;
@@ -151,6 +173,13 @@ begin
   if new.status = 'approved' and old.expires_at <= now() then
     raise exception 'move_request_expired';
   end if;
+  -- 'approved' means the token is where the request says; nothing else may claim it.
+  if new.status = 'approved' and not exists (
+       select 1 from public.tokens t
+        where t.id = old.token_id and t.map_id = old.map_id
+          and t.grid_col = old.to_col and t.grid_row = old.to_row) then
+    raise exception 'move_request_not_applied';
+  end if;
   new.resolved_at := now();
   new.resolved_by := auth.uid();
   return new;
@@ -193,7 +222,11 @@ begin
     raise exception 'move_token_locked';
   end if;
   select m.require_move_approval into v_require from public.maps m where m.id = v_tok.map_id;
-  if not coalesce(v_require, false) then
+  if v_require is null then
+    -- the map is not readable by the caller (hidden scene): not the same as "approval is off"
+    raise exception 'move_map_unavailable';
+  end if;
+  if not v_require then
     raise exception 'move_approval_not_required';
   end if;
   if p_col is null or p_row is null or p_col not between 0 and 999 or p_row not between 0 and 999 then
@@ -260,6 +293,7 @@ begin
    where id = r.token_id
      and map_id = r.map_id
      and owner_user_id = r.requested_by
+     and not locked
      and grid_col = r.from_col
      and grid_row = r.from_row;
   get diagnostics v_moved = row_count;
@@ -326,6 +360,28 @@ create trigger maps_clear_move_requests
 
 revoke all on function public.maps_clear_move_requests() from public, anon, authenticated;
 
+-- 5b. A token that changes owner or map drops its requests (they described another situation). ------
+create function public.tokens_clear_move_requests() returns trigger
+language plpgsql
+security invoker
+set search_path = public
+as $$
+begin
+  delete from public.token_move_requests where token_id = new.id;
+  return new;
+end;
+$$;
+
+create trigger tokens_clear_move_requests
+  after update of owner_user_id, map_id on public.tokens
+  for each row
+  when (old.owner_user_id is distinct from new.owner_user_id or old.map_id is distinct from new.map_id)
+  execute function public.tokens_clear_move_requests();
+
+revoke all on function public.tokens_clear_move_requests() from public, anon, authenticated;
+
 -- 6. Realtime: INSERT and UPDATE reach only who the SELECT policy lets read the row. DELETE events
 -- carry only the primary key (no position).
 alter publication supabase_realtime add table public.token_move_requests;
+
+commit;

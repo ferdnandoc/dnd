@@ -74,8 +74,12 @@ Nova tabela `token_move_requests` com RLS:
 
 - `SELECT`: mestre da campanha, ou quem pediu e ainda é membro. Jogador nunca lê pedido de outro jogador.
 - `INSERT` (só colunas `campaign_id, map_id, token_id, from_*, to_*`; `status`, `expires_at` e `requested_by` vêm de padrão): `requested_by = auth.uid()`, `status = 'pending'`, o token pertence ao chamador, está destravado, está na célula de origem informada, o mapa do token é o `map_id` informado e exige aprovação, e `token_cell_revealed(map_id, to_col, to_row)` (célula de destino não está sob névoa não revelada, ou a névoa está desligada).
-- `UPDATE` (só a coluna `status`): mestre da campanha. Gatilho `token_move_requests_guard` faz a máquina de estados: só sai de `pending`, só para `approved`, `declined` ou `stale`, nenhuma outra coluna muda, `approved` recusa pedido vencido, e o próprio gatilho preenche `resolved_at` e `resolved_by`.
+- `UPDATE` (só a coluna `status`): mestre da campanha. Gatilho `token_move_requests_guard` faz a máquina de estados: só sai de `pending`, só para `approved`, `declined` ou `stale`, nenhuma outra coluna muda, `approved` recusa pedido vencido, `approved` só vale se o token está de fato no mapa e na célula de destino do pedido (`move_request_not_applied`; o mestre não consegue marcar aprovado sem mover), e o próprio gatilho preenche `resolved_at` e `resolved_by`.
 - `DELETE`: mestre, ou quem pediu (cancelar).
+- Gatilho `tokens_clear_move_requests` (INVOKER, depois de `UPDATE OF owner_user_id, map_id` em `tokens`): apaga os pedidos do token quando o dono ou o mapa mudam, para um pedido não valer para outro dono ou outro mapa.
+- `request_token_move` levanta `move_map_unavailable` quando o mapa não é legível pelo chamador (cena oculta), em vez de `move_approval_not_required`.
+- `approve_token_move` também recusa token travado depois do pedido: o pedido vira `stale` e o token não anda (quem travou não quis liberar o movimento). `decline_token_move` aceita pedido vencido: recusar só encerra o pedido.
+- Realtime: o evento `DELETE` não passa pela RLS e só leva o `id` porque a identidade de réplica é a padrão. **Nunca** usar `REPLICA IDENTITY FULL` nesta tabela: o `DELETE` levaria a linha toda (posições) a todo inscrito. O teste confere `relreplident = 'd'`.
 - `anon` sem nenhum privilégio. Funções: `execute` só para `authenticated`; as funções dos gatilhos não são executáveis por ninguém.
 
 ### 6.2. O que é garantido no banco e o que é só do cliente
@@ -110,13 +114,15 @@ Nova tabela `token_move_requests` com RLS:
 | R4 | Vazamento de posição | `SELECT` só mestre e solicitante; sem checagem de ocupação (seção 6.2); `DELETE` de Realtime só mostra o `id` do pedido, sem posição. |
 | R5 | Jogador aprova ou recusa o próprio pedido | Sem política de `UPDATE` para ele e sem concessão de coluna além de `status`; a função confere `is_campaign_dm`. Teste. |
 | R6 | Cliente com a tela atrasada e o mapa passou a exigir aprovação: `UPDATE` direto volta 0 linhas | O arrasto direto passa a usar `select()` e trata 0 linhas como falha (volta o token e mostra aviso). |
-| R7 | Mudança de comportamento em produção: ao aplicar, todo mapa existente passa a exigir aprovação | Padrão ligado é pedido do dono. Para manter um mapa livre: `update maps set require_move_approval = false where id = ...` ou o interruptor na barra do mapa. A migração não deve ser aplicada no meio de uma sessão de jogo. |
+| R7 | Mudança de comportamento em produção: ao aplicar, todo mapa existente passa a exigir aprovação | Padrão ligado, inclusive nos mapas existentes, é decisão do dono. Ordem de deploy: aplicar a migração junto ou logo depois do deploy do app e pedir que todos recarreguem; um cliente antigo que ainda arrasta direto recebe 0 linhas e mostra "Could not move the token" até recarregar. Não aplicar antes do app. Para manter um mapa livre: `update maps set require_move_approval = false where id = ...` ou o interruptor na barra do mapa. A migração não deve ser aplicada no meio de uma sessão de jogo. |
 | R8 | Pedido vencido ou de token que mudou | Vencimento de 30 minutos, `stale` na aprovação e limpeza ao desligar a aprovação. |
 | R9 | `SELECT ... FOR UPDATE` sob RLS | Roda com as políticas de `SELECT` e `UPDATE`; para um jogador a linha some (`move_request_not_found`), sem revelar que existe. |
+| R10 | Estado do token muda com pedido pendente (dono, mapa, trava) | Gatilho em `tokens` apaga os pedidos ao mudar dono ou mapa; trava depois do pedido vira `stale` na aprovação; o gatilho de guarda recusa `approved` com o token fora do destino. |
+| R11 | Vazamento por `DELETE` do Realtime | Identidade de réplica padrão (só `id`); teste de `relreplident`. |
 
 ## 9. Testes
 
-pgTAP (`app/supabase/tests/token_move_requests.test.sql`) cobre cada linha da tabela de riscos. Os testes antigos que moviam token como jogador (`tokens_fog`, `combat_encounters`, `compendium_token_guard`, `site_invites`) passam a usar mapa com `require_move_approval = false` onde o assunto é outro. Mutações aplicadas por script (cada uma precisa derrubar pelo menos um teste) estão no relatório. Vitest cobre a lógica pura (`moveRequests.ts`). Playwright cobre o fluxo real contra o Supabase local.
+pgTAP (`app/supabase/tests/token_move_requests.test.sql`, 134 testes) cobre cada linha da tabela de riscos e as lacunas da revisão: troca de `map_id` pelo jogador, `approved` direto pelo mestre, troca de dono ou de mapa com pedido pendente, token travado depois do pedido, cena oculta, jogador removido ou sem convite, `DELETE` positivo, mestre de outra campanha, `anon` em aprovar e recusar e `relreplident`. Os testes antigos que moviam token como jogador (`tokens_fog`, `combat_encounters`, `compendium_token_guard`, `site_invites`) passam a usar mapa com `require_move_approval = false` onde o assunto é outro. Mutações aplicadas por script (cada uma precisa derrubar pelo menos um teste) estão no relatório. Vitest cobre a lógica pura (`moveRequests.ts`). Playwright cobre o fluxo real contra o Supabase local.
 
 ## 10. Fora do escopo
 

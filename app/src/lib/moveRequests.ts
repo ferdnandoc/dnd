@@ -116,6 +116,8 @@ export function describeMoveFailure(error: Failure, fallback: string): string {
   if (m.includes('move_approval_not_required')) return MOVE_MESSAGES.approvalOff;
   if (m.includes('move_request_expired')) return MOVE_MESSAGES.expired;
   if (m.includes('move_request_not_pending') || m.includes('move_request_not_found')) return MOVE_MESSAGES.alreadyDone;
+  if (m.includes('move_map_unavailable')) return 'This map is not available right now.';
+  if (m.includes('move_request_not_applied')) return MOVE_MESSAGES.tryAgain;
   if (m.includes('move_token_locked')) return 'The game master locked this token.';
   return fallback;
 }

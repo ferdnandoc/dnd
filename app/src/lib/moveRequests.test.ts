@@ -146,6 +146,8 @@ describe('describeMoveFailure', () => {
     expect(describeMoveFailure({ message: 'move_destination_hidden' }, 'x')).toBe(MOVE_MESSAGES.notVisible);
     expect(describeMoveFailure({ message: 'move_request_expired' }, 'x')).toBe(MOVE_MESSAGES.expired);
     expect(describeMoveFailure({ message: 'move_request_not_pending' }, 'x')).toBe(MOVE_MESSAGES.alreadyDone);
+    expect(describeMoveFailure({ message: 'move_map_unavailable' }, 'x')).toBe('This map is not available right now.');
+    expect(describeMoveFailure({ message: 'move_request_not_applied' }, 'x')).toBe(MOVE_MESSAGES.tryAgain);
     expect(describeMoveFailure({ message: 'boom: secret detail' }, 'fallback')).toBe('fallback');
     expect(describeMoveFailure(null, 'fallback')).toBe('fallback');
   });

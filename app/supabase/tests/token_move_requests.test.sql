@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(91);
+select plan(134);
 
 -- Fixtures ------------------------------------------------------------------
 -- dm = ...d1 (GM of c1)  dm2 = ...d2 (GM of c2)  p1 = ...a1, p2 = ...a2 (players of c1)  out = ...f1 (nobody)
@@ -287,6 +287,163 @@ reset role;
 set local role anon;
 select throws_ok($$select count(*) from public.token_move_requests$$, '42501', null, '18. anon cannot read requests');
 select throws_ok($$select public.request_token_move('10000000-0000-0000-0000-0000000000a1', 2, 2)$$, '42501', null, 'anon cannot request');
+
+
+-- 19+. Review gaps ---------------------------------------------------------------------------------
+-- Extra fixtures (postgres). m5: approval on, m6: approval off, m7: hidden scene with approval on. Fog off.
+reset role;
+create function public.test_fails(q text) returns boolean language plpgsql as $$
+begin execute q; return false; exception when others then return true; end $$;
+create function public.test_req(p_token uuid, p_col int, p_row int) returns uuid language sql as $$
+  insert into public.token_move_requests (campaign_id, map_id, token_id, from_col, from_row, to_col, to_row, requested_by)
+  select t.campaign_id, t.map_id, t.id, t.grid_col, t.grid_row, p_col, p_row, t.owner_user_id from public.tokens t where t.id = p_token
+  returning id $$;
+insert into public.site_invites (email) values ('p3@example.test'), ('p4@example.test');
+insert into auth.users (id, email, raw_app_meta_data) values
+  ('00000000-0000-0000-0000-0000000000a3', 'p3@example.test', '{"provider":"google"}'),
+  ('00000000-0000-0000-0000-0000000000a4', 'p4@example.test', '{"provider":"google"}');
+insert into public.campaign_members (campaign_id, user_id, role) values
+  ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a3', 'player'),
+  ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a4', 'player');
+insert into public.maps (id, campaign_id, name, image_path, fog_enabled, fog_revealed_cells, created_by, require_move_approval, visible_to_players) values
+  ('20000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-0000000000c1', 'Map five', 'm5.png', false, '[]', '00000000-0000-0000-0000-0000000000d1', true, true),
+  ('20000000-0000-0000-0000-000000000006', '00000000-0000-0000-0000-0000000000c1', 'Map six', 'm6.png', false, '[]', '00000000-0000-0000-0000-0000000000d1', false, true),
+  ('20000000-0000-0000-0000-000000000007', '00000000-0000-0000-0000-0000000000c1', 'Map seven', 'm7.png', false, '[]', '00000000-0000-0000-0000-0000000000d1', true, false);
+insert into public.tokens (id, map_id, campaign_id, kind, label, grid_col, grid_row, owner_user_id, visible_to_players, created_by) values
+  ('10000000-0000-0000-0000-000000000051', '20000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-0000000000c1', 'player', 't51', 2, 2, '00000000-0000-0000-0000-0000000000a1', true, '00000000-0000-0000-0000-0000000000d1'),
+  ('10000000-0000-0000-0000-000000000052', '20000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-0000000000c1', 'player', 't52', 3, 3, '00000000-0000-0000-0000-0000000000a2', true, '00000000-0000-0000-0000-0000000000d1'),
+  ('10000000-0000-0000-0000-000000000053', '20000000-0000-0000-0000-000000000006', '00000000-0000-0000-0000-0000000000c1', 'player', 't53', 1, 1, '00000000-0000-0000-0000-0000000000a1', true, '00000000-0000-0000-0000-0000000000d1'),
+  ('10000000-0000-0000-0000-000000000054', '20000000-0000-0000-0000-000000000007', '00000000-0000-0000-0000-0000000000c1', 'player', 't54', 1, 1, '00000000-0000-0000-0000-0000000000a1', true, '00000000-0000-0000-0000-0000000000d1'),
+  ('10000000-0000-0000-0000-000000000055', '20000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-0000000000c1', 'player', 't55', 5, 5, '00000000-0000-0000-0000-0000000000a3', true, '00000000-0000-0000-0000-0000000000d1'),
+  ('10000000-0000-0000-0000-000000000056', '20000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-0000000000c1', 'player', 't56', 6, 6, '00000000-0000-0000-0000-0000000000a4', true, '00000000-0000-0000-0000-0000000000d1'),
+  ('10000000-0000-0000-0000-000000000057', '20000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-0000000000c1', 'player', 't57', 7, 7, '00000000-0000-0000-0000-0000000000a3', true, '00000000-0000-0000-0000-0000000000d1');
+
+-- 19. relreplident: DELETE events must carry only the id
+select is((select relreplident from pg_class where oid = 'public.token_move_requests'::regclass), 'd',
+  '19. replica identity is the default (Realtime DELETE events carry only the id)');
+
+-- 20. a player changing the map of the own token
+set local role authenticated;
+select public.test_as('00000000-0000-0000-0000-0000000000a1');
+select is(public.test_rows($$update public.tokens set map_id = '20000000-0000-0000-0000-000000000006' where id = '10000000-0000-0000-0000-000000000051'$$), 0,
+  '20. cannot move the token from a map that requires approval to one that does not');
+select is((select map_id from public.tokens where id = '10000000-0000-0000-0000-000000000051'), '20000000-0000-0000-0000-000000000005'::uuid, 'the token stayed on its map');
+select ok(public.test_fails($$update public.tokens set map_id = '20000000-0000-0000-0000-000000000005' where id = '10000000-0000-0000-0000-000000000053'$$),
+  'cannot move the token from a free map to a map that requires approval');
+select ok(public.test_fails($$update public.tokens set map_id = '20000000-0000-0000-0000-000000000002', campaign_id = '00000000-0000-0000-0000-0000000000c2' where id = '10000000-0000-0000-0000-000000000053'$$),
+  'cannot move the token to a map of another campaign');
+select is((select map_id from public.tokens where id = '10000000-0000-0000-0000-000000000053'), '20000000-0000-0000-0000-000000000006'::uuid, 'the free-map token stayed');
+
+-- 21. a GM cannot mark approved without the token being on the destination
+reset role;
+select public.test_req('10000000-0000-0000-0000-000000000051', 4, 4) is not null as made \gset
+set local role authenticated;
+select public.test_as('00000000-0000-0000-0000-0000000000d1');
+select throws_ok($$update public.token_move_requests set status = 'approved' where token_id = '10000000-0000-0000-0000-000000000051'$$, 'move_request_not_applied',
+  '21. approved is refused while the token is not on the destination');
+select is((select status from public.token_move_requests where token_id = '10000000-0000-0000-0000-000000000051'), 'pending', 'the request is still pending');
+select is(public.test_rows($$update public.tokens set grid_col = 4, grid_row = 4 where id = '10000000-0000-0000-0000-000000000051'$$), 1, 'the GM moves the token by hand');
+select lives_ok($$update public.token_move_requests set status = 'approved' where token_id = '10000000-0000-0000-0000-000000000051'$$,
+  'approved is accepted once the token is on the destination');
+
+-- 22. owner change drops pending requests
+reset role;
+select public.test_req('10000000-0000-0000-0000-000000000052', 4, 3) is not null as made \gset
+select is((select count(*)::int from public.token_move_requests where token_id = '10000000-0000-0000-0000-000000000052'), 1, '22. a pending request exists');
+update public.tokens set owner_user_id = '00000000-0000-0000-0000-0000000000a1' where id = '10000000-0000-0000-0000-000000000052';
+select is((select count(*)::int from public.token_move_requests where token_id = '10000000-0000-0000-0000-000000000052'), 0, 'a change of owner dropped it');
+
+-- 23. a token locked after the request: approving turns it stale
+select public.test_req('10000000-0000-0000-0000-000000000051', 5, 4) is not null as made \gset
+update public.tokens set locked = true where id = '10000000-0000-0000-0000-000000000051';
+set local role authenticated;
+select public.test_as('00000000-0000-0000-0000-0000000000d1');
+select is((select status from public.approve_token_move((select id from public.token_move_requests where token_id = '10000000-0000-0000-0000-000000000051' and status = 'pending'))),
+  'stale', '23. a token locked after the request: approval turns it stale');
+select is((select grid_col * 10 + grid_row from public.tokens where id = '10000000-0000-0000-0000-000000000051'), 44, 'and the token did not move');
+
+-- 24. the GM moves a token to another map with a pending request
+reset role;
+select public.test_req('10000000-0000-0000-0000-000000000055', 5, 6) is not null as made \gset
+select is((select count(*)::int from public.token_move_requests where token_id = '10000000-0000-0000-0000-000000000055'), 1, '24. a pending request exists');
+update public.tokens set map_id = '20000000-0000-0000-0000-000000000006' where id = '10000000-0000-0000-0000-000000000055';
+select is((select count(*)::int from public.token_move_requests where token_id = '10000000-0000-0000-0000-000000000055'), 0, 'a change of map dropped it');
+update public.tokens set map_id = '20000000-0000-0000-0000-000000000005' where id = '10000000-0000-0000-0000-000000000055';
+
+-- 25. hidden scene
+set local role authenticated;
+select public.test_as('00000000-0000-0000-0000-0000000000a1');
+select throws_ok($$select public.request_token_move('10000000-0000-0000-0000-000000000054', 2, 2)$$, 'move_map_unavailable',
+  '25. a hidden map: the request is refused as unavailable');
+select is(public.test_rows($$update public.tokens set grid_col = 3 where id = '10000000-0000-0000-0000-000000000054'$$), 0, 'and a direct move changes 0 rows');
+select ok(public.test_fails($$insert into public.token_move_requests (campaign_id, map_id, token_id, from_col, from_row, to_col, to_row)
+  values ('00000000-0000-0000-0000-0000000000c1', '20000000-0000-0000-0000-000000000007', '10000000-0000-0000-0000-000000000054', 1, 1, 2, 2)$$),
+  'and a direct insert is refused');
+
+-- 26. a removed player and a player without invite
+reset role;
+select public.test_req('10000000-0000-0000-0000-000000000057', 8, 7) is not null as made \gset
+select public.test_req('10000000-0000-0000-0000-000000000056', 7, 6) is not null as made \gset
+set local role authenticated;
+select public.test_as('00000000-0000-0000-0000-0000000000a3');
+select is((select count(*)::int from public.token_move_requests), 1, '26. a member reads the own request');
+reset role;
+delete from public.campaign_members where user_id = '00000000-0000-0000-0000-0000000000a3';
+delete from public.site_invites where email = 'p4@example.test';
+set local role authenticated;
+select public.test_as('00000000-0000-0000-0000-0000000000a3');
+select is((select count(*)::int from public.token_move_requests), 0, 'a removed member reads no request');
+select is(public.test_rows($$delete from public.token_move_requests$$), 0, 'and deletes none');
+select ok(public.test_fails($$select public.request_token_move('10000000-0000-0000-0000-000000000057', 9, 9)$$), 'and cannot ask for a move');
+select ok(public.test_fails($$insert into public.token_move_requests (campaign_id, map_id, token_id, from_col, from_row, to_col, to_row)
+  values ('00000000-0000-0000-0000-0000000000c1', '20000000-0000-0000-0000-000000000005', '10000000-0000-0000-0000-000000000057', 7, 7, 9, 9)$$), 'not even by a direct insert');
+select public.test_as('00000000-0000-0000-0000-0000000000a4');
+select is((select count(*)::int from public.token_move_requests), 0, 'a player whose invite was revoked reads no request');
+select is(public.test_rows($$delete from public.token_move_requests$$), 0, 'and deletes none');
+select ok(public.test_fails($$select public.request_token_move('10000000-0000-0000-0000-000000000056', 9, 9)$$), 'and cannot ask for a move');
+reset role;
+delete from public.token_move_requests where token_id in ('10000000-0000-0000-0000-000000000057', '10000000-0000-0000-0000-000000000056');
+
+-- 27. deleting: the requester cancels, the GM deletes
+set local role authenticated;
+select public.test_as('00000000-0000-0000-0000-0000000000a1');
+select is((select status from public.request_token_move('10000000-0000-0000-0000-000000000052', 8, 8)), 'pending', '27. a request to cancel');
+select is(public.test_rows($$delete from public.token_move_requests where token_id = '10000000-0000-0000-0000-000000000052'$$), 1, 'the requester cancels it');
+select is((select status from public.request_token_move('10000000-0000-0000-0000-000000000052', 8, 8)), 'pending', 'a request for the GM to delete');
+select public.test_as('00000000-0000-0000-0000-0000000000d1');
+select is(public.test_rows($$delete from public.token_move_requests where token_id = '10000000-0000-0000-0000-000000000052'$$), 1, 'the GM deletes it');
+select public.test_as('00000000-0000-0000-0000-0000000000a1');
+select is((select status from public.request_token_move('10000000-0000-0000-0000-000000000052', 8, 8)), 'pending', 'a request to be declined');
+select public.test_as('00000000-0000-0000-0000-0000000000d1');
+select is((select status from public.decline_token_move((select id from public.token_move_requests where token_id = '10000000-0000-0000-0000-000000000052'))), 'declined', 'declined');
+select public.test_as('00000000-0000-0000-0000-0000000000a1');
+select is(public.test_rows($$delete from public.token_move_requests where token_id = '10000000-0000-0000-0000-000000000052'$$), 1, 'the requester also deletes a resolved row');
+
+-- 28. the GM of another campaign
+select is((select status from public.request_token_move('10000000-0000-0000-0000-000000000052', 8, 8)), 'pending', '28. a pending request of campaign one');
+select public.test_as('00000000-0000-0000-0000-0000000000d2');
+select is((select count(*)::int from public.token_move_requests), 0, 'the other GM reads none');
+select is(public.test_rows($$update public.token_move_requests set status = 'declined'$$), 0, 'the other GM updates none');
+select is(public.test_rows($$delete from public.token_move_requests$$), 0, 'the other GM deletes none');
+select ok(public.test_fails($$insert into public.token_move_requests (campaign_id, map_id, token_id, from_col, from_row, to_col, to_row)
+  values ('00000000-0000-0000-0000-0000000000c1', '20000000-0000-0000-0000-000000000005', '10000000-0000-0000-0000-000000000052', 3, 3, 9, 9)$$),
+  'the other GM cannot insert for campaign one');
+select ok(public.test_fails($$select public.decline_token_move((select id from public.token_move_requests))$$), 'nor decline through the function');
+
+-- 29. decline accepts an expired request
+reset role;
+update public.token_move_requests set expires_at = now() - interval '1 minute' where token_id = '10000000-0000-0000-0000-000000000052';
+set local role authenticated;
+select public.test_as('00000000-0000-0000-0000-0000000000d1');
+select is((select status from public.decline_token_move((select id from public.token_move_requests where token_id = '10000000-0000-0000-0000-000000000052'))), 'declined',
+  '29. declining an expired request closes it');
+
+-- 30. anon cannot call approve or decline
+reset role;
+set local role anon;
+select throws_ok($$select public.approve_token_move('10000000-0000-0000-0000-000000000099')$$, '42501', null, '30. anon cannot approve');
+select throws_ok($$select public.decline_token_move('10000000-0000-0000-0000-000000000099')$$, '42501', null, 'anon cannot decline');
+reset role;
 
 select * from finish();
 rollback;
