@@ -423,6 +423,69 @@ export type Database = {
           },
         ];
       };
+      campaign_journal: {
+        Row: {
+          body: string;
+          campaign_id: string;
+          created_at: string;
+          created_by: string;
+          id: string;
+          kind: string;
+          title: string;
+          updated_at: string;
+          visible_to_players: boolean;
+        };
+        Insert: {
+          body?: string;
+          campaign_id: string;
+          created_at?: string;
+          created_by: string;
+          id?: string;
+          kind: string;
+          title: string;
+          updated_at?: string;
+          visible_to_players?: boolean;
+        };
+        Update: {
+          body?: string;
+          campaign_id?: string;
+          created_at?: string;
+          created_by?: string;
+          id?: string;
+          kind?: string;
+          title?: string;
+          updated_at?: string;
+          visible_to_players?: boolean;
+        };
+        Relationships: [];
+      };
+      campaign_roll_tables: {
+        Row: {
+          campaign_id: string;
+          created_at: string;
+          created_by: string;
+          entries: Json;
+          id: string;
+          name: string;
+        };
+        Insert: {
+          campaign_id: string;
+          created_at?: string;
+          created_by: string;
+          entries?: Json;
+          id?: string;
+          name: string;
+        };
+        Update: {
+          campaign_id?: string;
+          created_at?: string;
+          created_by?: string;
+          entries?: Json;
+          id?: string;
+          name?: string;
+        };
+        Relationships: [];
+      };
       characters: {
         Row: {
           alignment: string | null;

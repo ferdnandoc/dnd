@@ -44,8 +44,13 @@ Feito: concentração (`lib/concentration.ts`, coluna `characters.concentrating_
 Onda B concluída.
 
 ### Onda C: mestre
-Feito: orçamento de encontro (`lib/encounterBudget.ts`, `EncounterBudgetPanel` dentro do construtor de encontro). A tabela de orçamento de XP por nível está de memória do livro de 2024 e precisa ser conferida contra o SRD 5.2.
-Falta (exigem tabelas novas com RLS): Diário e handouts (exigem ser membro da campanha), notas de sessão, tabelas roláveis, convite por link, orçamento de encontro (usar o modelo do 5.5e, não a tabela de 2014).
+Feito:
+- Orçamento de encontro (`lib/encounterBudget.ts`, `EncounterBudgetPanel`). A tabela de orçamento de XP por nível está de memória do livro de 2024 e precisa ser conferida contra o SRD 5.2.
+- Diário em `/campaigns/[id]/journal`: handouts que o mestre mostra ou esconde dos jogadores com atualização em tempo real, notas de sessão só do mestre e tabelas roláveis com peso (`lib/rollTable.ts`, `components/journal/JournalClient.tsx`).
+- Migração `20261228140000_journal_tables.sql`, aplicada em produção. Tabelas `campaign_journal` (RLS: mestre vê tudo, jogador só handout mostrado) e `campaign_roll_tables` (só mestre).
+Falta:
+- Teste pgTAP das duas tabelas novas.
+- Convite por link: o site é só por convite e o convite é do admin (`site_invites`). Um link público abriria um furo nessa regra, então precisa de decisão do usuário antes de implementar. Hoje o mestre já entra jogadores pela página de convites do admin.
 
 ### Onda D: avançado
 Macros, homebrew pela interface, trilha sonora, desenho livre, névoa em polígono.
@@ -66,8 +71,8 @@ Passo seguinte: montar a tabela recurso, o que já temos, o que falta, e distrib
 
 ## 5. Ordem de execução
 
-1. Onda A concluída.
-2. Onda B inteira, uma ferramenta por PR.
-3. Onda C inteira.
+1. Ondas A e B concluídas.
+2. Onda C quase toda, falta decidir o convite por link.
+3. Teste pgTAP do diário.
 4. Levantamento da onda E e priorização com o usuário.
 5. Onda D conforme a prioridade da onda E.
