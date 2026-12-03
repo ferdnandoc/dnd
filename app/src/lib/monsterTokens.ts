@@ -11,13 +11,29 @@ const ART = new Set<string>(slugs);
 
 export const MONSTER_TOKEN_DIR = '/monster-tokens';
 
+/**
+ * Slugs to try for a monster: as it is, without the pack prefix (`bk_`, `phb24_`), without the
+ * `-2014` suffix, and without both. Imported books prefix their slugs; the art is named by the bare one.
+ */
+export function monsterTokenKeys(slug: string): string[] {
+  const noPrefix = slug.replace(/^[a-z0-9]+_/, '');
+  const noSuffix = slug.replace(/-2014$/, '');
+  const bare = noPrefix.replace(/-2014$/, '');
+  return [...new Set([slug, noPrefix, noSuffix, bare])];
+}
+
+function artKey(slug: string | null | undefined): string | null {
+  return slug ? (monsterTokenKeys(slug).find((k) => ART.has(k)) ?? null) : null;
+}
+
 export function hasMonsterToken(slug: string | null | undefined): boolean {
-  return !!slug && ART.has(slug);
+  return artKey(slug) !== null;
 }
 
 /** Public URL of the art for a monster slug, or null when there is none. */
 export function monsterTokenUrl(slug: string | null | undefined): string | null {
-  return slug && ART.has(slug) ? `${MONSTER_TOKEN_DIR}/${slug}.webp` : null;
+  const key = artKey(slug);
+  return key ? `${MONSTER_TOKEN_DIR}/${key}.webp` : null;
 }
 
 /**
