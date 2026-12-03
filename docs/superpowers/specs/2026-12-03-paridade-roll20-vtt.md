@@ -165,3 +165,11 @@ Itens citados e o que fazer no nosso site:
 - Drops semanais (encontros prontos): equivalente aos encontros e aventuras do compêndio; candidato a "encontros prontos" no `EncounterBuilder`.
 - Biblioteca de magias, monstros e itens: já temos o compêndio.
 Prioridade: baixa, depende de decidir o escopo do QuickBuilder e dos encontros prontos.
+
+## Adendo: capturas do D&D Beyond (criador e ficha)
+
+Observado nas capturas enviadas (criador de personagem e ficha do Balam, Tiefling Rogue 1):
+- Criador: três cartões grandes (Class, Species, Background) com arte, botão de dado para sortear cada um e "See options". Nome sugerido e retrato no lado direito. Cada opção mostra uma frase de descrição, o atributo principal e, no antecedente, o talento que ele dá (ex: Criminal dá Alert). Botões "Learn more" e "Select". Dá para montar sem conta e salvar depois.
+- Nosso criador hoje (`CreateCharacterForm.tsx`): um formulário de nome, raça, classe, antecedente e alinhamento, sem descrição, sem sorteio e sem nomes sugeridos. Lacuna: cartões com descrição, botão de sortear, nomes sugeridos e o talento do antecedente.
+- Ficha: cabeçalho com nome, espécie, classe e nível, botões Short Rest, Long Rest e Find a Group. Linha de atributos com modificador grande, bônus de proficiência, deslocamento, inspiração heroica, PV com campos de curar e dano, CA, iniciativa, defesas e condições. Perícias com marca de proficiência e expertise, salvaguardas, percepção passiva e sentidos (ex: Visão no Escuro 60 pés). Aba Actions com filtros (Attack, Action, Bonus Action, Reaction, Limited Use), tabela de ataques com alcance, bônus e dano clicáveis, e a lista de "Actions in Combat".
+- A nossa ficha já cobre descansos, PV, perícias e ataques. Falta conferir: filtros de ações por tipo, bônus e dano clicáveis em uma única tabela, defesas e condições no topo, inspiração heroica.
