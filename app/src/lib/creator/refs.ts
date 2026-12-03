@@ -8,7 +8,7 @@ import type { BackgroundRef, ClassRef, SpeciesRef, StartingOption } from './buil
  * field gives a ref with the safe default and the creator falls back to manual input, never a crash.
  */
 
-export type EntryRow = { slug: string; name: string; edition: string | null; pack_id: string; data: unknown };
+export type EntryRow = { slug: string; name: string; edition: string | null; pack_id: string; data: unknown; summary?: string };
 
 const ABILITY_KEYS = ABILITIES.map((a) => a.key);
 const SKILL_KEYS = SKILLS.map((s) => s.key);
@@ -51,6 +51,7 @@ export function classRefFromEntry(row: EntryRow): ClassRef | null {
     slug: row.slug,
     name: row.name,
     hit_die: hit,
+    ...(abilityList(d.primary_abilities).length > 0 ? { primary_abilities: abilityList(d.primary_abilities) } : {}),
     saving_throw_proficiencies: saves,
     skill_choices: { count: typeof sk.count === 'number' ? sk.count : 0, from: skillList(sk.from) },
     starting_equipment: startingEquipment(d.starting_equipment),
