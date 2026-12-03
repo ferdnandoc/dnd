@@ -32,6 +32,9 @@ import {
   sameCells,
   type CellRect,
   type FogCell,
+  cellsInCircle,
+  revealCells,
+  hideCells,
 } from '@/lib/fogArea';
 import { levelsFromFog } from '@/lib/visionRender';
 import { popFogHistory, pushFogHistory } from '@/lib/fogHistory';
@@ -605,7 +608,7 @@ export function Board({
       setCalibrationDrag({ start: point, current: point });
       return;
     }
-    if (isDm && fogMode && fogTool === 'area') {
+    if (isDm && fogMode && fogTool !== 'brush') {
       if (e.button !== 0 || gridDims.cols <= 0) return;
       const c = cellFromPoint(point);
       const cell = clampToGrid(c.col, c.row);
@@ -672,6 +675,12 @@ export function Board({
       setAreaDrag(null);
       const c = cellFromPoint(pointFromEvent(e));
       const end = clampToGrid(c.col, c.row);
+      if (fogMode && fogTool === 'circle') {
+        const radius = Math.hypot(end.col - ad.start.col, end.row - ad.start.row);
+        const cells = cellsInCircle(ad.start, radius, gridDims.cols, gridDims.rows);
+        commitFog(fogMode === 'reveal' ? revealCells(map.fog_revealed_cells, cells) : hideCells(map.fog_revealed_cells, cells));
+        return;
+      }
       const rect = rectFromCells(ad.start, end, gridDims.cols, gridDims.rows);
       if (rect && fogMode) {
         commitFog(fogMode === 'reveal' ? revealRect(map.fog_revealed_cells, rect) : hideRect(map.fog_revealed_cells, rect));
@@ -842,6 +851,10 @@ export function Board({
           setCalibrating(false);
           cancelToolStroke();
         }}
+        onToggleCircle={() => {
+          setFogTool((t) => (t === 'circle' ? 'area' : 'circle'));
+          cancelToolStroke();
+        }}
         onToggleBrush={() => {
           setFogTool((t) => (t === 'brush' ? 'area' : 'brush'));
           cancelToolStroke();
@@ -895,7 +908,7 @@ export function Board({
             style={{
               width: boardWidth,
               height: boardHeight,
-              cursor: calibrating || placing || measureMode || (fogMode && fogTool === 'area') ? 'crosshair' : undefined,
+              cursor: calibrating || placing || measureMode || (fogMode && fogTool !== 'brush') ? 'crosshair' : undefined,
               touchAction: 'none',
               transform: `translate(${view.tx}px, ${view.ty}px) scale(${view.scale})`,
               transformOrigin: '0 0',
@@ -1078,7 +1091,17 @@ export function Board({
             })()}
 
             {/* area fog preview: the rectangle and its cell count */}
-            {areaDrag && fogMode && (() => {
+            {areaDrag && fogMode && fogTool === 'circle' && (() => {
+              const radius = Math.hypot(areaDrag.current.col - areaDrag.start.col, areaDrag.current.row - areaDrag.start.row);
+              const c = pixelOfCell(areaDrag.start.col, areaDrag.start.row);
+              const color = fogMode === 'reveal' ? '#3FB6A8' : '#E8873A';
+              return (
+                <svg className="pointer-events-none absolute inset-0" width={boardWidth} height={boardHeight}>
+                  <circle cx={c.x + cellSize / 2} cy={c.y + cellSize / 2} r={(radius + 0.5) * cellSize} fill={color} fillOpacity={0.2} stroke={color} strokeWidth={2 / view.scale} />
+                </svg>
+              );
+            })()}
+            {areaDrag && fogMode && fogTool !== 'circle' && (() => {
               const rect = areaRect(areaDrag);
               if (!rect) return null;
               const tl = pixelOfCell(rect.minCol, rect.minRow);

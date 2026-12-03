@@ -74,6 +74,7 @@ export type BoardToolbarProps = {
   onToggleCalibrate: () => void;
   onFogMode: (mode: 'reveal' | 'hide') => void;
   onToggleBrush: () => void;
+  onToggleCircle: () => void;
   onToggleFog: () => void;
   onWholeMap: (kind: 'reveal' | 'hide') => void;
   onUndo: () => void;
@@ -216,6 +217,15 @@ export function BoardToolbar(p: BoardToolbarProps) {
                 className={`${btn} ${p.fogTool === 'brush' ? 'bg-slate-hover text-bone ring-1 ring-inset ring-line-strong' : 'text-mist hover:bg-slate-hover'}`}
               >
                 Brush
+              </button>
+              <button
+                type="button"
+                onClick={plain(p.onToggleCircle)}
+                aria-pressed={p.fogTool === 'circle'}
+                title="Drag from the center outwards to reveal or hide a round area"
+                className={`${btn} ${p.fogTool === 'circle' ? 'bg-slate-hover text-bone ring-1 ring-inset ring-line-strong' : 'text-mist hover:bg-slate-hover'}`}
+              >
+                Circle
               </button>
               {whole('reveal')}
               {whole('hide')}

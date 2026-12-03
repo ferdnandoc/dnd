@@ -148,3 +148,10 @@ token e o mestre podem girar, igual ao movimento.
 
 - Dungeon Scrawl e vídeo e voz: produtos externos, sem ganho para a primeira versão.
 - Mercado de conteúdo e assinatura da Roll20: nosso modelo é convite, conteúdo próprio e SRD.
+
+## Adendo: vista em raio (cubo) e novos itens dos vídeos
+
+- Vista em cubo: no modo dinâmico, luz e visão já são círculos (distância euclidiana, `lib/vision.ts`). O quadrado vinha do modo manual, onde a névoa é revelada por células. Entregue: ferramenta **Circle** na névoa (`cellsInCircle` em `lib/fogArea.ts`), arrasta do centro para fora e revela ou oculta um disco.
+- Visão do token (vídeo de configuração de visão): campo de visão em graus (ex: 120), direção da visão (0 cima, 90 direita, 180 baixo, 270 esquerda), rotação do token (E + roda = 45 graus, Alt = livre, alça azul acima do token), cor de tom da visão noturna e efeito de nitidez. Nada disso existe ainda: precisa de colunas `vision_angle`, `vision_dir`, `rotation` e `night_tint` em tokens.
+- Fichas sincronizadas com o site de personagens (vídeo de importação): importar do VTT, acesso fora da mesa, sincronização em tempo real das duas pontas, opção de copiar ou manter desconectada. Para nós: a ficha já vive no site, então falta só o modo "copiar para outra campanha".
+- Mods Roll20 (pages.roll20.net/mods): são scripts da comunidade, disponíveis em todos os planos, instalados pelo menu "Mod Scripts". A página não documenta a API. Exemplos: TokenMod, GroupInitiative, HealthColors, GroupCheck, TokenNameNumber. Cada um vira recurso nativo nosso, sem rodar JavaScript de terceiros. A wiki de macros devolveu 403 ao leitor automático, então a sintaxe segue a do tradutor já feito em `lib/roll20Macro.ts`.
