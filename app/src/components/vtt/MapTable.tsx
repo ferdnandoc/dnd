@@ -10,6 +10,9 @@ import { createClient } from '@/lib/supabase/client';
 import type { MapRow, TokenRow } from '@/lib/types';
 import { useBoardSync } from '@/lib/useBoardSync';
 import { useMapLights } from '@/lib/useMapLights';
+import { useMapWalls } from '@/lib/useMapWalls';
+import { sightTestsFor } from '@/lib/walls';
+import { useWallsTool } from './vision/WallsTool';
 import { CompendiumPanel } from '@/components/compendium/CompendiumPanel';
 import { useCompendiumBridge } from '@/components/compendium/CompendiumBridge';
 import { MapBanners, PlayerBlankNotice } from './MapBanners';
@@ -195,6 +198,7 @@ export function MapTable({
 
   const encounter = useEncounter({ supabase, mapId: map.id, campaignId, userId, isDm, tokens });
   const lights = useMapLights({ supabase, mapId: map.id, isDm });
+  const walls = useMapWalls({ supabase, mapId: map.id });
 
   // Replaces the token list with what RLS lets this user read now (players
   // lose tokens under fog). A token being dragged keeps its local position.
@@ -344,16 +348,17 @@ export function MapTable({
     if (cols <= 0 || rows <= 0) return null;
     const grid = (sources: ReturnType<typeof lightSourcesFrom>, sub = 1) =>
       computeLightGrid({ cols, rows, sub, ambient: map.ambient_light, sources });
+    const sight = sightTestsFor(walls.walls);
     // The rules run on the map grid; the painter samples SUB times finer so the edges are circles.
     const fineOf = (sources: ReturnType<typeof lightSourcesFrom>, observers: ReturnType<typeof observersFor>) => ({
       sub: PAINT_SUB,
-      perception: computePerceptionFine({ cols, rows, sub: PAINT_SUB, ambient: map.ambient_light, sources, observers }),
+      perception: computePerceptionFine({ cols, rows, sub: PAINT_SUB, ambient: map.ambient_light, sources, observers, sight }),
     });
     if (isDm && previewToken) {
       // The preview is the creature's own view in the world: every token and every light counts.
       const sources = lightSourcesFrom(tokens, lights.lights);
       const observers = [observerOf(previewToken, blindedIds.has(previewToken.id))];
-      const v = computeVision({ grid: grid(sources), observers, targets: targetsFrom(tokens) });
+      const v = computeVision({ grid: grid(sources), observers, targets: targetsFrom(tokens), sight });
       return {
         paint: paintPreview({ vision: v, fine: fineOf(sources, observers) }),
         tokenModes: previewTokenView({ tokens, observerId: previewToken.id, vision: v }),
@@ -374,7 +379,7 @@ export function MapTable({
     const lightsOf = isDm ? lightsVisibleAsPlayer(map, lights.lights) : lights.lights;
     const sources = lightSourcesFrom(rowsOf, lightsOf, { forPlayer: true, viewerUserId: viewer });
     const observers = observersFor(rowsOf, viewer, blindedIds);
-    const v = computeVision({ grid: grid(sources), observers, targets: targetsFrom(rowsOf) });
+    const v = computeVision({ grid: grid(sources), observers, targets: targetsFrom(rowsOf), sight });
     return {
       paint: paintPlayer({
         cols,
@@ -387,11 +392,12 @@ export function MapTable({
       tokenModes: playerTokenView({ map, tokens, viewerUserId: viewer, vision: v, cols, rows }),
       asPlayer: isDm,
     };
-  }, [dynamic, gridDims, map, tokens, lights.lights, blindedIds, isDm, userId, viewAs, previewToken, showLighting]);
+  }, [dynamic, gridDims, map, tokens, lights.lights, walls.walls, blindedIds, isDm, userId, viewAs, previewToken, showLighting]);
 
   const dmOwnView = isDm && dynamic && !viewAs && !previewId;
   const lightMarkers = dmOwnView ? lights.lights.map((l) => ({ ...l, label: lights.labels[l.id] ?? '' })) : null;
   const lightsPanelOpen = lightsOpen && dmOwnView;
+  const wallsTool = useWallsTool({ walls, enabled: dmOwnView });
   const openVisionSettings = () => {
     setTab('table');
     setSettingsOpen(true);
@@ -565,6 +571,7 @@ export function MapTable({
           visionHint={visionHint}
           moveApproval={move.board}
           lightMarkers={lightMarkers}
+          overlay={wallsTool.layer}
           onOpenVisionSettings={openVisionSettings}
           onVisionStop={() => {
             setViewAs(null);
@@ -644,6 +651,7 @@ export function MapTable({
                 onChanged={notifyTokensChanged}
               />
             )}
+            {wallsTool.panel}
             {showBook && book?.scene && <SceneNotesPanel gm={book.scene.gm} onOpenInBook={openInBook} />}
             {message && (!message.forId || message.forId === selectedId) && <Notice tone={message.tone}>{message.text}</Notice>}
             {selectedToken && !(isDm && selectedCombatant && encounter.encounter) && (
