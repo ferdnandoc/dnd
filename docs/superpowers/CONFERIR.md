@@ -7,7 +7,7 @@ Lista mantida pelo Claude. Cada linha é uma PR ou decisão que ficou para você
 | PR | O que é | O que conferir |
 |---|---|---|
 | [70](https://github.com/ferdnandoc/dnd/pull/70) | Testes pgTAP do diário e das tabelas roláveis | Rodar `npx supabase test db`. Não rodei, não há Docker no ambiente. |
-| Rotação do token (PR deste commit) | Coluna `tokens.rotation`, E mais roda gira o token selecionado, Alt gira de 5 em 5 | Migração já aplicada em produção. Testar no navegador: selecionar um token, segurar E e girar a roda. O dono do token também pode girar. |
+| Rotação e campo de visão (PR única) | Coluna `tokens.rotation` e `tokens.vision_angle`. E mais roda gira o token selecionado, Alt gira de 5 em 5. O mestre escolhe o campo de visão no painel do token e a visão do olho passa a ser um cone na direção do token | Migrações já aplicadas em produção. Testar no navegador: selecionar um token, segurar E e girar a roda, depois pôr campo de visão 120 em mapa dinâmico escuro com luz. Visão cega e a própria célula não são limitadas pelo cone. |
 
 ## Já mergeado, vale olhar em uso
 
