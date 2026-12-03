@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type 
 import { createClient } from '@/lib/supabase/client';
 import type { MapRow, TokenRow } from '@/lib/types';
 import { tokenArtUrl } from '@/lib/monsterTokens';
+import { formatDistance, rulerDistance, snapPoint, templateCells, type Pt, type TemplateShape } from '@/lib/measure';
 import { gridDimsFor } from '@/lib/gridDims';
 import { shouldPersistTokenMove, type DragOrigin } from '@/lib/tokenDrag';
 import {
@@ -129,6 +130,11 @@ export function Board({
   const strokeBaseRef = useRef<FogCell[] | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [calibrating, setCalibrating] = useState(false);
+  // Ruler and area templates: a purely local overlay, nothing is saved.
+  const [measureMode, setMeasureMode] = useState<'ruler' | TemplateShape | null>(null);
+  const [measureSize, setMeasureSize] = useState(4);
+  const measuringRef = useRef(false);
+  const [measureDrag, setMeasureDrag] = useState<{ start: Point; current: Point } | null>(null);
   const [calibrationDrag, setCalibrationDrag] = useState<{ start: Point; current: Point } | null>(null);
   const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(null);
 
@@ -202,9 +208,13 @@ export function Board({
   // Escape, one step at a time: first the drag in progress (rectangle or calibration box),
   // then the active tool. A confirmation in the toolbar handles its own Escape (it calls preventDefault).
   const visionActive = visionHint?.active ?? false;
-  const toolActive = calibrating || fogMode !== null || visionActive;
+  const toolActive = calibrating || fogMode !== null || visionActive || measureMode !== null;
   const escapeRef = useRef<() => void>(() => {});
   escapeRef.current = () => {
+    if (measureDrag) {
+      setMeasureDrag(null);
+      return;
+    }
     if (areaDragRef.current || calibrationDrag) {
       cancelToolStroke();
       return;
@@ -364,7 +374,7 @@ export function Board({
     if (placementRef.current && !onControl && pointersRef.current.size === 1 && e.button === 0) {
       tapRef.current = { id: e.pointerId, start: p, moved: false };
     }
-    const toolActive = (calibrating || !!fogMode) && !placementRef.current;
+    const toolActive = (calibrating || !!fogMode || measureMode !== null) && !placementRef.current;
     if (!onControl && (middleButton || !toolActive) && (e.button === 0 || middleButton)) {
       if (middleButton) e.preventDefault();
       gestureRef.current = { kind: 'pan', id: e.pointerId, last: p };
@@ -481,6 +491,8 @@ export function Board({
   };
 
   const stopTool = () => {
+    setMeasureMode(null);
+    setMeasureDrag(null);
     onVisionStop?.();
     setFogMode(null);
     setCalibrating(false);
@@ -568,6 +580,12 @@ export function Board({
     if (pinching() || placementRef.current) return;
     onSelect(null);
     const point = pointFromEvent(e);
+    if (measureMode) {
+      measuringRef.current = true;
+      setMeasureDrag({ start: point, current: point });
+      (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+      return;
+    }
     if (isDm && calibrating) {
       setCalibrationDrag({ start: point, current: point });
       return;
@@ -597,6 +615,10 @@ export function Board({
   const handleBoardPointerMove = (e: React.PointerEvent) => {
     if (pinching()) return;
     const point = pointFromEvent(e);
+    if (measuringRef.current) {
+      setMeasureDrag((prev) => (prev ? { ...prev, current: point } : prev));
+      return;
+    }
     if (isDm && calibrating && calibrationDrag) {
       setCalibrationDrag((prev) => (prev ? { ...prev, current: point } : prev));
       return;
@@ -621,6 +643,10 @@ export function Board({
 
   const handleBoardPointerUp = async (e: React.PointerEvent) => {
     if (pinching()) return;
+    if (measuringRef.current) {
+      measuringRef.current = false; // the line stays on screen until the next drag, Esc or another tool
+      return;
+    }
     if (isDm && calibrating && calibrationDrag) {
       await finishCalibration(calibrationDrag.start, pointFromEvent(e));
       return;
@@ -690,7 +716,7 @@ export function Board({
   const canDragToken = (token: TokenRow) => isDm || (token.owner_user_id === userId && !token.locked);
 
   const handleTokenPointerDown = (token: TokenRow) => (e: React.PointerEvent) => {
-    if (calibrating || fogMode || pinching() || placementRef.current) return; // those modes own the board while active
+    if (calibrating || fogMode || measureMode || pinching() || placementRef.current) return; // those modes own the board while active
     e.stopPropagation();
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
     dragOriginRef.current = { id: token.id, col: token.grid_col, row: token.grid_row };
@@ -787,12 +813,16 @@ export function Board({
         onToggleCalibrate={() => {
           onVisionStop?.();
           setCalibrating((v) => !v);
+          setMeasureMode(null);
+          setMeasureDrag(null);
           setFogMode(null);
           cancelToolStroke();
         }}
         onFogMode={(kind) => {
           onVisionStop?.();
           setFogMode(fogMode === kind ? null : kind);
+          setMeasureMode(null);
+          setMeasureDrag(null);
           setCalibrating(false);
           cancelToolStroke();
         }}
@@ -804,6 +834,21 @@ export function Board({
         onWholeMap={(kind) => commitFog(kind === 'reveal' ? revealAll(gridDims.cols, gridDims.rows) : hideAll())}
         onUndo={undoFog}
         onStop={stopTool}
+        measure={{
+          mode: measureMode,
+          size: measureSize,
+          onMode: (m) => {
+            onVisionStop?.();
+            setMeasureMode(m);
+            setMeasureDrag(null);
+            if (m) {
+              setFogMode(null);
+              setCalibrating(false);
+              cancelToolStroke();
+            }
+          },
+          onSize: setMeasureSize,
+        }}
       />
 
       {notice && (
@@ -834,7 +879,7 @@ export function Board({
             style={{
               width: boardWidth,
               height: boardHeight,
-              cursor: calibrating || placing || (fogMode && fogTool === 'area') ? 'crosshair' : undefined,
+              cursor: calibrating || placing || measureMode || (fogMode && fogTool === 'area') ? 'crosshair' : undefined,
               touchAction: 'none',
               transform: `translate(${view.tx}px, ${view.ty}px) scale(${view.scale})`,
               transformOrigin: '0 0',
@@ -935,6 +980,49 @@ export function Board({
                 />
               );
             })}
+
+
+            {/* ruler / area template: local overlay, nothing is saved */}
+            {measureMode && measureDrag && (() => {
+              const toCell = (pt: Point): Pt => ({ x: (pt.x - offsetX) / cellSize, y: (pt.y - offsetY) / cellSize });
+              const px = (c: Pt) => ({ x: offsetX + c.x * cellSize, y: offsetY + c.y * cellSize });
+              const fs = 14 / view.scale;
+              const sw = 2 / view.scale;
+              const label = (x: number, y: number, text: string) => (
+                <text x={x + 8 / view.scale} y={y - 8 / view.scale} fontSize={fs} fill="white" stroke="black" strokeWidth={3 / view.scale} paintOrder="stroke" data-testid="measure-label">
+                  {text}
+                </text>
+              );
+              if (measureMode === 'ruler') {
+                const a = snapPoint(toCell(measureDrag.start), 'center');
+                const b = snapPoint(toCell(measureDrag.current), 'center');
+                const pa = px(a);
+                const pb = px(b);
+                const dist = rulerDistance({ col: Math.floor(a.x), row: Math.floor(a.y) }, { col: Math.floor(b.x), row: Math.floor(b.y) });
+                return (
+                  <svg className="pointer-events-none absolute inset-0" width={boardWidth} height={boardHeight}>
+                    <line x1={pa.x} y1={pa.y} x2={pb.x} y2={pb.y} stroke="#3FB6A8" strokeWidth={sw * 1.5} strokeLinecap="round" />
+                    <circle cx={pa.x} cy={pa.y} r={4 / view.scale} fill="#3FB6A8" />
+                    {label(pb.x, pb.y, formatDistance(dist))}
+                  </svg>
+                );
+              }
+              const snap = measureMode === 'sphere' || measureMode === 'cone' ? 'corner' : 'center';
+              const origin = snapPoint(toCell(measureDrag.start), snap);
+              const aim = toCell(measureDrag.current);
+              const cells = templateCells({ shape: measureMode, origin, aim, size: measureSize, width: 1 }, gridDims.cols, gridDims.rows);
+              const po = px(origin);
+              return (
+                <svg className="pointer-events-none absolute inset-0" width={boardWidth} height={boardHeight}>
+                  {cells.map((c) => {
+                    const tl = pixelOfCell(c.col, c.row);
+                    return <rect key={`${c.col},${c.row}`} x={tl.x} y={tl.y} width={cellSize} height={cellSize} fill="#E8873A" fillOpacity={0.3} stroke="#E8873A" strokeWidth={sw / 2} />;
+                  })}
+                  <circle cx={po.x} cy={po.y} r={4 / view.scale} fill="#E8873A" />
+                  {label(po.x, po.y, `${cells.length} cells - ${formatDistance(measureSize * 5)}`)}
+                </svg>
+              );
+            })()}
 
             {/* area fog preview: the rectangle and its cell count */}
             {areaDrag && fogMode && (() => {
