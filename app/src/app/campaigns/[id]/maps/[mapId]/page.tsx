@@ -75,6 +75,15 @@ export default async function MapPage({
     owner_user_id: c.owner_user_id ?? '',
   }));
 
+  // Sheets for the Sheet tab: id, name and owner only (the sheet itself is read by the tab with the user's own
+  // session). RLS lets a player read just their own characters and the game master all of them.
+  const { data: sheetRows } = await supabase
+    .from('characters')
+    .select('id, name, owner_user_id')
+    .eq('campaign_id', campaignId)
+    .order('name');
+  const sheetCharacters = (sheetRows ?? []).map((c) => ({ id: c.id, name: c.name, owner_user_id: c.owner_user_id }));
+
   // Buckets `maps` and `tokens` are public; images from an installed adventure live in the private
   // bucket and are read through signed URLs made here with the user's own session (1 hour; the map
   // page refreshes them before they expire). A failed signing leaves the URL empty: the board then
@@ -145,6 +154,7 @@ export default async function MapPage({
         mapImageUrl={mapImageUrl}
         tokenImageUrls={tokenImageUrls}
         book={book}
+        sheetCharacters={sheetCharacters}
         dmTools={
           isDm
             ? {
