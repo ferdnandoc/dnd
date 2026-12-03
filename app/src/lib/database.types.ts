@@ -1551,6 +1551,83 @@ export type Database = {
           },
         ];
       };
+      map_light_notes: {
+        Row: {
+          campaign_id: string;
+          label: string;
+          light_id: string;
+        };
+        Insert: {
+          campaign_id: string;
+          label?: string;
+          light_id: string;
+        };
+        Update: {
+          campaign_id?: string;
+          label?: string;
+          light_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'map_light_notes_light_fkey';
+            columns: ['light_id', 'campaign_id'];
+            isOneToOne: true;
+            referencedRelation: 'map_lights';
+            referencedColumns: ['id', 'campaign_id'];
+          },
+        ];
+      };
+      map_lights: {
+        Row: {
+          bright_ft: number;
+          campaign_id: string;
+          col: number;
+          created_at: string;
+          dim_ft: number;
+          id: string;
+          kind: string;
+          map_id: string;
+          row: number;
+        };
+        Insert: {
+          bright_ft?: number;
+          campaign_id?: string;
+          col: number;
+          created_at?: string;
+          dim_ft?: number;
+          id?: string;
+          kind?: string;
+          map_id: string;
+          row: number;
+        };
+        Update: {
+          bright_ft?: number;
+          campaign_id?: string;
+          col?: number;
+          created_at?: string;
+          dim_ft?: number;
+          id?: string;
+          kind?: string;
+          map_id?: string;
+          row?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'map_lights_campaign_id_fkey';
+            columns: ['campaign_id'];
+            isOneToOne: false;
+            referencedRelation: 'campaigns';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'map_lights_map_id_fkey';
+            columns: ['map_id'];
+            isOneToOne: false;
+            referencedRelation: 'maps';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       maps: {
         Row: {
           ambient_light: string;
@@ -1682,6 +1759,9 @@ export type Database = {
           created_at: string;
           created_by: string;
           creature_size: string | null;
+          ethereal: boolean;
+          flying: boolean;
+          invisible: boolean;
           grid_col: number;
           grid_row: number;
           id: string;
@@ -1689,6 +1769,8 @@ export type Database = {
           image_path: string | null;
           kind: string;
           label: string;
+          light_bright_ft: number;
+          light_dim_ft: number;
           locked: boolean;
           map_id: string;
           monster_slug: string | null;
@@ -1705,6 +1787,9 @@ export type Database = {
           created_at?: string;
           created_by: string;
           creature_size?: string | null;
+          ethereal?: boolean;
+          flying?: boolean;
+          invisible?: boolean;
           grid_col?: number;
           grid_row?: number;
           id?: string;
@@ -1712,6 +1797,8 @@ export type Database = {
           image_path?: string | null;
           kind?: string;
           label: string;
+          light_bright_ft?: number;
+          light_dim_ft?: number;
           locked?: boolean;
           map_id: string;
           monster_slug?: string | null;
@@ -1728,6 +1815,9 @@ export type Database = {
           created_at?: string;
           created_by?: string;
           creature_size?: string | null;
+          ethereal?: boolean;
+          flying?: boolean;
+          invisible?: boolean;
           grid_col?: number;
           grid_row?: number;
           id?: string;
@@ -1735,6 +1825,8 @@ export type Database = {
           image_path?: string | null;
           kind?: string;
           label?: string;
+          light_bright_ft?: number;
+          light_dim_ft?: number;
           locked?: boolean;
           map_id?: string;
           monster_slug?: string | null;

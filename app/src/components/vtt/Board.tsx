@@ -77,6 +77,8 @@ export function Board({
   visionTools = null,
   visionHint = null,
   onVisionStop,
+  lightMarkers = null,
+  onOpenVisionSettings = null,
 }: {
   map: MapRow;
   setMap: Dispatch<SetStateAction<MapRow>>;
@@ -104,6 +106,10 @@ export function Board({
   /** Preview or "View as" in progress; they share the Esc ladder with the fog tools. */
   visionHint?: { tool: VisionTool; previewLabel: string | null; viewAsName: string | null; active: boolean } | null;
   onVisionStop?: () => void;
+  /** Game master only, own view only: where the map lights are, as small icons. */
+  lightMarkers?: { id: string; col: number; row: number; kind: 'light' | 'darkness'; label: string }[] | null;
+  /** Manual map: lets the toolbar send the game master to the Vision setting. */
+  onOpenVisionSettings?: (() => void) | null;
 }) {
   const supabase = useMemo(() => createClient(), []);
   const [fogMode, setFogMode] = useState<FogMode>(null);
@@ -341,7 +347,8 @@ export function Board({
   const onViewportPointerDownCapture = (e: React.PointerEvent) => {
     const p = viewportPoint(e.clientX, e.clientY);
     pointersRef.current.set(e.pointerId, p);
-    const onControl = (e.target as HTMLElement).closest('[data-no-pan]');
+    // While a cell is being picked (place a token, a light), a token under the pointer is just a cell.
+    const onControl = (e.target as HTMLElement).closest(placementRef.current ? '[data-no-pan]:not([data-token])' : '[data-no-pan]');
     if (pointersRef.current.size === 2 && !draggingIdRef.current) {
       const [a, b] = Array.from(pointersRef.current.entries());
       gestureRef.current = { kind: 'pinch', ids: [a[0], b[0]], startView: viewRef.current, startA: a[1], startB: b[1] };
@@ -487,6 +494,7 @@ export function Board({
       ...v,
       viewAs: { ...v.viewAs, onChange: (id) => (id && clear(), v.viewAs.onChange(id)) },
       preview: { ...v.preview, onToggle: () => (clear(), v.preview.onToggle()) },
+      lights: { ...v.lights, onToggle: () => (clear(), v.lights.onToggle()) },
     };
   };
 
@@ -756,6 +764,7 @@ export function Board({
           viewAsName: visionHint?.viewAsName ?? null,
         })}
         vision={visionTools ? withExclusive(visionTools) : null}
+        onOpenVisionSettings={isDm && !visionTools ? onOpenVisionSettings : null}
         zoom={{
           canOut: view.scale > MIN_SCALE,
           canIn: view.scale < MAX_SCALE,
@@ -888,6 +897,28 @@ export function Board({
                   onSelect={() => onSelect(token.id)}
                   dragging={draggingId === token.id}
                   onPointerDown={handleTokenPointerDown(token)}
+                />
+              );
+            })}
+
+            {/* map lights: a small mark per source, for the game master's own view only */}
+            {lightMarkers?.map((l) => {
+              const { x, y } = pixelOfCell(l.col, l.row);
+              const d = Math.max(10, Math.min(18, cellSize * 0.35)) / view.scale;
+              return (
+                <span
+                  key={l.id}
+                  data-testid="light-marker"
+                  title={`${l.label || (l.kind === 'darkness' ? 'Darkness' : 'Light')} (game master only)`}
+                  className="pointer-events-none absolute rounded-full border border-ink"
+                  style={{
+                    left: x + cellSize / 2 - d / 2,
+                    top: y + cellSize / 2 - d / 2,
+                    width: d,
+                    height: d,
+                    background: l.kind === 'darkness' ? '#6d28d9' : '#E8873A',
+                    boxShadow: l.kind === 'darkness' ? '0 0 0 2px rgba(109,40,217,0.35)' : '0 0 0 2px rgba(232,135,58,0.35)',
+                  }}
                 />
               );
             })}

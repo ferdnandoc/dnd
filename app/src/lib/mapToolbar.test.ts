@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { MAX_FOG_UNDO, popFogHistory, pushFogHistory, type FogSnapshot } from './fogHistory';
 import {
   confirmQuestion,
+  LIGHTS_NEED_DYNAMIC,
+  lightsButtonTitle,
   previewState,
   toolHint,
   undoState,
@@ -112,5 +114,17 @@ describe('vision hints', () => {
   it('preview needs a selected token', () => {
     expect(previewState(null).disabled).toBe(true);
     expect(previewState('Goblin').disabled).toBe(false);
+  });
+});
+
+describe('lights button', () => {
+  it('explains how to turn Dynamic vision on when the map is Manual', () => {
+    expect(lightsButtonTitle(false, false)).toBe(LIGHTS_NEED_DYNAMIC);
+    expect(LIGHTS_NEED_DYNAMIC).toContain('Dynamic');
+    expect(LIGHTS_NEED_DYNAMIC).toContain('Map settings');
+  });
+  it('describes the panel on a Dynamic map', () => {
+    expect(lightsButtonTitle(true, false)).toMatch(/torches/);
+    expect(lightsButtonTitle(true, true)).toBe('Close the lights panel');
   });
 });
