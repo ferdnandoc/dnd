@@ -33,6 +33,9 @@ export function alignmentOptions(): PickOption[] {
   return ALIGNMENTS.map((value) => ({ value }));
 }
 
+/** The compendium categories the creator and the sheet pick lists read. All are released to players in 'dms' packs. */
+export const CREATOR_PICK_CATEGORIES = ['species', 'class', 'background'] as const;
+
 /** A compendium row as the loader selects it. */
 export type EntryName = { name: string; edition: string | null; pack_id: string };
 export type PackInfo = { id: string; name: string; edition: string; visibility: string; license?: string };
@@ -65,7 +68,8 @@ export function allowedPackIds(packs: PackInfo[], linkedPackIds: string[], links
   const linked = new Set(linkedPackIds);
   const out = new Set<string>();
   for (const p of packs) {
-    // A pack for game masters is only returned by the database to game masters, so it needs no link.
+    // A pack for game masters needs no link: the database returns it to game masters, and to players only
+    // for the character-creation categories (species, class, background, ...), which is all these lists read.
     if (p.visibility === 'public' || p.visibility === 'dms' || linked.has(p.id)) out.add(p.id);
     else if (!linksKnown && p.visibility === 'campaigns') out.add(p.id);
   }

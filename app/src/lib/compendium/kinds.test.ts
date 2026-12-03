@@ -1,5 +1,13 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
+  DM_ONLY_KINDS,
+  PLAYER_CREATION_KINDS,
+  PLAYER_ENTRY_CATEGORIES,
+  defaultKind,
+  isKindVisible,
+  visibleKinds,
   EDITIONS,
   EDITION_LABEL,
   ENTRY_CATEGORIES,
@@ -88,6 +96,52 @@ describe('rulesetOf', () => {
   })
   it('has a label for each ruleset', () => {
     for (const r of RULESETS) expect(RULESET_LABEL[r]).toBeTruthy()
+  })
+})
+
+describe('player and game master kinds', () => {
+  it('a game master sees all 27 kinds', () => {
+    expect(visibleKinds(true)).toHaveLength(27)
+  })
+
+  it('a player sees every kind but monsters, traps, hazards and objects', () => {
+    const kinds = visibleKinds(false)
+    expect(kinds).toHaveLength(23)
+    for (const k of DM_ONLY_KINDS) expect(kinds).not.toContain(k)
+    for (const k of PLAYER_CREATION_KINDS) expect(kinds).toContain(k)
+    expect(kinds).toContain('item')
+    expect(kinds).toContain('condition')
+  })
+
+  it('the player creation kinds are species, class, subclass, background, feat and spell', () => {
+    expect([...PLAYER_CREATION_KINDS].sort()).toEqual(['background', 'class', 'feat', 'species', 'spell', 'subclass'])
+    for (const k of PLAYER_CREATION_KINDS) expect(isCompendiumKind(k)).toBe(true)
+  })
+
+  it('no kind is both released to players and game-master only', () => {
+    for (const k of DM_ONLY_KINDS) expect(PLAYER_CREATION_KINDS).not.toContain(k)
+  })
+
+  it('isKindVisible and defaultKind follow the role', () => {
+    expect(isKindVisible('monster', true)).toBe(true)
+    expect(isKindVisible('monster', false)).toBe(false)
+    expect(isKindVisible('spell', false)).toBe(true)
+    expect(defaultKind(true)).toBe('monster')
+    expect(defaultKind(false)).toBe('class')
+    expect(isKindVisible(defaultKind(false), false)).toBe(true)
+  })
+
+  it('the lists match the SQL functions of the migration', () => {
+    const sql = readFileSync(
+      join(__dirname, '../../../supabase/migrations/20261228120000_compendium_player_categories.sql'),
+      'utf8',
+    )
+    const listOf = (fn: string) => {
+      const m = sql.match(new RegExp(`function public\\.${fn}\\(p_category text\\)[\\s\\S]*?select p_category in \\(([^)]*)\\)`))
+      return (m?.[1] ?? '').split(',').map((s) => s.trim().replace(/'/g, '')).filter(Boolean).sort()
+    }
+    expect(listOf('compendium_player_category')).toEqual([...PLAYER_ENTRY_CATEGORIES].sort())
+    expect(listOf('compendium_dm_only_category')).toEqual(DM_ONLY_KINDS.filter((k) => k !== 'monster').sort())
   })
 })
 

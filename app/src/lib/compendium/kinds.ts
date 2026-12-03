@@ -135,6 +135,37 @@ export function rulesetOf(pack: { license: string; edition: string }): Ruleset {
   return pack.edition === '2014' ? '5e' : '5.5e'
 }
 
+/**
+ * Who may read what, for the screens. The database (RLS) is the real gate; these lists only keep the
+ * screens from offering what the database will refuse. Keep them in step with
+ * public.compendium_player_category() and public.compendium_dm_only_category()
+ * (migration 20261228120000_compendium_player_categories.sql).
+ */
+
+/** Entry categories a player reads in a pack for game masters ('dms'): the character-creation ones. */
+export const PLAYER_ENTRY_CATEGORIES = ['species', 'class', 'subclass', 'background', 'feat'] as const
+
+/** Every kind a player reads in a 'dms' pack: the entry categories above plus spells. */
+export const PLAYER_CREATION_KINDS: readonly CompendiumKind[] = [...PLAYER_ENTRY_CATEGORIES, 'spell']
+
+/** Kinds only a game master (or the site admin) reads, in any pack. */
+export const DM_ONLY_KINDS: readonly CompendiumKind[] = ['monster', 'trap', 'hazard', 'object']
+
+/** The kinds a reader sees: all for a game master, all but the DM-only ones for a player. */
+export function visibleKinds(isDm: boolean): CompendiumKind[] {
+  const all: CompendiumKind[] = [...TYPED_KINDS, ...ENTRY_CATEGORIES]
+  return isDm ? all : all.filter((k) => !DM_ONLY_KINDS.includes(k))
+}
+
+export function isKindVisible(kind: CompendiumKind, isDm: boolean): boolean {
+  return isDm || !DM_ONLY_KINDS.includes(kind)
+}
+
+/** The category a compendium screen opens on: the bestiary for a game master, the classes for a player. */
+export function defaultKind(isDm: boolean): CompendiumKind {
+  return isDm ? 'monster' : 'class'
+}
+
 export const SRD_PACK_ID = '5d2a0000-0000-4000-8000-000000000001'
 export const HOMEBREW_PACK_ID = '5d2a0000-0000-4000-8000-000000000002'
 

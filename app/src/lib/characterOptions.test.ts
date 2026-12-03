@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { PLAYER_ENTRY_CATEGORIES } from '@/lib/compendium/kinds';
 import {
+  CREATOR_PICK_CATEGORIES,
   alignmentOptions,
   allowedPackIds,
   buildOptions,
@@ -155,5 +157,24 @@ describe('allowedPackIds with game master packs', () => {
     ];
     expect([...allowedPackIds(packs, [], true)]).toEqual(['a']);
     expect([...allowedPackIds(packs, [], false)]).toEqual(['a']);
+  });
+});
+
+describe('creator pick categories', () => {
+  it('are all released to players in packs for game masters', () => {
+    for (const c of CREATOR_PICK_CATEGORIES) expect(PLAYER_ENTRY_CATEGORIES).toContain(c);
+  });
+
+  it('a player sees the options of a dms pack, deduped against a public pack', () => {
+    const packs = [
+      { id: 'srd', name: 'SRD', edition: '2024', visibility: 'public' },
+      { id: 'book', name: 'Book', edition: '2014', visibility: 'dms' },
+    ];
+    const allowed = allowedPackIds(packs, [], false);
+    const rows = [
+      { name: 'Elf', edition: '2024', pack_id: 'srd' },
+      { name: 'Aasimar', edition: '2014', pack_id: 'book' },
+    ];
+    expect(buildOptions(rows, packs, allowed).map((o) => o.value)).toEqual(['Aasimar', 'Elf']);
   });
 });

@@ -80,18 +80,18 @@ select is((select edition || '|' || summary || '|' || cardinality(tags)::text ||
 reset role;
 set local role authenticated;
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000a1', 'role', 'authenticated')::text, true);
-select is((select count(*)::int from public.compendium_monsters where slug in ('goblin-warrior', 'dflt-m')), 2, 'pA reads SRD and homebrew monsters');
+select is((select count(*)::int from public.compendium_monsters where slug in ('goblin-warrior', 'dflt-m')), 0, 'pA reads no SRD or homebrew monster (monsters are game-master only)');
 select is((select count(*)::int from public.compendium_spells where slug in ('fireball', 'dflt-s')), 2, 'pA reads SRD and homebrew spells');
 select is((select count(*)::int from public.compendium_items where slug in ('srd_longsword', 'dflt-i')), 2, 'pA reads SRD and homebrew items');
 select is((select count(*)::int from public.compendium_entries where slug = 'alert'), 1, 'pA reads the SRD entry');
 select is((select count(*)::int from public.compendium_entries where slug = 'bka_secret-feat'), 1, 'pA reads the entry of book A');
-select is((select count(*)::int from public.compendium_monsters where slug = 'bka_secret-beast'), 1, 'pA reads the monster of book A');
+select is((select count(*)::int from public.compendium_monsters where slug = 'bka_secret-beast'), 0, 'pA does not read the monster of book A (game-master only)');
 select is((select count(*)::int from public.compendium_spells where slug = 'bka_secret-spell'), 1, 'pA reads the spell of book A');
 select is((select count(*)::int from public.compendium_items where slug = 'bka_secret-item'), 1, 'pA reads the item of book A');
 select is((select count(*)::int from public.compendium_entries where slug = 'drf_hidden-feat'), 0, 'pA does not read the private draft entry');
 select is((select count(*)::int from public.compendium_monsters where slug = 'drf_hidden-beast'), 0, 'pA does not read the private draft monster');
-select is((select count(*)::int from public.compendium_index where slug like 'bka\_%'), 4, 'the view shows the 4 entries of book A to pA');
-select is((select count(*)::int from public.compendium_index where slug in ('alert', 'goblin-warrior', 'fireball', 'srd_longsword')), 4, 'the view shows the SRD rows to pA');
+select is((select count(*)::int from public.compendium_index where slug like 'bka\_%'), 3, 'the view shows the 3 non-monster entries of book A to pA');
+select is((select count(*)::int from public.compendium_index where slug in ('alert', 'goblin-warrior', 'fireball', 'srd_longsword')), 3, 'the view shows the SRD rows to pA, monster excluded');
 select is((select count(*)::int from public.compendium_index where slug like 'drf\_%'), 0, 'the view hides the draft from pA');
 
 -- 3 (pA cannot write anywhere) --------------------------------------------------------------------------------------
@@ -117,7 +117,7 @@ select is((select count(*)::int from public.compendium_monsters where slug like 
 select is((select count(*)::int from public.compendium_spells where slug like 'bka\_%'), 0, 'pB reads no private spell');
 select is((select count(*)::int from public.compendium_items where slug like 'bka\_%'), 0, 'pB reads no private item');
 select is((select count(*)::int from public.compendium_index where slug like 'bka\_%' or slug like 'drf\_%'), 0, 'the view hides private rows from pB');
-select is((select count(*)::int from public.compendium_index where slug in ('alert', 'goblin-warrior', 'fireball', 'srd_longsword')), 4, 'pB still reads the SRD rows');
+select is((select count(*)::int from public.compendium_index where slug in ('alert', 'goblin-warrior', 'fireball', 'srd_longsword')), 3, 'pB still reads the SRD rows, monster excluded');
 reset role;
 set local role authenticated;
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000d2', 'role', 'authenticated')::text, true);

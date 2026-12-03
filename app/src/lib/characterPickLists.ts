@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/database.types';
 import {
+  CREATOR_PICK_CATEGORIES,
   alignmentOptions,
   allowedPackIds,
   buildOptions,
@@ -33,7 +34,7 @@ export async function loadCharacterPickLists(supabase: Client, campaignId: strin
     const { data, error } = await supabase
       .from('compendium_entries')
       .select('name, edition, pack_id, category')
-      .in('category', ['species', 'class', 'background'])
+      .in('category', [...CREATOR_PICK_CATEGORIES])
       .order('category')
       .order('slug')
       .range(from, from + PAGE - 1);
