@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import type { MapRow, TokenRow } from '@/lib/types';
+import { tokenArtUrl } from '@/lib/monsterTokens';
 import { gridDimsFor } from '@/lib/gridDims';
 import { shouldPersistTokenMove, type DragOrigin } from '@/lib/tokenDrag';
 import {
@@ -680,13 +681,17 @@ export function Board({
   // via realtime) get their image too. getPublicUrl is a pure string build.
   // Art from the private adventure bucket only has a signed URL (made by the page); a token that
   // arrives later through realtime shows the colored circle until the page reloads.
+  // A monster token with no uploaded image shows the bundled art of its monster, if there is any.
   const tokenImageUrl = (token: TokenRow) =>
-    token.image_path
-      ? (tokenImageUrls[token.image_path] ??
-        (token.image_bucket === 'adventure-assets'
-          ? null
-          : supabase.storage.from('tokens').getPublicUrl(token.image_path).data.publicUrl))
-      : null;
+    tokenArtUrl(
+      token,
+      token.image_path
+        ? (tokenImageUrls[token.image_path] ??
+            (token.image_bucket === 'adventure-assets'
+              ? null
+              : supabase.storage.from('tokens').getPublicUrl(token.image_path).data.publicUrl))
+        : null,
+    );
 
   const tokenModes = vision?.tokenModes ?? null;
   const visibleTokens = !vision
