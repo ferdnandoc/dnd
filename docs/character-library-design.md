@@ -75,6 +75,11 @@ linha) e ganhou magias iniciais e a revisão com valores derivados. Os dados vê
 5.2, CC-BY-4.0, já no seed). Onde o compendio não tem o dado, o assistente aceita preenchimento
 manual:
 
+- Atributos, quatro métodos (trocar de método reinicia os valores): "Manual" (o jogador digita os
+  seis valores, inteiros de 3 a 20, sem pool nem orçamento; serve para valores de livro ou rolagens
+  físicas), "4d6 drop lowest (4d6dl1)" (botão de rolar, mostra o dado descartado riscado, e os totais
+  são atribuídos), "Point buy (27 points)" (8 a 15) e "Standard array" (15, 14, 13, 12, 10, 8). O bônus
+  de antecedente vale em todos, com teto 20.
 - Classe, espécie ou antecedente digitado como "Other..." (fora do compendio): campos manuais para
   dado de vida, salvaguardas, perícias, velocidade e atributos do antecedente.
 - Antecedente 2014 (sem `ability_score_options`): o bônus é livre entre os seis atributos

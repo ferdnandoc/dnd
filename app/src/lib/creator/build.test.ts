@@ -3,6 +3,7 @@ import {
   buildCharacter,
   hitPointsAtFirstLevel,
   pickEquipment,
+  validateScores,
   validateSkillChoices,
   type BackgroundRef,
   type ClassRef,
@@ -181,5 +182,32 @@ describe('buildCharacter', () => {
   it('refuses an equipment option the class does not have', () => {
     const r = buildCharacter(draft({ classEquipment: 'Z' }), refs);
     expect(r.ok).toBe(false);
+  });
+});
+
+describe('validateScores with the manual method', () => {
+  it('accepts any six whole numbers from 3 to 20', () => {
+    const d = draft({ abilityMethod: 'manual', baseScores: { str: 20, dex: 3, con: 18, int: 18, wis: 18, cha: 18 } });
+    expect(validateScores(d)).toEqual({ ok: true });
+  });
+  it('rejects out of range, fractional and missing values', () => {
+    expect(validateScores(draft({ abilityMethod: 'manual', baseScores: { str: 21, dex: 10, con: 10, int: 10, wis: 10, cha: 10 } })).ok).toBe(false);
+    expect(validateScores(draft({ abilityMethod: 'manual', baseScores: { str: 10.5, dex: 10, con: 10, int: 10, wis: 10, cha: 10 } })).ok).toBe(false);
+    expect(validateScores(draft({ abilityMethod: 'manual', baseScores: { str: 10 } })).ok).toBe(false);
+  });
+  it('builds the sheet with the background bonus capped at 20', () => {
+    const r = buildCharacter(
+      draft({ abilityMethod: 'manual', baseScores: { str: 20, dex: 13, con: 19, int: 8, wis: 12, cha: 10 } }),
+      { cls: fighter, bg: soldier, species: dwarf },
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.character.str_score).toBe(20);
+    expect(r.character.con_score).toBe(20);
+  });
+  it('still validates the other three methods', () => {
+    expect(validateScores(draft()).ok).toBe(true);
+    expect(validateScores(draft({ abilityMethod: 'point-buy', baseScores: { str: 15, dex: 15, con: 15, int: 15, wis: 15, cha: 15 } })).ok).toBe(false);
+    expect(validateScores(draft({ abilityMethod: 'rolled', rolledPool: [18, 10, 10, 10, 10, 10], baseScores: { str: 18, dex: 10, con: 10, int: 10, wis: 10, cha: 10 } })).ok).toBe(true);
   });
 });

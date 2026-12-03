@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import { selectClasses } from '@/components/ui/styles';
+import { inputClasses, selectClasses } from '@/components/ui/styles';
 import { ABILITIES, formatModifier, type AbilityKey } from '@/lib/dnd';
 import {
   POINT_BUY_BUDGET,
@@ -13,15 +13,19 @@ import {
   rollAbilityScores,
   type AbilityRoll,
   type AbilityScores,
+  validateManualScore,
+  MANUAL_MIN,
+  MANUAL_MAX,
   type BonusPlan,
 } from '@/lib/creator/abilities';
 import type { AbilityMethod, BackgroundRef, CreatorDraft } from '@/lib/creator/build';
 import { remainingPool, scoreRows } from '@/lib/creator/poolUi';
 
 const METHODS: { value: AbilityMethod; label: string; hint: string }[] = [
-  { value: 'point-buy', label: 'Point buy', hint: `Spend ${POINT_BUY_BUDGET} points. Every score starts at 8 and can go up to 15.` },
+  { value: 'manual', label: 'Manual', hint: 'Type each score yourself, from 3 to 20. For book values or physical rolls.' },
+  { value: 'rolled', label: '4d6 drop lowest (4d6dl1)', hint: 'Roll 4d6 six times and drop the lowest die of each. Assign the totals.' },
+  { value: 'point-buy', label: `Point buy (${POINT_BUY_BUDGET} points)`, hint: 'Every score starts at 8 and can go up to 15.' },
   { value: 'standard', label: 'Standard array', hint: 'Assign 15, 14, 13, 12, 10 and 8, each once.' },
-  { value: 'rolled', label: 'Roll the dice', hint: 'Roll 4d6 six times and drop the lowest die of each. Assign the totals.' },
 ];
 
 const radioRow = 'flex min-h-11 cursor-pointer items-start gap-3 rounded-md border border-line bg-slate p-3 has-[:checked]:border-teal';
@@ -57,6 +61,13 @@ export function AbilitiesStep({
   const pool: readonly number[] = draft.abilityMethod === 'standard' ? STANDARD_ARRAY : draft.rolledPool;
   const remaining = draft.abilityMethod === 'point-buy' ? pointBuyRemaining(draft.baseScores as AbilityScores) : 0;
 
+  const manualError = (key: AbilityKey): string | null => {
+    const v = draft.baseScores[key];
+    if (v === undefined) return null;
+    const r = validateManualScore(v);
+    return r.ok ? null : r.error;
+  };
+
   const setPlan = (p: BonusPlan | null) => onChange({ bonusPlan: p });
   const options = bg.ability_score_options;
   const labelOf = (k: AbilityKey) => ABILITIES.find((a) => a.key === k)?.label ?? k;
@@ -65,7 +76,7 @@ export function AbilitiesStep({
     <div className="space-y-6">
       <fieldset>
         <legend className="mb-2 text-section">How do you want to set your scores?</legend>
-        <div className="grid gap-2 md:grid-cols-3">
+        <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-4">
           {METHODS.map((m) => (
             <label key={m.value} className={radioRow}>
               <input
@@ -102,9 +113,16 @@ export function AbilitiesStep({
                   <span className="text-mist">
                     (
                     {r.dice.map((d, j) => (
-                      <span key={j} className={j === r.dropped ? 'line-through' : ''}>
+                      <span key={j}>
                         {j > 0 ? ', ' : ''}
-                        {d}
+                        {j === r.dropped ? (
+                          <span className="line-through opacity-70" title="Dropped (lowest die)">
+                            {d}
+                            <span className="sr-only"> (dropped)</span>
+                          </span>
+                        ) : (
+                          d
+                        )}
                       </span>
                     ))}
                     )
@@ -164,6 +182,26 @@ export function AbilitiesStep({
                         >
                           +
                         </Button>
+                      </span>
+                    ) : draft.abilityMethod === 'manual' ? (
+                      <span>
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          step={1}
+                          min={MANUAL_MIN}
+                          max={MANUAL_MAX}
+                          aria-label={`${r.label} score`}
+                          aria-invalid={manualError(r.key) ? true : undefined}
+                          value={draft.baseScores[r.key] ?? ''}
+                          onChange={(e) => setScore(r.key, e.target.value === '' ? undefined : Number(e.target.value))}
+                          className={`${inputClasses} max-w-28`}
+                        />
+                        {manualError(r.key) && (
+                          <span role="alert" className="mt-1 block text-aux text-danger-soft">
+                            {manualError(r.key)}
+                          </span>
+                        )}
                       </span>
                     ) : (
                       <select

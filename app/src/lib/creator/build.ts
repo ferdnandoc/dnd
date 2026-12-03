@@ -5,6 +5,7 @@ import {
   applyBackgroundBonus,
   pointBuyCost,
   validateBackgroundBonus,
+  validateManualScores,
   validatePool,
   type AbilityScores,
   type BonusPlan,
@@ -55,7 +56,7 @@ export type BackgroundRef = {
 
 export type SpeciesRef = { slug: string; name: string; speed: { walk: number } };
 
-export type AbilityMethod = 'standard' | 'point-buy' | 'rolled';
+export type AbilityMethod = 'manual' | 'standard' | 'point-buy' | 'rolled';
 
 export type CreatorDraft = {
   name: string;
@@ -147,6 +148,7 @@ export function pickEquipment(options: StartingOption[] | undefined, key: string
 
 export function validateScores(draft: CreatorDraft): Result {
   const base = draft.baseScores;
+  if (draft.abilityMethod === 'manual') return validateManualScores(base);
   if (ABILITIES.some((a) => typeof base[a.key] !== 'number')) return { ok: false, error: 'Assign a value to every ability.' };
   if (draft.abilityMethod === 'standard') return validatePool(base, STANDARD_ARRAY);
   if (draft.abilityMethod === 'rolled') return validatePool(base, draft.rolledPool);

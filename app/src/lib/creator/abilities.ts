@@ -69,6 +69,28 @@ export function validatePool(assigned: Partial<Record<AbilityKey, number>>, pool
   return same ? { ok: true } : { ok: false, error: 'Use each value in the list exactly once.' };
 }
 
+export const MANUAL_MIN = 3;
+export const MANUAL_MAX = 20;
+
+/** Manual entry: one value typed by the player. Whole numbers from 3 to 20, no pool and no budget. */
+export function validateManualScore(value: number | undefined | null): Result {
+  if (value === undefined || value === null || Number.isNaN(value)) return { ok: false, error: 'Enter a score.' };
+  if (!Number.isInteger(value)) return { ok: false, error: 'Use a whole number.' };
+  if (value < MANUAL_MIN || value > MANUAL_MAX) {
+    return { ok: false, error: `Scores go from ${MANUAL_MIN} to ${MANUAL_MAX}.` };
+  }
+  return { ok: true };
+}
+
+/** All six manual scores. Returns the first problem, naming the ability. */
+export function validateManualScores(assigned: Partial<Record<AbilityKey, number>>): Result {
+  for (const a of ABILITIES) {
+    const r = validateManualScore(assigned[a.key]);
+    if (!r.ok) return { ok: false, error: `${a.label}: ${r.error}` };
+  }
+  return { ok: true };
+}
+
 export type AbilityRoll = { dice: number[]; dropped: number; total: number };
 
 /** 4d6, drop the lowest. `dropped` is the index of the die left out (the first one on a tie). */

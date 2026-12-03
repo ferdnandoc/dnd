@@ -11,6 +11,8 @@ import {
   rollAbilityScore,
   rollAbilityScores,
   validateBackgroundBonus,
+  validateManualScore,
+  validateManualScores,
   validatePool,
 } from './abilities';
 
@@ -123,5 +125,46 @@ describe('background bonus', () => {
     const base = scores(15, 14, 13, 12, 10, 8);
     applyBackgroundBonus(base, { mode: 'one-each' }, [...options]);
     expect(base).toEqual(scores(15, 14, 13, 12, 10, 8));
+  });
+});
+
+describe('manual entry', () => {
+  it('accepts whole numbers from 3 to 20, limits included', () => {
+    for (const v of [3, 4, 10, 19, 20]) expect(validateManualScore(v)).toEqual({ ok: true });
+  });
+
+  it('rejects values outside 3 to 20 with a clear message', () => {
+    expect(validateManualScore(2)).toEqual({ ok: false, error: 'Scores go from 3 to 20.' });
+    expect(validateManualScore(21)).toEqual({ ok: false, error: 'Scores go from 3 to 20.' });
+    expect(validateManualScore(-5).ok).toBe(false);
+  });
+
+  it('rejects a value that is not a whole number', () => {
+    expect(validateManualScore(12.5)).toEqual({ ok: false, error: 'Use a whole number.' });
+  });
+
+  it('rejects an empty or NaN value', () => {
+    expect(validateManualScore(undefined)).toEqual({ ok: false, error: 'Enter a score.' });
+    expect(validateManualScore(null)).toEqual({ ok: false, error: 'Enter a score.' });
+    expect(validateManualScore(Number.NaN)).toEqual({ ok: false, error: 'Enter a score.' });
+  });
+
+  it('checks all six and names the ability at fault', () => {
+    expect(validateManualScores(scores(20, 3, 10, 10, 10, 10))).toEqual({ ok: true });
+    const bad = validateManualScores({ str: 10, dex: 10, con: 10, int: 25, wis: 10, cha: 10 });
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.error).toMatch(/Intelligence/);
+    const missing = validateManualScores({ str: 10 });
+    expect(missing.ok).toBe(false);
+  });
+
+  it('does not require a pool or a budget (repeats and high totals are fine)', () => {
+    expect(validateManualScores(scores(18, 18, 18, 18, 18, 18))).toEqual({ ok: true });
+  });
+
+  it('keeps the background bonus capped at 20 on top of a manual score', () => {
+    const out = applyBackgroundBonus(scores(20, 19, 10, 10, 10, 10), { mode: 'two-one', plusTwo: 'str', plusOne: 'dex' }, ['str', 'dex', 'con']);
+    expect(out.str).toBe(20);
+    expect(out.dex).toBe(20);
   });
 });
