@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ABILITIES, formatModifier } from '@/lib/dnd';
 import type { ComputedSheet } from '@/lib/sheet';
+import { planCast } from '@/lib/castPlan';
 import { castDamageDice, validateRollConfig } from '@/lib/spells';
 import type { SlotState, SpellEntry, useCharacterInventory } from '@/lib/useCharacterInventory';
 import { mathText, RollButton, type Roller } from './RollButton';
@@ -19,12 +20,17 @@ export function SpellRow({
   roller,
   slots,
   inventory,
+  concentratingOn = null,
+  onConcentrate,
 }: {
   entry: SpellEntry;
   sheet: ComputedSheet;
   roller: Roller;
   slots: SlotState;
   inventory: Inventory;
+  /** Spell the character is concentrating on now, and how to start tracking a new one. */
+  concentratingOn?: string | null;
+  onConcentrate?: (spell: string) => Promise<{ error: string | null }>;
 }) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -33,6 +39,7 @@ export function SpellRow({
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState<'ask' | 'busy' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
   const { spell, roll_config: cfg, id } = entry;
 
   const fail = (r: { error: string | null }) => {
@@ -80,8 +87,29 @@ export function SpellRow({
     if (fail(spent)) return setBusy(false);
     const posted = await inventory.announceCast(spell.name, casting);
     setError(posted.error ? 'Slot spent, but the message could not be posted.' : null);
-    setCastLevel(casting);
+    const slotLevel = casting;
+    setCastLevel(slotLevel);
     setCasting(null);
+
+    // One click does the rest: concentration, the attack and the damage.
+    const plan = planCast({
+      spell: { name: spell.name, level: spell.level, concentration: spell.concentration },
+      cfg,
+      slotLevel,
+      hasSpellAttack: !!sc,
+      saveDc: sc ? sc.saveDc.total : null,
+      currentConcentration: concentratingOn,
+    });
+    if (plan.concentration && onConcentrate) {
+      const r = await onConcentrate(plan.concentration.spell);
+      if (r.error) setError(r.error);
+      else if (plan.concentration.replaces) setNote(`Now concentrating on ${spell.name}. ${plan.concentration.replaces} ended.`);
+      else setNote(`Concentrating on ${spell.name}.`);
+    } else setNote(plan.saveLine);
+    for (const step of plan.steps) {
+      if (step === 'attack' && sc) await roller.rollD20(`spell.${id}.hit`, `${spell.name} attack`, sc.attack.total);
+      if (step === 'damage' && plan.damageDice) await roller.rollDamage(`spell.${id}.damage`, dmgLabel, plan.damageDice, 0);
+    }
     setBusy(false);
   };
 
@@ -172,6 +200,7 @@ export function SpellRow({
       {editing && (
         <RollConfigEditor config={cfg} onSave={(c) => inventory.setRollConfig(id, c)} onCancel={() => setEditing(false)} />
       )}
+      {note && <p role="status" className="text-aux text-mist">{note}</p>}
       {error && <p role="alert" className="text-aux text-danger-soft">{error}</p>}
       {open && (
         <div className="rounded-md bg-ink p-2 text-aux text-bone">

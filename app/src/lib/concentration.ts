@@ -23,3 +23,9 @@ export function cleanSpellName(raw: string): string | null {
   const t = raw.trim().slice(0, 80);
   return t === '' ? null : t;
 }
+
+/** What a hit does to concentration: drops to 0 HP ends it, otherwise a save at the returned DC. */
+export function concentrationAfterDamage(hpAfter: number, damage: number): { ends: boolean; dc: number | null } {
+  if (concentrationEnds(hpAfter)) return { ends: true, dc: null };
+  return damage > 0 ? { ends: false, dc: concentrationDc(damage) } : { ends: false, dc: null };
+}
