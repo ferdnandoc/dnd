@@ -1,0 +1,324 @@
+/*
+ * Character sheet on paper. The sheet is always black on white (it is paper, on screen and in print)
+ * and uses millimetres so A4 and Letter lay out the same. Page size comes from a <style> that
+ * PrintView injects (@page cannot be switched with a class).
+ */
+
+.print-root {
+  --paper-ink: #111418;
+  --paper-mute: #4b5560;
+  --paper-line: #8a939c;
+  --paper-bg: #ffffff;
+}
+
+.paper {
+  box-sizing: border-box;
+  background: var(--paper-bg);
+  color: var(--paper-ink);
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  font-size: 9.5pt;
+  line-height: 1.3;
+  width: 210mm;
+  min-height: 297mm;
+  padding: 10mm;
+  margin: 0 auto 16px;
+  box-shadow: 0 0 0 1px #2a3340, 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+.print-letter .paper {
+  width: 8.5in;
+  min-height: 11in;
+}
+
+.paper * {
+  box-sizing: border-box;
+}
+.paper h1,
+.paper h2,
+.paper h3 {
+  font-family: var(--font-display), var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  margin: 0;
+  color: var(--paper-ink);
+}
+.paper h1 {
+  font-size: 20pt;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.paper h2 {
+  font-size: 8.5pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--paper-ink);
+  padding-bottom: 1px;
+  margin-bottom: 4px;
+}
+
+.paper .p-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8mm;
+  border-bottom: 2px solid var(--paper-ink);
+  padding-bottom: 3mm;
+  margin-bottom: 4mm;
+}
+.paper .p-sub {
+  color: var(--paper-mute);
+  font-size: 10pt;
+}
+.paper .p-grid {
+  display: grid;
+  grid-template-columns: 52mm 1fr 1fr;
+  gap: 5mm;
+  align-items: start;
+}
+.print-letter .paper .p-grid {
+  grid-template-columns: 2.05in 1fr 1fr;
+}
+.paper .p-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+  min-width: 0;
+}
+.paper section {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* Abilities */
+.paper .p-abilities {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2mm;
+}
+.paper .p-ability {
+  border: 1px solid var(--paper-ink);
+  border-radius: 3mm;
+  text-align: center;
+  padding: 1.5mm 1mm;
+}
+.paper .p-ability .label {
+  font-size: 7pt;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--paper-mute);
+}
+.paper .p-ability .mod {
+  font-size: 16pt;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.paper .p-ability .score {
+  display: inline-block;
+  min-width: 9mm;
+  border: 1px solid var(--paper-line);
+  border-radius: 99px;
+  font-size: 8.5pt;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rows with a proficiency dot */
+.paper .p-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.paper .p-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 2mm;
+  padding: 0.4mm 0;
+  border-bottom: 1px dotted var(--paper-line);
+}
+.paper .p-dot {
+  flex: none;
+  width: 2.6mm;
+  height: 2.6mm;
+  border: 1px solid var(--paper-ink);
+  border-radius: 99px;
+  align-self: center;
+}
+.paper .p-dot.on {
+  background: var(--paper-ink);
+}
+.paper .p-dot.exp {
+  background: var(--paper-ink);
+  box-shadow: 0 0 0 1px var(--paper-bg), 0 0 0 2px var(--paper-ink);
+  margin-right: 0.6mm;
+}
+.paper .p-val {
+  flex: none;
+  min-width: 8mm;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.paper .p-name {
+  flex: 1;
+  min-width: 0;
+}
+.paper .p-tag {
+  color: var(--paper-mute);
+  font-size: 7pt;
+  text-transform: uppercase;
+}
+
+/* Combat boxes */
+.paper .p-boxes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2mm;
+}
+.paper .p-box {
+  border: 1px solid var(--paper-ink);
+  border-radius: 2mm;
+  text-align: center;
+  padding: 1.5mm 1mm;
+  min-height: 15mm;
+}
+.paper .p-box .label {
+  font-size: 7pt;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--paper-mute);
+}
+.paper .p-box .big {
+  font-size: 15pt;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.paper .p-box .note {
+  font-size: 6.5pt;
+  color: var(--paper-mute);
+}
+.paper .p-box.wide {
+  grid-column: span 3;
+}
+.paper .p-blank {
+  display: inline-block;
+  min-width: 14mm;
+  border-bottom: 1px solid var(--paper-ink);
+  height: 6mm;
+}
+
+/* Tables and text blocks */
+.paper table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.paper th {
+  text-align: left;
+  font-size: 7pt;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--paper-mute);
+  font-weight: 600;
+}
+.paper td,
+.paper th {
+  padding: 0.6mm 1mm;
+  border-bottom: 1px dotted var(--paper-line);
+  vertical-align: baseline;
+}
+.paper .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.paper .p-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.paper .p-empty {
+  color: var(--paper-mute);
+  font-style: italic;
+}
+.paper .p-lines {
+  min-height: 14mm;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 5.2mm, var(--paper-line) 5.2mm, var(--paper-line) 5.4mm);
+}
+
+.paper .p-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3mm;
+}
+.paper .p-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 1mm;
+}
+.paper .p-pip {
+  display: inline-block;
+  width: 3mm;
+  height: 3mm;
+  border: 1px solid var(--paper-ink);
+  border-radius: 1mm;
+}
+.paper .p-pip.used {
+  background: var(--paper-ink);
+}
+.paper .p-spell-cols {
+  columns: 2;
+  column-gap: 6mm;
+}
+.paper .p-spell-cols section {
+  margin-bottom: 3mm;
+}
+.paper .p-page2 {
+  break-before: page;
+  page-break-before: always;
+}
+.paper-break {
+  /* On screen the two pages are separate sheets; the break keeps them apart in print. */
+  height: 0;
+}
+
+/* Screen only */
+.print-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+  }
+  html,
+  body,
+  .print-root {
+    background: #fff !important;
+    color: #111418 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-root {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .paper {
+    width: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+  .paper + .paper {
+    break-before: page;
+    page-break-before: always;
+  }
+  .paper .p-page2 {
+    break-before: auto;
+    page-break-before: auto;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

@@ -1,6 +1,8 @@
-import { validateBackgroundBonus, defaultPointBuy } from './abilities';
+import { defaultPointBuy } from './abilities';
+import { needsSpellPicks, validateSpellPicks, spellBudget, type SpellOption } from './spells';
 import {
   pickEquipment,
+  validateBonusForBackground,
   validateScores,
   validateSkillChoices,
   type BackgroundRef,
@@ -14,12 +16,18 @@ import {
  * what to clear when an earlier choice changes. Pure: the screen only reflects this.
  */
 
-export const CREATOR_STEPS = ['species', 'background', 'class', 'abilities', 'skills', 'equipment', 'name'] as const;
+export const CREATOR_STEPS = ['species', 'background', 'class', 'abilities', 'skills', 'spells', 'equipment', 'name'] as const;
 export type CreatorStep = (typeof CREATOR_STEPS)[number];
 export type StepState = 'done' | 'current' | 'todo' | 'locked';
 
 /** The compendium entries the draft points to, or null while that choice is not made. */
-export type StepRefs = { cls: ClassRef | null; bg: BackgroundRef | null; species: SpeciesRef | null };
+export type StepRefs = {
+  cls: ClassRef | null;
+  bg: BackgroundRef | null;
+  species: SpeciesRef | null;
+  /** The spells of the compendium, when loaded: lets the spells step know the class list. */
+  spellOptions?: SpellOption[];
+};
 
 export function emptyDraft(): CreatorDraft {
   return {
@@ -34,6 +42,11 @@ export function emptyDraft(): CreatorDraft {
     skillChoices: [],
     classEquipment: null,
     backgroundEquipment: null,
+    cantrips: [],
+    spells: [],
+    alignment: '',
+    extraEquipment: '',
+    personality: { traits: '', ideals: '', bonds: '', flaws: '' },
   };
 }
 
@@ -43,6 +56,7 @@ export function isStepAvailable(step: CreatorStep, draft: CreatorDraft): boolean
     case 'abilities':
       return draft.backgroundSlug !== null;
     case 'skills':
+    case 'spells':
     case 'equipment':
       return draft.classSlug !== null && draft.backgroundSlug !== null;
     default:
@@ -64,10 +78,18 @@ export function isStepComplete(step: CreatorStep, draft: CreatorDraft, refs: Ste
         bg !== null &&
         draft.bonusPlan !== null &&
         validateScores(draft).ok &&
-        validateBackgroundBonus(draft.bonusPlan, bg.ability_score_options).ok
+        validateBonusForBackground(draft.bonusPlan, bg).ok
       );
     case 'skills':
       return cls !== null && bg !== null && validateSkillChoices(draft.skillChoices, cls, bg).ok;
+    case 'spells': {
+      if (cls === null) return false;
+      if (!needsSpellPicks(cls)) return true;
+      const picks = { cantrips: draft.cantrips ?? [], spells: draft.spells ?? [] };
+      if (refs.spellOptions) return validateSpellPicks(picks, cls, refs.spellOptions).ok;
+      const budget = spellBudget(cls);
+      return budget !== null && picks.cantrips.length === budget.cantrips && picks.spells.length === budget.spells;
+    }
     case 'equipment': {
       if (cls === null || bg === null) return false;
       const classOk = cls.starting_equipment.length === 0 || pickEquipment(cls.starting_equipment, draft.classEquipment) !== null;
@@ -109,6 +131,8 @@ export function applyChoice(draft: CreatorDraft, patch: Partial<CreatorDraft>): 
   if (patch.classSlug !== undefined && patch.classSlug !== draft.classSlug) {
     next.skillChoices = [];
     next.classEquipment = null;
+    next.cantrips = [];
+    next.spells = [];
   }
   if (patch.backgroundSlug !== undefined && patch.backgroundSlug !== draft.backgroundSlug) {
     next.bonusPlan = null;
