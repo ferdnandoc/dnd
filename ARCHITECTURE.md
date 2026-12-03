@@ -566,3 +566,12 @@ ingestão: se houver uma fonte real e licenciada, basta implementar um novo
 - `steps.ts`: os sete passos (espécie, antecedente, classe, atributos, perícias, equipamento, nome), quando um passo está bloqueado, qual é o próximo e `applyChoice`, que limpa o que dependia de uma escolha trocada.
 
 Pendências para a tela: carregar classes, espécies e antecedentes do SRD no compêndio (só monstros, magias e itens estão carregados), gravar `characters` e `character_items` na criação e as ilustrações.
+
+## Compêndio único (2026-12-03)
+
+Há um só lugar para tudo que o admin sobe: `/admin/compendium`. A seção "Documents" (Markdown cru, tabela `compendium_sources`) saiu de `/admin` e mora ali ao lado dos pacotes.
+
+- **Categoria de regras (ruleset).** Cada pacote é SRD, 5e ou 5.5e. Não é coluna: é derivada por `rulesetOf({license, edition})` em `app/src/lib/compendium/kinds.ts` (licença `cc-by-4.0` é SRD; senão edição 2014 é 5e e 2024 é 5.5e).
+- **Visibilidade `dms`.** Nova opção de pacote: legível por qualquer usuário que seja mestre de alguma campanha, sem ligar campanha por campanha. Migração `20261224120000_compendium_dm_visibility.sql` (não aplicada em produção; teste pgTAP em `app/supabase/tests/compendium_dm_visibility.test.sql`, não rodado aqui). Cópia pessoal continua sem poder ser pública, mas agora pode ser lida por todos os mestres: é uma escolha do dono que afrouxa o desenho anterior.
+- **Filtro de ruleset.** Faceta derivada `ruleset` no explorador (`facets.ts`, operação `in` sobre `pack_id`; `packsByRuleset` monta o mapa) e no criador de personagem (`CreatorData.views`, `RulesetFilter.tsx`). O filtro só aparece quando há dois ou mais rulesets legíveis.
+- **Tokens de monstro** (PR separado): arte em `app/public/monster-tokens/<slug>.webp`, ligada pelo slug do monstro.

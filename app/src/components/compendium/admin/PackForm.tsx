@@ -16,6 +16,7 @@ import {
   PACK_LICENSES,
   PACK_VISIBILITIES,
   SRD_PACK_ID,
+  VISIBILITY_LABEL,
   type Edition,
   type PackLicense,
   type PackVisibility,
@@ -136,7 +137,7 @@ export function PackForm({ pack, userId }: { pack?: CompendiumPackRow; userId: s
             <select {...p} value={visibility} onChange={(e) => setVisibility(e.target.value as PackVisibility)} className={selectClasses}>
               {PACK_VISIBILITIES.map((v) => (
                 <option key={v} value={v}>
-                  {v}
+                  {VISIBILITY_LABEL[v]}
                 </option>
               ))}
             </select>
