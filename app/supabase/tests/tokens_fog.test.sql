@@ -38,6 +38,8 @@ insert into public.maps (id, campaign_id, name, image_path, fog_enabled, fog_rev
   ('20000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-0000000000c2', 'Map two', 'm2.png',
    true, '[[1,1]]', '00000000-0000-0000-0000-0000000000d1');
 
+-- Direct player movement is the subject of these tests; approval has its own test (token_move_requests).
+update public.maps set require_move_approval = false where id = '20000000-0000-0000-0000-000000000001';
 insert into public.tokens (id, map_id, campaign_id, kind, label, grid_col, grid_row, size_cells, owner_user_id, visible_to_players, created_by)
 values
   ('10000000-0000-0000-0000-00000000000a', '20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000c1',

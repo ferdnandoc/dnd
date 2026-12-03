@@ -174,6 +174,13 @@ toolbar, the Table/Compendium tabs, the character sheet and the admin forms).
   errors name the cause (`builderSaveError`) and an empty search tells an empty compendium from
   "No matches for ...". HP, AC and initiative use `num`. The chat tag changed only in the UI:
   the stored visibility value is still `gm`.
+- **Move approval** (`MoveApprovalBar`, `MoveGhosts`, rules in `src/lib/moveRequests.ts`, pure and tested). On a map that
+  requires approval (the default; the game master's bar has the switch) a player's drag of their own token does not move
+  it: it sends a request and shows a dashed teal ghost on the destination (teal: everyone involved sees it, not ember).
+  The game master's bar is one slim row that never changes height: the setting, the current request with Approve and
+  Decline (A and D; Shift+A approves all), and an "All n" list with Approve all. Turning
+  approval off while requests wait asks inline. Players get "Move declined" over the map. A destination the player cannot
+  see is refused at once ("You can only move to cells you can see."); what the database also refuses is in the design doc.
 - **Attack a target.** With a target chosen (statblock for the GM, "Attack with <character>" in the
   tracker for players) the attack rolls on the server against the target's AC, with Advantage or
   Disadvantage suggested from conditions (Auto, overridable with Normal, Advantage, Disadvantage; the

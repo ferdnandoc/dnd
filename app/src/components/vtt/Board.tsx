@@ -41,6 +41,7 @@ import type { TokenMode } from '@/lib/visionInputs';
 import { formatSenses, parseSenses } from '@/lib/senses';
 import type { VisionTool } from '@/lib/mapToolbar';
 import type { VisionToolbarProps } from './BoardToolbar';
+import type { BoardMoveApproval } from './useMoveApproval';
 
 type CellPos = { col: number; row: number };
 
@@ -77,6 +78,7 @@ export function Board({
   visionTools = null,
   visionHint = null,
   onVisionStop,
+  moveApproval = null,
   lightMarkers = null,
   onOpenVisionSettings = null,
 }: {
@@ -106,6 +108,8 @@ export function Board({
   /** Preview or "View as" in progress; they share the Esc ladder with the fog tools. */
   visionHint?: { tool: VisionTool; previewLabel: string | null; viewAsName: string | null; active: boolean } | null;
   onVisionStop?: () => void;
+  /** Movement with GM approval: a drag of the player's own token becomes a request (null: always move directly). */
+  moveApproval?: BoardMoveApproval | null;
   /** Game master only, own view only: where the map lights are, as small icons. */
   lightMarkers?: { id: string; col: number; row: number; kind: 'light' | 'darkness'; label: string }[] | null;
   /** Manual map: lets the toolbar send the game master to the Vision setting. */
@@ -653,9 +657,17 @@ export function Board({
         if (origin) revertToken(origin);
         return;
       }
+      if (moveApproval?.needsApproval(token)) {
+        // The token stays where it is for everyone: the drop only asks the game master.
+        if (origin) revertToken(origin);
+        const problem = moveApproval.onDrop(token, col, row);
+        setNotice(problem);
+        return;
+      }
       setTokens((prev) => prev.map((t) => (t.id === token.id ? { ...t, grid_col: col, grid_row: row } : t)));
-      const { error } = await supabase.from('tokens').update({ grid_col: col, grid_row: row }).eq('id', token.id);
-      if (error) {
+      // select() so a write the database refused (0 rows, no error) is not taken for a move.
+      const { data: moved, error } = await supabase.from('tokens').update({ grid_col: col, grid_row: row }).eq('id', token.id).select('id');
+      if (error || !moved || moved.length === 0) {
         if (origin) revertToken(origin);
         setNotice('Could not move the token.');
         return;
@@ -901,6 +913,7 @@ export function Board({
               );
             })}
 
+            {moveApproval?.overlay}
             {/* map lights: a small mark per source, for the game master's own view only */}
             {lightMarkers?.map((l) => {
               const { x, y } = pixelOfCell(l.col, l.row);

@@ -48,6 +48,8 @@ insert into public.maps (id, campaign_id, name, image_path, fog_enabled, created
   ('20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000c1', 'Map one', 'm1.png', false,
    '00000000-0000-0000-0000-0000000000d1');
 
+-- Direct player movement is the subject of these tests; approval has its own test (token_move_requests).
+update public.maps set require_move_approval = false;
 insert into public.compendium_monsters (slug, name, size, armor_class, hit_points, dex_score, damage_resistances)
 values ('goblin-warrior', 'Goblin Warrior', 'small', 15, 10, 15, '{Fire}');
 

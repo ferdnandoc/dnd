@@ -53,6 +53,9 @@ insert into public.maps (id, campaign_id, name, image_path, fog_enabled, fog_rev
   ('20000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-0000000000c1', 'Map three', 'm3.png', false, '[]', true, '00000000-0000-0000-0000-0000000000d1'),
   ('20000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-0000000000c1', 'Map four', 'm4.png', false, '[]', false, '00000000-0000-0000-0000-0000000000d1');
 
+-- the owner moves directly in these scenes (movement approval is another feature)
+update public.maps set require_move_approval = false;
+
 insert into public.map_lights (id, map_id, campaign_id, col, row, kind, bright_ft, dim_ft) values
   ('50000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000c1', 11, 10, 'light', 20, 20),
   ('50000000-0000-0000-0000-000000000002', '20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000c1', 30, 30, 'light', 20, 20),
