@@ -81,8 +81,10 @@ select throws_ok(
   $$insert into public.campaign_journal (campaign_id, kind, title, created_by)
     values ('00000000-0000-0000-0000-0000000000c1', 'handout', 'Forged', '00000000-0000-0000-0000-0000000000a1')$$,
   '42501', null, 'player cannot insert a handout');
-select is((with u as (update public.campaign_journal set title = 'Hacked' returning 1) select count(*) from u), 0::bigint, 'player updates nothing');
-select is((with d as (delete from public.campaign_journal returning 1) select count(*) from d), 0::bigint, 'player deletes nothing');
+update public.campaign_journal set title = 'Hacked';
+select is((select count(*) from public.campaign_journal where title = 'Hacked'), 0::bigint, 'player updates nothing');
+delete from public.campaign_journal;
+select is((select count(*) from public.campaign_journal), 1::bigint, 'player deletes nothing');
 
 -- 3. Someone outside the campaign ------------------------------------------------
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000f1', 'role', 'authenticated')::text, true);
