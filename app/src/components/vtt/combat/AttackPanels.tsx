@@ -1,0 +1,134 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import { loadCharacterCombat, type AttackOption } from '@/lib/characterCombat';
+import { createClient } from '@/lib/supabase/client';
+import type { CombatantView } from '@/lib/encounterActions';
+import type { useEncounter } from '@/lib/useEncounter';
+import { AttackCardView, ResolvePanel } from './AttackCard';
+import { AttackButton, ModePicker, TargetPicker, useAttackTargeting } from './AttackTargeting';
+
+const FEED_LIMIT = 6;
+const rollBtn =
+  'inline-flex min-h-11 items-center rounded-md border border-line-strong bg-slate px-3 py-1 text-left text-aux hover:bg-slate-hover disabled:opacity-50';
+
+/** The latest attacks of this fight. Everyone reads the public card; only the GM gets the confirmation. */
+export function AttackFeed({
+  encounter,
+  isDm,
+  campaignId,
+  onSelectToken,
+}: {
+  encounter: ReturnType<typeof useEncounter>;
+  isDm: boolean;
+  campaignId: string;
+  onSelectToken: (tokenId: string) => void;
+}) {
+  const cards = encounter.attacks.cards.slice(0, FEED_LIMIT);
+  if (cards.length === 0) return null;
+  const tokenOf = (id: string | null) => encounter.combatants.find((c) => c.id === id)?.tokenId ?? null;
+  return (
+    <div className="space-y-2" aria-label="Attacks">
+      <h3 className="text-body font-semibold">Attacks</h3>
+      <ul className="space-y-2">
+        {cards.map((card) => (
+          <li key={card.id}>
+            <AttackCardView card={card} campaignId={campaignId} isDm={isDm} tokenOf={tokenOf} onSelectToken={onSelectToken}>
+              {isDm && card.hit !== false && (
+                <ResolvePanel
+                  card={card}
+                  target={encounter.combatants.find((c) => c.id === card.target_combatant_id)}
+                  resolution={encounter.attacks.resolutions[card.id]}
+                  onResolve={(input) => encounter.attacks.resolve(card.id, input)}
+                  onShow={(kind, amount) => encounter.attacks.showResult(card.id, kind, amount)}
+                />
+              )}
+            </AttackCardView>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function OwnAttacker({ encounter, c }: { encounter: ReturnType<typeof useEncounter>; c: CombatantView }) {
+  const supabase = useMemo(() => createClient(), []);
+  const targeting = useAttackTargeting({ encounter, attacker: c, isDm: false });
+  const [attacks, setAttacks] = useState<AttackOption[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const character = c.characterId ? encounter.characters[c.characterId] : undefined;
+  const characterId = character?.id;
+
+  useEffect(() => {
+    if (!character) return;
+    let cancelled = false;
+    loadCharacterCombat(supabase, character)
+      .then((r) => !cancelled && setAttacks(r.attacks))
+      .catch(() => !cancelled && setFailed(true));
+    return () => {
+      cancelled = true;
+    };
+    // The sheet changes while playing (hit points), the attacks do not: reload only for another sheet.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supabase, characterId]);
+
+  return (
+    <section className="space-y-2 rounded-md border border-line p-2" aria-label={`Attack with ${c.label}`}>
+      <h3 className="text-body font-semibold">Attack with {c.label}</h3>
+      {targeting.options.length === 0 ? (
+        <p className="text-mist">No target in sight.</p>
+      ) : (
+        <>
+          <TargetPicker targeting={targeting} id={`target-${c.id}`} allowNone={false} />
+          {targeting.target && <ModePicker targeting={targeting} />}
+        </>
+      )}
+      {failed && (
+        <p role="alert" className="text-danger-soft">
+          Could not load your attacks. Reload the page.
+        </p>
+      )}
+      {attacks && attacks.length === 0 && <p className="text-mist">No attacks on your sheet yet. Add them in Edit, or equip a weapon.</p>}
+      {attacks && attacks.length > 0 && (
+        <ul className="space-y-1.5">
+          {attacks.map((a) => (
+            <li key={a.key} className="flex flex-wrap items-center gap-2">
+              <span className="w-28 text-aux text-bone">{a.name}</span>
+              <AttackButton
+                targeting={targeting}
+                className={rollBtn}
+                spec={{
+                  name: a.name,
+                  toHit: a.toHit,
+                  range: a.range,
+                  damage: a.damageDice ? [{ type: a.damageType.toLowerCase(), dice: a.damageDice, bonus: a.damageBonus }] : [],
+                }}
+              />
+              <span className="num text-mist">
+                {a.damageDice ? `${a.damageDice}${a.damageBonus ? (a.damageBonus > 0 ? `+${a.damageBonus}` : a.damageBonus) : ''} ${a.damageType}` : 'no damage'}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {targeting.error && (
+        <p role="alert" className="text-danger-soft">
+          {targeting.error}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** Players attack with their own characters in the fight. The server decides hit or miss. */
+export function PlayerAttackPanel({ encounter }: { encounter: ReturnType<typeof useEncounter> }) {
+  const own = encounter.combatants.filter((c) => c.isOwn && c.characterId);
+  if (own.length === 0 || !encounter.encounter || encounter.encounter.round < 1) return null;
+  return (
+    <div className="space-y-2">
+      {own.map((c) => (
+        <OwnAttacker key={c.id} encounter={encounter} c={c} />
+      ))}
+    </div>
+  );
+}

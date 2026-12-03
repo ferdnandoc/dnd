@@ -13,6 +13,7 @@ import {
   rollButtonLabel,
 } from '@/lib/combatFlow';
 import { Button } from '@/components/ui/Button';
+import { AttackFeed, PlayerAttackPanel } from './AttackPanels';
 import { CombatantRow } from './CombatantRow';
 
 export function InitiativeTracker({
@@ -24,6 +25,7 @@ export function InitiativeTracker({
   hiddenMonsters = 0,
   onRevealAll,
   installedMap = false,
+  campaignId,
 }: {
   encounter: ReturnType<typeof useEncounter>;
   isDm: boolean;
@@ -36,6 +38,7 @@ export function InitiativeTracker({
   onRevealAll?: () => Promise<{ revealed: number; failed: number }>;
   /** The map came from an adventure: "Set up combat" would pull every hidden monster of every room. */
   installedMap?: boolean;
+  campaignId: string;
 }) {
   const { encounter: enc, combatants, rolling } = encounter;
   const [busy, setBusy] = useState(false);
@@ -166,6 +169,9 @@ export function InitiativeTracker({
         </div>
       )}
       {encounter.hiddenTurn && <p className="text-aux text-mist">Hidden combatant&apos;s turn</p>}
+
+      {!isDm && <PlayerAttackPanel encounter={encounter} />}
+      <AttackFeed encounter={encounter} isDm={isDm} campaignId={campaignId} onSelectToken={onSelectToken} />
 
       {isDm && hiddenMonsters > 0 && (
         <div className="space-y-2 rounded-md border border-ember/50 p-2">

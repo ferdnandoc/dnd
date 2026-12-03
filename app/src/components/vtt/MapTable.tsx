@@ -648,6 +648,7 @@ export function MapTable({
                 onBuild={() => setBuilderOpen(true)}
                 hiddenMonsters={hiddenMonsterIds.length}
                 installedMap={map.image_bucket === 'adventure-assets'}
+                campaignId={campaignId}
                 onRevealAll={revealAllMonsters}
               />
             )}

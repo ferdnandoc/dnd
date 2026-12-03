@@ -174,6 +174,14 @@ toolbar, the Table/Compendium tabs, the character sheet and the admin forms).
   errors name the cause (`builderSaveError`) and an empty search tells an empty compendium from
   "No matches for ...". HP, AC and initiative use `num`. The chat tag changed only in the UI:
   the stored visibility value is still `gm`.
+- **Attack a target.** With a target chosen (statblock for the GM, "Attack with <character>" in the
+  tracker for players) the attack rolls on the server against the target's AC, with Advantage or
+  Disadvantage suggested from conditions (Auto, overridable with Normal, Advantage, Disadvantage; the
+  card keeps the reasons). The card shows hit or miss, critical and the damage rolled; the target's HP
+  changes only when the GM confirms in the tracker (Full, Half or Nothing, per-part resistance
+  suggestion). That confirmation panel is GM only and ember; the table never receives resistances,
+  multipliers or HP, and sees a result line (`The attack lands.` or `X takes N damage.`) only if the GM
+  chooses "Show result to table". Spec: `docs/superpowers/specs/2026-12-03-combate-ataque-alvo-design.md`.
 - **Movement** only answers an action (opening, copying, confirming). No entrance animations,
   decorative gradients, uppercase "eyebrow" labels or arrows on buttons.
 - **Words.** English, sentence case, one verb for the whole flow ("Save changes", then
