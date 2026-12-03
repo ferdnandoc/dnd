@@ -51,7 +51,7 @@ export function TokenView({
   /** Senses text, only for the player's own token. */
   sensesHint?: string;
   onPointerDown: (e: React.PointerEvent) => void;
-  onSelect: () => void;
+  onSelect: (e: React.MouseEvent) => void;
 }) {
   const hidden = !token.visible_to_players;
 

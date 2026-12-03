@@ -49,6 +49,7 @@ import { formatSenses, parseSenses } from '@/lib/senses';
 import type { VisionTool } from '@/lib/mapToolbar';
 import type { VisionToolbarProps } from './BoardToolbar';
 import type { BoardMoveApproval } from './useMoveApproval';
+import { useBoardEditing } from './useBoardEditing';
 
 type CellPos = { col: number; row: number };
 
@@ -389,6 +390,8 @@ export function Board({
       tapRef.current = { id: e.pointerId, start: p, moved: false };
     }
     const toolActive = (calibrating || !!fogMode || measureMode !== null) && !placementRef.current;
+    // Shift + drag on empty board with no tool active: selection rectangle (a plain drag still pans).
+    if (!onControl && !toolActive && !placementRef.current && !visionActive && sel.beginMarquee(e, true)) return;
     if (!onControl && (middleButton || !toolActive) && (e.button === 0 || middleButton)) {
       if (middleButton) e.preventDefault();
       gestureRef.current = { kind: 'pan', id: e.pointerId, last: p };
@@ -655,6 +658,7 @@ export function Board({
     if (draggingId) {
       const pointerCell = cellFromPoint(point);
       const { col, row } = clampToGrid(pointerCell.col, pointerCell.row);
+      if (sel.moveGroup({ col, row })) return;
       setTokens((prev) => prev.map((t) => (t.id === draggingId ? { ...t, grid_col: col, grid_row: row } : t)));
     }
   };
@@ -702,6 +706,7 @@ export function Board({
       if (!token) return;
       const pointerCell = cellFromPoint(pointFromEvent(e));
       const { col, row } = clampToGrid(pointerCell.col, pointerCell.row);
+      if (await sel.dropGroup({ col, row })) return;
       if (!shouldPersistTokenMove(origin, { col, row })) {
         // Dropped back on the origin: make sure the state is exactly there.
         if (origin) revertToken(origin);
@@ -723,6 +728,7 @@ export function Board({
         return;
       }
       onTokenMoved?.();
+      if (origin) sel.recordMove([{ id: token.id, from: { col: origin.col, row: origin.row }, to: { col, row } }]);
     }
   };
 
@@ -733,6 +739,7 @@ export function Board({
   const cancelTokenDrag = () => {
     const origin = dragOriginRef.current;
     dragOriginRef.current = null;
+    sel.cancelGroup();
     if (origin) revertToken(origin);
     setDraggingId(null);
   };
@@ -744,6 +751,7 @@ export function Board({
     e.stopPropagation();
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
     dragOriginRef.current = { id: token.id, col: token.grid_col, row: token.grid_row };
+    sel.beginGroup(token);
     setDraggingId(token.id);
   };
 
@@ -769,6 +777,25 @@ export function Board({
     : tokenModes
       ? tokens.filter((t) => t.id in tokenModes)
       : tokens;
+
+  // Several selected tokens, group move, copy/paste, undo of the last move, Delete (see useBoardEditing).
+  const sel = useBoardEditing({
+    supabase,
+    map,
+    tokens,
+    visibleTokens,
+    setTokens,
+    isDm,
+    userId,
+    gridDims,
+    selectedId,
+    onSelect,
+    needsApproval: (t) => !!moveApproval?.needsApproval(t),
+    onTokenMoved,
+    setNotice,
+    pointFromClient: pointFromEvent,
+    busy: draggingId !== null || toolActive || placing,
+  });
 
   // Tremorsense only locates: no combat overlay. As a player, the DM never sees exact hit points.
   const overlayFor = (id: string) => {
@@ -986,7 +1013,7 @@ export function Board({
                   canDrag={canDragToken(token)}
                   isDm={isDm && !vision?.asPlayer}
                   imageUrl={tokenImageUrl(token)}
-                  selected={selectedId === token.id}
+                  selected={selectedId === token.id || sel.isSelected(token.id)}
                   overlay={overlayFor(token.id)}
                   mode={tokenModes?.[token.id]}
                   sensesHint={
@@ -994,7 +1021,7 @@ export function Board({
                       ? formatSenses(parseSenses(token.senses)) || undefined
                       : undefined
                   }
-                  onSelect={() => onSelect(token.id)}
+                  onSelect={(e) => sel.onTokenClick(token.id, e)}
                   dragging={draggingId === token.id}
                   onPointerDown={handleTokenPointerDown(token)}
                 />
@@ -1002,6 +1029,7 @@ export function Board({
             })}
 
             {moveApproval?.overlay}
+            {sel.overlay}
             {/* map lights: a small mark per source, for the game master's own view only */}
             {lightMarkers?.map((l) => {
               const { x, y } = pixelOfCell(l.col, l.row);
@@ -1157,6 +1185,8 @@ export function Board({
               </svg>
             )}
           </div>
+
+          {sel.status}
 
           {/* Lives over the map, not in the toolbar, so a changing line never resizes the viewport mid-drag. */}
           {areaDrag && fogMode && areaRect(areaDrag) && (
