@@ -1,118 +1,127 @@
 # Roteiro consolidado
 
-Data: 2026-12-03
-Substitui a ordem sugerida em `specs/2026-12-01-ideias-paridade-roll20-dndbeyond.md` e a seção 5 do
-roteiro `specs/2026-11-12-vtt-roadmap-design.md`. Os planos antigos continuam valendo para o que já foi feito.
+Data: 2026-12-03, refeito depois do pedido "comece pelo básico e melhore quando todos os sistemas estiverem online".
+Substitui a versão anterior deste arquivo, a ordem de `specs/2026-12-01-ideias-paridade-roll20-dndbeyond.md` e a seção 5 de `specs/2026-11-12-vtt-roadmap-design.md`. Os planos antigos continuam valendo para o que já foi feito.
 
-## 1. Onde estamos
+## 1. Como o plano funciona agora
 
-Feito e em produção:
-- Dados e chat, ficha inteligente, combate (fases A a D mais ataque contra alvo), visão dinâmica, movimento com aprovação.
-- Compendium único com SRD, 5e e 5.5e, tudo categorizado e filtrável, inclusive no criador de personagem.
-- Livros importados (4501 registros), tokens de monstro vinculados, 18 tokens ainda sem monstro (lista em `app/supabase/seed-data/books/CORRECOES.md`).
-- Acesso por convite com login Google, admin do site (`profiles.is_site_admin`), `carlapari@gmail.com` é admin.
-- Criador de personagem em `/characters/new`, com teste de fumaça contra os livros.
-- Hospedagem na Vercel, com previews funcionando.
+Duas fases, nesta ordem.
 
-Feito nesta rodada, no PR 62:
-- Régua com diagonal 5-10-5 e gabaritos de cone, esfera, linha e cubo (`app/src/lib/measure.ts`). Sobreposição local, nada é salvo.
-- Mapas em vídeo, MP4 e WebM, até 100 MB, reconhecidos pela extensão do arquivo (`app/src/lib/mapMedia.ts`). Sem migração, o bucket `maps` não tem limite de tipo.
+- Fase 1, o básico: cada sistema ganha o mínimo que funciona de ponta a ponta, sem enfeite. O objetivo é todos os sistemas estarem online e usáveis numa mesa real.
+- Fase 2, melhorias: só começa quando a porta de saída da fase 1 estiver cumprida. Aí cada sistema é melhorado com os itens de paridade com Roll20 e D&D Beyond.
+
+Porta de saída da fase 1, todos estes sistemas online em produção e testados por uma sessão de jogo de verdade:
+1. Acesso: login Google, convite do admin, campanha, jogadores.
+2. Compêndio: busca, filtros, livros importados.
+3. Personagem: criar, ficha, descanso, magias, ataques, subir de nível.
+4. Mesa: tabuleiro, tokens, névoa, régua, ping, presença, mapas em imagem e vídeo.
+5. Combate: iniciativa, ataque contra alvo, condições, concentração.
+6. Visão: modo manual e modo dinâmico.
+7. Mestre: encontros, orçamento, diário, tabelas.
 
 ## 2. Regras de trabalho
 
-- Um PR por ferramenta, com teste. Lógica pura em `app/src/lib/`, banco é a autoridade.
+- Um PR por ferramenta, com teste. Lógica pura em `app/src/lib/`, o banco é a autoridade.
 - Nunca fazer merge sem o usuário pedir. Salvar e documentar tudo para os outros bots.
-- Repositório privado, por causa do conteúdo com direitos autorais. Sem segredos no código.
-- Realtime: um canal por escopo. `postgres_changes` para estado salvo, `broadcast` e `presence` para o que é efêmero.
+- Repositório privado por causa do conteúdo com direitos autorais. Sem segredos no código.
+- Realtime: um canal por escopo. `postgres_changes` para estado salvo, `broadcast` e `presence` para o efêmero.
+- Convite: continua só pelo admin do site, decidido pelo dono. Sem link público.
+- Sem copiar texto ou arte da Roll20 ou do D&D Beyond, só a ideia do recurso.
 
-## 3. Ondas
+## 3. Onde estamos
 
-### Onda A: mesa ao vivo
-| Item | Estado |
-|---|---|
-| Régua 5-10-5 | feito, PR 62 |
-| Gabaritos de área | feito, PR 62 |
-| Ping no mapa | feito, canal `board-live:{mapId}:{uuid}` (`useBoardLive`, `boardLive.ts`) |
-| Presença, quem está online | feito, avatares na barra do tabuleiro |
-| Mapas em vídeo | feito, PR 62 |
+Em produção:
+- Dados e chat, ficha inteligente, combate, visão dinâmica, movimento com aprovação.
+- Compêndio único com SRD, 5e e 5.5e, 4501 registros de livros, tokens de monstro vinculados (18 ainda sem monstro, lista em `app/supabase/seed-data/books/CORRECOES.md`).
+- Acesso por convite com login Google e admin do site.
+- Criador de personagem em `/characters/new`, hospedagem na Vercel.
 
-Onda A concluída no PR 62. Opcional depois: compartilhar a régua com a mesa por `broadcast`.
+Entregue nesta rodada, nas PRs 62 a 64:
+- Mesa ao vivo: régua 5-10-5, gabaritos de área, ping, presença, mapas em vídeo.
+- Ficha: descansos e dados de vida, concentração, subir de nível, conjurar com um clique, ataque mais dano em um clique.
+- Mestre: orçamento de encontro e diário com handouts, notas e tabelas roláveis.
+- Névoa: ferramenta Circle, que revela ou oculta um disco por raio no modo manual.
+- Macros: tradutor puro de macros Roll20 (`lib/roll20Macro.ts`).
+- Documentos de desenho: magia com alvo, mods e macros, paridade com Roll20 e D&D Beyond.
 
-### Onda B: ficha
-Feito: descanso curto e longo, dados de vida e recursos de classe (`lib/rest.ts`, `RestBlock.tsx`, migração `20261228120000_rests_resources.sql`, já aplicada em produção; colunas `characters.hit_dice_used` e `characters.resources`).
-Feito: concentração (`lib/concentration.ts`, coluna `characters.concentrating_on`, migração `20261228130000_concentration.sql` aplicada; CD é `max(10, dano/2)` com teto 30) e subir de nível (`lib/levelUp.ts`, PV por média ou rolagem, dados de vida). Slots e características de classe por nível continuam manuais até modelarmos as tabelas de classe.
-Onda B concluída.
+## 4. Fase 1: o básico
 
-### Onda C: mestre
-Feito:
-- Orçamento de encontro (`lib/encounterBudget.ts`, `EncounterBudgetPanel`). A tabela de orçamento de XP por nível está de memória do livro de 2024 e precisa ser conferida contra o SRD 5.2.
-- Diário em `/campaigns/[id]/journal`: handouts que o mestre mostra ou esconde dos jogadores com atualização em tempo real, notas de sessão só do mestre e tabelas roláveis com peso (`lib/rollTable.ts`, `components/journal/JournalClient.tsx`).
-- Migração `20261228140000_journal_tables.sql`, aplicada em produção. Tabelas `campaign_journal` (RLS: mestre vê tudo, jogador só handout mostrado) e `campaign_roll_tables` (só mestre).
-Falta:
-- Teste pgTAP das duas tabelas novas.
-- Convite por link: o site é só por convite e o convite é do admin (`site_invites`). Um link público abriria um furo nessa regra, então precisa de decisão do usuário antes de implementar. Hoje o mestre já entra jogadores pela página de convites do admin.
+Cada item é o mínimo para o sistema contar como online. Nada de ângulo, efeitos ou automação extra aqui.
 
-### Onda G: macros e mods da Roll20, pedido do usuário
-Feito: tradutor puro de macros (`lib/roll20Macro.ts`, testes). Desenho em `specs/2026-12-03-mods-e-macros-roll20-design.md`.
-Próximo: interface de importar e salvar macros (junto da onda D, macros) e decidir o caminho dos mods: recursos nativos, sandbox ou só macros. Aguarda decisão do dono.
+### 1.1 Acesso e compêndio
+- Rodar os testes pgTAP de visibilidade `dms`, de convite e de admin.
+- Confirmar o domínio final de produção e as variáveis de ambiente na Vercel.
+- Resolver os 18 tokens sem monstro e os defeitos de texto vindos do 5etools.
 
-### Onda F: automação de ataques e magias, pedido do usuário
-Feito, lado da ficha:
-- Conjurar executa tudo: gasta o espaço, anuncia no chat, rola o ataque de magia e o dano com os dados por nível do espaço, e inicia a concentração avisando qual magia terminou (`lib/castPlan.ts`).
-- Magias de salvaguarda mostram a linha "SAB save DC 15, fogo" no cartão.
-- Sofrer dano com concentração ativa mostra a CD da salvaguarda de Constituição e encerra a concentração ao chegar a 0 PV (`concentrationAfterDamage`).
-- Ataque + dano em um clique para ataques da ficha e armas do inventário.
-Falta, lado da mesa. O desenho do servidor está escrito em `specs/2026-12-03-combate-magia-alvo-design.md`, aguardando revisão do dono, nada aplicado:
-- Magia com alvo: o cartão do ataque contra alvo já existe para ataques. Estender para magia de ataque e para magia de salvaguarda (rolar a salvaguarda de cada alvo contra a CD, metade do dano no sucesso, aplicar pelo mestre).
-- Áreas: usar os gabaritos da régua para escolher os alvos dentro da área.
-- Condições vindas de magia e de ataque (envenenado, caído) aplicadas ao alvo, e fim de condição por duração em rodadas.
-- Concentração do monstro e do alvo durante o combate.
-- Espaços de magia e características de classe que sobem por nível a partir das tabelas de classe.
+### 1.2 Personagem
+- Criador em três cartões: classe, espécie e antecedente, com descrição curta, atributo principal, talento do antecedente, botão de sortear e nomes sugeridos. Hoje é um formulário simples (`CreateCharacterForm.tsx`). Referência: capturas do D&D Beyond.
+- Ficha com filtros de ações por tipo (ataque, ação, ação bônus, reação, uso limitado) e tabela única com acerto e dano clicáveis.
+- Ficha com defesas, condições e inspiração heroica no topo.
+- Espaços de magia e características por nível a partir das tabelas de classe, no lugar do preenchimento manual.
+- Conferir se as rolagens da ficha entram no log da mesa.
 
-### Onda D: avançado
-Macros, homebrew pela interface, trilha sonora, desenho livre, névoa em polígono.
+### 1.3 Mesa
+- Teste de uso real das ferramentas novas: régua, gabaritos, ping, presença, vídeo e Circle.
+- Rotação do token, com atalho e alça, só o giro visual.
+- Seleção múltipla, copiar e colar, desfazer de movimento.
+- Paredes e portas simples, sem luz ainda, só bloqueando movimento e visão no modo dinâmico. Lógica em `lib/walls.ts`.
 
-### Onda E: paridade com a Roll20, levantamento pronto
-Pedido do usuário: incluir os recursos divulgados em https://www.youtube.com/@Roll20App/playlists.
-O quadro completo, com o que já temos, o que falta e o esforço de cada item, está em `specs/2026-12-03-paridade-roll20-vtt.md`. O YouTube não abre daqui, então a fonte foi o texto oficial "35 VTT upgrades you might have missed", e os dois vídeos que o usuário mandou depois não puderam ser lidos.
-Ordem proposta: lote pequeno de tabuleiro sem migração, lote de edição (copiar, girar, seleção múltipla, desfazer), paredes e portas, depois efeitos, primeiro plano e pastas de mapas.
+### 1.4 Combate
+- Magia com alvo, versão mínima: magia de ataque e magia de salvaguarda contra um alvo escolhido, dano aplicado pelo mestre. Desenho em `specs/2026-12-03-combate-magia-alvo-design.md`, aguardando as cinco decisões do dono antes da migração.
+- Condições aplicadas ao alvo e removidas pelo mestre.
 
-### Onda F: automação de ataques e magias, pedido do usuário
-Feito, lado da ficha:
-- Conjurar executa tudo: gasta o espaço, anuncia no chat, rola o ataque de magia e o dano com os dados por nível do espaço, e inicia a concentração avisando qual magia terminou (`lib/castPlan.ts`).
-- Magias de salvaguarda mostram a linha "SAB save DC 15, fogo" no cartão.
-- Sofrer dano com concentração ativa mostra a CD da salvaguarda de Constituição e encerra a concentração ao chegar a 0 PV (`concentrationAfterDamage`).
-- Ataque + dano em um clique para ataques da ficha e armas do inventário.
-Falta, lado da mesa. O desenho do servidor está escrito em `specs/2026-12-03-combate-magia-alvo-design.md`, aguardando revisão do dono, nada aplicado:
-- Magia com alvo: o cartão do ataque contra alvo já existe para ataques. Estender para magia de ataque e para magia de salvaguarda (rolar a salvaguarda de cada alvo contra a CD, metade do dano no sucesso, aplicar pelo mestre).
-- Áreas: usar os gabaritos da régua para escolher os alvos dentro da área.
-- Condições vindas de magia e de ataque (envenenado, caído) aplicadas ao alvo, e fim de condição por duração em rodadas.
-- Concentração do monstro e do alvo durante o combate.
-- Espaços de magia e características de classe que sobem por nível a partir das tabelas de classe.
+### 1.5 Visão
+- Conferir em mapa real o modo manual com Circle e o modo dinâmico. Se o "cubo" ainda aparecer, descobrir em qual modo.
 
-### Onda D: avançado
-Macros, homebrew pela interface, trilha sonora, desenho livre, névoa em polígono.
+### 1.6 Mestre
+- Teste pgTAP das tabelas `campaign_journal` e `campaign_roll_tables`.
+- Conferir a tabela de XP de encontro contra o SRD 5.2.
 
-### Onda E: paridade com a Roll20, nova
-Pedido do usuário: incluir os recursos divulgados em https://www.youtube.com/@Roll20App/playlists.
-As playlists relevantes são "Roll20 VTT Updates", "Roll20 Dynamic Lighting", "Dungeon Scrawl Updates", "Releases", "Roll20 Tutorials" e "Game Master Walkthroughs and First Looks".
-O YouTube só carrega com JavaScript, então ainda falta abrir os vídeos um a um e extrair a lista de recursos.
-Passo seguinte: montar a tabela recurso, o que já temos, o que falta, e distribuir nas ondas acima. Sem copiar texto ou arte da Roll20, só a ideia do recurso.
+### 1.7 Macros
+- Tela de importar e salvar macros, usando o tradutor já pronto. Nada de executar código de terceiros.
 
-## 4. Pendências fora das ondas
+## 5. Fase 2: melhorias, depois da porta de saída
 
-- Convite por link: decidido pelo dono em 2026-12-03, fica como está (convite só pelo admin do site).
+Ordem proposta, ajustável com o dono. Detalhes de cada recurso em `specs/2026-12-03-paridade-roll20-vtt.md`.
 
-- Ilustrações do criador de personagem.
-- Rodar os testes pgTAP de visibilidade `dms` e de convite e admin.
-- 18 tokens sem monstro e defeitos de texto vindos do 5etools.
-- Confirmar o domínio final de produção e as variáveis de ambiente na Vercel. Migração para Cloudflare só se o usuário pedir.
-- Armazenamento de vídeo grande: se os mapas animados crescerem, avaliar bucket próprio ou R2.
+### 2.1 Visão avançada
+- Campo de visão em graus, direção da visão (0 cima, 90 direita, 180 baixo, 270 esquerda), cor de tom da visão noturna e nitidez.
+- Luz direcional, portas com luz, paredes de janela.
+- Colunas novas em tokens: `vision_angle`, `vision_dir`, `night_tint`.
 
-## 5. Ordem de execução
+### 2.2 Automação de magia e combate
+- Áreas escolhendo alvos pelos gabaritos da régua.
+- Salvaguarda de cada alvo contra a CD, metade do dano no sucesso.
+- Duração de condição em rodadas, concentração de monstros e alvos.
 
-1. Ondas A e B concluídas.
-2. Onda C quase toda, falta decidir o convite por link.
-3. Teste pgTAP do diário.
-4. Levantamento da onda E e priorização com o usuário.
-5. Onda D conforme a prioridade da onda E.
+### 2.3 Mods e macros da Roll20
+- Mods viram recursos nativos, um por vez, sem rodar JavaScript de terceiros: TokenMod, GroupInitiative, HealthColors, GroupCheck e TokenNameNumber. A ordem final depende de quais mods o dono usa.
+- Macros com execução guiada, `?{}` como formulário e `@{target|...}` como escolha de alvo.
+- Desenho em `specs/2026-12-03-mods-e-macros-roll20-design.md`.
+
+### 2.4 Criador e ficha melhores
+- QuickBuilder com padrões por classe e criação sem conta para salvar depois.
+- Copiar personagem para outra campanha, ligado ou desligado do original.
+- Ilustrações do criador.
+
+### 2.5 Encontros prontos
+- Encontros prontos no `EncounterBuilder`, no estilo dos drops semanais, ligados direto ao mapa.
+
+### 2.6 Mapas e efeitos
+- Pastas de mapas, faixa de mapa ativo, primeiro plano, efeitos, névoa em polígono, desenho livre e trilha sonora.
+- Kit de segurança da mesa.
+- Vídeo grande: se os mapas animados crescerem, avaliar bucket próprio ou R2.
+
+## 6. Perguntas abertas para o dono
+
+1. Em qual modo de visão apareceu o cubo, manual ou dinâmico, e em qual mapa.
+2. Quais mods da Roll20 vocês usam de fato.
+3. As cinco decisões do desenho de magia com alvo.
+4. Texto da wiki de macros da Roll20, que bloqueou o leitor automático com 403.
+5. Escopo do criador em cartões: só a tela, ou já incluir sorteio e nomes sugeridos.
+
+## 7. Ordem de execução
+
+1. Fase 1, itens 1.1 a 1.7, um PR por ferramenta.
+2. Sessão de jogo de teste com todos os sistemas, para cumprir a porta de saída.
+3. Fase 2, começando por 2.1 e 2.2, que dependem da base de paredes e de magia com alvo.
