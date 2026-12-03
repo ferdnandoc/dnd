@@ -76,7 +76,7 @@ select is(public.senses_from_monster('[]'), '{}'::jsonb, 'monster senses from an
 
 -- 5. Defaults ----------------------------------------------------------------
 select is((select ambient_light || '/' || vision_mode from public.maps where id = '20000000-0000-0000-0000-000000000001'),
-  'bright/manual', 'a map inserted without the columns is bright/manual');
+  'bright/dynamic', 'a map inserted without the columns is bright/dynamic');
 select is((select senses from public.characters where id = '00000000-0000-0000-0000-0000000000b1'),
   '{}'::jsonb, 'new sheet has no senses');
 
