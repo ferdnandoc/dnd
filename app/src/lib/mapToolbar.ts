@@ -103,3 +103,11 @@ export function previewState(selectedLabel: string | null): { disabled: boolean;
     ? { disabled: false, title: `Preview what ${selectedLabel} sees. Esc to stop.` }
     : { disabled: true, title: 'Select a token to preview its vision.' };
 }
+
+/** Shown in the Vision group of a Manual map, so the game master learns how to get lights. */
+export const LIGHTS_NEED_DYNAMIC = 'Lights need Dynamic vision. Turn it on in Map settings, under Vision.';
+
+export function lightsButtonTitle(dynamic: boolean, open: boolean): string {
+  if (!dynamic) return LIGHTS_NEED_DYNAMIC;
+  return open ? 'Close the lights panel' : 'Place torches, lanterns, daylight and magical darkness on the map';
+}

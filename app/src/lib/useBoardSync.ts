@@ -16,6 +16,12 @@ export type EncounterRealtimeEvent = {
   old: Record<string, unknown>;
 };
 
+export type LightRealtimeEvent = {
+  eventType: 'INSERT' | 'UPDATE' | 'DELETE';
+  new: Record<string, unknown>;
+  old: Record<string, unknown>;
+};
+
 const ENCOUNTER_TABLES: EncounterTable[] = ['encounters', 'encounter_combatants', 'encounter_combatant_stats'];
 
 /**
@@ -39,6 +45,7 @@ export function useBoardSync({
   isDm,
   reloadTokens,
   onEncounterEvent,
+  onLightEvent,
   onReconnect,
 }: {
   // Loosely typed: the app's browser client is a SupabaseClient<Database>.
@@ -51,11 +58,13 @@ export function useBoardSync({
   isDm: boolean;
   reloadTokens: () => void;
   onEncounterEvent?: (e: EncounterRealtimeEvent) => void;
+  onLightEvent?: (e: LightRealtimeEvent) => void;
   onReconnect?: () => void;
 }): { isLive: boolean; notifyTokensChanged: () => void } {
   const [isLive, setIsLive] = useState(false);
   // Latest callbacks, so a new function identity does not resubscribe the channel.
   const onEncounterEventRef = useRef(onEncounterEvent);
+  const onLightEventRef = useRef(onLightEvent);
   const onReconnectRef = useRef(onReconnect);
   const reloadTokensRef = useRef(reloadTokens);
   const eventsChannelRef = useRef<ReturnType<SupabaseClient['channel']> | null>(null);
@@ -63,6 +72,7 @@ export function useBoardSync({
   useEffect(() => {
     reloadTokensRef.current = reloadTokens;
     onEncounterEventRef.current = onEncounterEvent;
+    onLightEventRef.current = onLightEvent;
     onReconnectRef.current = onReconnect;
   });
 
@@ -126,6 +136,18 @@ export function useBoardSync({
         // DELETE events carry only the primary key, so they cannot be filtered by map.
         .on('postgres_changes', { event: 'DELETE', schema: 'public', table }, forward(table));
     }
+
+    const forwardLight = (payload: Record<string, unknown>) => {
+      onLightEventRef.current?.({
+        eventType: payload.eventType as LightRealtimeEvent['eventType'],
+        new: (payload.new as Record<string, unknown>) ?? {},
+        old: (payload.old as Record<string, unknown>) ?? {},
+      });
+    };
+    channel = channel
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'map_lights', filter: `map_id=eq.${mapId}` }, forwardLight)
+      // DELETE events carry only the primary key, so they cannot be filtered by map.
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'map_lights' }, forwardLight);
 
     channel.subscribe((status) => {
       setIsLive(status === 'SUBSCRIBED');

@@ -87,6 +87,7 @@ export function TokenView({
       }}
       onPointerDown={canDrag ? onPointerDown : undefined}
       data-no-pan
+      data-token
       onClick={onSelect}
       title={title}
     >

@@ -9,12 +9,14 @@ import { useEncounter } from '@/lib/useEncounter';
 import { createClient } from '@/lib/supabase/client';
 import type { MapRow, TokenRow } from '@/lib/types';
 import { useBoardSync } from '@/lib/useBoardSync';
+import { useMapLights } from '@/lib/useMapLights';
 import { CompendiumPanel } from '@/components/compendium/CompendiumPanel';
 import { useCompendiumBridge } from '@/components/compendium/CompendiumBridge';
 import { MapBanners, PlayerBlankNotice } from './MapBanners';
 import { MapVisibilityBar } from './MapVisibilityBar';
 import { TokenPanel } from './TokenPanel';
 import { TokenVisionPanel } from './vision/TokenVisionPanel';
+import { LightsPanel } from './vision/LightsPanel';
 import { TokenCreateForm, type CompendiumMonsterOption, type NewTokenDraft } from '@/components/TokenCreateForm';
 import { BookPanel } from './book/BookPanel';
 import { SceneNotesPanel } from './book/SceneNotesPanel';
@@ -36,6 +38,7 @@ import { setTokenVisibility } from '@/lib/tokenActions';
 import { computeLightGrid, computeVision } from '@/lib/vision';
 import {
   lightSourcesFrom,
+  lightsVisibleAsPlayer,
   observerOf,
   observersFor,
   playerTokenView,
@@ -127,6 +130,7 @@ export function MapTable({
   const [viewAs, setViewAs] = useState<string | null>(null);
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [showLighting, setShowLighting] = useState(false);
+  const [lightsOpen, setLightsOpen] = useState(false);
   const banners = mapBanners({
     isDm,
     tokens: tokens.length,
@@ -171,6 +175,7 @@ export function MapTable({
   }
 
   const encounter = useEncounter({ supabase, mapId: map.id, campaignId, userId, isDm, tokens });
+  const lights = useMapLights({ supabase, mapId: map.id });
 
   // Replaces the token list with what RLS lets this user read now (players
   // lose tokens under fog). A token being dragged keeps its local position.
@@ -195,10 +200,18 @@ export function MapTable({
     reloadTokens: () => {
       void reloadTokens();
       // A token entering/leaving the fog adds/removes its combatant for players.
-      if (!isDm) encounter.reload();
+      // Players read only the lights that reach revealed cells, so the fog changing changes the lights.
+      if (!isDm) {
+        encounter.reload();
+        lights.reload();
+      }
     },
     onEncounterEvent: encounter.handleRealtime,
-    onReconnect: encounter.reload,
+    onLightEvent: lights.handleRealtime,
+    onReconnect: () => {
+      encounter.reload();
+      lights.reload();
+    },
   });
 
   const insertToken = async (draft: NewTokenDraft, col: number, row: number) => {
@@ -262,6 +275,7 @@ export function MapTable({
       setViewAs(null);
       setPreviewId(null);
       setShowLighting(false);
+      setLightsOpen(false);
     } else if (previewId && !previewToken) setPreviewId(null);
   }, [dynamic, previewId, previewToken]);
 
@@ -278,15 +292,27 @@ export function MapTable({
     return out;
   }, [dmTools?.players]);
 
+  // Tokens whose combatant in the active fight is Blinded see only their own cell (and Blindsight).
+  const blindedIds = useMemo(() => {
+    const out = new Set<string>();
+    for (const c of encounter.combatants) if (c.conditions.includes('blinded')) out.add(c.tokenId);
+    return out;
+  }, [encounter.combatants]);
+
   const vision = useMemo(() => {
     if (!dynamic) return null;
     const { cols, rows } = gridDims;
     if (cols <= 0 || rows <= 0) return null;
-    const grid = (srcTokens: TokenRow[]) =>
-      computeLightGrid({ cols, rows, ambient: map.ambient_light, sources: lightSourcesFrom(srcTokens, []) });
+    const grid = (sources: ReturnType<typeof lightSourcesFrom>) =>
+      computeLightGrid({ cols, rows, ambient: map.ambient_light, sources });
     if (isDm && previewToken) {
-      const g = grid(tokens);
-      const v = computeVision({ grid: g, observers: [observerOf(previewToken, false)], targets: targetsFrom(tokens) });
+      // The preview is the creature's own view in the world: every token and every light counts.
+      const g = grid(lightSourcesFrom(tokens, lights.lights));
+      const v = computeVision({
+        grid: g,
+        observers: [observerOf(previewToken, blindedIds.has(previewToken.id))],
+        targets: targetsFrom(tokens),
+      });
       return {
         paint: paintPreview({ vision: v }),
         tokenModes: previewTokenView({ tokens, observerId: previewToken.id, vision: v }),
@@ -294,23 +320,34 @@ export function MapTable({
       };
     }
     if (isDm && !viewAs) {
-      const g = showLighting ? grid(tokens) : null;
+      const g = showLighting ? grid(lightSourcesFrom(tokens, lights.lights)) : null;
       return {
         paint: paintDm({ cols, rows, fogEnabled: map.fog_enabled, revealed: map.fog_revealed_cells, lighting: g }),
         tokenModes: null,
         asPlayer: false,
       };
     }
+    // A player, or the game master looking as one: only what that player's browser would receive.
     const viewer = isDm ? (viewAs as string) : userId;
     const rowsOf = tokensVisibleAsPlayer(map, tokens, viewer);
-    const g = grid(rowsOf);
-    const v = computeVision({ grid: g, observers: observersFor(rowsOf, viewer, new Set()), targets: targetsFrom(rowsOf) });
+    const lightsOf = isDm ? lightsVisibleAsPlayer(map, lights.lights) : lights.lights;
+    const g = grid(lightSourcesFrom(rowsOf, lightsOf, { forPlayer: true, viewerUserId: viewer }));
+    const v = computeVision({ grid: g, observers: observersFor(rowsOf, viewer, blindedIds), targets: targetsFrom(rowsOf) });
     return {
       paint: paintPlayer({ cols, rows, fogEnabled: map.fog_enabled, revealed: map.fog_revealed_cells, vision: v }),
       tokenModes: playerTokenView({ map, tokens, viewerUserId: viewer, vision: v, cols, rows }),
       asPlayer: isDm,
     };
-  }, [dynamic, gridDims, map, tokens, isDm, userId, viewAs, previewToken, showLighting]);
+  }, [dynamic, gridDims, map, tokens, lights.lights, blindedIds, isDm, userId, viewAs, previewToken, showLighting]);
+
+  const dmOwnView = isDm && dynamic && !viewAs && !previewId;
+  const lightMarkers = dmOwnView ? lights.lights : null;
+  const lightsPanelOpen = lightsOpen && dmOwnView;
+  const openVisionSettings = () => {
+    setTab('table');
+    setSettingsOpen(true);
+    requestAnimationFrame(() => document.getElementById('map-settings-panel')?.scrollIntoView({ block: 'nearest' }));
+  };
 
   const viewAsList = useMemo(() => viewAsOptions(tokens, names), [tokens, names]);
   const visionTools =
@@ -337,6 +374,7 @@ export function MapTable({
           },
           showLighting: { value: showLighting, onChange: setShowLighting },
           summary: visionSummary(tokens),
+          lights: { open: lightsOpen, onToggle: () => setLightsOpen((o) => !o) },
         }
       : null;
   const visionHint =
@@ -457,6 +495,8 @@ export function MapTable({
           vision={vision}
           visionTools={visionTools}
           visionHint={visionHint}
+          lightMarkers={lightMarkers}
+          onOpenVisionSettings={openVisionSettings}
           onVisionStop={() => {
             setViewAs(null);
             setPreviewId(null);
@@ -524,6 +564,9 @@ export function MapTable({
                 )}
               </div>
             )}
+            {lightsPanelOpen && (
+              <LightsPanel lights={lights} setPlacement={setPlacement} onClose={() => setLightsOpen(false)} />
+            )}
             {showBook && book?.scene && <SceneNotesPanel gm={book.scene.gm} onOpenInBook={openInBook} />}
             {message && (!message.forId || message.forId === selectedId) && <Notice tone={message.tone}>{message.text}</Notice>}
             {selectedToken && !(isDm && selectedCombatant && encounter.encounter) && (
@@ -575,6 +618,7 @@ export function MapTable({
             {inCombatPanel && visionPanel}
             {dmTools && (
               <details
+                id="map-settings-panel"
                 open={settingsOpen}
                 onToggle={(e) => setSettingsOpen(e.currentTarget.open)}
                 className="panel-bar"

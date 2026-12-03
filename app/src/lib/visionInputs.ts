@@ -12,7 +12,7 @@ export function footprintOf(t: { grid_col: number; grid_row: number; size_cells:
 }
 
 export function observerOf(t: TokenRow, blinded: boolean): Observer {
-  return { id: t.id, ...footprintOf(t), senses: parseSenses(t.senses), blinded, flying: false };
+  return { id: t.id, ...footprintOf(t), senses: parseSenses(t.senses), blinded, flying: t.flying };
 }
 
 /** Observers of one viewer: the tokens that user owns. */
@@ -21,12 +21,27 @@ export function observersFor(tokens: TokenRow[], viewerUserId: string, blindedTo
 }
 
 export function targetsFrom(tokens: TokenRow[]): VisionTarget[] {
-  return tokens.map((t) => ({ id: t.id, ...footprintOf(t), invisible: false, ethereal: false, flying: false }));
+  return tokens.map((t) => ({
+    id: t.id,
+    ...footprintOf(t),
+    invisible: t.invisible,
+    ethereal: t.ethereal,
+    flying: t.flying,
+  }));
 }
 
-/** In F1 only map lights count; tokens become light sources later. */
-export function lightSourcesFrom(_tokens: TokenRow[], lights: ReadonlyArray<MapLightLike>): LightSource[] {
-  return lights.map((l) => ({
+/**
+ * Light sources: the map lights, plus every token that carries a light (from the bearer's footprint).
+ * For a player (or "View as"), a token hidden from players lights nothing, so a light on the game
+ * master layer never reveals an area (Roll20 regression R7). The viewer's own token is the one
+ * exception: its owner can always see it, and only that owner's screen is computed from it.
+ */
+export function lightSourcesFrom(
+  tokens: TokenRow[],
+  lights: ReadonlyArray<MapLightLike>,
+  opts: { forPlayer?: boolean; viewerUserId?: string } = {},
+): LightSource[] {
+  const out: LightSource[] = lights.map((l) => ({
     col: l.col,
     row: l.row,
     size: 1,
@@ -34,6 +49,28 @@ export function lightSourcesFrom(_tokens: TokenRow[], lights: ReadonlyArray<MapL
     brightFt: l.bright_ft,
     dimFt: l.dim_ft,
   }));
+  for (const t of tokens) {
+    if (t.light_bright_ft + t.light_dim_ft <= 0) continue;
+    if (opts.forPlayer && !t.visible_to_players && t.owner_user_id !== opts.viewerUserId) continue;
+    out.push({ ...footprintOf(t), kind: 'light', brightFt: t.light_bright_ft, dimFt: t.light_dim_ft });
+  }
+  return out;
+}
+
+/**
+ * Mirrors the read policy of map_lights for a player: with the fog off every light of the map, with
+ * the fog on only the lights whose reach (Chebyshev squares: (bright + dim) / 5 for a light, bright / 5
+ * for a darkness, integer division) touches at least one revealed cell. Used by "View as", so the
+ * game master sees exactly what a player's browser receives.
+ */
+export function lightsVisibleAsPlayer<L extends MapLightLike>(map: MapRow, lights: ReadonlyArray<L>): L[] {
+  if (!map.fog_enabled) return [...lights];
+  return lights.filter((l) => {
+    const reach = Math.floor((l.kind === 'light' ? l.bright_ft + l.dim_ft : l.bright_ft) / 5);
+    return map.fog_revealed_cells.some(
+      ([c, r]) => c >= l.col - reach && c <= l.col + reach && r >= l.row - reach && r <= l.row + reach,
+    );
+  });
 }
 
 /** Mirrors the token RLS: the owner, or a visible token whose corner cell is revealed (or fog off). */

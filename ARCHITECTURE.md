@@ -364,6 +364,57 @@ jogador, mestre e prévia). `MapTable` calcula tudo num `useMemo` quando
   `visible_to_players = false` até a hora de aparecer. Nada da visão dinâmica
   entra em política, função de RLS ou filtro do banco.
 
+### 5.3b. Luzes, marcas do token e cegueira (fase F2)
+
+Migração `20261225120000_vision_lights.sql` (rollback no cabeçalho; **pede
+autorização do dono e revisão do Opus antes de ir à produção**: cria RLS,
+gatilho e substitui a função de proteção do token). O que ela faz:
+
+- **Colunas em `tokens`:** `light_bright_ft`, `light_dim_ft` (0 a 1000; a
+  penumbra é adicional além da plena, como no SRD), `invisible`, `ethereal`,
+  `flying`. Aditivas, padrão sem luz e sem marcas.
+- **Tabela `map_lights`:** `col`/`row` (0 a 999), `kind` (`light` ou
+  `darkness`), `bright_ft` (em `darkness`, o raio), `dim_ft` (em `darkness`,
+  sempre 0), `label` (até 60), no máximo 200 por mapa. `campaign_id` vem do
+  mapa por gatilho **SECURITY INVOKER** (nenhuma função DEFINER nova) e, junto
+  de `map_id`, não muda depois. Está em `supabase_realtime`.
+- **RLS.** Escrita: só o mestre da campanha (`is_campaign_dm`). Leitura: o
+  mestre lê todas; o membro lê só a luz que **alcança uma célula já revelada**
+  (névoa desligada: todas; névoa ligada: alguma célula revelada a até
+  `(plena + penumbra) / 5` quadrados, ou `plena / 5` na escuridão mágica, em
+  distância de Chebyshev). Isso reutiliza a névoa manual como única fonte da
+  RLS, como em `token_cell_revealed`, e evita que uma tocha numa sala lacrada
+  entregue a posição da sala. A subconsulta em `maps` usa a política do próprio
+  chamador, então mapa escondido não mostra luz ao jogador. O cliente do jogador
+  recarrega as luzes quando a névoa muda (já recarrega os tokens). Desvio do
+  plano, que deixava todo membro ler todas as luzes.
+- **Proteção do token revista** (`tokens_guard_owner_columns`, mesma função,
+  mesmo gatilho): o dono de um token destravado pode gravar também
+  `light_bright_ft`, `light_dim_ft` e `flying` (D6 b); `invisible`, `ethereal`,
+  `senses`, `label`, visibilidade e `character_id` continuam do mestre.
+- **Cliente.** `useMapLights` (carga, mescla por id, `add`, `move`, `remove`) e o
+  evento `onLightEvent` do `useBoardSync`. `lightSourcesFrom` junta as luzes do
+  mapa e as dos tokens (pegada do portador); para jogador e "View as", token
+  escondido (`visible_to_players = false`) de outro dono não ilumina (N10, a luz
+  de monstro escondido nunca entrega a sala). "View as" emula a leitura das
+  luzes (`lightsVisibleAsPlayer`). A cegueira vem da condição `blinded` do
+  combatente no encontro ativo. `invisible`, `ethereal` e `flying` alimentam
+  `targetsFrom` e `observerOf`.
+- **Interface.** Grupo `Vision` da barra: `Lights` (mestre, só em `Dynamic`).
+  Num mapa `Manual` o grupo aparece com `Lights` apagado e a frase que manda
+  ligar `Dynamic` nas configurações do mapa (clicar abre `Map settings`).
+  `LightsPanel` na coluna lateral: presets `Candle` 5/5, `Torch` 20/20,
+  `Lantern` 30/30, `Light spell` 20/20, `Daylight` 60/60, `Darkness` raio 15 e
+  `Custom`; `Place light` (um clique numa célula, inclusive sob um token),
+  `Move`, `Remove`. Ícone de cada luz só na visão do próprio mestre (nunca no
+  "View as" nem na prévia). No token: `Light` (`Off` e presets), `Flying`
+  (mestre e dono) e `Invisible`/`Ethereal` (só mestre, bloco ember).
+- **Sol e luz do dia.** Luz do sol sobre o mapa inteiro é a luz ambiente
+  `Bright` do mapa (`maps.ambient_light`), sem fonte. O preset `Daylight` é a
+  magia (60/60) e a luz local de uma fonte; não há "luz global".
+- **Limite (D10).** `invisible` e `ethereal` viajam na linha do token que a RLS
+  já entrega; para segredo forte, mantenha a criatura escondida.
+
 ### 5.4. Instalador de aventuras e armazenamento privado (fase A2)
 
 Tudo vem em uma migração aditiva, `20261221120000_adventures_install.sql`, com

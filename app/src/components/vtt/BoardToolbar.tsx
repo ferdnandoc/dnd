@@ -8,6 +8,8 @@ import {
   type FogMode,
   type FogTool,
   previewState,
+  lightsButtonTitle,
+  LIGHTS_NEED_DYNAMIC,
   visionCountText,
   visionCountTitle,
   type ToolHint,
@@ -48,6 +50,7 @@ export type VisionToolbarProps = {
   preview: { active: boolean; selectedLabel: string | null; onToggle: () => void };
   showLighting: { value: boolean; onChange: (v: boolean) => void };
   summary: { withVision: number; unlinkedPlayerTokens: number };
+  lights: { open: boolean; onToggle: () => void };
 };
 
 export type BoardToolbarProps = {
@@ -64,6 +67,8 @@ export type BoardToolbarProps = {
   hint: ToolHint;
   /** Only for the game master on a Dynamic map. */
   vision?: VisionToolbarProps | null;
+  /** Manual map: the Vision group still shows (disabled Lights and how to turn Dynamic on). */
+  onOpenVisionSettings?: (() => void) | null;
   zoom: { canOut: boolean; canIn: boolean; onOut: () => void; onIn: () => void; onFit: () => void };
   onToggleCalibrate: () => void;
   onFogMode: (mode: 'reveal' | 'hide') => void;
@@ -260,11 +265,36 @@ export function BoardToolbar(p: BoardToolbarProps) {
                 >
                   Show lighting
                 </button>
+                <button
+                  type="button"
+                  onClick={startTool(v.lights.onToggle)}
+                  aria-pressed={v.lights.open}
+                  title={lightsButtonTitle(true, v.lights.open)}
+                  className={`${btn} ${v.lights.open ? 'bg-ember text-ink hover:bg-ember-hover' : idle}`}
+                >
+                  Lights
+                </button>
                 <span
                   title={countTitle ?? undefined}
                   className={`px-1.5 text-aux ${countTitle ? 'text-ember' : 'text-mist'}`}
                 >
                   {visionCountText(v.summary.withVision)}
+                </span>
+              </Group>
+            )}
+            {!v && p.onOpenVisionSettings && (
+              <Group label="Vision">
+                <button
+                  type="button"
+                  aria-disabled
+                  onClick={startTool(p.onOpenVisionSettings)}
+                  title={LIGHTS_NEED_DYNAMIC}
+                  className={`${btn} ${idle} ${disabledLook}`}
+                >
+                  Lights
+                </button>
+                <span className="px-1.5 text-aux text-mist" data-testid="lights-need-dynamic">
+                  {LIGHTS_NEED_DYNAMIC}
                 </span>
               </Group>
             )}

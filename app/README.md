@@ -497,6 +497,23 @@ encounter** on a monster.
 - Dynamic vision is drawn in the browser; tokens in revealed fog cells still reach the player's
   browser. Keep a creature hidden (not visible to players) when it must stay secret.
 
+### Lights and vision marks (vision phase F2)
+- **Lights tool** (game master only, ember, in the `Vision` toolbar group). On a Manual map the
+  group shows a muted `Lights` button and the line "Lights need Dynamic vision. Turn it on in Map
+  settings, under Vision."; clicking it opens Map settings. On a Dynamic map `Lights` opens the
+  lights panel in the side column: Candle 5/5, Torch 20/20, Lantern 30/30, Light spell 20/20,
+  Daylight 60/60 (bright/dim ft), Darkness (radius, magical) and Custom (`Bright (ft)`,
+  `Dim (ft)`). `Place light` then "Click a cell to place the light. Esc to cancel."; each light
+  can be moved or removed from the list. Light markers show only on the game master's own view
+  (never in "View as" or "Preview vision").
+- Sunlight over the whole map is the map's `Ambient light: Bright`; a Daylight light is the
+  60 ft spell, not a global light. Magical darkness beats any light and Darkvision inside it.
+- **Token marks** in the token's Vision panel: `Light` (Off or a preset) and `Flying` for the game
+  master and for the owner of an unlocked token; `Invisible` and `Ethereal` for the game master only
+  (ember block). A token hidden from players never lights anything for players. Combat `Blinded`
+  makes a token perceive only its own cell (and Blindsight).
+- Players only receive the lights that reach a cell the fog has already revealed.
+
 ## What's in the prototype
 
 - Google login, campaigns with DM/Player roles.
