@@ -1955,6 +1955,7 @@ export type Database = {
           light_bright_ft: number;
           light_dim_ft: number;
           locked: boolean;
+          rotation: number;
           map_id: string;
           monster_slug: string | null;
           owner_user_id: string | null;
@@ -1983,6 +1984,7 @@ export type Database = {
           light_bright_ft?: number;
           light_dim_ft?: number;
           locked?: boolean;
+          rotation?: number;
           map_id: string;
           monster_slug?: string | null;
           owner_user_id?: string | null;
@@ -2011,6 +2013,7 @@ export type Database = {
           light_bright_ft?: number;
           light_dim_ft?: number;
           locked?: boolean;
+          rotation?: number;
           map_id?: string;
           monster_slug?: string | null;
           owner_user_id?: string | null;
