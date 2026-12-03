@@ -5,7 +5,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(42);
+select plan(58);
 
 -- Fixtures ------------------------------------------------------------------
 -- dm       = ...d1 (GM of c1; also owns a library sheet L3)
@@ -96,6 +96,45 @@ select throws_ok(
 select throws_ok(
   $$insert into public.library_characters (owner_user_id, name, spellcasting_ability) values ('00000000-0000-0000-0000-0000000000a1', 'x', 'luck')$$,
   '23514', null, 'an unknown spellcasting ability is rejected');
+select throws_ok(
+  $$insert into public.library_characters (owner_user_id, name, items) values ('00000000-0000-0000-0000-0000000000a1', 'x', '[{"quantity":1}]')$$,
+  '23514', null, 'an item with neither a slug nor a name is rejected');
+select throws_ok(
+  $$insert into public.library_characters (owner_user_id, name, items) values ('00000000-0000-0000-0000-0000000000a1', 'x', '[null]')$$,
+  '23514', null, 'a non-object item is rejected');
+select throws_ok(
+  $$insert into public.library_characters (owner_user_id, name, items)
+    values ('00000000-0000-0000-0000-0000000000a1', 'x', jsonb_build_array(jsonb_build_object('custom_name', 'a', 'custom_notes', repeat('n', 2001))))$$,
+  '23514', null, 'an item note over 2000 characters is rejected');
+select throws_ok(
+  $$insert into public.library_characters (owner_user_id, name, spell_slots)
+    values ('00000000-0000-0000-0000-0000000000a1', 'x', '[{"level":1,"max":2},{"level":1,"max":3}]')$$,
+  '23514', null, 'a repeated spell slot level is rejected');
+select throws_ok(
+  $$insert into public.library_characters (owner_user_id, name, items)
+    values ('00000000-0000-0000-0000-0000000000a1', 'x',
+      (select jsonb_agg(jsonb_build_object('custom_name', 'a', 'custom_notes', repeat('n', 1900))) from generate_series(1, 100)))$$,
+  '23514', null, 'a huge items document is rejected by the size cap');
+select throws_ok(
+  $$insert into public.library_characters (owner_user_id, name, saving_throw_proficiencies)
+    values ('00000000-0000-0000-0000-0000000000a1', 'x', '["str","luck"]')$$,
+  '23514', null, 'an unknown saving throw is rejected');
+select throws_ok(
+  $$insert into public.library_characters (owner_user_id, name, skill_proficiencies)
+    values ('00000000-0000-0000-0000-0000000000a1', 'x', '{"basket_weaving":"proficient"}')$$,
+  '23514', null, 'an unknown skill is rejected');
+select throws_ok(
+  $$insert into public.library_characters (owner_user_id, name, spells)
+    values ('00000000-0000-0000-0000-0000000000a1', 'x', '[{"spell_slug":"shield"},{"spell_slug":"shield"}]')$$,
+  '23514', null, 'a repeated spell is rejected');
+
+-- updated_at is kept by a trigger, whatever the client sends
+select lives_ok(
+  $$update public.library_characters set updated_at = '2000-01-01', ideals = 'Freedom' where id = '00000000-0000-0000-0000-0000000000b1'$$,
+  'owner updates a sheet with a forged updated_at');
+select isnt(
+  (select updated_at from public.library_characters where id = '00000000-0000-0000-0000-0000000000b1'),
+  '2000-01-01'::timestamptz, 'the trigger overwrites updated_at');
 
 -- Import: owner into their own campaign (21)
 select lives_ok(
@@ -146,6 +185,19 @@ select is((select count(*)::int from public.library_characters where id = '00000
   'another player cannot read a specific sheet by id');
 update public.library_characters set name = 'Hacked' where id = '00000000-0000-0000-0000-0000000000b2';
 delete from public.library_characters where id = '00000000-0000-0000-0000-0000000000b2';
+-- WITH CHECK / USING on UPDATE: trying to take the row over matches no row and changes nothing
+update public.library_characters set owner_user_id = '00000000-0000-0000-0000-0000000000a2'
+ where id = '00000000-0000-0000-0000-0000000000b2';
+reset role;
+select is(
+  (select name || '/' || owner_user_id::text from public.library_characters where id = '00000000-0000-0000-0000-0000000000b2'),
+  'Lib two/00000000-0000-0000-0000-0000000000a3',
+  'another player''s UPDATE and DELETE had no effect: the row still exists, same name and owner');
+select is(
+  (select count(*)::int from public.library_characters where owner_user_id = '00000000-0000-0000-0000-0000000000a2'),
+  0, 'another player could not take a sheet over through UPDATE');
+set local role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000a2', 'role', 'authenticated')::text, true);
 
 -- As the game master ---------------------------------------------------------------
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000d1', 'role', 'authenticated')::text, true);
@@ -156,6 +208,10 @@ select is((select count(*)::int from public.characters where name = 'Lib one'), 
 select lives_ok(
   $$select public.import_library_character('00000000-0000-0000-0000-0000000000b3', '00000000-0000-0000-0000-0000000000c2')$$,
   'the game master imports their own sheet into their campaign');
+
+select throws_ok(
+  $$select public.import_library_character('00000000-0000-0000-0000-0000000000b2', '00000000-0000-0000-0000-0000000000c1')$$,
+  'P0002', null, 'the game master cannot import a player''s library sheet (not found)');
 
 -- As the outsider ----------------------------------------------------------------
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000a3', 'role', 'authenticated')::text, true);
@@ -181,6 +237,15 @@ select throws_ok($$select count(*) from public.library_characters$$, '42501', nu
 select throws_ok(
   $$select public.import_library_character('00000000-0000-0000-0000-0000000000b2', '00000000-0000-0000-0000-0000000000c1')$$,
   '42501', null, 'anon cannot call the import function');
+select throws_ok(
+  $$insert into public.library_characters (owner_user_id, name) values ('00000000-0000-0000-0000-0000000000a1', 'Anon')$$,
+  '42501', null, 'anon cannot insert');
+select throws_ok(
+  $$update public.library_characters set name = 'Anon' where id = '00000000-0000-0000-0000-0000000000b2'$$,
+  '42501', null, 'anon cannot update');
+select throws_ok(
+  $$delete from public.library_characters where id = '00000000-0000-0000-0000-0000000000b2'$$,
+  '42501', null, 'anon cannot delete');
 
 reset role;
 select * from finish();

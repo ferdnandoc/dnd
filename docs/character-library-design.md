@@ -67,6 +67,22 @@ Função `public.import_library_character(p_library_id, p_campaign_id) returns u
 - Tudo numa função plpgsql = uma transação (se algo falhar, nada fica pela metade; isto importa
   porque o jogador não pode apagar a própria ficha, só o mestre).
 - PV atuais começam iguais ao máximo; espaços de magia começam sem uso.
+- Idempotência: importar a mesma ficha duas vezes cria duas cópias independentes. Decisão aceita:
+  `characters` não muda para lembrar a origem (importar é copiar, sem ligação).
+
+## Validação na escrita (revisão)
+
+- `library_items_valid`, `library_spells_valid`, `library_slots_valid` e `library_skills_valid` são
+  funções IMMUTABLE que nunca levantam erro com entrada estranha, usadas em CHECK. Espelham os
+  limites das tabelas filhas (slug 1..120, nome 1..80 quando não há slug, nota até 2000,
+  quantidade 1..9999, bônus 0..10, magia única, nível de espaço 1..9 único, máximo 0..9).
+  Assim um elemento ruim nunca derruba a importação no meio.
+- Tamanho em bytes: items 64 KiB, spells 16 KiB, spell_slots 2 KiB, skill_proficiencies 4 KiB.
+  Salvaguardas só entre str/dex/con/int/wis/cha; perícias só chaves conhecidas com `proficient` ou
+  `expertise`.
+- `updated_at` é mantido por trigger BEFORE UPDATE (invoker, `search_path` fixo).
+- As policies usam `(select public.has_site_invite())` (initPlan, avaliado uma vez por consulta).
+- Possível melhoria futura (não implementada): teto de fichas por dono.
 
 ## Escolhas de regras (5.5e / 2024)
 
@@ -104,4 +120,4 @@ uma função pura (`src/lib/print/sheetPrint.ts`) que serve às duas origens.
 2. `import_library_character` é invoker, depende só das políticas já existentes.
 3. Nenhuma função SECURITY DEFINER nova, nenhuma tabela existente alterada.
 4. Realtime: a tabela nova NÃO entra na publicação.
-5. Limites: arrays jsonb com tamanho máximo e `jsonb_typeof` checados por constraint.
+5. Limites: tamanho em bytes e formato dos elementos validados por CHECK (ver "Validação na escrita").
