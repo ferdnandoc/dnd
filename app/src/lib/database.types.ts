@@ -443,6 +443,7 @@ export type Database = {
           features_traits: string;
           flaws: string;
           hit_dice: string;
+          hit_dice_used: number;
           hit_points_current: number;
           hit_points_max: number;
           hit_points_temp: number;
@@ -457,6 +458,7 @@ export type Database = {
           proficiencies_languages: string;
           proficiency_bonus_adjust: number;
           race: string | null;
+          resources: Json;
           roll_adjustments: Json;
           saving_throw_proficiencies: Json;
           senses: Json;
@@ -489,6 +491,7 @@ export type Database = {
           features_traits?: string;
           flaws?: string;
           hit_dice?: string;
+          hit_dice_used?: number;
           hit_points_current?: number;
           hit_points_max?: number;
           hit_points_temp?: number;
@@ -503,6 +506,7 @@ export type Database = {
           proficiencies_languages?: string;
           proficiency_bonus_adjust?: number;
           race?: string | null;
+          resources?: Json;
           roll_adjustments?: Json;
           saving_throw_proficiencies?: Json;
           senses?: Json;
@@ -535,6 +539,7 @@ export type Database = {
           features_traits?: string;
           flaws?: string;
           hit_dice?: string;
+          hit_dice_used?: number;
           hit_points_current?: number;
           hit_points_max?: number;
           hit_points_temp?: number;
@@ -549,6 +554,7 @@ export type Database = {
           proficiencies_languages?: string;
           proficiency_bonus_adjust?: number;
           race?: string | null;
+          resources?: Json;
           roll_adjustments?: Json;
           saving_throw_proficiencies?: Json;
           senses?: Json;

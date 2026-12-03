@@ -11,6 +11,7 @@ import { AbilitiesBlock } from './AbilitiesBlock';
 import { AttacksBlock } from './AttacksBlock';
 import { CombatBlock } from './CombatBlock';
 import { EquipmentBlock } from './EquipmentBlock';
+import { RestBlock } from './RestBlock';
 import { RollToolbar } from './RollToolbar';
 import { SkillsBlock } from './SkillsBlock';
 import { SpellsBlock } from './SpellsBlock';
@@ -68,6 +69,13 @@ export function PlayView({
       <CombatBlock {...common} character={character} armorClass={armorClass}
         armorPending={inventory.itemsLoading || inventory.itemsError !== null}
         save={save} />
+      <RestBlock
+        character={character}
+        conMod={sheet.abilities.con.modifier}
+        slots={inventory.slots}
+        restoreSlots={inventory.restoreSlots}
+        save={save}
+      />
       <div className={compact ? 'grid gap-4' : 'grid gap-4 md:grid-cols-2'}>
         <AbilitiesBlock {...common} />
         <SkillsBlock {...common} />

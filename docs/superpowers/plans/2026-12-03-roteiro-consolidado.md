@@ -39,7 +39,8 @@ Feito nesta rodada, no PR 62:
 Onda A concluída no PR 62. Opcional depois: compartilhar a régua com a mesa por `broadcast`.
 
 ### Onda B: ficha
-Descanso curto e longo com dados de vida e recursos de classe, concentração (CD é `max(10, dano/2)`, conferir o teto no SRD 5.2), subir de nível.
+Feito: descanso curto e longo, dados de vida e recursos de classe (`lib/rest.ts`, `RestBlock.tsx`, migração `20261228120000_rests_resources.sql`, já aplicada em produção; colunas `characters.hit_dice_used` e `characters.resources`).
+Falta: concentração (CD é `max(10, dano/2)`, conferir o teto no SRD 5.2), subir de nível.
 
 ### Onda C: mestre
 Diário e handouts (exigem ser membro da campanha), notas de sessão, tabelas roláveis, convite por link, orçamento de encontro (usar o modelo do 5.5e, não a tabela de 2014).
