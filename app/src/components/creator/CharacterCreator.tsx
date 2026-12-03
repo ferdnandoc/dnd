@@ -331,7 +331,7 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
         {step === 'skills' && cls && bg && <SkillsStep cls={cls} bg={bg} chosen={draft.skillChoices} onChange={(skillChoices) => update({ skillChoices })} />}
         {step === 'spells' && cls && <SpellsStep cls={cls} spells={data.spells} draft={draft} onChange={update} />}
         {step === 'equipment' && cls && bg && <EquipmentStep cls={cls} bg={bg} draft={draft} names={names2} onChange={update} />}
-        {step === 'name' && <DetailsStep draft={draft} alignments={data.lists.alignment} nameError={nameError} onChange={update} />}
+        {step === 'name' && <DetailsStep draft={draft} speciesName={names.species} alignments={data.lists.alignment} nameError={nameError} onChange={update} />}
 
         {step === 'review' && (
           <div className="space-y-4">

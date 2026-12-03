@@ -1,6 +1,8 @@
 'use client';
 
+import { Button } from '@/components/ui/Button';
 import { Combobox } from '@/components/ui/Combobox';
+import { pickRandomOption } from '@/lib/creator/random';
 import { Notice } from '@/components/ui/Notice';
 import { checkBoxClasses, checkRowClasses, inputClasses, selectClasses } from '@/components/ui/styles';
 import type { PickOption } from '@/lib/characterOptions';
@@ -28,6 +30,24 @@ function Facts({ items }: { items: [string, string][] }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+/** Picks a random entry of the list, never the one already chosen when there is another. */
+function RollButton({ options, current, onPick, what }: { options: PickOption[]; current: string; onPick: (v: string) => void; what: string }) {
+  return (
+    <Button
+      variant="secondary"
+      size="sm"
+      className="mt-2"
+      disabled={options.length === 0}
+      onClick={() => {
+        const v = pickRandomOption(options, Math.random, current);
+        if (v) onPick(v);
+      }}
+    >
+      Roll a random {what}
+    </Button>
   );
 }
 
@@ -67,6 +87,7 @@ export function SpeciesStep({
   return (
     <div className="max-w-xl">
       <Combobox label="Species" value={name} onChange={onName} options={options} hint="Search the compendium, or choose Other to type your own." />
+      <RollButton options={options} current={name} onPick={onName} what="species" />
       {name.trim() !== '' && ref_ && <Facts items={[['Speed', `${ref_.speed.walk} ft`]]} />}
       {name.trim() !== '' && !ref_ && (
         <>
@@ -146,6 +167,7 @@ export function BackgroundStep({
   return (
     <div className="max-w-xl">
       <Combobox label="Background" value={name} onChange={onName} options={options} hint="Search the compendium, or choose Other to type your own." />
+      <RollButton options={options} current={name} onPick={onName} what="background" />
       {name.trim() !== '' && ref_ && (
         <Facts
           items={[
@@ -211,6 +233,7 @@ export function ClassStep({
   return (
     <div className="max-w-xl">
       <Combobox label="Class" value={name} onChange={onName} options={options} hint="Search the compendium, or choose Other to type your own." />
+      <RollButton options={options} current={name} onPick={onName} what="class" />
       {name.trim() !== '' && ref_ && (
         <Facts
           items={[
