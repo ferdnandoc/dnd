@@ -433,6 +433,7 @@ export type Database = {
           campaign_id: string;
           cha_score: number;
           class: string | null;
+          concentrating_on: string | null;
           con_score: number;
           created_at: string;
           created_by: string;
@@ -481,6 +482,7 @@ export type Database = {
           campaign_id: string;
           cha_score?: number;
           class?: string | null;
+          concentrating_on?: string | null;
           con_score?: number;
           created_at?: string;
           created_by: string;
@@ -529,6 +531,7 @@ export type Database = {
           campaign_id?: string;
           cha_score?: number;
           class?: string | null;
+          concentrating_on?: string | null;
           con_score?: number;
           created_at?: string;
           created_by?: string;
