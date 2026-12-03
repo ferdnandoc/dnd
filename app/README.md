@@ -821,3 +821,38 @@ to be added to the `supabase_realtime` publication (migration
   DELETE, the UI just needs to catch up).
 - No cursors/presence ("who's online now") or an indication of who's
   dragging what.
+
+## Book tab (phase A3)
+
+The game master reads the Book of an installed adventure beside the map. Read only; there is no
+migration: it reads the tables the installer already fills (`books`, `book_sections`,
+`adventure_objects`, `adventure_installs.assets`), which only the game master of the campaign can
+read (policies `dm manages ...`, proved by `supabase/tests/adventure_install.test.sql`).
+
+- **Game master only, nothing for players.** The map page asks for the Book only when the user is
+  the game master and passes `book` to `MapTable`; for a player nothing is queried and the tab, the
+  panel and the scene notes do not exist. "View as player" (dynamic vision) unmounts them too, so
+  the screen matches a player's. With the Book tab open the side column widens to 28rem from xl.
+- Tab `Book` (`components/vtt/book/BookPanel.tsx`): search (prefix match on `book_sections.search`,
+  `/` focuses it), "For this scene" (sections with the scene key of the open map, plus the one the
+  scene names), a collapsible index by level, and a reader with Previous and Next. A book selector
+  appears when the campaign has more than one.
+- Blocks (`BookBlockView.tsx`): `markdown` through `CompendiumMarkdown` with `bookLinks` (the Book
+  parser also accepts `[[scene:key|Text]]`, `[[encounter:key|Text]]` and `[[section:key|Text]]`; HTML
+  stays text; elsewhere those links stay plain text), `read_aloud` in a box, `image` through a
+  one hour signed URL of `adventure-assets` (click to enlarge, Esc closes), `handout` as a card. There
+  is no "Show to players" and `shareable` is ignored: sharing, prepared encounters and `book_shares`
+  are phase A4.
+- Links: compendium links open the Compendium tab; `section` opens the section; `scene` goes to the
+  map of that scene or says "Not installed" when the game master deleted it; `encounter` says
+  prepared encounters are not available yet.
+- "Send to table log": publishes the read-aloud text as a public chat message of the game master
+  (links and formatting become plain words, so a monster link is not clickable for players). Over
+  2000 characters (the chat limit) it is refused with a notice and nothing is sent.
+- "Scene notes" (Table tab, game master): Intro, Purpose, Outcomes and the pins of the scene from
+  `adventure_objects.gm_data`, each with "Open in Book" when it names a section. Pins have no layer
+  on the board yet.
+- Pure logic with tests: `lib/adventures/book.ts` (outline, scene sections, snippets, log text),
+  `sceneGm.ts`, queries in `bookQuery.ts`.
+- What a player can read of the compendium (monsters included) is audited in
+  `docs/superpowers/specs/2026-12-03-auditoria-spoilers-compendio.md`.
