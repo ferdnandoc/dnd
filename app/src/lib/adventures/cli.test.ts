@@ -63,3 +63,37 @@ describe('adventure:validate CLI', () => {
     expect(cli(['a', '--wat']).code).toBe(2);
   });
 });
+
+describe('adventure:validate --compendium-slugs', () => {
+  const pack = () => {
+    const a = clone(readTemplate('adventure.json'));
+    const f = join(tmp(), 'p.dndmod');
+    writeFileSync(f, zipOf(buildFiles(a, readTemplate('book.json'))));
+    return f;
+  };
+  const slugs = (v: unknown) => {
+    const f = join(tmp(), 'slugs.json');
+    writeFileSync(f, JSON.stringify(v));
+    return f;
+  };
+
+  it('reports missing slugs by category, offline, without changing the exit code', () => {
+    const r = cli([pack(), '--compendium-slugs', slugs({ monster: ['skeleton', 'zombie'], item: ['srd_crowbar'] })]);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain('COMPENDIUM:');
+    expect(r.out).toContain('monster ghoul');
+    expect(r.out).toContain('item potion-of-healing');
+    expect(r.out).not.toContain('monster skeleton');
+    const j = JSON.parse(cli([pack(), '--json', '--compendium-slugs', slugs({ monster: ['skeleton'] })]).out);
+    expect(j.compendium.missing.map((m: any) => m.slug)).toContain('ghoul');
+    expect(j.compendium.unchecked).toContain('item');
+  });
+
+  it('confirms when nothing is missing and exits 2 on a bad file', () => {
+    const all = slugs({ monster: ['skeleton', 'ghoul', 'giant-rat', 'priest-acolyte', 'zombie'], item: ['srd_crowbar', 'potion-of-healing', 'srd_lantern-hooded'] });
+    expect(cli([pack(), '--compendium-slugs', all]).out).toContain('COMPENDIUM: all');
+    expect(cli([pack(), '--compendium-slugs', slugs([1])]).code).toBe(2);
+    expect(cli([pack(), '--compendium-slugs', join(tmp(), 'nope.json')]).code).toBe(2);
+    expect(cli([pack(), '--compendium-slugs']).code).toBe(2);
+  });
+});

@@ -1,5 +1,14 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import {
+  type MissingReport,
+  buildMissingReport,
+  collectCompendiumRefs,
+  describeUses,
+  formatMissingList,
+  offlineStatus,
+  parseKnownSlugs,
+} from './compendiumRefs';
 import { type Issue, type Lang, formatIssue } from './messages';
 import { type ValidationResult, validatePackage } from './validate';
 import { LIMITS, type PackageFiles, readDndmod } from './zip';
@@ -85,12 +94,20 @@ export function runCli(argv: string[], io: CliIo): number {
   let lang: Lang = 'en';
   let json = false;
   let showWarnings = true;
+  let slugsFile: string | null = null;
   const inputs: string[] = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--json') json = true;
     else if (a === '--no-warnings') showWarnings = false;
-    else if (a === '--lang') {
+    else if (a === '--compendium-slugs') {
+      const v = argv[++i];
+      if (!v || v.startsWith('--')) {
+        io.err('--compendium-slugs expects a .json file');
+        return 2;
+      }
+      slugsFile = v;
+    } else if (a === '--lang') {
       const v = argv[++i];
       if (v !== 'en' && v !== 'pt') {
         io.err('--lang expects "en" or "pt"');
@@ -103,7 +120,7 @@ export function runCli(argv: string[], io: CliIo): number {
     } else inputs.push(a);
   }
   if (inputs.length !== 1) {
-    io.err('Usage: npm run adventure:validate -- <file.dndmod | folder> [--lang en|pt] [--json] [--no-warnings]');
+    io.err('Usage: npm run adventure:validate -- <file.dndmod | folder> [--lang en|pt] [--json] [--no-warnings] [--compendium-slugs slugs.json]');
     return 2;
   }
   let result: ValidationResult;
@@ -112,6 +129,23 @@ export function runCli(argv: string[], io: CliIo): number {
   } catch (e) {
     io.err(`ERROR ${e instanceof Error ? e.message : String(e)}`);
     return 2;
+  }
+  let compendium: MissingReport | null = null;
+  if (slugsFile !== null) {
+    let parsed;
+    try {
+      parsed = parseKnownSlugs(JSON.parse(readFileSync(slugsFile, 'utf-8')));
+    } catch (e) {
+      io.err(`ERROR cannot read ${slugsFile}: ${e instanceof Error ? e.message : String(e)}`);
+      return 2;
+    }
+    if ('error' in parsed) {
+      io.err(`ERROR ${slugsFile}: ${parsed.error}`);
+      return 2;
+    }
+    if (result.adventure) {
+      compendium = buildMissingReport(collectCompendiumRefs(result.adventure, result.book), offlineStatus(parsed.known));
+    }
   }
   const shown = showWarnings ? result.issues : result.errors;
   if (json) {
@@ -122,6 +156,7 @@ export function runCli(argv: string[], io: CliIo): number {
           errors: result.errors.length,
           warnings: result.warnings.length,
           issues: shown.map((i) => ({ ...i, message: formatIssue(i, lang) })),
+          ...(compendium ? { compendium: { checked: compendium.total, missing: compendium.missing, unchecked: compendium.unchecked } } : {}),
         },
         null,
         2,
@@ -129,6 +164,17 @@ export function runCli(argv: string[], io: CliIo): number {
     );
   } else {
     for (const i of shown) io.out(formatIssue(i, lang));
+    if (compendium) {
+      if (compendium.missing.length === 0) {
+        io.out(`COMPENDIUM: all checked slugs are in the list${compendium.unchecked.length ? ` (not checked: ${compendium.unchecked.join(', ')})` : ''}`);
+      } else {
+        io.out(`COMPENDIUM: ${compendium.missing.length} of ${compendium.total} referenced slug(s) are not in ${slugsFile}`);
+        for (const m of compendium.missing) io.out(`  ${m.kind} ${m.slug}  <- ${describeUses(m.uses, 3)}`);
+        io.out('');
+        io.out(formatMissingList(compendium.missing));
+        if (compendium.unchecked.length) io.out(`(not checked, absent from the list: ${compendium.unchecked.join(', ')})`);
+      }
+    }
     const summary = `${result.errors.length} error(s), ${result.warnings.length} warning(s)`;
     io.out(result.errors.length === 0 ? `OK: ${summary}` : `FAILED: ${summary}`);
   }

@@ -423,6 +423,11 @@ depois da revisão do Opus**; nada é aplicado automaticamente.
   `.dndmod` com o validador A1, mostra a prévia (cenas, monstros achados ou
   ausentes, links do Book, diff da reinstalação), calcula o SHA-256, envia as
   imagens e chama o RPC. O monstro nunca tem PV no arquivo.
+- **Relatório de faltantes no compêndio.** Na prévia, o navegador consulta o compêndio com a sessão
+  do mestre (a RLS define o que existe para ele) para todo slug que o pacote cita: `monster_slug` e
+  `[[tipo:slug]]` em qualquer texto. O resultado é agrupado por categoria, com o local de uso e botão
+  de copiar. É só aviso: `install_adventure` nunca recusa por monstro, magia ou item ausente (só avisa
+  `monster_missing` e `monster_pack_not_in_campaign`). Sem migração.
 - **Risco R3**: "Montar combate" num mapa instalado adiciona todos os monstros,
   inclusive os ocultos; o rastreador mostra um aviso em âmbar.
 

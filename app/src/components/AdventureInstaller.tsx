@@ -8,6 +8,7 @@ import { describeFailureNow, formatMegabytes } from '@/lib/formMessages';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Notice } from '@/components/ui/Notice';
+import { MissingCompendiumReport } from '@/components/MissingCompendiumReport';
 import { buttonClasses, fileInputClasses } from '@/components/ui/styles';
 import { formatIssue, type Issue } from '@/lib/adventures/messages';
 import type { Adventure, Book } from '@/lib/adventures/schemas';
@@ -388,6 +389,8 @@ function Preview({
         <p className="text-aux text-mist">What will happen: {describeDiff(diff, book).join(', ')}.</p>
       </section>
 
+      <MissingCompendiumReport report={context.missing} />
+
       <section className="space-y-3 panel p-4" aria-labelledby="scenes-heading">
         <h2 id="scenes-heading" className="text-section">
           Scenes ({scenes.length})
@@ -464,17 +467,6 @@ function Preview({
             {book.book.title}, version {book.book.version}, {book.sections.length} sections. It is reference text for you only; players
             never read it.
           </p>
-          {context.unresolvedLinks.length > 0 && (
-            <p className="max-w-measure text-aux text-mist">
-              Warning: {context.unresolvedLinks.length} {context.unresolvedLinks.length === 1 ? 'link does' : 'links do'} not match
-              anything in your compendium yet (
-              {context.unresolvedLinks
-                .slice(0, 6)
-                .map((l) => l.slug)
-                .join(', ')}
-              {context.unresolvedLinks.length > 6 ? ', ...' : ''}). They show as plain text.
-            </p>
-          )}
         </section>
       )}
 
