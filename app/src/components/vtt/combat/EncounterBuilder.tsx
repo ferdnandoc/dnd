@@ -1,5 +1,6 @@
 'use client';
 
+import { EncounterBudgetPanel } from './EncounterBudgetPanel';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -34,6 +35,7 @@ type PreviewRow = {
   row: number;
 };
 type Stage = 'pick' | 'placing' | 'preview';
+
 
 export function EncounterBuilder({
   supabase,
@@ -288,6 +290,8 @@ export function EncounterBuilder({
             )}
           </ul>
           {searchError && <p role="alert" className="text-aux text-danger-soft">{searchError}</p>}
+
+          <EncounterBudgetPanel monsters={entries.map((e) => ({ cr: e.monster.challenge_rating, quantity: e.quantity }))} />
 
           <div className="space-y-1">
             <h3 className="text-body font-semibold">Chosen <span className="num">({total}/{MAX_TOTAL})</span></h3>

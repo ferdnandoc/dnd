@@ -423,6 +423,69 @@ export type Database = {
           },
         ];
       };
+      campaign_journal: {
+        Row: {
+          body: string;
+          campaign_id: string;
+          created_at: string;
+          created_by: string;
+          id: string;
+          kind: string;
+          title: string;
+          updated_at: string;
+          visible_to_players: boolean;
+        };
+        Insert: {
+          body?: string;
+          campaign_id: string;
+          created_at?: string;
+          created_by: string;
+          id?: string;
+          kind: string;
+          title: string;
+          updated_at?: string;
+          visible_to_players?: boolean;
+        };
+        Update: {
+          body?: string;
+          campaign_id?: string;
+          created_at?: string;
+          created_by?: string;
+          id?: string;
+          kind?: string;
+          title?: string;
+          updated_at?: string;
+          visible_to_players?: boolean;
+        };
+        Relationships: [];
+      };
+      campaign_roll_tables: {
+        Row: {
+          campaign_id: string;
+          created_at: string;
+          created_by: string;
+          entries: Json;
+          id: string;
+          name: string;
+        };
+        Insert: {
+          campaign_id: string;
+          created_at?: string;
+          created_by: string;
+          entries?: Json;
+          id?: string;
+          name: string;
+        };
+        Update: {
+          campaign_id?: string;
+          created_at?: string;
+          created_by?: string;
+          entries?: Json;
+          id?: string;
+          name?: string;
+        };
+        Relationships: [];
+      };
       characters: {
         Row: {
           alignment: string | null;
@@ -433,6 +496,7 @@ export type Database = {
           campaign_id: string;
           cha_score: number;
           class: string | null;
+          concentrating_on: string | null;
           con_score: number;
           created_at: string;
           created_by: string;
@@ -443,6 +507,7 @@ export type Database = {
           features_traits: string;
           flaws: string;
           hit_dice: string;
+          hit_dice_used: number;
           hit_points_current: number;
           hit_points_max: number;
           hit_points_temp: number;
@@ -457,6 +522,7 @@ export type Database = {
           proficiencies_languages: string;
           proficiency_bonus_adjust: number;
           race: string | null;
+          resources: Json;
           roll_adjustments: Json;
           saving_throw_proficiencies: Json;
           senses: Json;
@@ -479,6 +545,7 @@ export type Database = {
           campaign_id: string;
           cha_score?: number;
           class?: string | null;
+          concentrating_on?: string | null;
           con_score?: number;
           created_at?: string;
           created_by: string;
@@ -489,6 +556,7 @@ export type Database = {
           features_traits?: string;
           flaws?: string;
           hit_dice?: string;
+          hit_dice_used?: number;
           hit_points_current?: number;
           hit_points_max?: number;
           hit_points_temp?: number;
@@ -503,6 +571,7 @@ export type Database = {
           proficiencies_languages?: string;
           proficiency_bonus_adjust?: number;
           race?: string | null;
+          resources?: Json;
           roll_adjustments?: Json;
           saving_throw_proficiencies?: Json;
           senses?: Json;
@@ -525,6 +594,7 @@ export type Database = {
           campaign_id?: string;
           cha_score?: number;
           class?: string | null;
+          concentrating_on?: string | null;
           con_score?: number;
           created_at?: string;
           created_by?: string;
@@ -535,6 +605,7 @@ export type Database = {
           features_traits?: string;
           flaws?: string;
           hit_dice?: string;
+          hit_dice_used?: number;
           hit_points_current?: number;
           hit_points_max?: number;
           hit_points_temp?: number;
@@ -549,6 +620,7 @@ export type Database = {
           proficiencies_languages?: string;
           proficiency_bonus_adjust?: number;
           race?: string | null;
+          resources?: Json;
           roll_adjustments?: Json;
           saving_throw_proficiencies?: Json;
           senses?: Json;

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { isVideoPath, validateMapVideo } from '@/lib/mapMedia';
 import { createClient } from '@/lib/supabase/client';
 import { gridDimsFor } from '@/lib/gridDims';
 import { describeFailureNow, formatMegabytes, MAP_IMAGE_MAX_BYTES, mapNameFromFile, safeFileName, validateMapImage } from '@/lib/formMessages';
@@ -14,6 +15,25 @@ import { fileInputClasses, inputClasses } from '@/components/ui/styles';
 const DEFAULT_CELL_SIZE_PX = 64;
 
 /** Reads an image file's real pixel dimensions client-side (no upload needed yet). */
+function readVideoSize(file: File): Promise<{ width: number; height: number }> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const v = document.createElement('video');
+    v.preload = 'metadata';
+    v.onloadedmetadata = () => {
+      URL.revokeObjectURL(url);
+      resolve({ width: v.videoWidth, height: v.videoHeight });
+    };
+    v.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('unreadable video'));
+    };
+    v.src = url;
+  });
+}
+
+const validateMapFile = (f: File) => (isVideoPath(f.name) || f.type.startsWith('video/') ? validateMapVideo(f) : validateMapImage(f));
+
 function readImageSize(file: File): Promise<{ width: number; height: number }> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
@@ -51,7 +71,7 @@ export function MapUploadForm({ campaignId, userId }: { campaignId: string; user
       setErrors((e) => ({ ...e, file: undefined }));
       return;
     }
-    const problem = validateMapImage(f);
+    const problem = validateMapFile(f);
     setErrors({ file: problem ?? undefined });
     if (!nameTouched && !problem) setName(mapNameFromFile(f.name));
   };
@@ -60,8 +80,8 @@ export function MapUploadForm({ campaignId, userId }: { campaignId: string; user
     e.preventDefault();
     setCreated(null);
     const next: Errors = {};
-    if (!file) next.file = 'Choose a PNG or JPG image.';
-    else next.file = validateMapImage(file) ?? undefined;
+    if (!file) next.file = 'Choose a PNG or JPG image, or an MP4 or WebM video.';
+    else next.file = validateMapFile(file) ?? undefined;
     if (!name.trim()) next.name = 'Give the map a name.';
     if (next.file || next.name) {
       setErrors(next);
@@ -88,7 +108,7 @@ export function MapUploadForm({ campaignId, userId }: { campaignId: string; user
     let gridCols: number | undefined;
     let gridRows: number | undefined;
     try {
-      const { width, height } = await readImageSize(file);
+      const { width, height } = await (isVideoPath(file.name) ? readVideoSize(file) : readImageSize(file));
       const dims = gridDimsFor(width, height, DEFAULT_CELL_SIZE_PX);
       gridCols = Math.max(1, dims.cols);
       gridRows = Math.max(1, dims.rows);
@@ -142,7 +162,7 @@ export function MapUploadForm({ campaignId, userId }: { campaignId: string; user
         )}
       </Field>
       <Field
-        label="Image (PNG or JPG)"
+        label="Image or video (PNG, JPG, MP4 or WebM)"
         hint={`Up to ${formatMegabytes(MAP_IMAGE_MAX_BYTES)}. We guess a ${DEFAULT_CELL_SIZE_PX} px grid; fine tune it on the map with Calibrate grid.`}
         error={errors.file}
       >
@@ -151,7 +171,7 @@ export function MapUploadForm({ campaignId, userId }: { campaignId: string; user
             {...props}
             key={inputKey}
             type="file"
-            accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+            accept=".png,.jpg,.jpeg,.mp4,.webm,image/png,image/jpeg,video/mp4,video/webm"
             onChange={(e) => handleFile(e.target.files?.[0] ?? null)}
             className={fileInputClasses}
           />

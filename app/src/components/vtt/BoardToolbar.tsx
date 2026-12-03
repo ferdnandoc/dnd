@@ -15,6 +15,7 @@ import {
   type ToolHint,
 } from '@/lib/mapToolbar';
 import { compactSelectClasses } from '@/components/ui/styles';
+import { TEMPLATE_LABEL, TEMPLATE_SHAPES, type TemplateShape } from '@/lib/measure';
 
 /**
  * Board chrome: three labelled groups (Grid, Fog of war, Zoom) in one stable block, then one
@@ -77,6 +78,10 @@ export type BoardToolbarProps = {
   onWholeMap: (kind: 'reveal' | 'hide') => void;
   onUndo: () => void;
   onStop: () => void;
+  /** Ruler and area templates; open to every player. */
+  /** Who is on this map right now (presence). */
+  online?: { userId: string; name: string; color: string }[];
+  measure?: { mode: 'ruler' | 'ping' | TemplateShape | null; size: number; onMode: (m: 'ruler' | 'ping' | TemplateShape | null) => void; onSize: (n: number) => void } | null;
 };
 
 export function BoardToolbar(p: BoardToolbarProps) {
@@ -299,6 +304,47 @@ export function BoardToolbar(p: BoardToolbarProps) {
               </Group>
             )}
           </div>
+        )}
+
+        {p.online && p.online.length > 0 && (
+          <ul className="flex items-center gap-1" aria-label="Online now" data-testid="online-list">
+            {p.online.map((u) => (
+              <li key={u.userId} title={u.name} className="flex h-7 w-7 items-center justify-center rounded-full text-aux font-semibold text-ink" style={{ background: u.color }}>
+                {u.name.slice(0, 1).toUpperCase()}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {p.measure && (
+          <Group label="Measure">
+            {(['ruler', 'ping', ...TEMPLATE_SHAPES] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={p.measure!.mode === m}
+                onClick={() => p.measure!.onMode(p.measure!.mode === m ? null : m)}
+                title={m === 'ruler' ? 'Ruler: drag to measure (5-10-5 diagonals). Esc to stop.' : m === 'ping' ? 'Ping: click the map to point everyone at a spot. Esc to stop.' : `${TEMPLATE_LABEL[m]} template: drag from the origin. Esc to stop.`}
+                className={`${btn} ${p.measure!.mode === m ? 'bg-teal text-ink hover:bg-teal-hover' : idle}`}
+              >
+                {m === 'ruler' ? 'Ruler' : m === 'ping' ? 'Ping' : TEMPLATE_LABEL[m]}
+              </button>
+            ))}
+            {p.measure.mode && p.measure.mode !== 'ruler' && p.measure.mode !== 'ping' && (
+              <label className="flex items-center gap-1 text-aux text-mist">
+                Size
+                <input
+                  type="number"
+                  min={1}
+                  max={60}
+                  value={p.measure.size}
+                  onChange={(e) => p.measure!.onSize(Math.max(1, Math.min(60, Number(e.target.value) || 1)))}
+                  className="w-14 rounded-md border border-line bg-slate px-1 py-0.5 text-body"
+                  aria-label="Template size in cells"
+                />
+              </label>
+            )}
+          </Group>
         )}
 
         <div className="ml-auto">
