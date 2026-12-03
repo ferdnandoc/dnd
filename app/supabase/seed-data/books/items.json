@@ -26145,5 +26145,41 @@
    "book_source": "SCAG",
    "page": 124
   }
+ },
+ {
+  "slug": "bk_holy-symbol",
+  "name": "Holy Symbol",
+  "edition": "2024",
+  "category": "spellcasting-focus",
+  "rarity": null,
+  "cost_gp": 5.0,
+  "weight_lb": 1.0,
+  "requires_attunement": false,
+  "description": "A Holy Symbol is a Spellcasting Focus for Clerics and Paladins. It can be an amulet, an emblem on a shield, or a reliquary, and must be held, worn or borne on a shield to be used.",
+  "weapon_detail": null,
+  "armor_detail": null,
+  "source": "XPHB",
+  "data": {
+   "book_source": "XPHB",
+   "generic": true
+  }
+ },
+ {
+  "slug": "bk_druidic-focus",
+  "name": "Druidic Focus",
+  "edition": "2024",
+  "category": "spellcasting-focus",
+  "rarity": null,
+  "cost_gp": 1.0,
+  "weight_lb": 0.0,
+  "requires_attunement": false,
+  "description": "A Druidic Focus is a Spellcasting Focus for Druids and Rangers. Examples are a sprig of mistletoe, a totem, a wooden staff or a yew wand.",
+  "weapon_detail": null,
+  "armor_detail": null,
+  "source": "XPHB",
+  "data": {
+   "book_source": "XPHB",
+   "generic": true
+  }
  }
 ]

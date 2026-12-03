@@ -669,19 +669,27 @@ ingestão: se houver uma fonte real e licenciada, basta implementar um novo
 
 ## Criador de personagem (funções)
 
-`app/src/lib/creator/` guarda as regras do criador guiado (5.5, regras 5.5e de 2024), todas puras e testadas. Ainda não há tela nem gravação no banco: a tela só deve refletir estas funções.
+`app/src/lib/creator/` guarda as regras do criador guiado (5.5, regras 5.5e de 2024), todas puras e testadas. A tela existe em `/characters/new` (`components/creator/`, dados por `lib/creatorData.ts`) e reflete estas funções. `booksSmoke.test.ts` roda o criador contra as 13 classes, as espécies e os antecedentes importados dos livros e confere que todo item inicial existe.
 
 - `abilities.ts`: array padrão, compra de pontos (27 pontos, de 8 a 15, com `canRaise` e `canLower`), 4d6 descartando o menor (recebe um `Rng`), validação do conjunto de valores e o bônus do antecedente (+2/+1 ou +1/+1/+1, teto 20).
 - `build.ts`: `buildCharacter` junta o rascunho e as entradas do compêndio (classe, antecedente, espécie) e devolve a linha de `characters`, os itens iniciais (`character_items`) e o ouro, ou a lista de todos os erros. Também valida as perícias (as da classe não repetem as do antecedente) e calcula os PV do nível 1.
 - `steps.ts`: os sete passos (espécie, antecedente, classe, atributos, perícias, equipamento, nome), quando um passo está bloqueado, qual é o próximo e `applyChoice`, que limpa o que dependia de uma escolha trocada.
 
-Pendências para a tela: carregar classes, espécies e antecedentes do SRD no compêndio (só monstros, magias e itens estão carregados), gravar `characters` e `character_items` na criação e as ilustrações.
+Pendência: as ilustrações do criador.
 
 ## Compêndio único (2026-12-03)
 
 Há um só lugar para tudo que o admin sobe: `/admin/compendium`. A seção "Documents" (Markdown cru, tabela `compendium_sources`) saiu de `/admin` e mora ali ao lado dos pacotes.
 
 - **Categoria de regras (ruleset).** Cada pacote é SRD, 5e ou 5.5e. Não é coluna: é derivada por `rulesetOf({license, edition})` em `app/src/lib/compendium/kinds.ts` (licença `cc-by-4.0` é SRD; senão edição 2014 é 5e e 2024 é 5.5e).
-- **Visibilidade `dms`.** Nova opção de pacote: legível por qualquer usuário que seja mestre de alguma campanha, sem ligar campanha por campanha. Migração `20261224120000_compendium_dm_visibility.sql` (não aplicada em produção; teste pgTAP em `app/supabase/tests/compendium_dm_visibility.test.sql`, não rodado aqui). Cópia pessoal continua sem poder ser pública, mas agora pode ser lida por todos os mestres: é uma escolha do dono que afrouxa o desenho anterior.
+- **Visibilidade `dms`.** Nova opção de pacote: legível por qualquer usuário que seja mestre de alguma campanha, sem ligar campanha por campanha. Migração `20261224120000_compendium_dm_visibility.sql`, aplicada em produção; o teste pgTAP em `app/supabase/tests/compendium_dm_visibility.test.sql` ainda não foi rodado. Cópia pessoal continua sem poder ser pública, mas agora pode ser lida por todos os mestres: é uma escolha do dono que afrouxa o desenho anterior.
 - **Filtro de ruleset.** Faceta derivada `ruleset` no explorador (`facets.ts`, operação `in` sobre `pack_id`; `packsByRuleset` monta o mapa) e no criador de personagem (`CreatorData.views`, `RulesetFilter.tsx`). O filtro só aparece quando há dois ou mais rulesets legíveis.
 - **Tokens de monstro** (PR separado): arte em `app/public/monster-tokens/<slug>.webp`, ligada pelo slug do monstro.
+
+## Acesso e administração (2026-12-03)
+
+O site é só por convite (`site_invites`) e o login é só com Google. Quem é admin tem `profiles.is_site_admin`. Para adicionar um admin que ainda não tem conta: convidar o e-mail e promover o perfil na criação. A migração `20261225120000_admin_carlapari.sql` faz isso com um gatilho `promote_pending_site_admin`, que fixa o e-mail no código; para outro e-mail, repita o padrão em uma nova migração.
+
+## Livros importados (2026-12-03)
+
+O pack `meus-livros` (visibilidade `dms`) tem os 34 livros: 4501 registros, importados por SQL em partes. Fonte e correções em `app/supabase/seed-data/books/` (`RESUMO_IMPORTACAO.md`, `CORRECOES.md`). Os arquivos de seed guardam os campos de classe no topo do registro; o importador os junta em `data`.

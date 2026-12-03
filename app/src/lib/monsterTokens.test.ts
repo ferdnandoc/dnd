@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import slugs from './monsterTokenSlugs.json';
-import { hasMonsterToken, monsterTokenKeys, monsterTokenUrl, tokenArtUrl } from './monsterTokens';
+import { TOKEN_ALIASES, hasMonsterToken, monsterTokenKeys, monsterTokenUrl, tokenArtUrl } from './monsterTokens';
 
 const dir = join(__dirname, '../../public/monster-tokens');
 
@@ -35,6 +35,13 @@ describe('monsterTokenUrl', () => {
     expect(monsterTokenUrl('beholder-2014')).toBe('/monster-tokens/beholder.webp');
     expect(monsterTokenUrl('bk_beholder-2014')).toBe('/monster-tokens/beholder.webp');
     expect(monsterTokenUrl('bk_nobody-drew-this')).toBeNull();
+  });
+  it('finds art for monsters whose name differs from the file name', () => {
+    expect(monsterTokenUrl('bk_vecna-the-archlich')).toBe('/monster-tokens/vecna.webp');
+    expect(monsterTokenUrl('bk_wasteland-dragonnel')).toBe('/monster-tokens/dragonnel.webp');
+  });
+  it('only aliases to art files that exist', () => {
+    for (const art of Object.values(TOKEN_ALIASES)) expect(hasMonsterToken(art)).toBe(true);
   });
   it('lists the candidate keys, most specific first', () => {
     expect(monsterTokenKeys('bk_aarakocra-2014')).toEqual(['bk_aarakocra-2014', 'aarakocra-2014', 'bk_aarakocra', 'aarakocra']);
