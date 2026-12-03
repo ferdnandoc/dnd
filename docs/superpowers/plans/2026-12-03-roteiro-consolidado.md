@@ -58,7 +58,7 @@ Feito, lado da ficha:
 - Magias de salvaguarda mostram a linha "SAB save DC 15, fogo" no cartão.
 - Sofrer dano com concentração ativa mostra a CD da salvaguarda de Constituição e encerra a concentração ao chegar a 0 PV (`concentrationAfterDamage`).
 - Ataque + dano em um clique para ataques da ficha e armas do inventário.
-Falta, lado da mesa (precisa de servidor e RLS, no estilo de `combat_declare_attack`):
+Falta, lado da mesa. O desenho do servidor está escrito em `specs/2026-12-03-combate-magia-alvo-design.md`, aguardando revisão do dono, nada aplicado:
 - Magia com alvo: o cartão do ataque contra alvo já existe para ataques. Estender para magia de ataque e para magia de salvaguarda (rolar a salvaguarda de cada alvo contra a CD, metade do dano no sucesso, aplicar pelo mestre).
 - Áreas: usar os gabaritos da régua para escolher os alvos dentro da área.
 - Condições vindas de magia e de ataque (envenenado, caído) aplicadas ao alvo, e fim de condição por duração em rodadas.
@@ -75,6 +75,8 @@ O YouTube só carrega com JavaScript, então ainda falta abrir os vídeos um a u
 Passo seguinte: montar a tabela recurso, o que já temos, o que falta, e distribuir nas ondas acima. Sem copiar texto ou arte da Roll20, só a ideia do recurso.
 
 ## 4. Pendências fora das ondas
+
+- Convite por link: decidido pelo dono em 2026-12-03, fica como está (convite só pelo admin do site).
 
 - Ilustrações do criador de personagem.
 - Rodar os testes pgTAP de visibilidade `dms` e de convite e admin.
