@@ -34,6 +34,8 @@ insert into public.characters (id, campaign_id, owner_user_id, name, hit_points_
 insert into public.maps (id, campaign_id, name, image_path, fog_enabled, created_by) values
   ('20000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000ca', 'Map A', 'ma.png', false,
    '00000000-0000-0000-0000-0000000000e1');
+-- Direct player movement is the subject of these tests; approval has its own test (token_move_requests).
+update public.maps set require_move_approval = false;
 insert into public.tokens (id, map_id, campaign_id, kind, label, grid_col, grid_row, size_cells, owner_user_id, visible_to_players, created_by) values
   ('10000000-0000-0000-0000-0000000000a3', '20000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000ca',
    'player', 'r1 token', 2, 2, 1, '00000000-0000-0000-0000-0000000000a3', true, '00000000-0000-0000-0000-0000000000e1');

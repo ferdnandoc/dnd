@@ -46,6 +46,7 @@ import {
   visionSummary,
 } from '@/lib/visionInputs';
 import { paintDm, paintPlayer, paintPreview } from '@/lib/visionPaint';
+import { useMoveApproval } from './useMoveApproval';
 
 /**
  * Owns the state of the map page (map row, tokens, selection) so that
@@ -312,6 +313,21 @@ export function MapTable({
     };
   }, [dynamic, gridDims, map, tokens, isDm, userId, viewAs, previewToken, showLighting]);
 
+  // Movement with game master approval: the Board prop, the GM's bar and the status line over the map.
+  const move = useMoveApproval({
+    supabase,
+    map,
+    setMap,
+    tokens,
+    setTokens,
+    isDm,
+    userId,
+    gridDims,
+    playerPaint: !isDm && vision ? vision.paint : null,
+    draggingIdRef,
+    notifyTokensChanged,
+  });
+
   const viewAsList = useMemo(() => viewAsOptions(tokens, names), [tokens, names]);
   const visionTools =
     isDm && dynamic
@@ -435,6 +451,7 @@ export function MapTable({
             }}
           />
         )}
+        {move.bar}
         <div ref={boardRef} className="relative min-w-0 flex-1 lg:min-h-0">
         <Board
           map={map}
@@ -457,12 +474,14 @@ export function MapTable({
           vision={vision}
           visionTools={visionTools}
           visionHint={visionHint}
+          moveApproval={move.board}
           onVisionStop={() => {
             setViewAs(null);
             setPreviewId(null);
           }}
         />
         {banners.playerBlank && <PlayerBlankNotice />}
+        {move.status}
         </div>
       </div>
       {hasSide && (

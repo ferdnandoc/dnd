@@ -364,6 +364,10 @@ jogador, mestre e prévia). `MapTable` calcula tudo num `useMemo` quando
   `visible_to_players = false` até a hora de aparecer. Nada da visão dinâmica
   entra em política, função de RLS ou filtro do banco.
 
+### 5.3b. Movimento com aprovação do mestre
+
+Migração `20261226120000_token_move_requests.sql` (design em `docs/superpowers/specs/2026-12-03-movimento-aprovado-design.md`; **muda uma regra de permissão**, aplicar à mão depois da revisão). `maps.require_move_approval` (padrão `true`, por mapa) liga a regra. Ligada, a política `owner can move their unlocked token` de `tokens` deixa de valer: o jogador pede o movimento em `token_move_requests` (um pedido pendente por token, vence em 30 minutos) e o mestre aprova com `approve_token_move` (transação única, compare-and-swap na célula de origem) ou recusa com `decline_token_move`. As três funções são `SECURITY INVOKER`; a segurança está nas políticas e nas colunas concedidas. Só o mestre e o solicitante leem um pedido (Realtime filtrado pela RLS; o `DELETE` leva só o `id`). O banco recusa destino sob névoa não revelada (`token_cell_revealed`); a visão dinâmica e os limites da grade são só do cliente (D1). Cliente: `lib/moveRequests.ts` (regras puras), `useMoveRequests.ts`, `components/vtt/useMoveApproval.tsx`, `MoveApprovalBar`, `MoveGhosts`; o `Board` só ganhou a prop `moveApproval`.
+
 ### 5.4. Instalador de aventuras e armazenamento privado (fase A2)
 
 Tudo vem em uma migração aditiva, `20261221120000_adventures_install.sql`, com

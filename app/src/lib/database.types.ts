@@ -1568,6 +1568,7 @@ export type Database = {
           image_bucket: string;
           image_path: string;
           name: string;
+          require_move_approval: boolean;
           updated_at: string;
           vision_mode: string;
           visible_to_players: boolean;
@@ -1588,6 +1589,7 @@ export type Database = {
           image_bucket?: string;
           image_path: string;
           name: string;
+          require_move_approval?: boolean;
           updated_at?: string;
           vision_mode?: string;
           visible_to_players?: boolean;
@@ -1608,6 +1610,7 @@ export type Database = {
           image_bucket?: string;
           image_path?: string;
           name?: string;
+          require_move_approval?: boolean;
           updated_at?: string;
           vision_mode?: string;
           visible_to_players?: boolean;
@@ -1671,6 +1674,37 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           email?: string;
+        };
+        Relationships: [];
+      };
+      token_move_requests: {
+        Row: {
+          campaign_id: string;
+          created_at: string;
+          expires_at: string;
+          from_col: number;
+          from_row: number;
+          id: string;
+          map_id: string;
+          requested_by: string;
+          resolved_at: string | null;
+          resolved_by: string | null;
+          status: string;
+          to_col: number;
+          to_row: number;
+          token_id: string;
+        };
+        Insert: {
+          campaign_id: string;
+          from_col: number;
+          from_row: number;
+          map_id: string;
+          to_col: number;
+          to_row: number;
+          token_id: string;
+        };
+        Update: {
+          status?: string;
         };
         Relationships: [];
       };
@@ -1802,6 +1836,9 @@ export type Database = {
       };
     };
     Functions: {
+      request_token_move: { Args: { p_col: number; p_row: number; p_token_id: string }; Returns: Database['public']['Tables']['token_move_requests']['Row'] };
+      approve_token_move: { Args: { p_request_id: string }; Returns: Database['public']['Tables']['token_move_requests']['Row'] };
+      decline_token_move: { Args: { p_request_id: string }; Returns: Database['public']['Tables']['token_move_requests']['Row'] };
       import_library_character: { Args: { p_campaign_id: string; p_library_id: string }; Returns: string };
       install_adventure: { Args: { p_adventure: Json; p_assets: Json; p_book: Json; p_campaign_id: string }; Returns: Json };
       add_encounter_monsters: { Args: { p_map_id: string; p_monsters: Json }; Returns: string[] };
