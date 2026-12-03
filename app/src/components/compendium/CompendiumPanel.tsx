@@ -5,11 +5,19 @@ import { createClient } from '@/lib/supabase/client';
 import type { CompendiumIndexRow, CompendiumPackRow } from '@/lib/compendium';
 import { formatChatLink } from '@/lib/compendium/chatLinks';
 import { rowSubtitle } from '@/lib/compendium/detail';
-import { EDITION_LABEL, KIND_LABEL, isCompendiumKind, type CompendiumKind, type Edition } from '@/lib/compendium/kinds';
+import {
+  EDITION_LABEL,
+  KIND_LABEL,
+  isCompendiumKind,
+  isKindVisible,
+  visibleKinds,
+  type CompendiumKind,
+  type Edition,
+} from '@/lib/compendium/kinds';
 import { fetchEntry, fetchPacks, findEntryByName, searchIndex } from '@/lib/compendium/query';
 import { useCompendiumBridge, type OpenRequest } from './CompendiumBridge';
 import { EntryDetail } from './EntryDetail';
-import { GROUPS, kindsOfGroup } from './KindNav';
+import { groupsFor, kindsOfGroup } from './KindNav';
 import type { LinkTarget } from './details/shared';
 
 type Row = Record<string, unknown>;
@@ -43,6 +51,8 @@ export function CompendiumPanel({
   onAddToEncounter?: (slug: string) => void;
 }) {
   const supabase = useMemo(() => createClient(), []);
+  // The database refuses monsters, traps, hazards and objects to a player; the panel does not offer them.
+  const allowed = useMemo(() => visibleKinds(isDm), [isDm]);
   const bridge = useCompendiumBridge();
   const [text, setText] = useState('');
   const [kind, setKind] = useState<CompendiumKind | ''>('');
@@ -71,7 +81,7 @@ export function CompendiumPanel({
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
-        const rows = await searchIndex(supabase, { text, kinds: kind ? [kind] : null, edition: null, limit: SEARCH_LIMIT });
+        const rows = await searchIndex(supabase, { text, kinds: kind ? [kind] : isDm ? null : allowed, edition: null, limit: SEARCH_LIMIT });
         if (cancelled) return;
         setHits(rows);
         setError(null);
@@ -85,12 +95,16 @@ export function CompendiumPanel({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [supabase, text, kind]);
+  }, [supabase, text, kind, isDm, allowed]);
 
   const open = useCallback(
     async (k: string, slug: string) => {
       if (!isCompendiumKind(k)) return;
       setSent(null);
+      if (!isKindVisible(k, isDm)) {
+        setShown({ kind: k, slug, row: null, state: 'missing' });
+        return;
+      }
       setShown({ kind: k, slug, row: null, state: 'loading' });
       try {
         const row = await fetchEntry(supabase, k, slug);
@@ -99,7 +113,7 @@ export function CompendiumPanel({
         setShown({ kind: k, slug, row: null, state: 'missing' });
       }
     },
-    [supabase],
+    [supabase, isDm],
   );
 
   // A chat link: show that entry, once per request.
@@ -209,9 +223,9 @@ export function CompendiumPanel({
           className="min-h-10 w-full rounded-md border border-zinc-700 bg-zinc-900 px-2 text-sm"
         >
           <option value="">All categories</option>
-          {GROUPS.map((g) => (
+          {groupsFor(allowed).map((g) => (
             <optgroup key={g.key} label={g.label}>
-              {kindsOfGroup(g.key).map((k) => (
+              {kindsOfGroup(g.key, allowed).map((k) => (
                 <option key={k} value={k}>
                   {KIND_LABEL[k]}
                 </option>

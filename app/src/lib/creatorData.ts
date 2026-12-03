@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/database.types';
-import { alignmentOptions, allowedPackIds, buildOptions, packRuleset, type PackInfo, type PickLists, type PickOption } from '@/lib/characterOptions';
+import { CREATOR_PICK_CATEGORIES, alignmentOptions, allowedPackIds, buildOptions, packRuleset, type PackInfo, type PickLists, type PickOption } from '@/lib/characterOptions';
 import { RULESETS, type Ruleset } from '@/lib/compendium/kinds';
 import type { BackgroundRef, ClassRef, SpeciesRef } from '@/lib/creator/build';
 import {
@@ -103,7 +103,7 @@ export async function loadCreatorData(supabase: SupabaseClient<Database>): Promi
     const { data, error } = await supabase
       .from('compendium_entries')
       .select('slug, name, edition, pack_id, category, data')
-      .in('category', ['species', 'class', 'background'])
+      .in('category', [...CREATOR_PICK_CATEGORIES])
       .order('category')
       .order('slug')
       .range(from, from + PAGE - 1);

@@ -12,12 +12,27 @@ export const GROUPS: { key: (typeof KIND_GROUP)[CompendiumKind]; label: string }
 
 const ALL: CompendiumKind[] = [...TYPED_KINDS, ...ENTRY_CATEGORIES];
 
-export function kindsOfGroup(group: string): CompendiumKind[] {
-  return ALL.filter((k) => KIND_GROUP[k] === group);
+/** The kinds of one group, limited to `allowed` when given (a player does not get the DM-only kinds). */
+export function kindsOfGroup(group: string, allowed?: readonly CompendiumKind[]): CompendiumKind[] {
+  return ALL.filter((k) => KIND_GROUP[k] === group && (!allowed || allowed.includes(k)));
 }
 
-/** The 27 kinds by group: a list from lg up and a select below, both driving the same state. */
-export function KindNav({ kind, onChange }: { kind: CompendiumKind; onChange: (k: CompendiumKind) => void }) {
+/** The groups that still have a kind once `allowed` is applied (the Bestiary group is empty for a player). */
+export function groupsFor(allowed?: readonly CompendiumKind[]) {
+  return GROUPS.filter((g) => kindsOfGroup(g.key, allowed).length > 0);
+}
+
+/** The kinds by group: a list from lg up and a select below, both driving the same state. */
+export function KindNav({
+  kind,
+  onChange,
+  allowed,
+}: {
+  kind: CompendiumKind;
+  onChange: (k: CompendiumKind) => void;
+  /** The kinds this reader may open; omitted means all 27. */
+  allowed?: readonly CompendiumKind[];
+}) {
   return (
     <nav aria-label="Compendium categories">
       <div className="lg:hidden">
@@ -30,9 +45,9 @@ export function KindNav({ kind, onChange }: { kind: CompendiumKind; onChange: (k
           onChange={(e) => onChange(e.target.value as CompendiumKind)}
           className="min-h-10 w-full rounded-md border border-zinc-700 bg-zinc-900 px-2 text-sm"
         >
-          {GROUPS.map((g) => (
+          {groupsFor(allowed).map((g) => (
             <optgroup key={g.key} label={g.label}>
-              {kindsOfGroup(g.key).map((k) => (
+              {kindsOfGroup(g.key, allowed).map((k) => (
                 <option key={k} value={k}>
                   {KIND_LABEL[k]}
                 </option>
@@ -42,11 +57,11 @@ export function KindNav({ kind, onChange }: { kind: CompendiumKind; onChange: (k
         </select>
       </div>
       <div className="hidden space-y-3 lg:block">
-        {GROUPS.map((g) => (
+        {groupsFor(allowed).map((g) => (
           <div key={g.key}>
             <h2 className="mb-1 px-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">{g.label}</h2>
             <ul className="space-y-0.5">
-              {kindsOfGroup(g.key).map((k) => (
+              {kindsOfGroup(g.key, allowed).map((k) => (
                 <li key={k}>
                   <button
                     type="button"

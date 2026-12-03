@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import type { CompendiumPackRow } from '@/lib/compendium';
 import type { FacetValue } from '@/lib/compendium/facets';
-import { KIND_LABEL, isCompendiumKind, type CompendiumKind } from '@/lib/compendium/kinds';
+import { KIND_LABEL, defaultKind, isCompendiumKind, isKindVisible, visibleKinds, type CompendiumKind } from '@/lib/compendium/kinds';
 import { PAGE_SIZE, fetchEntry, fetchPacks, findEntryByName, searchKind } from '@/lib/compendium/query';
 import { EntryDetail } from './EntryDetail';
 import { FacetPanel } from './FacetPanel';
@@ -37,9 +37,11 @@ function saveEdition(v: string) {
   }
 }
 
-export function CompendiumExplorer({ isAdmin }: { isAdmin: boolean }) {
+export function CompendiumExplorer({ isAdmin, isDm }: { isAdmin: boolean; isDm: boolean }) {
   const supabase = useMemo(() => createClient(), []);
-  const [kind, setKind] = useState<CompendiumKind>('monster');
+  // A player does not get monsters, traps, hazards or objects (the database refuses them too).
+  const allowed = useMemo(() => visibleKinds(isDm), [isDm]);
+  const [kind, setKind] = useState<CompendiumKind>(defaultKind(isDm));
   const [text, setText] = useState('');
   const [facets, setFacets] = useState<Record<string, FacetValue>>({ edition: '2024' });
   const [ready, setReady] = useState(false);
@@ -128,7 +130,10 @@ export function CompendiumExplorer({ isAdmin }: { isAdmin: boolean }) {
 
   const open = useCallback(
     async (k: string, slug: string) => {
-      if (!isCompendiumKind(k)) return;
+      if (!isCompendiumKind(k) || !isKindVisible(k, isDm)) {
+        if (isCompendiumKind(k)) setDetailState('missing');
+        return;
+      }
       setKind(k);
       setPage(0);
       setSelected({ kind: k, slug, row: null });
@@ -145,7 +150,7 @@ export function CompendiumExplorer({ isAdmin }: { isAdmin: boolean }) {
         setDetailState('missing');
       }
     },
-    [supabase],
+    [supabase, isDm],
   );
 
   const onLink = useCallback(
@@ -205,7 +210,7 @@ export function CompendiumExplorer({ isAdmin }: { isAdmin: boolean }) {
   return (
     <>
       <div className="grid gap-4 lg:grid-cols-[12rem_minmax(0,1fr)]">
-      <KindNav kind={kind} onChange={changeKind} />
+      <KindNav kind={kind} onChange={changeKind} allowed={allowed} />
 
       <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,21rem)_minmax(0,1fr)]">
         <section aria-label={`${KIND_LABEL[kind]} search`} className="min-w-0 space-y-3">
