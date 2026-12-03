@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/database.types'
 import type { CompendiumEntryRow, CompendiumIndexRow, CompendiumPackRow } from '@/lib/compendium'
-import { facetsToFilters, type FacetValue } from './facets'
+import { facetsToFilters, type FacetValue, type FilterContext } from './facets'
 import { isCompendiumKind, tableOf, type CompendiumKind, type Edition, type EntryCategory } from './kinds'
 import { buildPrefixQuery } from './search'
 
@@ -20,7 +20,7 @@ function from(supabase: Client, table: string): Builder {
 
 export async function searchKind(
   supabase: Client,
-  a: { kind: CompendiumKind; text: string; facets: Record<string, FacetValue>; page: number; withCount: boolean },
+  a: { kind: CompendiumKind; text: string; facets: Record<string, FacetValue>; page: number; withCount: boolean } & FilterContext,
 ): Promise<{ rows: Record<string, unknown>[]; total: number | null }> {
   const table = tableOf(a.kind)
   let q: Builder = from(supabase, table)
@@ -30,8 +30,9 @@ export async function searchKind(
   const tsquery = buildPrefixQuery(a.text)
   if (tsquery) q = q.textSearch('search', tsquery, { config: 'simple' })
 
-  for (const f of facetsToFilters(a.kind, a.facets)) {
+  for (const f of facetsToFilters(a.kind, a.facets, { packsByRuleset: a.packsByRuleset })) {
     if (f.op === 'eq') q = q.eq(f.column, f.value)
+    else if (f.op === 'in') q = q.in(f.column, f.value)
     else if (f.op === 'contains') q = q.contains(f.column, f.value)
     else if (f.op === 'gte') q = q.gte(f.column, f.value)
     else q = q.lte(f.column, f.value)

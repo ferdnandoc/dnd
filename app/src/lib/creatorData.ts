@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/database.types';
-import { alignmentOptions, allowedPackIds, buildOptions, type PackInfo, type PickLists } from '@/lib/characterOptions';
+import { alignmentOptions, allowedPackIds, buildOptions, packRuleset, type PackInfo, type PickLists, type PickOption } from '@/lib/characterOptions';
+import { RULESETS, type Ruleset } from '@/lib/compendium/kinds';
 import type { BackgroundRef, ClassRef, SpeciesRef } from '@/lib/creator/build';
 import {
   backgroundRefFromEntry,
@@ -17,12 +18,25 @@ import type { SpellOption } from '@/lib/creator/spells';
  * list shows to the entry behind it; a name that is not there is a typed ("Other...") value and
  * the creator asks for its numbers by hand.
  */
+export type CreatorView = {
+  lists: { race: PickOption[]; class: PickOption[]; background: PickOption[] };
+  species: Record<string, SpeciesRef>;
+  classes: Record<string, ClassRef>;
+  backgrounds: Record<string, BackgroundRef>;
+};
+
 export type CreatorData = {
   lists: PickLists;
   species: Record<string, SpeciesRef>;
   classes: Record<string, ClassRef>;
   backgrounds: Record<string, BackgroundRef>;
   spells: SpellOption[];
+  /**
+   * The same lists narrowed to one ruleset (SRD, 5e or 5.5e), only for rulesets that have something
+   * to pick. Each view dedupes names inside its own ruleset, so choosing 5e shows the 5e Elf even
+   * when a 5.5e Elf exists. The top-level fields are the mixed view ("All").
+   */
+  views: Partial<Record<Ruleset, CreatorView>>;
 };
 
 export type CategorizedEntry = EntryRow & { category: string };
@@ -34,26 +48,46 @@ export type CategorizedEntry = EntryRow & { category: string };
  */
 export function buildCreatorData(packs: PackInfo[], entries: CategorizedEntry[], spells: SpellOption[]): CreatorData {
   const allowed = allowedPackIds(packs, [], false);
-  const of = <T>(category: string, toRef: (row: EntryRow) => T | null) => {
-    const rows = entries.filter((e) => e.category === category);
-    const options = buildOptions(rows, packs, allowed);
-    const refs: Record<string, T> = {};
-    for (const o of options) {
-      const row = findEntryByName(rows, o.value, allowed);
-      const ref = row ? toRef(row) : null;
-      if (ref) refs[o.value] = ref;
-    }
-    return { options, refs };
+  const rulesetOfPack = new Map(packs.map((p) => [p.id, packRuleset(p)]));
+
+  /** The lists and refs for the entries of the readable packs that pass `keep`. */
+  const slice = (keep: (packId: string) => boolean): CreatorView => {
+    const of = <T>(category: string, toRef: (row: EntryRow) => T | null) => {
+      const rows = entries.filter((e) => e.category === category && keep(e.pack_id));
+      const options = buildOptions(rows, packs, allowed);
+      const refs: Record<string, T> = {};
+      for (const o of options) {
+        const row = findEntryByName(rows, o.value, allowed);
+        const ref = row ? toRef(row) : null;
+        if (ref) refs[o.value] = ref;
+      }
+      return { options, refs };
+    };
+    const species = of('species', speciesRefFromEntry);
+    const classes = of('class', classRefFromEntry);
+    const backgrounds = of('background', backgroundRefFromEntry);
+    return {
+      lists: { race: species.options, class: classes.options, background: backgrounds.options },
+      species: species.refs,
+      classes: classes.refs,
+      backgrounds: backgrounds.refs,
+    };
   };
-  const species = of('species', speciesRefFromEntry);
-  const classes = of('class', classRefFromEntry);
-  const backgrounds = of('background', backgroundRefFromEntry);
+
+  const all = slice(() => true);
+  const views: Partial<Record<Ruleset, CreatorView>> = {};
+  for (const ruleset of RULESETS) {
+    const view = slice((packId) => rulesetOfPack.get(packId) === ruleset);
+    const any = view.lists.race.length + view.lists.class.length + view.lists.background.length > 0;
+    if (any) views[ruleset] = view;
+  }
   return {
-    lists: { race: species.options, class: classes.options, background: backgrounds.options, alignment: alignmentOptions() },
-    species: species.refs,
-    classes: classes.refs,
-    backgrounds: backgrounds.refs,
+    lists: { ...all.lists, alignment: alignmentOptions() },
+    species: all.species,
+    classes: all.classes,
+    backgrounds: all.backgrounds,
     spells,
+    views,
   };
 }
 
@@ -61,7 +95,7 @@ const PAGE = 1000;
 
 /** Loads the compendium rows (paged) and reduces them with `buildCreatorData`. */
 export async function loadCreatorData(supabase: SupabaseClient<Database>): Promise<CreatorData> {
-  const packsRes = await supabase.from('compendium_packs').select('id, name, edition, visibility');
+  const packsRes = await supabase.from('compendium_packs').select('id, name, edition, visibility, license');
   const packs = (packsRes.data ?? []) as PackInfo[];
 
   const entries: CategorizedEntry[] = [];

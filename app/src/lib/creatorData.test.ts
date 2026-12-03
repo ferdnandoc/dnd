@@ -46,3 +46,43 @@ describe('buildCreatorData', () => {
     expect(data.backgrounds.Sage.bonus_free).toBeUndefined();
   });
 });
+
+describe('rulesets', () => {
+  const rpacks = [
+    { id: 'srd', name: 'SRD', edition: '2024', visibility: 'public', license: 'cc-by-4.0' },
+    { id: 'old', name: 'Old Book', edition: '2014', visibility: 'public', license: 'personal-copy' },
+    { id: 'new', name: 'New Book', edition: '2024', visibility: 'public', license: 'personal-copy' },
+  ];
+  const sage = { skill_proficiencies: ['arcana', 'history'], ability_score_options: ['con', 'int', 'wis'], origin_feat_slug: 'magic-initiate' };
+  const rentries: CategorizedEntry[] = [
+    entry('species', 'elf', 'Elf', 'srd', { speed: { walk: 30 } }),
+    entry('species', 'elf-old', 'Elf', 'old', { speed: { walk: 35 } }, '2014'),
+    entry('species', 'owl', 'Owlfolk', 'new', { speed: { walk: 25 } }),
+    entry('background', 'sage', 'Sage', 'srd', sage),
+  ];
+  const data = buildCreatorData(rpacks, rentries, []);
+
+  it('offers a view only for rulesets that have something to pick', () => {
+    expect(Object.keys(data.views).sort()).toEqual(['5.5e', '5e', 'srd']);
+    const onlySrd = buildCreatorData(rpacks, [rentries[0]], []);
+    expect(Object.keys(onlySrd.views)).toEqual(['srd']);
+  });
+
+  it('keeps the mixed list as it was: one Elf, the 2024 one', () => {
+    expect(data.lists.race.map((o) => o.value)).toEqual(['Elf', 'Owlfolk']);
+    expect(data.species.Elf.speed.walk).toBe(30);
+  });
+
+  it('lets 5e show its own Elf even though a 2024 one exists', () => {
+    expect(data.views['5e']!.lists.race.map((o) => o.value)).toEqual(['Elf']);
+    expect(data.views['5e']!.species.Elf.speed.walk).toBe(35);
+  });
+
+  it('puts the CC-BY pack in SRD and the other 2024 pack in 5.5e', () => {
+    expect(data.views.srd!.lists.race.map((o) => o.value)).toEqual(['Elf']);
+    expect(data.views.srd!.species.Elf.speed.walk).toBe(30);
+    expect(data.views['5.5e']!.lists.race.map((o) => o.value)).toEqual(['Owlfolk']);
+    expect(data.views.srd!.lists.background.map((o) => o.value)).toEqual(['Sage']);
+    expect(data.views['5e']!.lists.background).toEqual([]);
+  });
+});

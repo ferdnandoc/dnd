@@ -5,6 +5,8 @@
  * text, so a value that is not in a list (homebrew, an old sheet) is never lost.
  */
 
+import { rulesetOf, type Ruleset } from '@/lib/compendium/kinds';
+
 export type PickOption = {
   /** The text stored on the sheet. */
   value: string;
@@ -33,7 +35,15 @@ export function alignmentOptions(): PickOption[] {
 
 /** A compendium row as the loader selects it. */
 export type EntryName = { name: string; edition: string | null; pack_id: string };
-export type PackInfo = { id: string; name: string; edition: string; visibility: string };
+export type PackInfo = { id: string; name: string; edition: string; visibility: string; license?: string };
+
+/**
+ * SRD, 5e or 5.5e for a pack. A pack loaded without its license (older callers) is sorted by edition
+ * alone, so it is never taken for the SRD by mistake.
+ */
+export function packRuleset(pack: Pick<PackInfo, 'edition' | 'license'>): Ruleset {
+  return rulesetOf({ license: pack.license ?? 'unknown', edition: pack.edition });
+}
 
 /** Lowercase, no accents, single spaces: the key used to dedupe and to search. */
 export function normalizeName(s: string): string {
@@ -55,7 +65,8 @@ export function allowedPackIds(packs: PackInfo[], linkedPackIds: string[], links
   const linked = new Set(linkedPackIds);
   const out = new Set<string>();
   for (const p of packs) {
-    if (p.visibility === 'public' || linked.has(p.id)) out.add(p.id);
+    // A pack for game masters is only returned by the database to game masters, so it needs no link.
+    if (p.visibility === 'public' || p.visibility === 'dms' || linked.has(p.id)) out.add(p.id);
     else if (!linksKnown && p.visibility === 'campaigns') out.add(p.id);
   }
   return out;

@@ -106,7 +106,7 @@ export function isCompendiumKind(v: unknown): v is CompendiumKind {
 }
 
 export const EDITIONS = ['2024', '2014'] as const
-export const PACK_VISIBILITIES = ['public', 'campaigns', 'private'] as const
+export const PACK_VISIBILITIES = ['public', 'dms', 'campaigns', 'private'] as const
 export const PACK_LICENSES = ['cc-by-4.0', 'own', 'personal-copy', 'other'] as const
 export type Edition = (typeof EDITIONS)[number]
 export type PackVisibility = (typeof PACK_VISIBILITIES)[number]
@@ -115,6 +115,24 @@ export type PackLicense = (typeof PACK_LICENSES)[number]
 export const EDITION_LABEL: Record<Edition, string> = {
   '2024': '5.5e (2024)',
   '2014': '5e (2014)',
+}
+
+export const VISIBILITY_LABEL: Record<PackVisibility, string> = {
+  public: 'Everyone',
+  dms: 'All game masters',
+  campaigns: 'Chosen campaigns',
+  private: 'Only the site admin',
+}
+
+/** One word for where a pack comes from, so everything uploaded is sorted the same way. */
+export type Ruleset = 'srd' | '5e' | '5.5e'
+export const RULESETS: readonly Ruleset[] = ['srd', '5e', '5.5e']
+export const RULESET_LABEL: Record<Ruleset, string> = { srd: 'SRD', '5e': '5e', '5.5e': '5.5e' }
+
+/** The SRD (CC-BY) is its own group; any other pack is 5e (2014 rules) or 5.5e (2024 rules). */
+export function rulesetOf(pack: { license: string; edition: string }): Ruleset {
+  if (pack.license === 'cc-by-4.0') return 'srd'
+  return pack.edition === '2014' ? '5e' : '5.5e'
 }
 
 export const SRD_PACK_ID = '5d2a0000-0000-4000-8000-000000000001'
