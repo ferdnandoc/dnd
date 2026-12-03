@@ -97,13 +97,36 @@ O que mais pesa: a luz presa ao token, porque tochas e magias de luz andam com o
 mestre teria de mover uma luz solta do mapa junto. Precisa de coluna nova em `map_lights` (token a que
 a luz segue) e de ajuste no cálculo de visão. Entra junto do lote M.
 
+## Acréscimo: paredes e barreiras da iluminação dinâmica (resumo colado pelo dono)
+
+Resumo de um vídeo de configuração de paredes: desenhar linhas e polígonos que bloqueiam a visão e a
+luz, e colocar fontes de luz como objetos.
+
+| Recurso mostrado | Hoje no nosso VTT | Proposta | Esforço |
+|---|---|---|---|
+| Desenhar barreiras por forma (retângulo) e por polígono ou linha | Não: `vision.ts` já prevê paredes, portas e cortinas como bloqueio, mas não há como desenhar | Ferramenta Paredes na barra do mestre: retângulo e polilinha, salvos em tabela própria com RLS (só o mestre escreve, jogador lê o que a visão precisa) | G |
+| Shift para linha reta perfeita | Não | Segurar Shift trava em múltiplos de 15 graus; sem Shift o ponto acompanha a grade (ou fica livre) | P |
+| Sobrepor de leve para não vazar luz entre cômodos | Não se aplica ainda | Ao soltar uma ponta perto de outra, encaixar nela (tolerância de poucos pixels) e avisar se há fresta | M |
+| Clique direito para terminar a linha | Não | Clique direito ou Enter termina, Esc cancela, como nas outras ferramentas | P |
+| Estilo da parede: cor, preenchimento, espessura | A parede só bloqueia, o mestre a vê em destaque | Cor e espessura só para a vista do mestre. Jogador não vê a linha, só o efeito, como na Roll20 | P |
+| Desenhar sobre a parede da arte ou um pouco para dentro | Decisão de uso | Dica no tutorial do app, sem recurso novo | n/a |
+| Fonte de luz como objeto em camada própria, invisível ao jogador, só o efeito | Feito: luzes do mapa (`map_lights`) são invisíveis aos jogadores | Nada | feito |
+| Objeto visível (tocha na parede) vira token para o jogador interagir | Token comum já faz isso | Permitir "token emite luz" na aba única de luz e visão | M |
+| Copiar e colar luzes para espalhar pelo mapa | Sem copiar e colar | Copiar e colar luzes, junto do copiar e colar de tokens | P |
+| Tipos de barreira: parede, porta, janela, cortina | Previstos em `vision.ts` | Primeira versão com parede e porta (abrir e fechar). Janela e cortina depois | G |
+
+Observação de arquitetura: o cálculo de visão já separa o que bloqueia visão, luz e movimento. A
+ferramenta de paredes entrega as arestas que essa função consome. A parte difícil é geométrica
+(encaixe de pontas, fresta, performance com muitas arestas, `vision.bench.ts` já existe para medir),
+então começa por uma biblioteca pura `lib/walls.ts` com testes, antes de qualquer tabela ou tela.
+
 ## Ordem sugerida (depois do que já está no PR 63)
 
 1. Lote P de tabuleiro: atalho da prévia do jogador, kit de segurança, rolador rápido, numerar tokens, recentrar com 100%, centrar no token ao entrar, zoom fino,
    tecla V, atalho de abrir ficha, /rh, duplicar no diário. Tudo no cliente, sem migração.
 2. Mapa ativo da campanha (a fita amarela), depois lote M de edição: copiar e colar, rotação e espelho, menu de contexto, seleção múltipla,
    desfazer e refazer.
-3. Paredes e portas (G), que destravam portas, reações e a escuridão com diagnóstico.
+3. Paredes e portas (G), começando por `lib/walls.ts` puro, que destrava portas, reações, luz presa ao token e a escuridão com diagnóstico.
 4. Efeitos, primeiro plano e pastas de mapas.
 
 ## Fora do escopo e por quê
