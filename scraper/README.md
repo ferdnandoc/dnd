@@ -5,17 +5,6 @@ sites de terceiros para o mesmo formato JSON que `parser/` produz a partir de
 Markdown. Ver `ARCHITECTURE.md` na raiz para a visão completa do pipeline de
 ingestão.
 
-## Por que não aponta para Roll20/D&D Beyond/5etools
-
-Os dois concorrentes citados no briefing (Roll20, D&D Beyond) proíbem scraping
-automatizado nos próprios Termos de Uso, e o texto de regras que eles exibem é
-conteúdo protegido da Wizards of the Coast — nenhum dos dois tem licença para
-redistribuí-lo a um terceiro. Raspar um deles para alimentar o compêndio de um
-produto concorrente cria exposição legal real e enfraquece, em vez de ajudar,
-uma futura conversa de licenciamento com a WotC. O mesmo raciocínio vale para
-qualquer site tipo 5etools que hospede o texto integral dos livros comerciais
-sem uma licença de redistribuição.
-
 ## O que existe aqui
 
 - `src/adapter.js` — o contrato (`SourceAdapter`) e o runner (`runAdapter`).
