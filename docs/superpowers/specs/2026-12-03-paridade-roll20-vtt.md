@@ -50,11 +50,40 @@ Legenda de esforço: P pequeno (um dia ou menos), M médio, G grande (precisa de
 | Mapa em vídeo | Feito (MP4 e WebM) | Nada | feito |
 | Régua, modelos de área, ping, presença | Feito | Nada | feito |
 
+## Acréscimo: guia para iniciantes (resumo colado pelo dono)
+
+Resumo de um vídeo de primeiros passos da Roll20 (mesa de D&D 5e, do cadastro ao combate). Itens que
+ainda não estavam no quadro, ou que mudam a prioridade de algum.
+
+| Recurso mostrado | Hoje no nosso VTT | Proposta | Esforço |
+|---|---|---|---|
+| Camadas: mapa, tokens e camada do mestre (segredos e notas invisíveis aos jogadores) | Token escondido e mapa escondido já fazem o papel da camada do mestre para objetos | Camada do mestre também para desenhos e anotações sobre o mapa, depois da ferramenta de desenho | G |
+| Barra de ferramentas com selecionar, mover, pincel, texto e rolador de dados | Seleção, pan, régua, ping e dados no chat. Sem pincel e sem texto | Texto no mapa (M) e pincel (já na onda D). Rolador rápido na barra do mapa (P) | M |
+| Barra de páginas e mover o grupo entre cenas pela "fita amarela" | Cada mapa é aberto pelo seu endereço, o mestre não leva a mesa junto | Mapa ativo da campanha: o mestre marca e os jogadores abertos acompanham em tempo real (`campaigns.active_map_id`) | M |
+| Biblioteca de arte para tokens e mapas | Upload de tokens e mapas, biblioteca de aventuras | Biblioteca de campanha com busca, reaproveitando os buckets existentes | M |
+| Jornal com handouts, notas do mestre e fichas | Feito: handouts, notas de sessão e tabelas roláveis | Fichas dentro do diário (atalho para os personagens) | P |
+| Alinhar à grade (Align to Grid) | Feito: calibrar grade | Nada | feito |
+| Equilibrar encontros (ferramenta externa Fight Club) | Feito: orçamento de encontro no construtor | Conferir a tabela contra o SRD 5.2 | feito |
+| Atribuir a ficha ao jogador | Feito: dono do personagem | Nada | feito |
+| Névoa de guerra, ordem de turnos | Feito | Nada | feito |
+| Barras de token (PV e CA) configuráveis e marcadores de status | Faixa de saúde e iniciais das condições, de propósito, para não vazar PV de monstro | Barra numérica só para personagens de jogadores, opção por token. Monstro continua com a faixa | M |
+| Medição com cones, raios e círculos | Feito: régua e gabaritos | Nada | feito |
+| Kit de segurança da mesa (limites, linhas e véus, X-card) | Não | Página de segurança da campanha: o mestre escreve linhas e véus, botão anônimo de pausa para jogadores | P |
+| Hub do mestre com geradores de conteúdo | Tabelas roláveis | Biblioteca de tabelas prontas por categoria (nomes, tesouro, encontros) | M |
+| Procurar grupo e jogo solo | Não | Fora do escopo: nosso site é por convite | n/a |
+| Convite por link direto | Convite só pelo admin do site | Decisão do dono: manter como está | n/a |
+
+Duas observações que mudam a ordem:
+- "Mapa ativo da campanha" é o que mais pesa em mesa online e é pequeno: uma coluna, uma assinatura em
+  tempo real e um aviso para os jogadores. Entra no primeiro lote depois do lote P de tabuleiro.
+- O kit de segurança é barato, não precisa de interface complexa e tem valor real para jogar com
+  desconhecidos. Entra no lote P.
+
 ## Ordem sugerida (depois do que já está no PR 63)
 
-1. Lote P de tabuleiro: numerar tokens, recentrar com 100%, centrar no token ao entrar, zoom fino,
+1. Lote P de tabuleiro: kit de segurança, rolador rápido, numerar tokens, recentrar com 100%, centrar no token ao entrar, zoom fino,
    tecla V, atalho de abrir ficha, /rh, duplicar no diário. Tudo no cliente, sem migração.
-2. Lote M de edição: copiar e colar, rotação e espelho, menu de contexto, seleção múltipla,
+2. Mapa ativo da campanha (a fita amarela), depois lote M de edição: copiar e colar, rotação e espelho, menu de contexto, seleção múltipla,
    desfazer e refazer.
 3. Paredes e portas (G), que destravam portas, reações e a escuridão com diagnóstico.
 4. Efeitos, primeiro plano e pastas de mapas.
