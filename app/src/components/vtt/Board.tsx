@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import type { MapRow, TokenRow } from '@/lib/types';
+import { isVideoPath } from '@/lib/mapMedia';
 import { tokenArtUrl } from '@/lib/monsterTokens';
 import { formatDistance, rulerDistance, snapPoint, templateCells, type Pt, type TemplateShape } from '@/lib/measure';
 import { gridDimsFor } from '@/lib/gridDims';
@@ -168,10 +169,17 @@ export function Board({
   // calibrated in real pixels - no CSS scaling to account for.
   useEffect(() => {
     setNaturalSize(null);
+    if (isVideoPath(map.image_path)) {
+      const v = document.createElement('video');
+      v.preload = 'metadata';
+      v.src = mapImageUrl;
+      v.onloadedmetadata = () => setNaturalSize({ width: v.videoWidth, height: v.videoHeight });
+      return;
+    }
     const img = new window.Image();
     img.src = mapImageUrl;
     img.onload = () => setNaturalSize({ width: img.naturalWidth, height: img.naturalHeight });
-  }, [mapImageUrl]);
+  }, [mapImageUrl, map.image_path]);
 
   const cellSize = map.grid_cell_size_px;
   const offsetX = map.grid_offset_x_px;
@@ -896,15 +904,29 @@ export function Board({
               paintingRef.current = false;
             }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={mapImageUrl}
-              alt={map.name}
-              width={boardWidth}
-              height={boardHeight}
-              className="pointer-events-none absolute inset-0"
-              draggable={false}
-            />
+            {isVideoPath(map.image_path) ? (
+              <video
+                src={mapImageUrl}
+                width={boardWidth}
+                height={boardHeight}
+                className="pointer-events-none absolute inset-0"
+                autoPlay
+                loop
+                muted
+                playsInline
+                aria-label={map.name}
+              />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={mapImageUrl}
+                alt={map.name}
+                width={boardWidth}
+                height={boardHeight}
+                className="pointer-events-none absolute inset-0"
+                draggable={false}
+              />
+            )}
 
             {/* grid lines */}
             <svg className="pointer-events-none absolute inset-0" width={boardWidth} height={boardHeight}>
