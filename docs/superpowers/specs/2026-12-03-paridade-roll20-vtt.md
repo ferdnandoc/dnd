@@ -155,3 +155,13 @@ token e o mestre podem girar, igual ao movimento.
 - Visão do token (vídeo de configuração de visão): campo de visão em graus (ex: 120), direção da visão (0 cima, 90 direita, 180 baixo, 270 esquerda), rotação do token (E + roda = 45 graus, Alt = livre, alça azul acima do token), cor de tom da visão noturna e efeito de nitidez. Nada disso existe ainda: precisa de colunas `vision_angle`, `vision_dir`, `rotation` e `night_tint` em tokens.
 - Fichas sincronizadas com o site de personagens (vídeo de importação): importar do VTT, acesso fora da mesa, sincronização em tempo real das duas pontas, opção de copiar ou manter desconectada. Para nós: a ficha já vive no site, então falta só o modo "copiar para outra campanha".
 - Mods Roll20 (pages.roll20.net/mods): são scripts da comunidade, disponíveis em todos os planos, instalados pelo menu "Mod Scripts". A página não documenta a API. Exemplos: TokenMod, GroupInitiative, HealthColors, GroupCheck, TokenNameNumber. Cada um vira recurso nativo nosso, sem rodar JavaScript de terceiros. A wiki de macros devolveu 403 ao leitor automático, então a sintaxe segue a do tradutor já feito em `lib/roll20Macro.ts`.
+
+## Adendo: D&D Beyond (vídeo de apresentação)
+
+Itens citados e o que fazer no nosso site:
+- QuickBuilder (criar personagem rápido por classe, espécie e antecedente): conferir o fluxo atual de criação e, se faltar, oferecer um modo de poucos passos com padrões por classe.
+- Maps VTT integrado (mapas, miniaturas, combate tático): já temos o tabuleiro; o ganho está em ligar encontros prontos direto ao mapa.
+- Dados compartilhados (resultado visível ao grupo): já existe o log de rolagens da mesa; conferir se rolagens da ficha entram nele.
+- Drops semanais (encontros prontos): equivalente aos encontros e aventuras do compêndio; candidato a "encontros prontos" no `EncounterBuilder`.
+- Biblioteca de magias, monstros e itens: já temos o compêndio.
+Prioridade: baixa, depende de decidir o escopo do QuickBuilder e dos encontros prontos.
