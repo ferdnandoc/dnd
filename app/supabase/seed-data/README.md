@@ -45,3 +45,9 @@ A arte dos tokens de monstros fica em `app/public/monster-tokens/<slug>.webp` (2
 ### Conferir quais tokens não têm monstro
 
 `python3 -I tools/check_monster_tokens.py monsters.json [outro.json ...]` lista os tokens sem monstro correspondente. O app procura a arte pelo slug exato, sem o prefixo do pack (`bk_`), sem `-2014` ou sem os dois.
+
+## Livros (34 livros, `books/`)
+
+`books/` guarda o compêndio dos 34 livros em 24 arquivos JSON (4.501 registros, todos com prefixo `bk_`), já corrigidos e validados contra os schemas. É conteúdo com copyright: só pode ficar neste repositório enquanto ele for **privado**. Se o repositório voltar a ser público, remova a pasta, inclusive do histórico.
+
+Não é carregado automaticamente. O dono importa em `/admin/compendium`, num pack de cópia pessoal com prefixo `bk_`. As correções feitas no pacote original estão em `books/CORRECOES.md`. O teste `seed.test.ts` só lê os arquivos da raiz, então a pasta não passa pela regra de "só SRD ou conteúdo próprio".

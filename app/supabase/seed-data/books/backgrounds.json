@@ -1,0 +1,2108 @@
+[
+ {
+  "slug": "bk_acolyte",
+  "name": "Acolyte",
+  "ability_score_options": [
+   "cha",
+   "int",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "insight",
+   "religion"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_calligrapher-s-supplies"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Intelligence, Wisdom, Charisma\n\n- **Feat::** Magic Initiate (Cleric)\n\n- **Skill Proficiencies::** Insight, Religion\n\n- **Tool Proficiency::** Calligrapher's Supplies\n\n- **Equipment::** Choose A or B: (A) Calligrapher's Supplies, Book, Holy Symbol, Parchment (10 sheets), Robe, 8 GP; or (B) 50 GP",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_magic-initiate",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_agent-of-the-ninth-quill",
+  "name": "Agent of the Ninth Quill",
+  "ability_score_options": [
+   "cha",
+   "dex",
+   "int"
+  ],
+  "skill_proficiencies": [
+   "arcana",
+   "sleight_of_hand"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_thieves-tools"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Dexterity, Intelligence, Charisma\n\n- **Feat::** Arcane Infiltrator\n\n- **Skill Proficiencies::** Arcana and Sleight of Hand\n\n- **Tool Proficiencies::** Thieves' Tools\n\n- **Equipment::** Choose A or B: (A) Dagger, Light Hammer, Thieves' Tools, Iron Spikes, Rope, Traveler's Clothes, 17 GP; or (B) 50 GP",
+  "source": "AU",
+  "data": {
+   "edition": "2024",
+   "book_source": "AU"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_arcane-infiltrator",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_anthropologist",
+  "name": "Anthropologist",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "insight",
+   "religion"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** Insight, Religion\n\n- **Languages::** Two of your choice\n\n- **Equipment::** A leather-bound diary, a Ink (1-ounce bottle), an ink pen, a set of traveler's clothes, one trinket of special significance, and a pouch containing 10 gp\n\n**Cultural Chameleon.**\n\nBefore becoming an adventurer, you spent much of your adult life away from your homeland, living among people different from your kin. You came to understand these foreign cultures and the ways of their people, who eventually treated you as one of their own. One culture had more of an influence on you than any other, shaping your beliefs and customs. Choose a race whose culture you've adopted, or roll on the Adopted Culture table.\n\n**Feature: Adept Linguist.**\n\nYou can communicate with humanoids who don't speak any language you know. You must observe the humanoids interacting with one another for at least 1 day, after which you learn a handful of important words, expressions, and gestures - enough to communicate on a rudimentary level.\n\n**Suggested Characteristics.**\n\nAnthropologists leave behind the societies into which they were born to discover what life is like in other parts of the world. They seek to see how other races and civilizations survive - or why they did not. Some anthropologists are driven by intellectual curiosity, while others want the fame and recognition that comes with being the first to discover a new people, a lost tribe, or the truth about an ancient empire's downfall.",
+  "source": "ToA",
+  "data": {
+   "edition": "2014",
+   "book_source": "ToA"
+  },
+  "feature": {
+   "name": "Feature: Adept Linguist",
+   "desc": "You can communicate with humanoids who don't speak any language you know. You must observe the humanoids interacting with one another for at least 1 day, after which you learn a handful of important words, expressions, and gestures - enough to communicate on a rudimentary level."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_archaeologist",
+  "name": "Archaeologist",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "history",
+   "survival"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** History, Survival\n\n- **Tool Proficiencies::** Cartographer's tools or navigator's tools\n\n- **Languages::** One of your choice\n\n- **Equipment::** A Map or Scroll Case containing a map to a ruin or dungeon, a bullseye lantern, a miner's pick, a set of traveler's clothes, a shovel, a two-person tent, a trinket recovered from a dig site, and a pouch containing 25 gp\n\n**Dust Digger.**\n\nPrior to becoming an adventurer, you spent most of your young life crawling around in the dust, pilfering relics of questionable value from crypts and ruins. Though you managed to sell a few of your discoveries and earn enough coin to buy proper adventuring gear, you have held onto an item that has great emotional value to you. Roll on the Signature Item table to see what you have, or choose an item from the table.\n\n**Feature: Historical Knowledge.**\n\nWhen you enter a ruin or dungeon, you can correctly ascertain its original purpose and determine its builders, whether those were dwarves, elves, humans, yuan-ti, or some other known race. In addition, you can determine the monetary value of art objects more than a century old.\n\n**Suggested Characteristics.**\n\nFew archaeologists can resist the lure of an unexplored ruin or dungeon, particularly if such a site is the source of legends or is rumored to contain the treasures and relics of wizards, warlords, or royalty. Some archaeologists plunder for wealth or fame, while others consider it their calling to illuminate the past or keep the world's greatest treasures from falling into the wrong hands. Whatever their motivations, archaeologists combine the qualities of a scrappy historian with the self-made heroism of a treasure-hunting scoundrel.",
+  "source": "ToA",
+  "data": {
+   "edition": "2014",
+   "book_source": "ToA"
+  },
+  "feature": {
+   "name": "Feature: Historical Knowledge",
+   "desc": "When you enter a ruin or dungeon, you can correctly ascertain its original purpose and determine its builders, whether those were dwarves, elves, humans, yuan-ti, or some other known race. In addition, you can determine the monetary value of art objects more than a century old."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_artisan",
+  "name": "Artisan",
+  "ability_score_options": [
+   "dex",
+   "int",
+   "str"
+  ],
+  "skill_proficiencies": [
+   "investigation",
+   "persuasion"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Strength, Dexterity, Intelligence\n\n- **Feat::** Crafter\n\n- **Skill Proficiencies::** Investigation, Persuasion\n\n- **Tool Proficiency::** Choose one kind of Artisan's Tools\n\n- **Equipment::** Choose A or B: (A) Artisan's Tools (same as above), 2 Pouch, Traveler's Clothes, 32 GP; or (B) 50 GP",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_crafter",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_baldur-s-gate-acolyte",
+  "name": "Baldur's Gate Acolyte",
+  "ability_score_options": [],
+  "skill_proficiencies": [],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "**Baldur's Gate Feature: Religious Community.**\n\nThe effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nYou're tightly connected with the religious community of Baldur's Gate. You know if a deity has a following in the city and any places that faith openly congregates and the neighborhoods those faithful typically inhabit. While this isn't remarkable for most of the city's larger faiths, keeping track of the hundreds of religions newcomers bring with them is no mean feat.",
+  "source": "BGDIA",
+  "data": {
+   "edition": "2014",
+   "book_source": "BGDIA"
+  },
+  "feature": {
+   "name": "Baldur's Gate Feature: Religious Community",
+   "desc": "The effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nYou're tightly connected with the religious community of Baldur's Gate. You know if a deity has a following in the city and any places that faith openly congregates and the neighborhoods those faithful typically inhabit. While this isn't remarkable for most of the city's larger faiths, keeping track of the hundreds of religions newcomers bring with them is no mean feat."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_baldur-s-gate-charlatan",
+  "name": "Baldur's Gate Charlatan",
+  "ability_score_options": [],
+  "skill_proficiencies": [],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "**Baldur's Gate Feature: Long-Lost Heir.**\n\nThe effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nYou're well-versed in the mannerisms and idiosyncrasies of Baldurian patriars and other nobles, imitating them smoothly enough to convince even the snootiest family heads of your authenticity. You're skilled at posing as the long-lost heir to some imaginary or extinguished patriar lineage.\n\nBecause of your skill in passing yourself off as a patriar, you have a Watch token that allows you alone into the Upper City of Baldur's Gate. You might be able to bluff others through with you, or even convince members of the Watch that you're a patriar. However, any true test of your authenticity is likely to reveal your deception.",
+  "source": "BGDIA",
+  "data": {
+   "edition": "2014",
+   "book_source": "BGDIA"
+  },
+  "feature": {
+   "name": "Baldur's Gate Feature: Long-Lost Heir",
+   "desc": "The effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nYou're well-versed in the mannerisms and idiosyncrasies of Baldurian patriars and other nobles, imitating them smoothly enough to convince even the snootiest family heads of your authenticity. You're skilled at posing as the long-lost heir to some imaginary or extinguished patriar lineage.\n\nBecause of your skill in passing yourself off as a patriar, you have a Watch token that allows you alone into the Upper City of Baldur's Gate. You might be able to bluff others through with you, or even convince members of the Watch that you're a patriar. However, any true test of your authenticity is likely to reveal your deception."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_baldur-s-gate-criminal",
+  "name": "Baldur's Gate Criminal",
+  "ability_score_options": [],
+  "skill_proficiencies": [],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "**Baldur's Gate Feature: Criminal Connections.**\n\nThe effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nIn Baldur's Gate, crime is just another business. As a result, you can arrange a meeting with a low-ranking operative of nearly any business, patriar family, crew, government institution, or—certainly—the Guild. This operative will hear you out and, at their discretion, take your information or request up their chain of command. These meetings almost always occur in shady venues.\n\n**Criminal Origins.**\n\nCriminals are pervasive in Baldur's Gate. If you wish, you may roll on the Criminal Origins table for an event that began your life of crime.",
+  "source": "BGDIA",
+  "data": {
+   "edition": "2014",
+   "book_source": "BGDIA"
+  },
+  "feature": {
+   "name": "Baldur's Gate Feature: Criminal Connections",
+   "desc": "The effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nIn Baldur's Gate, crime is just another business. As a result, you can arrange a meeting with a low-ranking operative of nearly any business, patriar family, crew, government institution, or—certainly—the Guild. This operative will hear you out and, at their discretion, take your information or request up their chain of command. These meetings almost always occur in shady venues."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_baldur-s-gate-entertainer",
+  "name": "Baldur's Gate Entertainer",
+  "ability_score_options": [],
+  "skill_proficiencies": [],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "**Baldur's Gate Feature: Backstage Pass.**\n\nThe effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nYou've learned that most of the real business of entertainment (or any other venture) happens behind the scenes. It's easy for you to case what sorts of audiences attend what venue—like how toughs gather at the Blushing Mermaid or how brash patriars congregate at the Helm and Cloak. After a successful performance, you may meet an enthusiastic member of the crowd—someone of an occupation or social class that frequents the establishment. This contact is delighted to talk with you, and to listen.",
+  "source": "BGDIA",
+  "data": {
+   "edition": "2014",
+   "book_source": "BGDIA"
+  },
+  "feature": {
+   "name": "Baldur's Gate Feature: Backstage Pass",
+   "desc": "The effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nYou've learned that most of the real business of entertainment (or any other venture) happens behind the scenes. It's easy for you to case what sorts of audiences attend what venue—like how toughs gather at the Blushing Mermaid or how brash patriars congregate at the Helm and Cloak. After a successful performance, you may meet an enthusiastic member of the crowd—someone of an occupation or social class that frequents the establishment. This contact is delighted to talk with you, and to listen."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_baldur-s-gate-folk-hero",
+  "name": "Baldur's Gate Folk Hero",
+  "ability_score_options": [],
+  "skill_proficiencies": [],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "**Baldur's Gate Feature: Social Vengeance.**\n\nThe effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nYou've lived your entire life in the Lower or Outer City of Baldur's Gate. You grew up seeing arrogant patriars flaunt their wealth while your hardworking neighbors struggled. As a result, you know how eager commoners in Baldur's Gate are to see any patriar get what they deserve. While in a busy part of the Lower City or Outer City of Baldur's Gate, you can spend 2d10 minutes to convince 1d6 commoner to perform a non-illegal act that inconveniences a member of the Watch or Flaming Fist, a patriar, or some other wealthy looking individual.\n\n**Folk Hero Origins.**\n\nFolk heroes might rise from a variety of circumstances, or their origins might be a secret as they do their work anonymously. If you wish, you may roll on the Folk Hero Origins table for an event that started you down your heroic path.",
+  "source": "BGDIA",
+  "data": {
+   "edition": "2014",
+   "book_source": "BGDIA"
+  },
+  "feature": {
+   "name": "Baldur's Gate Feature: Social Vengeance",
+   "desc": "The effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nYou've lived your entire life in the Lower or Outer City of Baldur's Gate. You grew up seeing arrogant patriars flaunt their wealth while your hardworking neighbors struggled. As a result, you know how eager commoners in Baldur's Gate are to see any patriar get what they deserve. While in a busy part of the Lower City or Outer City of Baldur's Gate, you can spend 2d10 minutes to convince 1d6 commoner to perform a non-illegal act that inconveniences a member of the Watch or Flaming Fist, a patriar, or some other wealthy looking individual."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_baldur-s-gate-guild-artisan",
+  "name": "Baldur's Gate Guild Artisan",
+  "ability_score_options": [],
+  "skill_proficiencies": [],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "**Baldur's Gate Feature: Professional Courtesy.**\n\nThe effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nYou're familiar with the city's crews, their territories, and inter-crew politics. Choose one of the three districts of Baldur's Gate: the Upper City, the Lower City, or the Outer City. This is the district where you conduct most of your business. Whenever you need information about something in one of that district's neighborhoods, you can seek out crew members in that area and learn the local gossip. You can also gain unimpeded entry to nearly any bank, guild hall, place of business, workhouse, or crew meeting place in your district.",
+  "source": "BGDIA",
+  "data": {
+   "edition": "2014",
+   "book_source": "BGDIA"
+  },
+  "feature": {
+   "name": "Baldur's Gate Feature: Professional Courtesy",
+   "desc": "The effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nYou're familiar with the city's crews, their territories, and inter-crew politics. Choose one of the three districts of Baldur's Gate: the Upper City, the Lower City, or the Outer City. This is the district where you conduct most of your business. Whenever you need information about something in one of that district's neighborhoods, you can seek out crew members in that area and learn the local gossip. You can also gain unimpeded entry to nearly any bank, guild hall, place of business, workhouse, or crew meeting place in your district."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_baldur-s-gate-hermit",
+  "name": "Baldur's Gate Hermit",
+  "ability_score_options": [],
+  "skill_proficiencies": [],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "**Baldur's Gate Feature: The Real City.**\n\nThe effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nYou know the Baldur's Gate most Baldurians ignore, the dog-eat-dog world of the homeless and unfortunate. You know where to go in the Lower City and Outer City for anonymity. In these slums and alley camps, you can get a damp bed and a bad meal, but also a degree of privacy and no questions asked. Living here isn't comfortable, but it's unlikely anyone will find you—and you can stay as long as you want.\n\n**Hermit Origins.**\n\nAny number of personal choices or ill-fated circumstances might have led you to turn away from society. You may, if you wish, choose or roll an origin event from the Hermit Origins table.",
+  "source": "BGDIA",
+  "data": {
+   "edition": "2014",
+   "book_source": "BGDIA"
+  },
+  "feature": {
+   "name": "Baldur's Gate Feature: The Real City",
+   "desc": "The effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nYou know the Baldur's Gate most Baldurians ignore, the dog-eat-dog world of the homeless and unfortunate. You know where to go in the Lower City and Outer City for anonymity. In these slums and alley camps, you can get a damp bed and a bad meal, but also a degree of privacy and no questions asked. Living here isn't comfortable, but it's unlikely anyone will find you—and you can stay as long as you want."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_baldur-s-gate-noble",
+  "name": "Baldur's Gate Noble",
+  "ability_score_options": [],
+  "skill_proficiencies": [],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "**Baldur's Gate Feature: Patriar.**\n\nThe effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nAs a member of one of the elite families of Baldur's Gate, you may pass through city gates without paying tolls, mingle among the Gate's nobility unquestioned, and impress those on the lookout for wealthy patrons. You are welcome in the Upper City and may stay there after dark without being harassed or evicted. Your word is accepted over others' without question, and any corruption among guards or government officials tends to work in your favor, not against you—at least until you make some effort to expose it.",
+  "source": "BGDIA",
+  "data": {
+   "edition": "2014",
+   "book_source": "BGDIA"
+  },
+  "feature": {
+   "name": "Baldur's Gate Feature: Patriar",
+   "desc": "The effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nAs a member of one of the elite families of Baldur's Gate, you may pass through city gates without paying tolls, mingle among the Gate's nobility unquestioned, and impress those on the lookout for wealthy patrons. You are welcome in the Upper City and may stay there after dark without being harassed or evicted. Your word is accepted over others' without question, and any corruption among guards or government officials tends to work in your favor, not against you—at least until you make some effort to expose it."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_baldur-s-gate-outlander",
+  "name": "Baldur's Gate Outlander",
+  "ability_score_options": [],
+  "skill_proficiencies": [],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "**Baldur's Gate Feature: Immigrant Experience.**\n\nThe effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nEven after your short time in Baldur's Gate, you've learned the city holds more walls and gates than those the Watch and Flaming Fist patrols. You are known within the city's immigrant communities. Should you ever need to learn about a foreign land, people, tradition, or history, you know where to find someone with firsthand experience—likely somewhere in the Outer City.\n\n**Outlander Origins.**\n\nForeigners of all kinds come to Baldur's Gate daily, drawn by countless reasons from countless lands. The Outlander Origins table provides ideas for how your character might have come to Baldur's Gate.",
+  "source": "BGDIA",
+  "data": {
+   "edition": "2014",
+   "book_source": "BGDIA"
+  },
+  "feature": {
+   "name": "Baldur's Gate Feature: Immigrant Experience",
+   "desc": "The effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nEven after your short time in Baldur's Gate, you've learned the city holds more walls and gates than those the Watch and Flaming Fist patrols. You are known within the city's immigrant communities. Should you ever need to learn about a foreign land, people, tradition, or history, you know where to find someone with firsthand experience—likely somewhere in the Outer City."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_baldur-s-gate-sage",
+  "name": "Baldur's Gate Sage",
+  "ability_score_options": [],
+  "skill_proficiencies": [],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "**Baldur's Gate Feature: Rumor Monger.**\n\nThe effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nVia your personal rumor mill and articles published in Baldur's Mouth, you can surmise a great deal about Baldurians' secrets—who's practicing necromancy, who's involved in spying or smuggling, who would purchase or craft dangerous magical wares without batting an eyelash. Whenever a noteworthy crime or mysterious happening occurs in the city, you immediately have a list of 1d4 suspects who, if they aren't involved, have a strong chance of knowing who is.",
+  "source": "BGDIA",
+  "data": {
+   "edition": "2014",
+   "book_source": "BGDIA"
+  },
+  "feature": {
+   "name": "Baldur's Gate Feature: Rumor Monger",
+   "desc": "The effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nVia your personal rumor mill and articles published in Baldur's Mouth, you can surmise a great deal about Baldurians' secrets—who's practicing necromancy, who's involved in spying or smuggling, who would purchase or craft dangerous magical wares without batting an eyelash. Whenever a noteworthy crime or mysterious happening occurs in the city, you immediately have a list of 1d4 suspects who, if they aren't involved, have a strong chance of knowing who is."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_baldur-s-gate-sailor",
+  "name": "Baldur's Gate Sailor",
+  "ability_score_options": [],
+  "skill_proficiencies": [],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "**Baldur's Gate Feature: Smuggler's Sense.**\n\nThe effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nYou're familiar with the docks of Baldur's Gate, the movement of inspectors and tax collectors, the way cargo and coin flows. As a result, it's easy for you to hustle a load of cargo ashore or see such a cargo onto a cooperative ship without attracting suspicion or taxation. You also know the movements of the Gray Wavers—the Flaming Fist harbor guards—and have a sense of how to operate the city's mechanized cranes.",
+  "source": "BGDIA",
+  "data": {
+   "edition": "2014",
+   "book_source": "BGDIA"
+  },
+  "feature": {
+   "name": "Baldur's Gate Feature: Smuggler's Sense",
+   "desc": "The effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nYou're familiar with the docks of Baldur's Gate, the movement of inspectors and tax collectors, the way cargo and coin flows. As a result, it's easy for you to hustle a load of cargo ashore or see such a cargo onto a cooperative ship without attracting suspicion or taxation. You also know the movements of the Gray Wavers—the Flaming Fist harbor guards—and have a sense of how to operate the city's mechanized cranes."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_baldur-s-gate-soldier",
+  "name": "Baldur's Gate Soldier",
+  "ability_score_options": [],
+  "skill_proficiencies": [],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "**Baldur's Gate Feature: City Guard.**\n\nThe effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nYou may choose to currently serve in either the Flaming Fist or the Watch. If you do, you have responsibilities related to your post. For as long as you perform these responsibilities, you gain benefits. If you stop performing your responsibilities, though, you lose access to the benefits and might suffer further fallout. Should you lose these benefits, you may regain them by having an unpleasant conversation with your commanding officer and fulfilling your responsibilities for a month.\n\n**Flaming Fist.**\n\nIf you serve in the Flaming Fist, once every ten days, you must report to the Seatower of Balduran for training, and you're required to take a regular shift patrolling either the Lower City or the Outer City. In return, you have access to the Flaming Fist's fortresses and a direct line of communication with Flaming Fist officers and other soldiers. You can also pass through the city's gates without question—although you can't bring guests into the Upper City as a member of the Watch might. Additionally, you're always welcome at the Three Old Kegs, where the Three Old Toads are glad to greet you with a smile and a mug of ale.\n\n**The Watch.**\n\nIf you serve in the Watch, you're required to conduct a regular patrol in the Upper City or take a regular shift at its gates, and must report for training in the Watch Citadel once every ten days. In return, you have access to the Citadel and a direct line of communication with Watch officers and officials. Your word carries considerable weight in the High Hall, and most establishments in the Citadel Streets neighborhood are happy to give you and your friends free meals. Additionally, you can escort people into the Upper City without question, regardless of whether they are patriars or have Watch tokens. Outside the Upper City, however, most people regard you with suspicion, and you generally get a chilly reception while in uniform.\n\n**Baldur's Gate Feature: Loyalty Test.**\n\nThe effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nYou've had enough dealings with crooked soldiers that you can spot the behaviors common to corrupt guards and military officers a mile away. While awareness of such corruption doesn't equate to evidence of it, and your sense certainly isn't foolproof, your instinct proves a useful starting point when determining who might take a bribe, who might turn a blind eye to a crime, or who might have criminal connections. You can also use this sense to get a feeling about who might fulfill their duties strictly by the book.",
+  "source": "BGDIA",
+  "data": {
+   "edition": "2014",
+   "book_source": "BGDIA"
+  },
+  "feature": {
+   "name": "Baldur's Gate Feature: City Guard",
+   "desc": "The effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nYou may choose to currently serve in either the Flaming Fist or the Watch. If you do, you have responsibilities related to your post. For as long as you perform these responsibilities, you gain benefits. If you stop performing your responsibilities, though, you lose access to the benefits and might suffer further fallout. Should you lose these benefits, you may regain them by having an unpleasant conversation with your commanding officer and fulfilling your responsibilities for a month.\n\n**Flaming Fist.**\n\nIf you serve in the Flaming Fist, once every ten days, you must report to the Seatower of Balduran for training, and you're required to take a regular shift patrolling either the Lower City or the Outer City. In return, you have access to the Flaming Fist's fortresses and a direct line of communication with Flaming Fist officers and other soldiers. You can also pass through the city's gates without question—although you can't bring guests into the Upper City as a member of the Watch might. Additionally, you're always welcome at the Three Old Kegs, where the Three Old Toads are glad to greet you with a smile and a mug of ale.\n\n**The Watch.**\n\nIf you serve in the Watch, you're required to conduct a regular patrol in the Upper City or take a regular shift at its gates, and must report for training in the Watch Citadel once every ten days. In return, you have access to the Citadel and a direct line of communication with Watch officers and officials. Your word carries considerable weight in the High Hall, and most establishments in the Citadel Streets neighborhood are happy to give you and your friends free meals. Additionally, you can escort people into the Upper City without question, regardless of whether they are patriars or have Watch tokens. Outside the Upper City, however, most people regard you with suspicion, and you generally get a chilly reception while in uniform."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_baldur-s-gate-urchin",
+  "name": "Baldur's Gate Urchin",
+  "ability_score_options": [],
+  "skill_proficiencies": [],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "**Baldur's Gate Feature: Gateguide Connection.**\n\nThe effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nEven though you might not be a member of the Gateguides crew, you've associated with enough of them that you know their torch-based code. From the lighting, placement, and type of torch arranged on or near a structure, you can gather a great deal of information about those who live or do business there, particularly if they deal fairly with strangers, have Guild or government connections, or have either helped or denied the Gateguides in the past.",
+  "source": "BGDIA",
+  "data": {
+   "edition": "2014",
+   "book_source": "BGDIA"
+  },
+  "feature": {
+   "name": "Baldur's Gate Feature: Gateguide Connection",
+   "desc": "The effects of a Baldur's Gate feature can be used only while the character is in Baldur's Gate—though, at the DM's discretion, they might have applicable effects in situations similar to those in Baldur's Gate.\n\nEven though you might not be a member of the Gateguides crew, you've associated with enough of them that you know their torch-based code. From the lighting, placement, and type of torch arranged on or near a structure, you can gather a great deal of information about those who live or do business there, particularly if they deal fairly with strangers, have Guild or government connections, or have either helped or denied the Gateguides in the past."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_bejeweled-conclave-spy",
+  "name": "Bejeweled Conclave Spy",
+  "ability_score_options": [
+   "cha",
+   "dex",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "deception",
+   "perception"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_disguise-kit"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Dexterity, Wisdom, Charisma\n\n- **Feat::** Arcane Eloquence\n\n- **Skill Proficiencies::** Deception and Perception\n\n- **Tool Proficiencies::** Disguise Kit\n\n- **Equipment::** Choose A or B: (A) Disguise Kit, Fine Clothes, Perfume, 5 GP; or (B) 50 GP",
+  "source": "AU",
+  "data": {
+   "edition": "2024",
+   "book_source": "AU"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_arcane-eloquence",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_celebrity-adventurer-s-scion",
+  "name": "Celebrity Adventurer's Scion",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "perception",
+   "performance"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_disguise-kit"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** Perception, Performance\n\n- **Tool Proficiencies::** Disguise kit\n\n- **Languages::** Two of your choice\n\n- **Equipment::** Disguise kit, a set of fine clothes, and a belt pouch containing 30 gp.\n\n**Feature: Name Dropping.**\n\nYou know and have met any number of powerful people across the land—and some of them might even remember you. You might be able to wrangle minor assistance from a major figure in the campaign, at the DM's discretion. Additionally, the common folk treat you with deference, and your heritage and the stories you tell might be good for a free meal or a place to sleep.\n\n**Suggested Characteristics.**\n\nScions of celebrity adventurers must deal with fame that's not theirs, wealth they didn't earn, and expectations they can never hope to meet. These hardships can have adverse effects, but those who cope with them can arrive at a decent attitude and a grounded worldview. Those who fail become bitter—or worse.",
+  "source": "AI",
+  "data": {
+   "edition": "2014",
+   "book_source": "AI"
+  },
+  "feature": {
+   "name": "Feature: Name Dropping",
+   "desc": "You know and have met any number of powerful people across the land—and some of them might even remember you. You might be able to wrangle minor assistance from a major figure in the campaign, at the DM's discretion. Additionally, the common folk treat you with deference, and your heritage and the stories you tell might be good for a free meal or a place to sleep."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_charlatan",
+  "name": "Charlatan",
+  "ability_score_options": [
+   "cha",
+   "con",
+   "dex"
+  ],
+  "skill_proficiencies": [
+   "deception",
+   "sleight_of_hand"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_forgery-kit"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Dexterity, Constitution, Charisma\n\n- **Feat::** Skilled\n\n- **Skill Proficiencies::** Deception, Sleight of Hand\n\n- **Tool Proficiency::** Forgery Kit\n\n- **Equipment::** Choose A or B: (A) Forgery Kit, Costume, Fine Clothes, 15 GP; or (B) 50 GP",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_skilled",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_chondathan-freebooter",
+  "name": "Chondathan Freebooter",
+  "ability_score_options": [
+   "dex",
+   "str",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "athletics",
+   "sleight_of_hand"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_weaver-s-tools"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Strength, Dexterity, Wisdom\n\n- **Feat::** Skilled\n\n- **Skill Proficiencies::** Athletics and Sleight of Hand\n\n- **Tool Proficiencies::** Weaver's Tools\n\n- **Equipment::** Choose A or B: (A) Dagger, Weaver's Tools, Backpack, Ball Bearings, Basket, Bedroll, Bucket, Rations (3 days' worth), Rope, Signal Whistle, Traveler's Clothes, 38 GP; or (B) 50 GP",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_skilled",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_city-watch",
+  "name": "City Watch",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "athletics",
+   "insight"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** Athletics, Insight\n\n- **Languages::** Any two of your choice\n\n- **Equipment::** A uniform in the style of your unit and indicative of your rank, a horn with which to summon help, a set of manacles, and a pouch containing 10 gp\n\n**Feature: Watcher's Eye.**\n\nYour experience in enforcing the law, and dealing with lawbreakers, gives you a feel for local laws and criminals. You can easily find the local outpost of the watch or a similar organization, and just as easily pick out the dens of criminal activity in a community, although you're more likely to be welcome in the former locations rather than the latter.\n\n**Suggested Characteristics.**\n\nUse the tables for the soldier background in the Player's Handbook as the basis for your traits and motivations, modifying the entries when appropriate to suit your identity as a member of the city watch.\n\nYour bond is likely associated with your fellow watch members or the watch organization itself and almost certainly concerns your community. Your ideal probably involves the fostering of peace and safety. An investigator is likely to have an ideal connected to achieving justice by successfully solving crimes.",
+  "source": "SCAG",
+  "data": {
+   "edition": "2014",
+   "book_source": "SCAG"
+  },
+  "feature": {
+   "name": "Feature: Watcher's Eye",
+   "desc": "Your experience in enforcing the law, and dealing with lawbreakers, gives you a feel for local laws and criminals. You can easily find the local outpost of the watch or a similar organization, and just as easily pick out the dens of criminal activity in a community, although you're more likely to be welcome in the former locations rather than the latter."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_clan-crafter",
+  "name": "Clan Crafter",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "history",
+   "insight"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** History, Insight\n\n- **Tool Proficiencies::** One type of artisan's tools\n\n- **Languages::** Dwarvish or one of your choice if you already speak Dwarvish\n\n- **Equipment::** A set of artisan's tools with which you are proficient, a maker's mark chisel used to mark your handiwork with the symbol of the clan of crafters you learned your skill from, a set of traveler's clothes, and a pouch containing 5 gp and a gem worth 10 gp\n\n**Feature: Respect of the Stout Folk.**\n\nAs well respected as clan crafters are among outsiders, no one esteems them quite so highly as dwarves do. You always have free room and board in any place where shield dwarves or gold dwarves dwell, and the individuals in such a settlement might vie among themselves to determine who can offer you (and possibly your companions) the finest accommodations and assistance.\n\n**Suggested Characteristics.**\n\nUse the tables for the guild artisan background in the Player's Handbook as the basis for your traits and motivations, modifying the entries when appropriate to suit your identity as a clan crafter. (For instance, consider the words \"guild\" and \"clan\" to be interchangeable.)\n\nYour bond is almost certainly related to the master or the clan that taught you, or else to the work that you produce. Your ideal might have to do with maintaining the high quality of your work or preserving the dwarven traditions of craftsmanship.",
+  "source": "SCAG",
+  "data": {
+   "edition": "2014",
+   "book_source": "SCAG"
+  },
+  "feature": {
+   "name": "Feature: Respect of the Stout Folk",
+   "desc": "As well respected as clan crafters are among outsiders, no one esteems them quite so highly as dwarves do. You always have free room and board in any place where shield dwarves or gold dwarves dwell, and the individuals in such a settlement might vie among themselves to determine who can offer you (and possibly your companions) the finest accommodations and assistance."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_cloistered-scholar",
+  "name": "Cloistered Scholar",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "history"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** History, plus your choice of one from among Arcana, Nature, and Religion\n\n- **Languages::** any two of your choice\n\n- **Equipment::** The scholar's robes of your cloister, a writing kit (small pouch with a quill, ink, folded parchment, and a small penknife), a borrowed book on the subject of your current study, and a pouch containing 10 gp\n\n**Feature: Library Access.**\n\nThough others must often endure extensive interviews and significant fees to gain access to even the most common archives in your library, you have free and easy access to the majority of the library, though it might also have repositories of lore that are too valuable, magical, or secret to permit anyone immediate access.\n\nYou have a working knowledge of your cloister's personnel and bureaucracy, and you know how to navigate those connections with some ease.\n\nAdditionally, you are likely to gain preferential treatment at other libraries across the Realms, as professional courtesy to a fellow scholar.\n\n**Suggested Characteristics.**\n\nUse the tables for the sage background in the Player's Handbook as the basis for your traits and motivations, modifying the entries when appropriate to suit your identity as a cloistered scholar.\n\nYour bond is almost certainly associated either with the place where you grew up or with the knowledge you hope to acquire through adventuring. Your ideal is no doubt related to how you view the quest for knowledge and truth - perhaps as a worthy goal in itself, or maybe as a means to a desirable end.",
+  "source": "SCAG",
+  "data": {
+   "edition": "2014",
+   "book_source": "SCAG"
+  },
+  "feature": {
+   "name": "Feature: Library Access",
+   "desc": "Though others must often endure extensive interviews and significant fees to gain access to even the most common archives in your library, you have free and easy access to the majority of the library, though it might also have repositories of lore that are too valuable, magical, or secret to permit anyone immediate access.\n\nYou have a working knowledge of your cloister's personnel and bureaucracy, and you know how to navigate those connections with some ease.\n\nAdditionally, you are likely to gain preferential treatment at other libraries across the Realms, as professional courtesy to a fellow scholar."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_cosmic-dawn-experiment",
+  "name": "Cosmic Dawn Experiment",
+  "ability_score_options": [
+   "con",
+   "dex",
+   "str"
+  ],
+  "skill_proficiencies": [
+   "athletics",
+   "survival"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Strength, Dexterity, Constitution\n\n- **Feat::** Transmuted Anatomy\n\n- **Skill Proficiencies::** Athletics and Survival\n\n- **Tool Proficiencies::** Choose one kind of Artisan's Tools\n\n- **Equipment::** Choose A or B: (A) Artisan's Tools (same as above), Backpack, Robe, Traveler's Clothes, 30 GP; or (B) 50 GP",
+  "source": "AU",
+  "data": {
+   "edition": "2024",
+   "book_source": "AU"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_transmuted-anatomy",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_courtier",
+  "name": "Courtier",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "insight",
+   "persuasion"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** Insight, Persuasion\n\n- **Languages::** Any two of your choice\n\n- **Equipment::** A set of fine clothes and a pouch containing 5 gp\n\n**Feature: Court Functionary.**\n\nYour knowledge of how bureaucracies function lets you gain access to the records and inner workings of any noble court or government you encounter. You know who the movers and shakers are, whom to go to for the favors you seek, and what the current intrigues of interest in the group are.\n\n**Suggested Characteristics.**\n\nUse the tables for the guild artisan background in the Player's Handbook as the basis for your traits and motivations, modifying the entries when appropriate to suit your identity as a courtier.\n\nThe noble court or bureaucratic organization where you got your start is directly or indirectly associated with your bond (which could pertain to certain individuals in the group, such as your sponsor or mentor). Your ideal might be concerned with the prevailing philosophy of your court or organization.",
+  "source": "SCAG",
+  "data": {
+   "edition": "2014",
+   "book_source": "SCAG"
+  },
+  "feature": {
+   "name": "Feature: Court Functionary",
+   "desc": "Your knowledge of how bureaucracies function lets you gain access to the records and inner workings of any noble court or government you encounter. You know who the movers and shakers are, whom to go to for the favors you seek, and what the current intrigues of interest in the group are."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_covenant-of-the-grave-recruit",
+  "name": "Covenant of the Grave Recruit",
+  "ability_score_options": [
+   "int",
+   "str",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "history",
+   "medicine"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_herbalism-kit"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Strength, Intelligence, Wisdom\n\n- **Feat::** Arcane Undertaker\n\n- **Skill Proficiencies::** History and Medicine\n\n- **Tool Proficiencies::** Herbalism Kit\n\n- **Equipment::** Choose A or B: (A) Dagger, Herbalism Kit, Book (anatomy), Shovel, 16 GP; or (B) 50 GP",
+  "source": "AU",
+  "data": {
+   "edition": "2024",
+   "book_source": "AU"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_arcane-undertaker",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_criminal",
+  "name": "Criminal",
+  "ability_score_options": [
+   "con",
+   "dex",
+   "int"
+  ],
+  "skill_proficiencies": [
+   "sleight_of_hand",
+   "stealth"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_thieves-tools"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Dexterity, Constitution, Intelligence\n\n- **Feat::** Alert\n\n- **Skill Proficiencies::** Sleight of Hand, Stealth\n\n- **Tool Proficiency::** Thieves' Tools\n\n- **Equipment::** Choose A or B: (A) Dagger, Thieves' Tools, Crowbar, Pouch, Traveler's Clothes, 16 GP; or (B) 50 GP",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_alert",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_crucible-storm-chaser",
+  "name": "Crucible Storm Chaser",
+  "ability_score_options": [
+   "con",
+   "int",
+   "str"
+  ],
+  "skill_proficiencies": [
+   "athletics",
+   "nature"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_glassblower-s-tools"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Strength, Constitution, Intelligence\n\n- **Feat::** Arcane Overload\n\n- **Skill Proficiencies::** Athletics and Nature\n\n- **Tool Proficiencies::** Glassblower's Tools\n\n- **Equipment::** Choose A or B: (A) Glassblower's Tools, Backpack, Rope, Traveler's Clothes, 15 GP; or (B) 50 GP",
+  "source": "AU",
+  "data": {
+   "edition": "2024",
+   "book_source": "AU"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_arcane-overload",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_dead-magic-dweller",
+  "name": "Dead Magic Dweller",
+  "ability_score_options": [
+   "con",
+   "str",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "medicine",
+   "survival"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_leatherworker-s-tools"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Strength, Constitution, Wisdom\n\n- **Feat::** Healer\n\n- **Skill Proficiencies::** Medicine and Survival\n\n- **Tool Proficiencies::** Leatherworker's Tools\n\n- **Equipment::** Choose A or B: (A) Greatclub, Leatherworker's Tools, Bedroll, Blanket, Healer's Kit, Pole, Rations (3 days' worth), Tent, Tinderbox, 5 Torch, Traveler's Clothes, Waterskin, 32 GP; or (B) 50 GP",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_healer",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_dragon-cultist",
+  "name": "Dragon Cultist",
+  "ability_score_options": [
+   "con",
+   "dex",
+   "int"
+  ],
+  "skill_proficiencies": [
+   "deception",
+   "stealth"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_calligrapher-s-supplies"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Dexterity, Constitution, Intelligence\n\n- **Feat::** Cult of the Dragon Initiate\n\n- **Skill Proficiencies::** Deception and Stealth\n\n- **Tool Proficiencies::** Calligrapher's Supplies\n\n- **Equipment::** Choose A or B: (A) Calligrapher's Supplies, Dagger, Glass Bottle, Lamp, Manacles, Oil (5 flasks), 2 Pouch, Robe, Rope, 30 GP; or (B) 50 GP",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_cult-of-the-dragon-initiate",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_emerald-enclave-caretaker",
+  "name": "Emerald Enclave Caretaker",
+  "ability_score_options": [
+   "con",
+   "int",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "nature",
+   "survival"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_herbalism-kit"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Constitution, Intelligence, Wisdom\n\n- **Feat::** Emerald Enclave Fledgling\n\n- **Skill Proficiencies::** Nature and Survival\n\n- **Tool Proficiencies::** Herbalism Kit\n\n- **Equipment::** Choose A or B: (A) Shortbow, Arrow, Herbalism Kit, Bedroll, Blanket, Pouch, Tent, Traveler's Clothes, 13 GP; or (B) 50 GP",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_emerald-enclave-fledgling",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_entertainer",
+  "name": "Entertainer",
+  "ability_score_options": [
+   "cha",
+   "dex",
+   "str"
+  ],
+  "skill_proficiencies": [
+   "acrobatics",
+   "performance"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Strength, Dexterity, Charisma\n\n- **Feat::** Musician\n\n- **Skill Proficiencies::** Acrobatics, Performance\n\n- **Tool Proficiency::** Choose one kind of Musical Instrument\n\n- **Equipment::** Choose A or B: (A) Musical Instrument (same as above), Costume, Mirror, Perfume, Traveler's Clothes, 11 GP; or (B) 50 GP",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_musician",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_faceless",
+  "name": "Faceless",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "deception",
+   "intimidation"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_disguise-kit"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** Deception, Intimidation\n\n- **Tool Proficiencies::** Disguise kit\n\n- **Languages::** One of your choice\n\n- **Equipment::** Disguise kit, a costume clothes, a pouch containing 10 gp\n\n**Faceless Persona.**\n\nA faceless character adventures behind the mask of a public persona. This persona is as natural to them as their hidden, true face, but it disguises their identity. Roll on the Faceless Persona table to determine your persona, or work with the DM to create a persona that's unique to your character and suits the tone of your game.\n\n**Feature: Dual Personalities.**\n\nMost of your fellow adventurers and the world know you as your persona. Those who seek to learn more about you—your weaknesses, your origins, your purpose—find themselves stymied by your disguise. Upon donning a disguise and behaving as your persona, you are unidentifiable as your true self. By removing your disguise and revealing your true face, you are no longer identifiable as your persona. This allows you to change appearances between your two personalities as often as you wish, using one to hide the other or serve as convenient camouflage. However, should someone realize the connection between your persona and your true self, your deception might lose its effectiveness.\n\n**Suggested Characteristics.**\n\nA faceless character usually plays their persona—the hero or extraordinary person they are every day. That's all a facade, though, or a part of them expressed to an extreme. To define a persona, feel free to choose characteristics from other backgrounds, particularly folk hero, hermit, or noble. For the person behind the persona, the one who truly strives to be faceless, consider a distinct set of faceless characteristics. As a result, those with this background have two sets of characteristics, one for their persona, and one for their faceless selves.",
+  "source": "BGDIA",
+  "data": {
+   "edition": "2014",
+   "book_source": "BGDIA"
+  },
+  "feature": {
+   "name": "Feature: Dual Personalities",
+   "desc": "Most of your fellow adventurers and the world know you as your persona. Those who seek to learn more about you—your weaknesses, your origins, your purpose—find themselves stymied by your disguise. Upon donning a disguise and behaving as your persona, you are unidentifiable as your true self. By removing your disguise and revealing your true face, you are no longer identifiable as your persona. This allows you to change appearances between your two personalities as often as you wish, using one to hide the other or serve as convenient camouflage. However, should someone realize the connection between your persona and your true self, your deception might lose its effectiveness."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_faction-agent",
+  "name": "Faction Agent",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "insight"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** Insight and one Intelligence, Wisdom, or Charisma skill of your choice, as appropriate to your faction\n\n- **Languages::** Any two of your choice\n\n- **Equipment::** Badge or emblem of your faction, a copy of a seminal faction text (or code-book for a covert faction), a set of common clothes, and a pouch containing 15 gp\n\n**Feature: Safe Haven.**\n\nAs a faction agent, you have access to a secret network of supporters and operatives who can provide assistance on your adventures. You know a set of secret signs and passwords you can use to identify such operatives, who can provide you with access to a hidden safe house, free room and board, or assistance in finding information. These agents never risk their lives for you or risk revealing their true identities.\n\n**Suggested Characteristics.**\n\nUse the tables for the acolyte background in the Player's Handbook as the basis for your traits and motivations, modifying the entries when appropriate to suit your identity as a faction agent. (For instance, consider the words \"faith\" and \"faction\" to be interchangeable.)\n\nYour bond might be associated with other members of your faction, or a location or an object that is important to your faction. The ideal you strive for is probably in keeping with the tenets and principles of your faction, but might be more personal in nature.",
+  "source": "SCAG",
+  "data": {
+   "edition": "2014",
+   "book_source": "SCAG"
+  },
+  "feature": {
+   "name": "Feature: Safe Haven",
+   "desc": "As a faction agent, you have access to a secret network of supporters and operatives who can provide assistance on your adventures. You know a set of secret signs and passwords you can use to identify such operatives, who can provide you with access to a hidden safe house, free room and board, or assistance in finding information. These agents never risk their lives for you or risk revealing their true identities."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_failed-merchant",
+  "name": "Failed Merchant",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "investigation",
+   "persuasion"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** Investigation, Persuasion\n\n- **Tool Proficiencies::** One type of artisan's tools\n\n- **Languages::** Any one of your choice\n\n- **Equipment::** One set of artisan's tools, merchant's scale, a set of fine clothes, and a belt pouch containing 10 gp\n\n**Feature: Supply Chain.**\n\nFrom your time as a merchant, you retain connections with wholesalers, suppliers, and other merchants and entrepreneurs. You can call upon these connections when looking for items or information.\n\n**Suggested Characteristics.**\n\nBeing a merchant involved having a head for numbers, a strong personality, the ability to make deals with hostile adversaries, a strong sword arm to fight off bandits, and the intuition for knowing what people want and need. The art of business is the art of finding the best path to profit, and that path might be different with each transaction. It takes a strong mind and a stronger stomach to succeed. So why did you fail?",
+  "source": "AI",
+  "data": {
+   "edition": "2014",
+   "book_source": "AI"
+  },
+  "feature": {
+   "name": "Feature: Supply Chain",
+   "desc": "From your time as a merchant, you retain connections with wholesalers, suppliers, and other merchants and entrepreneurs. You can call upon these connections when looking for items or information."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_familiar-trainer",
+  "name": "Familiar Trainer",
+  "ability_score_options": [
+   "con",
+   "int",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "animal_handling",
+   "arcana"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Constitution, Intelligence, Wisdom\n\n- **Feat::** Familiar Friend\n\n- **Skill Proficiencies::** Animal Handling and Arcana\n\n- **Tool Proficiencies::** Choose one kind of Gaming Set\n\n- **Equipment::** Choose A or B: (A) Quarterstaff, Gaming Set (same as above), Bedroll, Bell, String, Tinderbox, Traveler's Clothes, Waterskin, 44 GP; or (B) 50 GP",
+  "source": "AU",
+  "data": {
+   "edition": "2024",
+   "book_source": "AU"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_familiar-friend",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_far-traveler",
+  "name": "Far Traveler",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "insight",
+   "perception"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** Insight, Perception\n\n- **Tool Proficiencies::** Any one musical instrument or gaming set of your choice, likely something native to your homeland\n\n- **Languages::** Any one of your choice\n\n- **Equipment::** One set of traveler's clothes, any one musical instrument or gaming set you are proficient with, poorly wrought maps from your homeland that depict where you are in Faerûn, a small piece of jewelry worth 10 gp in the style of your homeland's craftsmanship, and a pouch containing 5 gp\n\n**Feature: All Eyes on You.**\n\nYour accent, mannerisms, figures of speech, and perhaps even your appearance all mark you as foreign. Curious glances are directed your way wherever you go, which can be a nuisance, but you also gain the friendly interest of scholars and others intrigued by far-off lands, to say nothing of everyday folk who are eager to hear stories of your homeland.\n\nYou can parley this attention into access to people and places you might not otherwise have, for you and your traveling companions. Noble lords, scholars, and merchant princes, to name a few, might be interested in hearing about your distant homeland and people.\n\n**Why Are You Here?.**\n\nA far traveler might have set out on a journey for one of a number of reasons, and the departure from his or her homeland could have been voluntary or involuntary. To determine why you are so far from home, roll on the table below or choose from the options provided. The following section, discussing possible homelands, includes some suggested reasons that are appropriate for each location.\n\n**Suggested Characteristics.**",
+  "source": "SCAG",
+  "data": {
+   "edition": "2014",
+   "book_source": "SCAG"
+  },
+  "feature": {
+   "name": "Feature: All Eyes on You",
+   "desc": "Your accent, mannerisms, figures of speech, and perhaps even your appearance all mark you as foreign. Curious glances are directed your way wherever you go, which can be a nuisance, but you also gain the friendly interest of scholars and others intrigued by far-off lands, to say nothing of everyday folk who are eager to hear stories of your homeland.\n\nYou can parley this attention into access to people and places you might not otherwise have, for you and your traveling companions. Noble lords, scholars, and merchant princes, to name a few, might be interested in hearing about your distant homeland and people."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_farmer",
+  "name": "Farmer",
+  "ability_score_options": [
+   "con",
+   "str",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "animal_handling",
+   "nature"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_carpenter-s-tools"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Strength, Constitution, Wisdom\n\n- **Feat::** Tough\n\n- **Skill Proficiencies::** Animal Handling, Nature\n\n- **Tool Proficiency::** Carpenter's Tools\n\n- **Equipment::** Choose A or B: (A) Sickle, Carpenter's Tools, Healer's Kit, Iron Pot, Shovel, Traveler's Clothes, 30 GP; or (B) 50 GP",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_tough",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_flaming-fist-mercenary",
+  "name": "Flaming Fist Mercenary",
+  "ability_score_options": [
+   "cha",
+   "con",
+   "str"
+  ],
+  "skill_proficiencies": [
+   "intimidation",
+   "perception"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_smith-s-tools"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Strength, Constitution, Charisma\n\n- **Feat::** Tough\n\n- **Skill Proficiencies::** Intimidation and Perception\n\n- **Tool Proficiencies::** Smith's Tools\n\n- **Equipment::** Choose A or B: (A) Mace, Smith's Tools, Fine Clothes, Manacles, Portable Ram, 4 GP; or (B) 50 GP",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_tough",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_gambler",
+  "name": "Gambler",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "deception",
+   "insight"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** Deception, Insight\n\n- **Tool Proficiencies::** One gaming set\n\n- **Languages::** Any one of your choice\n\n- **Equipment::** One gaming set, a lucky charm, a set of fine clothes, and a belt pouch containing 15 gp\n\n**Feature: Never Tell Me the Odds.**\n\nOdds and probability are your bread and butter. During downtime activities that involve games of chance or figuring odds on the best plan, you can get a solid sense of which choice is likely the best one and which opportunities seem too good to be true, at the DM's determination.\n\n**Suggested Characteristics.**\n\nSome gamble out of necessity. Others do so out of boredom. Still others become addicted to the thrill of winning or losing everything on a turn of fortune. For some, gambling is less a matter of chance and more a matter of seeking every advantage to ensure the outcome. The best gamblers can lose everything, and the worst gamblers sometimes win. Regardless, you can always tell gamblers by the look in their eyes. Lady Luck haunts them.",
+  "source": "AI",
+  "data": {
+   "edition": "2014",
+   "book_source": "AI"
+  },
+  "feature": {
+   "name": "Feature: Never Tell Me the Odds",
+   "desc": "Odds and probability are your bread and butter. During downtime activities that involve games of chance or figuring odds on the best plan, you can get a solid sense of which choice is likely the best one and which opportunities seem too good to be true, at the DM's determination."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_genie-touched",
+  "name": "Genie Touched",
+  "ability_score_options": [
+   "cha",
+   "dex",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "perception",
+   "persuasion"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_glassblower-s-tools"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Dexterity, Wisdom, Charisma\n\n- **Feat::** Magic Initiate (Wizard)\n\n- **Skill Proficiencies::** Perception and Persuasion\n\n- **Tool Proficiencies::** Glassblower's Tools\n\n- **Equipment::** Choose A or B: (A) Light Hammer, Glassblower's Tools, Fine Clothes, Lamp, Oil (3 flasks), Waterskin, 2 GP; or (B) 50 GP",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_magic-initiate",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_guard",
+  "name": "Guard",
+  "ability_score_options": [
+   "int",
+   "str",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "athletics",
+   "perception"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Strength, Intelligence, Wisdom\n\n- **Feat::** Alert\n\n- **Skill Proficiencies::** Athletics, Perception\n\n- **Tool Proficiency::** Choose one kind of Gaming Set\n\n- **Equipment::** Choose A or B: (A) Spear, Light Crossbow, 20 Bolt, Gaming Set (same as above), Hooded Lantern, Manacles, Quiver, Traveler's Clothes, 12 GP; or (B) 50 GP",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_alert",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_guide",
+  "name": "Guide",
+  "ability_score_options": [
+   "con",
+   "dex",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "stealth",
+   "survival"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_cartographer-s-tools"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Dexterity, Constitution, Wisdom\n\n- **Feat::** Magic Initiate (Druid)\n\n- **Skill Proficiencies::** Stealth, Survival\n\n- **Tool Proficiency::** Cartographer's Tools\n\n- **Equipment::** Choose A or B: (A) Shortbow, Arrow, Cartographer's Tools, Bedroll, Quiver, Tent, Traveler's Clothes, 3 GP; or (B) 50 GP",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_magic-initiate",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_harper",
+  "name": "Harper",
+  "ability_score_options": [
+   "cha",
+   "dex",
+   "int"
+  ],
+  "skill_proficiencies": [
+   "performance",
+   "sleight_of_hand"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_disguise-kit"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Dexterity, Intelligence, Charisma\n\n- **Feat::** Harper Agent\n\n- **Skill Proficiencies::** Performance and Sleight of Hand\n\n- **Tool Proficiencies::** Disguise Kit\n\n- **Equipment::** Choose A or B: (A) Disguise Kit, Bedroll, Costume, Grappling Hook, Rope, Traveler's Clothes, 14 GP; or (B) 50 GP",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_harper-agent",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_haunted-one",
+  "name": "Haunted One",
+  "ability_score_options": [
+   "cha",
+   "con",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "arcana",
+   "survival"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Constitution, Wisdom, Charisma\n\n- **Feat::** Survivor or a Dark Gift feat of your choice\n\n- **Skill Proficiencies::** Arcana and Survival\n\n- **Tool Proficiencies::** Choose one kind of Gaming Set\n\n- **Equipment::** Choose A or B: (A) Gaming Set (same as above), Crowbar, Holy Water (1 flask), Mirror, Oil(2 flask), Signal Whistle, Tinderbox, Traveler's Clothes, 5 Torch, Waterskin, and 14 GP; or (B) 50 GP",
+  "source": "RHW",
+  "data": {
+   "edition": "2024",
+   "book_source": "RHW"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_survivor",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_hermit",
+  "name": "Hermit",
+  "ability_score_options": [
+   "cha",
+   "con",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "medicine",
+   "religion"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_herbalism-kit"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Constitution, Wisdom, Charisma\n\n- **Feat::** Healer\n\n- **Skill Proficiencies::** Medicine, Religion\n\n- **Tool Proficiency::** Herbalism Kit\n\n- **Equipment::** Choose A or B: (A) Quarterstaff, Herbalism Kit, Bedroll, Book (philosophy), Lamp, Oil (3 flasks), Traveler's Clothes, 16 GP; or (B) 50 GP",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_healer",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_horizon-weaver-initiate",
+  "name": "Horizon Weaver Initiate",
+  "ability_score_options": [
+   "con",
+   "dex",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "acrobatics",
+   "survival"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_weaver-s-tools"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Dexterity, Constitution, Wisdom\n\n- **Feat::** Portal Jumper\n\n- **Skill Proficiencies::** Acrobatics and Survival\n\n- **Tool Proficiencies::** Weaver's Tools\n\n- **Equipment::** Choose A or B: (A) Shortbow, Arrows (20), Weaver's Tools, Map, Quiver, Rope, Traveler's Clothes, 18 GP; or (B) 50 GP",
+  "source": "AU",
+  "data": {
+   "edition": "2024",
+   "book_source": "AU"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_portal-jumper",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_ice-fisher",
+  "name": "Ice Fisher",
+  "ability_score_options": [
+   "con",
+   "dex",
+   "str"
+  ],
+  "skill_proficiencies": [
+   "animal_handling",
+   "athletics"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_woodcarver-s-tools"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Strength, Dexterity, Constitution\n\n- **Feat::** Alert\n\n- **Skill Proficiencies::** Animal Handling and Athletics\n\n- **Tool Proficiencies::** Woodcarver's Tools\n\n- **Equipment::** Choose A or B: (A) Woodcarver's Tools, Basket, Block and Tackle, Chain, Hunting Trap, Net, Pole, Rations (3 days' worth), Traveler's Clothes, 32 GP; or (B) 50 GP",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_alert",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_inheritor",
+  "name": "Inheritor",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "survival"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** Survival, plus one from among Arcana, History, and Religion\n\n- **Languages::** Any one of your choice\n\n- **Tool Proficiencies::** Your choice of a gaming set or a musical instrument\n\n- **Equipment::** Your inheritance, a set of traveler's clothes, the tool you choose for this background's tool proficiency (gaming set or musical instrument), and a pouch containing 15 gp\n\n**Feature: Inheritance.**\n\nChoose or randomly determine your inheritance from the possibilities in the table below. Work with your Dungeon Master to come up with details: Why is your inheritance so important, and what is its full story? You might prefer for the DM to invent these details as part of the game, allowing you to learn more about your inheritance as your character does.\n\nThe Dungeon Master is free to use your inheritance as a story hook, sending you on quests to learn more about its history or true nature, or confronting you with foes who want to claim it for themselves or prevent you from learning what you seek. The DM also determines the properties of your inheritance and how they figure into the item's history and importance. For instance, the object might be a minor magic item, or one that begins with a modest ability and increases in potency with the passage of time. Or, the true nature of your inheritance might not be apparent at first and is revealed only when certain conditions are met.\n\nWhen you begin your adventuring career, you can decide whether to tell your companions about your inheritance right away. Rather than attracting attention to yourself, you might want to keep your inheritance a secret until you learn more about what it means to you and what it can do for you.\n\n**Suggested Characteristics.**\n\nUse the tables for the folk hero background in the Player's Handbook as the basis for your traits and motivations, modifying the entries when appropriate to suit your identity as an inheritor.\n\nYour bond might be directly related to your inheritance, or to the person from whom you received it. Your ideal might be influenced by what you know about your inheritance, or by what you intend to do with your gift once you realize what it is capable of.",
+  "source": "SCAG",
+  "data": {
+   "edition": "2014",
+   "book_source": "SCAG"
+  },
+  "feature": {
+   "name": "Feature: Inheritance",
+   "desc": "Choose or randomly determine your inheritance from the possibilities in the table below. Work with your Dungeon Master to come up with details: Why is your inheritance so important, and what is its full story? You might prefer for the DM to invent these details as part of the game, allowing you to learn more about your inheritance as your character does.\n\nThe Dungeon Master is free to use your inheritance as a story hook, sending you on quests to learn more about its history or true nature, or confronting you with foes who want to claim it for themselves or prevent you from learning what you seek. The DM also determines the properties of your inheritance and how they figure into the item's history and importance. For instance, the object might be a minor magic item, or one that begins with a modest ability and increases in potency with the passage of time. Or, the true nature of your inheritance might not be apparent at first and is revealed only when certain conditions are met.\n\nWhen you begin your adventuring career, you can decide whether to tell your companions about your inheritance right away. Rather than attracting attention to yourself, you might want to keep your inheritance a secret until you learn more about what it means to you and what it can do for you."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_investigator",
+  "name": "Investigator",
+  "ability_score_options": [
+   "cha",
+   "int",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "insight",
+   "investigation"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_disguise-kit"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Intelligence, Wisdom, Charisma\n\n- **Feat::** Sharp Eye or a Dark Gift feat of your choice\n\n- **Skill Proficiencies::** Insight and Investigation\n\n- **Tool Proficiencies::** Disguise Kit\n\n- **Equipment::** Choose A or B: (A) Disguise Kit, Manacles, Shovel, Traveler's Clothes, 3 Vial, and 16 GP; or (B) 50 GP",
+  "source": "RHW",
+  "data": {
+   "edition": "2024",
+   "book_source": "RHW"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_sharp-eye",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_knight-of-solamnia",
+  "name": "Knight of Solamnia",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "athletics",
+   "survival"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** Athletics, Survival\n\n- **Languages::** Two of your choice\n\n- **Equipment::** An insignia of rank, a playing card set, a set of common clothes, and a pouch containing 10 gp\n\n**Feature: Squire of Solamnia.**\n\nYou gain the Squire of Solamnia feat.\n\nIn addition, the Knights of Solamnia provide you free, modest lodging and food at any of their fortresses or encampments.\n\n**Building a Knight of Solamnia Character.**\n\nAny class that has martial prowess can be a good fit in the Knights of Solamnia. Fighter and paladin make up the bulk of the knighthood's forces. Cleric (often with the Cleric domain) can also be found among the knights' ranks.\n\nFor a more unusual take on a Knight of Solamnia character, consider playing a bard of the Bard (or the Bard from Xanathar's Guide to Everything) or a barbarian devoted to the ideals of the nature god Habbakuk (perhaps adopting the barbarian from Xanathar's Guide to Everything).\n\n**Knight of Solamnia Trinkets.**\n\nWhen you make your character, roll once on the Knight of Solamnia Trinkets table instead of on the Trinket in the Player's Handbook for your starting trinket.",
+  "source": "DSotDQ",
+  "data": {
+   "edition": "2014",
+   "book_source": "DSotDQ"
+  },
+  "feature": {
+   "name": "Feature: Squire of Solamnia",
+   "desc": "You gain the Squire of Solamnia feat.\n\nIn addition, the Knights of Solamnia provide you free, modest lodging and food at any of their fortresses or encampments."
+  },
+  "origin_feat_slug": "bk_squire-of-solamnia",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_knight-of-the-gauntlet",
+  "name": "Knight of the Gauntlet",
+  "ability_score_options": [
+   "int",
+   "str",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "athletics",
+   "medicine"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_smith-s-tools"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Strength, Intelligence, Wisdom\n\n- **Feat::** Tyro of the Gauntlet\n\n- **Skill Proficiencies::** Athletics and Medicine\n\n- **Tool Proficiencies::** Smith's Tools\n\n- **Equipment::** Choose A or B: (A) Spear, Smith's Tools, Bullseye Lantern, Holy Symbol, Manacles, Oil (5 flasks), Tinderbox, Traveler's Clothes, 9 GP; or (B) 50 GP",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_tyro-of-the-gauntlet",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_knight-of-the-order",
+  "name": "Knight of the Order",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "persuasion"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** Persuasion, plus one from among Arcana, History, Nature, and Religion, as appropriate for your order\n\n- **Tool Proficiencies::** Your choice of a gaming set or a musical instrument\n\n- **Languages::** Any one of your choice\n\n- **Equipment::** One set of traveler's clothes, a signet, banner, or seal representing your place or rank in the order, and a pouch containing 10 gp\n\n**Feature: Knightly Regard.**\n\nYou receive shelter and succor from members of your knightly order and those who are sympathetic to its aims. If your order is a religious one, you can gain aid from temples and other religious communities of your deity. Knights of civic orders can get help from the community—whether a lone settlement or a great nation—that they serve, and knights of philosophical orders can find help from those they have aided in pursuit of their ideals, and those who share their ideals.\n\nThis help comes in the form of shelter and meals, and healing when appropriate, as well as occasionally risky assistance, such as a band of local citizens rallying to aid a sorely pressed knight, or those who support the order helping to smuggle a knight out of town when he or she is being hunted unjustly.\n\n**Suggested Characteristics.**\n\nUse the tables for the soldier background in the Player's Handbook as the basis for your traits and motivations, modifying the entries when appropriate to suit your identity as a knight of your order.\n\nYour bond almost always involves the order to which you belong (or at least key members of it), and it is highly unusual for a knight's ideal not to reflect the agenda, sentiment, or philosophy of one's order.",
+  "source": "SCAG",
+  "data": {
+   "edition": "2014",
+   "book_source": "SCAG"
+  },
+  "feature": {
+   "name": "Feature: Knightly Regard",
+   "desc": "You receive shelter and succor from members of your knightly order and those who are sympathetic to its aims. If your order is a religious one, you can gain aid from temples and other religious communities of your deity. Knights of civic orders can get help from the community—whether a lone settlement or a great nation—that they serve, and knights of philosophical orders can find help from those they have aided in pursuit of their ideals, and those who share their ideals.\n\nThis help comes in the form of shelter and meals, and healing when appropriate, as well as occasionally risky assistance, such as a band of local citizens rallying to aid a sorely pressed knight, or those who support the order helping to smuggle a knight out of town when he or she is being hunted unjustly."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_lords-alliance-vassal",
+  "name": "Lords' Alliance Vassal",
+  "ability_score_options": [
+   "cha",
+   "int",
+   "str"
+  ],
+  "skill_proficiencies": [
+   "insight",
+   "persuasion"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_calligrapher-s-supplies"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Strength, Intelligence, Charisma\n\n- **Feat::** Lords' Alliance Agent\n\n- **Skill Proficiencies::** Insight and Persuasion\n\n- **Tool Proficiencies::** Calligrapher's Supplies\n\n- **Equipment::** Choose A or B: (A) 2 Javelin, Calligrapher's Supplies, Fine Clothes, Ink, 5 Ink Pen, Parchment (9 sheets), 13 GP; or (B) 50 GP",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_lords-alliance-agent",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_mage-of-high-sorcery",
+  "name": "Mage of High Sorcery",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "arcana",
+   "history"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** Arcana, History\n\n- **Languages::** Two of your choice\n\n- **Equipment::** A Ink (1-ounce bottle), an ink pen, a set of common clothes, and a pouch containing 10 gp\n\n**Feature: Initiate of High Sorcery.**\n\nYou gain the Initiate of High Sorcery feat.\n\nIn addition, the Mages of High Sorcery provide you with free, modest lodging and food indefinitely at any occupied Tower of High Sorcery and for one night at the home of an organization member.\n\n**Building a Mage of High Sorcery Character.**\n\nMages of High Sorcery are typically sorcerers, warlocks, or wizards and might have any subclass. Spellcasters who gain their magic through devotion are less likely to be welcomed among the traditionalist mages. Nevertheless, the Mages of High Sorcery are shrewd, and they rarely let unique opportunities or individuals pass them by. Even members of martial classes who train in magic might find a rare place among the group's three orders.\n\n**Mage of High Sorcery Trinkets.**\n\nWhen you make your character, roll once on the Mage of High Sorcery Trinkets table instead of on the trinket in the Player's Handbook for your starting trinket.",
+  "source": "DSotDQ",
+  "data": {
+   "edition": "2014",
+   "book_source": "DSotDQ"
+  },
+  "feature": {
+   "name": "Feature: Initiate of High Sorcery",
+   "desc": "You gain the Initiate of High Sorcery feat.\n\nIn addition, the Mages of High Sorcery provide you with free, modest lodging and food indefinitely at any occupied Tower of High Sorcery and for one night at the home of an organization member."
+  },
+  "origin_feat_slug": "bk_initiate-of-high-sorcery",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_mercenary-veteran",
+  "name": "Mercenary Veteran",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "athletics",
+   "persuasion"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_vehicles-land"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** Athletics, Persuasion\n\n- **Tool Proficiencies::** One type of gaming set, vehicles (land)\n\n- **Equipment::** A uniform of your company (traveler's clothes in quality), an insignia of your rank, a gaming set of your choice, and a pouch containing the remainder of your last wages (10 gp).\n\n**Feature: Mercenary Life.**\n\nYou know the mercenary life as only someone who has experienced it can. You are able to identify mercenary companies by their emblems, and you know a little about any such company, including who has hired them recently. You can find the taverns and festhalls where mercenaries abide in any area, as long as you speak the language. You can find mercenary work between adventures sufficient to maintain a comfortable lifestyle (see \"Practicing a Profession\" under \"Downtime Activities\" in chapter 8 of the Player's Handbook).\n\n**Suggested Characteristics.**\n\nUse the tables for the soldier background in the Player's Handbook as the basis for your traits and motivations, modifying the entries when appropriate to suit your identity as a mercenary.\n\nYour bond could be associated with the company you traveled with previously, or with some of the comrades you served with. The ideal you embrace largely depends on your worldview and your motivation for fighting.",
+  "source": "SCAG",
+  "data": {
+   "edition": "2014",
+   "book_source": "SCAG"
+  },
+  "feature": {
+   "name": "Feature: Mercenary Life",
+   "desc": "You know the mercenary life as only someone who has experienced it can. You are able to identify mercenary companies by their emblems, and you know a little about any such company, including who has hired them recently. You can find the taverns and festhalls where mercenaries abide in any area, as long as you speak the language. You can find mercenary work between adventures sufficient to maintain a comfortable lifestyle (see \"Practicing a Profession\" under \"Downtime Activities\" in chapter 8 of the Player's Handbook)."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_merchant",
+  "name": "Merchant",
+  "ability_score_options": [
+   "cha",
+   "con",
+   "int"
+  ],
+  "skill_proficiencies": [
+   "animal_handling",
+   "persuasion"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_navigator-s-tools"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Constitution, Intelligence, Charisma\n\n- **Feat::** Lucky\n\n- **Skill Proficiencies::** Animal Handling, Persuasion\n\n- **Tool Proficiency::** Navigator's Tools\n\n- **Equipment::** Choose A or B: (A) Navigator's Tools, Pouch, Traveler's Clothes, 22 GP; or (B) 50 GP",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_lucky",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_mist-wanderer",
+  "name": "Mist Wanderer",
+  "ability_score_options": [
+   "con",
+   "dex",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "stealth",
+   "survival"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Dexterity, Constitution, Wisdom\n\n- **Feat::** A Dark Gift feat of your choice (Mist Walker is recommended)\n\n- **Skill Proficiencies::** Survival and Stealth\n\n- **Tool Proficiencies::** Choose one kind of Artisan's Tools\n\n- **Equipment::** Choose A or B: (A) Artisan's Tools (same as above), Lamp, Oil (5 flasks), Pouch, Rope, Tinderbox, Traveler's Clothes, and 30 GP; or (B) 50 GP",
+  "source": "RHW",
+  "data": {
+   "edition": "2024",
+   "book_source": "RHW"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_mist-walker",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_moonwell-pilgrim",
+  "name": "Moonwell Pilgrim",
+  "ability_score_options": [
+   "cha",
+   "con",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "nature",
+   "performance"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_painter-s-supplies"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Constitution, Wisdom, Charisma\n\n- **Feat::** Magic Initiate (Druid)\n\n- **Skill Proficiencies::** Nature and Performance\n\n- **Tool Proficiencies::** Painter's Supplies\n\n- **Equipment::** Choose A or B: (A) Quarterstaff, Painter's Supplies, Bedroll, Bell, Pouch, Robe, String, Traveler's Clothes, Waterskin, 38 GP; or (B) 50 GP",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_magic-initiate",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_mulhorandi-tomb-raider",
+  "name": "Mulhorandi Tomb Raider",
+  "ability_score_options": [
+   "con",
+   "dex",
+   "int"
+  ],
+  "skill_proficiencies": [
+   "investigation",
+   "religion"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_mason-s-tools"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Dexterity, Constitution, Intelligence\n\n- **Feat::** Lucky\n\n- **Skill Proficiencies::** Investigation and Religion\n\n- **Tool Proficiencies::** Mason's Tools\n\n- **Equipment::** Choose A or B: (A) Dagger, Light Hammer, Mason's Tools, Backpack, Bedroll, Crowbar, Ladder, Pole, 2 Pouch, Rope, String, Tinderbox, 5 Torch, Traveler's Clothes, Waterskin 26 GP; or (B) 50 GP",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_lucky",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_mythalkeeper",
+  "name": "Mythalkeeper",
+  "ability_score_options": [
+   "cha",
+   "int",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "arcana",
+   "history"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_jeweler-s-tools"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Intelligence, Wisdom, Charisma\n\n- **Feat::** Crafter\n\n- **Skill Proficiencies::** Arcana and History\n\n- **Tool Proficiencies::** Jeweler's Tools\n\n- **Equipment::** Choose A or B: (A) Quarterstaff, Jeweler's Tools, Perfume, Pouch, Robe, Shovel, String, Waterskin, 16 GP; or (B) 50 GP",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_crafter",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_noble",
+  "name": "Noble",
+  "ability_score_options": [
+   "cha",
+   "int",
+   "str"
+  ],
+  "skill_proficiencies": [
+   "history",
+   "persuasion"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Strength, Intelligence, Charisma\n\n- **Feat::** Skilled\n\n- **Skill Proficiencies::** History, Persuasion\n\n- **Tool Proficiency::** Choose one kind of Gaming Set\n\n- **Equipment::** Choose A or B: (A) Gaming Set (same as above), Fine Clothes, Perfume, 29 GP; or (B) 50 GP",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_skilled",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_phantasmic-circus-trouper",
+  "name": "Phantasmic Circus Trouper",
+  "ability_score_options": [
+   "cha",
+   "con",
+   "dex"
+  ],
+  "skill_proficiencies": [
+   "deception",
+   "performance"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_disguise-kit"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Dexterity, Constitution, Charisma\n\n- **Feat::** Arcane Artist\n\n- **Skill Proficiencies::** Deception and Performance\n\n- **Tool Proficiencies::** Disguise Kit\n\n- **Equipment::** Choose A or B: (A) Disguise Kit, Gaming Set (any), Costume, Mirror, Traveler's Clothes, 12 GP; or (B) 50 GP",
+  "source": "AU",
+  "data": {
+   "edition": "2024",
+   "book_source": "AU"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_arcane-artist",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_plaintiff",
+  "name": "Plaintiff",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "medicine",
+   "persuasion"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** Medicine, Persuasion\n\n- **Tool Proficiencies::** One type of artisan's tools\n\n- **Languages::** Any one of your choice\n\n- **Equipment::** One set of artisan's tools, fine clothes, 20 gp\n\n**Feature: Legalese.**\n\nYour experience with your local legal system has given you a firm knowledge of the ins and outs of that system. Even when the law is not on your side, you can use complex terms like ex injuria jus non oritur and cogitationis poenam nemo patitur to frighten people into thinking you know what you're talking about. With common folks who don't know any better, you might be able to intimidate or deceive to get favors or special treatment.\n\n**Suggested Characteristics.**\n\nPlaintiffs come in many varieties. Some are innocent bystanders who want only fair compensation for their injuries. Others are professional courtroom operatives, going to extreme lengths to appear wronged in pursuit of a large payout.",
+  "source": "AI",
+  "data": {
+   "edition": "2014",
+   "book_source": "AI"
+  },
+  "feature": {
+   "name": "Feature: Legalese",
+   "desc": "Your experience with your local legal system has given you a firm knowledge of the ins and outs of that system. Even when the law is not on your side, you can use complex terms like ex injuria jus non oritur and cogitationis poenam nemo patitur to frighten people into thinking you know what you're talking about. With common folks who don't know any better, you might be able to intimidate or deceive to get favors or special treatment."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_purple-dragon-squire",
+  "name": "Purple Dragon Squire",
+  "ability_score_options": [
+   "cha",
+   "str",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "animal_handling",
+   "insight"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_navigator-s-tools"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Strength, Wisdom, Charisma\n\n- **Feat::** Purple Dragon Rook\n\n- **Skill Proficiencies::** Animal Handling and Insight\n\n- **Tool Proficiencies::** Navigator's Tools\n\n- **Equipment::** Choose A or B: (A) Spear, Navigator's Tools, Fine Clothes, 9 GP; or (B) 50 GP",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_purple-dragon-rook",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_rashemi-wanderer",
+  "name": "Rashemi Wanderer",
+  "ability_score_options": [
+   "cha",
+   "con",
+   "str"
+  ],
+  "skill_proficiencies": [
+   "intimidation",
+   "perception"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_cartographer-s-tools"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Strength, Constitution, Charisma\n\n- **Feat::** Tough\n\n- **Skill Proficiencies::** Intimidation and Perception\n\n- **Tool Proficiencies::** Cartographer's Tools\n\n- **Equipment::** Choose A or B: (A) Cartographer's Tools, Backpack, Bedroll, Hooded Lantern, Oil (3 flasks), Rope, Tinderbox, Traveler's Clothes, Waterskin, 23 GP; or (B) 50 GP",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_tough",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_rewarded",
+  "name": "Rewarded",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "insight",
+   "persuasion"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** Insight, Persuasion\n\n- **Languages::** One of your choice\n\n- **Equipment::** A bottle of black ink, an ink pen, five sheets of paper, a gaming set (matching your chosen proficiency), a signet ring, a set of fine clothes, and a pouch containing 18 gp\n\n- **Tool Proficiencies::** One gaming set of your choice (such as playing card set or three-dragon ante set)\n\n**Feature: Fortune's Favor.**\n\nYour unexpected good fortune is reflected by a minor boon. You gain the Lucky, Magic Initiate, or Skilled feat (your choice). Your choice of feat reflects the transformation that changed your life. An encounter with a genie who gave you three wishes might have resulted in magical powers represented by Magic Initiate. If you paid off all your family debts with a fortuitous round of three-dragon ante, you might be Lucky instead. Alternatively, you could use the Skilled feat to reflect whatever trial you endured to secure your new destiny and to model the knowledge and abilities imparted to you by whatever force transformed your life.\n\n**Suggested Characteristics.**\n\nYour character's perspective on life has changed thanks to their new destiny. The Rewarded Personality Traits table suggests traits you might adopt for your character and cards from the Deck of Many Things that might have prompted this trait.\n\n**Building a Rewarded Character.**\n\nRewarded characters have varied histories, but they have one thing in common: they were down on their luck before their lives abruptly turned around. They might have given up all hope of a happier life, only to suddenly get a second chance. A rewarded character has often spent many years struggling to escape painful circumstances. Now, extricated from the (sometimes literal) prison that was their former life, they throw their cares to the wind and become adventurers.\n\nIf your character's life was changed by a Deck of Many Things, consider which card was responsible. Perhaps the Fates card undid a tragic mistake your character made in their youth. The Gem card could have wiped out debts incurred over a lifetime. Maybe the Sage card provided the advice needed to escape a hopeless situation, the Star card increased an ability score to its current value, or a Wish spell cast after drawing the Moon card transformed your character from a peddler to a fledgling sorcerer infused with magic and new knowledge and skills. If you're making a character at higher than 1st level, magic items they have could have been granted by the Key or Sun card.\n\n**Rewarded Trinkets.**\n\nWhen you make your character, you can roll once on the Rewarded Trinkets table instead of on the Trinkets table in the Player's Handbook for your starting trinket.",
+  "source": "BMT",
+  "data": {
+   "edition": "2014",
+   "book_source": "BMT"
+  },
+  "feature": {
+   "name": "Feature: Fortune's Favor",
+   "desc": "Your unexpected good fortune is reflected by a minor boon. You gain the Lucky, Magic Initiate, or Skilled feat (your choice). Your choice of feat reflects the transformation that changed your life. An encounter with a genie who gave you three wishes might have resulted in magical powers represented by Magic Initiate. If you paid off all your family debts with a fortuitous round of three-dragon ante, you might be Lucky instead. Alternatively, you could use the Skilled feat to reflect whatever trial you endured to secure your new destiny and to model the knowledge and abilities imparted to you by whatever force transformed your life."
+  },
+  "origin_feat_slug": "bk_lucky",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_rival-intern",
+  "name": "Rival Intern",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "history",
+   "investigation"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** History, Investigation\n\n- **Tool Proficiencies::** One type of artisan's tools\n\n- **Languages::** Any one of your choice\n\n- **Equipment::** One set of artisan's tools, a ledger from your previous employer containing a small piece of useful information, a set of fine clothes, and a belt pouch containing 10 gp\n\n**Feature: Inside Informant.**\n\nYou have connections to your previous employer or other groups you dealt with during your previous employment. You can communicate with your contacts, gaining information at the DM's discretion.\n\n**Suggested Characteristics.**\n\nIf you were happy with your previous internship, the parting of ways might have been amicable. If not, it might have involved armed guards removing you from the premises. If you were passed over at your previous position, it might have left you a blend of seething rage, practiced nonchalance, and keen knowledge of where the bodies are buried (perhaps literally).",
+  "source": "AI",
+  "data": {
+   "edition": "2014",
+   "book_source": "AI"
+  },
+  "feature": {
+   "name": "Feature: Inside Informant",
+   "desc": "You have connections to your previous employer or other groups you dealt with during your previous employment. You can communicate with your contacts, gaining information at the DM's discretion."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_ruined",
+  "name": "Ruined",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "stealth",
+   "survival"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** Stealth, Survival\n\n- **Languages::** One of your choice\n\n- **Equipment::** A cracked hourglass, a set of rusty manacles, a half-empty bottle, a hunting trap, a gaming set (matching your chosen proficiency), a set of traveler's clothes, and a pouch containing 13 gp\n\n- **Tool Proficiencies::** One gaming set of your choice (such as playing cards or three-dragon ante cards)\n\n**Feature: Still Standing.**\n\nYou have weathered ruinous misfortune, and you possess hidden reserves others don't expect. You gain the Alert, Skilled, or Tough feat (your choice). Your choice of feat reflects how you've dealt with the terrible loss that changed your life forever. If you've kept your senses sharp for every opportunity and climbed your way out of misery by seizing the tiniest scrap of hope, choose Alert. If you've redoubled your efforts to reclaim what was once yours, choose Skilled. If you've stoically persevered through your misfortune, select Tough.\n\n**Suggested Characteristics.**\n\nRising above misfortune shapes one's perspective. The Ruined Personality Traits table suggests traits you might adopt for your character (and ruinous cards that might have prompted this trait).\n\n**Building a Ruined Character.**\n\nRuined characters were on top of the world before misfortune struck. Many were wealthy. Others come from modest backgrounds, but they were surrounded by friends, family, and loved ones. They might have been famous, or simply never encountered serious hardship before. Some were born to privilege or rose to prominence through trickery or a false reputation. Now a Deck of Many Things—or another calamity—has knocked them down like a house of cards.\n\nIf your character's life was ruined by a Deck of Many Things, consider which card was responsible. Perhaps your character was imprisoned for years by the Donjon or Void card, and now everyone they knew has died. Maybe your character drew the Rogue card, and the person closest to them—a spouse, child, or parent—turned against them. A devil unleashed by the Flames card might have destroyed their life. The Ruin or Talons card might have stolen the character's material goods or saddled them with vast debt.\n\n**Ruined Trinkets.**\n\nWhen you make your character, you can roll once on the Ruined Trinkets table instead of on the Trinkets table in the Player's Handbook.",
+  "source": "BMT",
+  "data": {
+   "edition": "2014",
+   "book_source": "BMT"
+  },
+  "feature": {
+   "name": "Feature: Still Standing",
+   "desc": "You have weathered ruinous misfortune, and you possess hidden reserves others don't expect. You gain the Alert, Skilled, or Tough feat (your choice). Your choice of feat reflects how you've dealt with the terrible loss that changed your life forever. If you've kept your senses sharp for every opportunity and climbed your way out of misery by seizing the tiniest scrap of hope, choose Alert. If you've redoubled your efforts to reclaim what was once yours, choose Skilled. If you've stoically persevered through your misfortune, select Tough."
+  },
+  "origin_feat_slug": "bk_alert",
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_sage",
+  "name": "Sage",
+  "ability_score_options": [
+   "con",
+   "int",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "arcana",
+   "history"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_calligrapher-s-supplies"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Constitution, Intelligence, Wisdom\n\n- **Feat::** Magic Initiate (Wizard)\n\n- **Skill Proficiencies::** Arcana, History\n\n- **Tool Proficiency::** Calligrapher's Supplies\n\n- **Equipment::** Choose A or B: (A) Quarterstaff, Calligrapher's Supplies, Book (history), Parchment (8 sheets), Robe, 8 GP; or (B) 50 GP",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_magic-initiate",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_sailor",
+  "name": "Sailor",
+  "ability_score_options": [
+   "dex",
+   "str",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "acrobatics",
+   "perception"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_navigator-s-tools"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Strength, Dexterity, Wisdom\n\n- **Feat::** Tavern Brawler\n\n- **Skill Proficiencies::** Acrobatics, Perception\n\n- **Tool Proficiency::** Navigator's Tools\n\n- **Equipment::** Choose A or B: (A) Dagger, Navigator's Tools, Rope, Traveler's Clothes, 20 GP; or (B) 50 GP",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_tavern-brawler",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_scribe",
+  "name": "Scribe",
+  "ability_score_options": [
+   "dex",
+   "int",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "investigation",
+   "perception"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_calligrapher-s-supplies"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Dexterity, Intelligence, Wisdom\n\n- **Feat::** Skilled\n\n- **Skill Proficiencies::** Investigation, Perception\n\n- **Tool Proficiency::** Calligrapher's Supplies\n\n- **Equipment::** Choose A or B: (A) Calligrapher's Supplies, Fine Clothes, Lamp, Oil (3 flasks), Parchment (12 sheets), 23 GP; or (B) 50 GP",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_skilled",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_seer-apprentice",
+  "name": "Seer Apprentice",
+  "ability_score_options": [
+   "cha",
+   "int",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "history",
+   "insight"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_navigator-s-tools"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Intelligence, Wisdom, Charisma\n\n- **Feat::** Arcane Omens\n\n- **Skill Proficiencies::** History and Insight\n\n- **Tool Proficiencies::** Navigator's Tools\n\n- **Equipment::** Choose A or B: (A) Navigator's Tools, 8 Candle, Ink, Ink Pen, Parchment (9 sheets), Pouch, Tinderbox, Traveler's Clothes, 11 GP; or (B) 50 GP",
+  "source": "AU",
+  "data": {
+   "edition": "2024",
+   "book_source": "AU"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_arcane-omens",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_shadowmasters-exile",
+  "name": "Shadowmasters Exile",
+  "ability_score_options": [
+   "cha",
+   "dex",
+   "int"
+  ],
+  "skill_proficiencies": [
+   "acrobatics",
+   "stealth"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_thieves-tools"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Dexterity, Intelligence, Charisma\n\n- **Feat::** Savage Attacker\n\n- **Skill Proficiencies::** Acrobatics and Stealth\n\n- **Tool Proficiencies::** Thieves' Tools\n\n- **Equipment::** Choose A or B: (A) 2 Daggers, Thieves' Tools, Caltrops, Costume, Grappling Hook, Iron Spikes, Mirror, 2 Pouch, Rope, Traveler's Clothes, 3 GP; or (B) 50 GP",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_savage-attacker",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_soldier",
+  "name": "Soldier",
+  "ability_score_options": [
+   "con",
+   "dex",
+   "str"
+  ],
+  "skill_proficiencies": [
+   "athletics",
+   "intimidation"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Strength, Dexterity, Constitution\n\n- **Feat::** Savage Attacker\n\n- **Skill Proficiencies::** Athletics, Intimidation\n\n- **Tool Proficiency::** Choose one kind of Gaming Set\n\n- **Equipment::** Choose A or B: (A) Spear, Shortbow, Arrow, Gaming Set (same as above), Healer's Kit, Quiver, Traveler's Clothes, 14 GP; or (B) 50 GP",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_savage-attacker",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_spellfire-initiate",
+  "name": "Spellfire Initiate",
+  "ability_score_options": [
+   "cha",
+   "con",
+   "int"
+  ],
+  "skill_proficiencies": [
+   "arcana",
+   "perception"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Constitution, Intelligence, Charisma\n\n- **Feat::** Spellfire Spark\n\n- **Skill Proficiencies::** Arcana and Perception\n\n- **Tool Proficiencies::** Choose one kind of Gaming Set\n\n- **Equipment::** Choose A or B: (A) Gaming Set (same as above), Arcane Focus (Crystal or Wand), 2 Pouch, Traveler's Clothes, 36 GP; or (B) 50 GP",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_spellfire-spark",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_spirit-medium",
+  "name": "Spirit Medium",
+  "ability_score_options": [
+   "con",
+   "int",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "insight",
+   "religion"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Constitution, Intelligence, Wisdom\n\n- **Feat::** A Dark Gift feat of your choice (Gathered Whispers is recommended)\n\n- **Skill Proficiencies::** Insight and Religion\n\n- **Tool Proficiencies::** Choose one kind of Gaming Set\n\n- **Equipment::** Choose A or B: (A) Dagger, Gaming Set (same as above), Basket, Bell, 8 Candles, Ink, Ink Pen, Paper (5 sheets), Tinderbox, Traveler's Clothes, and 32 GP; or (B) 50 GP",
+  "source": "RHW",
+  "data": {
+   "edition": "2024",
+   "book_source": "RHW"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_gathered-whispers",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_urban-bounty-hunter",
+  "name": "Urban Bounty Hunter",
+  "ability_score_options": [],
+  "skill_proficiencies": [],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** Choose two from among Deception, Insight, Persuasion, and Stealth\n\n- **Tool Proficiencies::** Choose two from among one type of gaming set, one musical instrument, and thieves' tools\n\n- **Equipment::** A set of clothes appropriate to your duties and a pouch containing 20 gp\n\n**Feature: Ear to the Ground.**\n\nYou are in frequent contact with people in the segment of society that your chosen quarries move through. These people might be associated with the criminal underworld, the rough-and-tumble folk of the streets, or members of high society. This connection comes in the form of a contact in any city you visit, a person who provides information about the people and places of the local area.\n\n**Suggested Characteristics.**\n\nUse the tables for the criminal background in the Player's Handbook as the basis for your bounty hunter's traits and motivations, modifying the entries when appropriate to suit your identity as a bounty hunter.\n\nFor instance, your bond might involve other bounty hunters or the organizations or individuals that employ you. Your ideal could be associated with your determination always to catch your quarry or your desire to maintain your reputation for being dependable.",
+  "source": "SCAG",
+  "data": {
+   "edition": "2014",
+   "book_source": "SCAG"
+  },
+  "feature": {
+   "name": "Feature: Ear to the Ground",
+   "desc": "You are in frequent contact with people in the segment of society that your chosen quarries move through. These people might be associated with the criminal underworld, the rough-and-tumble folk of the streets, or members of high society. This connection comes in the form of a contact in any city you visit, a person who provides information about the people and places of the local area."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_uthgardt-tribe-member",
+  "name": "Uthgardt Tribe Member",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "athletics",
+   "survival"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** Athletics, Survival\n\n- **Languages::** Any one of your choice\n\n- **Tool Proficiencies::** One type of musical instrument or artisan's tools\n\n- **Equipment::** A hunting trap, a totemic token or set of tattoos marking your loyalty to Uthgar and your tribal totem, a set of traveler's clothes, and a pouch containing 10 gp\n\n**Feature: Uthgardt Heritage.**\n\nYou have an excellent knowledge of not only your tribe's territory, but also the terrain and natural resources of the rest of the North. You are familiar enough with any wilderness area that you can find twice as much food and water as you normally would when you forage there.\n\nAdditionally, you can call upon the hospitality of your people, and those allied with your tribe, often including members of the druid circles, tribes of nomadic elves, the Harpers, and the priesthoods devoted to the gods of the First Circle.\n\n**Suggested Characteristics.**\n\nUse the tables for the outlander background in the Player's Handbook as the basis for your traits and motivations, modifying the entries when appropriate to suit your identity as a member of an Uthgardt tribe.\n\nEven if you have left your tribe behind (at least for now), you hold to the traditions of your people. You will never cut down a still-living tree, and you may not countenance such an act being done in your presence. The Uthgardt ancestral mounds - great hills where the totem spirits were defeated by Uthgar and where the heroes of the tribes are interred - are sacred to you.\n\nYour bond is undoubtedly associated with your tribe or some aspect of Uthgardt philosophy or culture (perhaps even Uthgar himself). Your ideal is a personal choice that probably hews closely to the ethos of your people and certainly doesn't contradict or compromise what being an Uthgardt stands for.",
+  "source": "SCAG",
+  "data": {
+   "edition": "2014",
+   "book_source": "SCAG"
+  },
+  "feature": {
+   "name": "Feature: Uthgardt Heritage",
+   "desc": "You have an excellent knowledge of not only your tribe's territory, but also the terrain and natural resources of the rest of the North. You are familiar enough with any wilderness area that you can find twice as much food and water as you normally would when you forage there.\n\nAdditionally, you can call upon the hospitality of your people, and those allied with your tribe, often including members of the druid circles, tribes of nomadic elves, the Harpers, and the priesthoods devoted to the gods of the First Circle."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_variant-city-watch-investigator",
+  "name": "Variant City Watch (Investigator)",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "insight",
+   "investigation"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** Insight, Investigation\n\n- **Languages::** Any two of your choice\n\n- **Equipment::** A uniform in the style of your unit and indicative of your rank, a horn with which to summon help, a set of manacles, and a pouch containing 10 gp\n\n**Feature: Watcher's Eye.**\n\nYour experience in enforcing the law, and dealing with lawbreakers, gives you a feel for local laws and criminals. You can easily find the local outpost of the watch or a similar organization, and just as easily pick out the dens of criminal activity in a community, although you're more likely to be welcome in the former locations rather than the latter.\n\n**Suggested Characteristics.**\n\nUse the tables for the soldier background in the Player's Handbook as the basis for your traits and motivations, modifying the entries when appropriate to suit your identity as a member of the city watch.\n\nYour bond is likely associated with your fellow watch members or the watch organization itself and almost certainly concerns your community. Your ideal probably involves the fostering of peace and safety. An investigator is likely to have an ideal connected to achieving justice by successfully solving crimes.",
+  "source": "SCAG",
+  "data": {
+   "edition": "2014",
+   "book_source": "SCAG"
+  },
+  "feature": {
+   "name": "Feature: Watcher's Eye",
+   "desc": "Your experience in enforcing the law, and dealing with lawbreakers, gives you a feel for local laws and criminals. You can easily find the local outpost of the watch or a similar organization, and just as easily pick out the dens of criminal activity in a community, although you're more likely to be welcome in the former locations rather than the latter."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_ward-of-the-sheltering-hands",
+  "name": "Ward of the Sheltering Hands",
+  "ability_score_options": [
+   "cha",
+   "con",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "insight",
+   "medicine"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_cook-s-utensils"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Constitution, Wisdom, Charisma\n\n- **Feat::** Arcane Safeguard\n\n- **Skill Proficiencies::** Insight and Medicine\n\n- **Tool Proficiencies::** Cook's Utensils\n\n- **Equipment::** Choose A or B: (A) Cook's Utensils, Blanket, Healer's Kit, Lamp, Oil (3 flasks), Tinderbox, Traveler's Clothes, Waterskin, 40 GP; or (B) 50 GP",
+  "source": "AU",
+  "data": {
+   "edition": "2024",
+   "book_source": "AU"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_arcane-safeguard",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_waterdhavian-noble",
+  "name": "Waterdhavian Noble",
+  "ability_score_options": [],
+  "skill_proficiencies": [
+   "history",
+   "persuasion"
+  ],
+  "tool_proficiencies": [],
+  "starting_equipment": [],
+  "description": "- **Skill Proficiencies::** History, Persuasion\n\n- **Languages::** Any one of your choice\n\n- **Tool Proficiencies::** One type of gaming set or musical instrument\n\n- **Equipment::** A set of fine clothes, a signet ring or brooch, a scroll of pedigree, a skin of fine zzar or wine, and a purse containing 20 gp\n\n**Feature: Kept in Style.**\n\nWhile you are in Waterdeep or elsewhere in the North, your house sees to your everyday needs. Your name and signet are sufficient to cover most of your expenses; the inns, taverns, and festhalls you frequent are glad to record your debt and send an accounting to your family's estate in Waterdeep to settle what you owe.\n\nThis advantage enables you to live a comfortable lifestyle without having to pay 2 gp a day for it, or reduces the cost of a wealthy or aristocratic lifestyle by that amount. You may not maintain a less affluent lifestyle and use the difference as income—the benefit is a line of credit, not an actual monetary reward.\n\n**Suggested Characteristics.**\n\nUse the tables for the noble background in the Player's Handbook as the basis for your traits and motivations, modifying the entries when appropriate to suit your identity as a member of a Waterdhavian family.\n\nLike other nobles, you were born and raised in a different world from the one that most folk know - one that grants you privilege but also calls you to fulfill a duty befitting your station. Your bond might be associated with your family alone, or it could be concerned with another noble house that sides with or opposes your own. Your ideal depends to some extent on how you view your role in the family, and how you intend to conduct yourself in the world at large as a representative of your house.",
+  "source": "SCAG",
+  "data": {
+   "edition": "2014",
+   "book_source": "SCAG"
+  },
+  "feature": {
+   "name": "Feature: Kept in Style",
+   "desc": "While you are in Waterdeep or elsewhere in the North, your house sees to your everyday needs. Your name and signet are sufficient to cover most of your expenses; the inns, taverns, and festhalls you frequent are glad to record your debt and send an accounting to your family's estate in Waterdeep to settle what you owe.\n\nThis advantage enables you to live a comfortable lifestyle without having to pay 2 gp a day for it, or reduces the cost of a wealthy or aristocratic lifestyle by that amount. You may not maintain a less affluent lifestyle and use the difference as income—the benefit is a line of credit, not an actual monetary reward."
+  },
+  "edition": "2014"
+ },
+ {
+  "slug": "bk_wayfarer",
+  "name": "Wayfarer",
+  "ability_score_options": [
+   "cha",
+   "dex",
+   "wis"
+  ],
+  "skill_proficiencies": [
+   "insight",
+   "stealth"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_thieves-tools"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Dexterity, Wisdom, Charisma\n\n- **Feat::** Lucky\n\n- **Skill Proficiencies::** Insight, Stealth\n\n- **Tool Proficiency::** Thieves' Tools\n\n- **Equipment::** Choose A or B: (A) Dagger, Thieves' Tools, Gaming Set (any), Bedroll, Pouch, Traveler's Clothes, 16 GP; or (B) 50 GP",
+  "source": "XPHB",
+  "data": {
+   "edition": "2024",
+   "book_source": "XPHB"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_lucky",
+  "edition": "2024"
+ },
+ {
+  "slug": "bk_zhentarim-mercenary",
+  "name": "Zhentarim Mercenary",
+  "ability_score_options": [
+   "cha",
+   "dex",
+   "str"
+  ],
+  "skill_proficiencies": [
+   "intimidation",
+   "perception"
+  ],
+  "tool_proficiencies": [
+   {
+    "slug": "bk_forgery-kit"
+   }
+  ],
+  "starting_equipment": [],
+  "description": "- **Ability Scores::** Strength, Dexterity, Charisma\n\n- **Feat::** Zhentarim Ruffian\n\n- **Skill Proficiencies::** Intimidation and Perception\n\n- **Tool Proficiencies::** Forgery Kit\n\n- **Equipment::** Choose A or B: (A) Club, Dagger, Forgery Kit, Fine Clothes, Hooded Lantern, Oil (3 flasks), 2 Pouch, String, Tinderbox, 11 GP; or (B) 50 GP",
+  "source": "FRHoF",
+  "data": {
+   "edition": "2024",
+   "book_source": "FRHoF"
+  },
+  "ability_score_rule": "Escolha +2 em um e +1 em outro, ou +1 nos três, dentre as opções listadas.",
+  "origin_feat_slug": "bk_zhentarim-ruffian",
+  "edition": "2024"
+ }
+]

@@ -1,0 +1,92 @@
+[
+  {
+    "slug": "bk_cult-of-baphomet",
+    "name": "Cult of Baphomet",
+    "edition": "2014",
+    "source": "MPMM",
+    "cult_kind": "demonic",
+    "goals_md": "Baphomet grants his cultists special abilities. All his devotees gain the Labyrinthine Recall trait below. He grants his rank-and-file followers the Unerring Tracker trait, and cult leaders gain the Incite the Hunters trait.\n\n**Labyrinthine Recall.**\n\nThis creature can perfectly recall any path it has traveled.\n\n**Unerring Tracker.**\n\nAs a bonus action, this creature magically creates a psychic link with one creature it can see. For the next hour, as a bonus action this creature learns the current distance and direction to the target if it is on the same plane of existence. The link ends if this creature is incapacitated or if it uses this ability on a different target.\n\n**Incite the Hunters (Recharges after a Short or Long Rest).**\n\nAs an action, this creature allows each ally within 30 feet of it that has the Unerring Tracker trait to make one weapon attack as a reaction against the target of that ally's Unerring Tracker.",
+    "typical_members": "Cultists and fanatics"
+  },
+  {
+    "slug": "bk_cult-of-demogorgon",
+    "name": "Cult of Demogorgon",
+    "edition": "2014",
+    "source": "MPMM",
+    "cult_kind": "demonic",
+    "goals_md": "Demogorgon's followers are typically lone killers driven by the whispering voice of their master. His most blessed followers gain the Two Minds of Chaos trait.\n\n**Two Minds of Chaos.**\n\nThis creature has advantage on all Intelligence, Wisdom, and Charisma saving throws.",
+    "typical_members": "Cultists and fanatics"
+  },
+  {
+    "slug": "bk_cult-of-fraz-urb-luu",
+    "name": "Cult of Fraz-Urb'luu",
+    "edition": "2014",
+    "source": "MPMM",
+    "cult_kind": "demonic",
+    "goals_md": "Fraz-Urb'luu grants his cultists the Liar's Eye trait.\n\n**Liar's Eye.**\n\nThis creature has advantage on Wisdom (Insight or Perception) checks.\n\nAs a bonus action, the creature detects the location of all illusions and hidden creatures within 15 feet of it.",
+    "typical_members": "Cultists and fanatics"
+  },
+  {
+    "slug": "bk_cult-of-geryon",
+    "name": "Cult of Geryon",
+    "edition": "2014",
+    "source": "MPMM",
+    "cult_kind": "religious",
+    "goals_md": "Geryon grants his cultists special abilities. Members of his cult can gain the Crushing Blow trait. Cult leaders can also gain the Indomitable Strength trait.\n\n**Crushing Blow (Recharges after a Short or Long Rest).**\n\nAs a bonus action, the creature gains a bonus to the damage roll of its next melee weapon attack roll that hits within the next minute. The bonus equals its Strength modifier (minimum of +1).\n\n**Indomitable Strength 5.**\n\nAs a reaction when this creature takes damage, it can roll a d10 and subtract the number rolled from the damage.",
+    "typical_members": "Cultists and fanatics"
+  },
+  {
+    "slug": "bk_cult-of-graz-zt",
+    "name": "Cult of Graz'zt",
+    "edition": "2014",
+    "source": "MPMM",
+    "cult_kind": "demonic",
+    "goals_md": "Graz'zt grants his cultists special abilities. His cultists can gain the Joy from Pain trait, while his cult leaders can gain the Master of Pleasures trait.\n\n**Joy from Pain.**\n\nWhenever this creature suffers a critical hit, it can make one melee weapon attack as a reaction.\n\n**Master of Pleasures.**\n\nAs a reaction when this creature takes damage, it can magically grant 5 temporary hit points to itself and up to three allies within 30 feet of it.",
+    "typical_members": "Cultists and fanatics"
+  },
+  {
+    "slug": "bk_cult-of-juiblex",
+    "name": "Cult of Juiblex",
+    "edition": "2014",
+    "source": "MPMM",
+    "cult_kind": "demonic",
+    "goals_md": "The Faceless Lord grants its cultists special abilities. Lesser followers can gain the Liquid Movement trait. The most dedicated devotees of ooze can also gain the Slimy Organs trait.\n\n**Liquid Movement.**\n\nAs an action, this creature can move up to 20 feet through spaces no more than an inch in diameter. It must end this movement in a space that can accommodate its full size. Otherwise, it takes 5 force damage and returns to the space where it began this movement.\n\n**Slimy Organs.**\n\nThis creature has resistance to bludgeoning, piercing, and slashing damage from nonmagical attacks.\n\nWhenever this creature suffers a critical hit or is reduced to 0 hit points, it sprays acid; each creature within 5 feet of it takes acid damage equal to its number of Hit Dice.",
+    "typical_members": "Cultists and fanatics"
+  },
+  {
+    "slug": "bk_cult-of-orcus",
+    "name": "Cult of Orcus",
+    "edition": "2014",
+    "source": "MPMM",
+    "cult_kind": "demonic",
+    "goals_md": "Orcus grants his rank-and-file cultists the Undying Soul trait, and his cult leaders can gain the Aura of Death trait.\n\n**Undying Soul (Recharges after a Short or Long Rest).**\n\nIf this creature is reduced to 0 hit points, it immediately makes a 10 Constitution saving throw. If it succeeds, it is instead reduced to 1 hit point.\n\n**Aura of Death.**\n\nThis creature emanates a deathly aura that extends 30 feet in every direction from its space while it isn't incapacitated. The aura is blocked by 3||total cover. While in the aura, the creature and any friendly Undead are immune to the frightened condition and have resistance to radiant damage. Enemies have disadvantage on death saving throws while in the aura.",
+    "typical_members": "Cultists and fanatics"
+  },
+  {
+    "slug": "bk_cult-of-yeenoghu",
+    "name": "Cult of Yeenoghu",
+    "edition": "2014",
+    "source": "MPMM",
+    "cult_kind": "demonic",
+    "goals_md": "Yeenoghu grants special abilities to his cultists. His most devoted followers gain the Gnashing Jaws action and the Rampage bonus action, while cult leaders gain the Aura of Bloodthirst trait.\n\n**Gnashing Jaws.**\n\nmw bonus to hit equal to this creature's proficiency bonus plus its Strength modifier, reach 5 ft., one target. {@h}1d4 + this creature's Strength modifier piercing damage.\n\n**Rampage.**\n\nWhen this creature reduces a creature to 0 hit points with a melee attack on its turn, it can take a bonus action to move up to half its speed and make one Gnashing Jaws attack.\n\n**Aura of Bloodthirst.**\n\nIf this creature isn't incapacitated, any creature that has Rampage can make its Gnashing Jaws attack as a bonus action while within 10 feet of this creature.",
+    "typical_members": "Cultists and fanatics"
+  },
+  {
+    "slug": "bk_cult-of-zariel",
+    "name": "Cult of Zariel",
+    "edition": "2014",
+    "source": "MPMM",
+    "cult_kind": "religious",
+    "goals_md": "Zariel grants special abilities to her most loyal cultists. They can gain the Ferocious Surge trait, and her cult's leaders can also gain the Infernal Tactics trait.\n\n**Ferocious Surge (Recharges after a Short or Long Rest).**\n\nWhen this creature hits with an attack roll that isn't a critical hit, it can turn the hit into a critical hit.\n\n**Infernal Tactics.**\n\nImmediately after rolling initiative, this creature can choose itself and up to three allies it can see if it isn't incapacitated. It can swap the initiative results of the chosen creatures among them.",
+    "typical_members": "Cultists and fanatics"
+  },
+  {
+    "slug": "bk_cult-of-zuggtmoy",
+    "name": "Cult of Zuggtmoy",
+    "edition": "2014",
+    "source": "MPMM",
+    "cult_kind": "demonic",
+    "goals_md": "Zuggtmoy's cultists are primarily mindless victims of her children's strange spores. The spores burrow into a victim's brain, turning it into a fanatic servitor. Each victim gains the Spore Kissed trait.\n\n**Spore Kissed.**\n\nThis creature is immune to the charmed and frightened conditions. In addition, if it is reduced to 0 hit points, each creature within 10 feet of it takes poison damage equal to its number of Hit Dice.",
+    "typical_members": "Cultists and fanatics"
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "slug": "bk_cult-of-the-dragon-infiltrator",
+    "name": "Cult of the Dragon Infiltrator",
+    "edition": "2014",
+    "source": "HotDQ",
+    "option_kind": "other",
+    "rules_md": "You have infiltrated the ranks of the Cult of the Dragon. Having spied on the organization for quite some time, you are familiar with its inner workings and customs. You have a second identity as an initiate of the cult, enough of a facade to blend in as a simple grunt or servant.",
+    "dm_approval": true
+  },
+  {
+    "slug": "bk_deep-delver",
+    "name": "Deep Delver",
+    "edition": "2014",
+    "source": "OotA",
+    "option_kind": "other",
+    "rules_md": "You have a knack for making your way in the deep places of the world. You can recall the twists and turns of passageways and tunnels such that you can always retrace your steps underground. You're also well acquainted with foraging and survival in the Underdark, and can determine when sources of food and water are safe to consume. You can always find sufficient food and water for yourself and up to five other people in the Underdark, as long as sustenance is available in the area.",
+    "dm_approval": true
+  },
+  {
+    "slug": "bk_dragon-scholar",
+    "name": "Dragon Scholar",
+    "edition": "2014",
+    "source": "HotDQ",
+    "option_kind": "other",
+    "rules_md": "You have studied dragons and their lore for many years. You can automatically identify locations built or used by dragons and can identify dragon eggs and scales by sight. If you fail an Intelligence check to recall lore relating to dragons, you know someone or some book you can consult for the answer unless the DM rules that the lore is unknown.",
+    "dm_approval": true
+  },
+  {
+    "slug": "bk_underdark-experience",
+    "name": "Underdark Experience",
+    "edition": "2014",
+    "source": "OotA",
+    "option_kind": "other",
+    "rules_md": "You are no casual visitor to the Underdark, but instead have spent considerable time there learning its ways. You are familiar with the various races, civilizations, and settlements of the Underdark, as well as its major routes for travel. If you fail an Intelligence check to recall some piece of Underdark lore, you know a source you can consult for the answer unless the DM rules that the lore is unknown.",
+    "dm_approval": true
+  }
+]

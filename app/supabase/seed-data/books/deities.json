@@ -1,0 +1,1851 @@
+[
+  {
+    "slug": "bk_abbathor",
+    "name": "Abbathor",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Dwarven",
+    "alignment": "Neutral Evil",
+    "domains": [
+      "Trickery"
+    ],
+    "symbol": "Jeweled dagger, point-down"
+  },
+  {
+    "slug": "bk_aerdrie-faenya",
+    "name": "Aerdrie Faenya",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Elven",
+    "alignment": "Chaotic Good",
+    "domains": [
+      "Tempest",
+      "Trickery"
+    ],
+    "symbol": "Bird silhouetted against a cloud"
+  },
+  {
+    "slug": "bk_akadi",
+    "name": "Akadi",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Tempest"
+    ],
+    "symbol": "Cloud"
+  },
+  {
+    "slug": "bk_amaunator",
+    "name": "Amaunator",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "The rule of law and the glory of the sun both fall in Amaunator's dominion. He is a stern and unforgiving god, concerned with keeping promises and maintaining order.\n\nAmaunator's followers believe he has died and been reborn time and again. They quarrel with followers of Lathander over whether Lathander is an aspect of Amaunator or is a separate deity. Either way, Lathander represents the optimistic light of dawn, while Amaunator represents the sun in all aspects. At times, the sun is warm and encouraging; at others, harsh and unforgiving. What matters most is that it reliably rises each day and sets each night.\n\nWhen Amaunator sends a messenger, its presence is unmistakable: a Couatl or a seemingly ordinary bird with gleaming eyes like miniature suns descends from the heavens in a shaft of bright light. Amaunator also communicates with his followers via dreams in which the darkness of night is suddenly vanquished by the broad daylight.\n\nThe folk of Faerûn invoke Amaunator's name when praying for sunny weather, swearing oaths, signing contracts, and declaring laws. The connection between a solemn oath and the light of the sun is ingrained in the people of Faerûn; those closing deals or issuing edicts often pause and wait for a passing cloud to clear the sun before completing the transaction or pronouncement.\n\nAmaunator's priests help establish bureaucracies and order in communities. They witness contracts and signed agreements, signifying these documents' validity by stamping them with the god's sun symbol. Temples to Amaunator feature courtyards and skylights to invite the god's bright gaze. In underground settlements or places plagued by cloud cover, his temples mount a torch with a Continual Flame spell cast on it over their doorway to symbolize the sun. Amaunator's temples keep extensive records of their surrounding community's laws and legal proceedings. Most temples make these records available to the public for transparency. In places where corruption has spread even to Amaunator's temples, access to these records cost a hefty sum.\n\nThe Chosen of Amaunator master magic that dispels darkness and unveils hidden truths. Some work to enforce the law across the land; others become magistrates in Faerûn's highest courts."
+  },
+  {
+    "slug": "bk_angharradh",
+    "name": "Angharradh",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Elven",
+    "alignment": "Chaotic Good",
+    "domains": [
+      "Knowledge",
+      "Life",
+      "Peace"
+    ],
+    "symbol": "Triangle with three interlocking circles within"
+  },
+  {
+    "slug": "bk_arvoreen",
+    "name": "Arvoreen",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Halfling",
+    "alignment": "Lawful Good",
+    "domains": [
+      "War"
+    ],
+    "symbol": "Crossed short swords"
+  },
+  {
+    "slug": "bk_asmodeus",
+    "name": "Asmodeus",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Both a god of indulgence and an archdevil, Asmodeus rules over his devilish kin from the bottommost layer of the Nine Hells. Asmodeus promises his followers pleasures and powers beyond their wildest dreams—for a price.\n\nAsmodeus's reputation for uneven bargains precedes him. Even so, folk of all moral leanings strike deals with the archdevil when they have nowhere else to turn.For instance, when followers of other deities transgress against their patrons, these folk might bargain with Asmodeus to hide their sins from the other gods. Asmodeus is charismatic and seemingly generous when he needs to be, and his messengers are as silver-tongued as he is. When attempting to manipulate a mortal into entering a pact with him, he sends a snake or an unassuming Imp. He also enjoys using Erinyes as messengers, since unwitting mortals might mistake them for angels. The birth of an animal with nine legs or nine eyes is considered an omen of Asmodeus's influence.\n\nMost cities don't explicitly outlaw the worship of Asmodeus. However, individuals who openly follow him earn the distrust of society, and temples to this archdevil are almost unheard of. Instead, many of Asmodeus's followers keep hidden shrines to the god in their homes.\n\nPriests who serve Asmodeus exploit individuals who succumb to greed and impatience. If a priest of Asmodeus fails to sway a potential worshiper with rewards in this life, the priest tempts them with promises about the afterlife instead. Many individuals fear their souls will languish for centuries in the Fugue Plane after death, awaiting Kelemvor's judgment. Asmodeus's priests promise such individuals that a devil will comfort their waiting soul or whisk them off to the Nine Hells, where they can assume a rank in the infernal host.\n\nAsmodeus's priests obey the commands of his Chosen, feigning humility just as lesser devils do with greater devils. Chosen of Asmodeus can gaze into people's souls, judging their character at a glance. This ability allows the Chosen to discern whether someone's soul has been claimed by a particular deity or whether their fate is still undetermined."
+  },
+  {
+    "slug": "bk_auril",
+    "name": "Auril",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Auril, the merciless god of cold indifference, embodies winter's cruelty. Auril's beloved ice grips all things in her clutches, preserving them against the ravages of time. She hoards beauty in all forms, from art objects and flowers to skilled artisans and their wondrous works, freezing them in magical ice for her pleasure alone. If she deigns to speak to a mortal, her voice whispers like icy needles on the cold wind, or she sends a Yeti or an Air Elemental to speak on her behalf.\n\nAuril is worshiped in regions affected by deep winters, notably 2|Icewind Dale during the supernaturally long night known as the Everlasting Rime. Individuals propitiate Auril with offerings and prayers for mercy. Few favor Auril, except those who make their livelihood from winter or those who truly love the season. Worshipers stock food, fuel, and other sources of comfort and warmth, which they sacrifice to Auril for deliverance from harsh winters. In times of deep desperation, however, sapient beings might be left in the deadly cold as a sacrifice to the Frostmaiden.\n\nAuril's priests tend to be people who would, but for their status, be outcasts from their communities. They avoid personal relationships, remaining aloof when not serving in their official capacity. Her priests warn local residents to prepare for winter and stock extra provisions so they have offerings for Auril.\n\nThe rituals of Auril's worship seem cruel to outsiders. In 2|Luskan, Auril's temple is the Winter Palace, a roofless array of pillars and arches carved of white stone. Visitors gather here to watch a ritual in which supplicants don garments packed with ice. These supplicants then journey between six white pillars known as the Kisses of Auril, dispersed throughout the city. The worshipers move from pillar to pillar, chanting prayers to the god. On reaching a pillar, a supplicant must climb it and touch the rusty iron plate at the top. In winter, these events resemble frantic footraces, with the added risk of frostbite and injuries caused by falling from the slippery pillars.\n\nAuril's Chosen are spies or assassins who root out the agents of her enemies. She has invested few known Chosen, the most prominent being the Harper agent Artus Cimber."
+  },
+  {
+    "slug": "bk_azuth",
+    "name": "Azuth",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Renowned as the right hand of Mystra and the First Magister, Azuth is a god of spells and spellcraft. Where Mystra is a god of magic in all its forms and manifestations, Azuth is the lord of spellcasting, the Art of giving shape to the raw power of 5|The Weave. As the Aphorism of the High One says, \"Where Mystra is force, Azuth grants form.\" His priests claim that spellcasters who meditate on the Aphorism reach new understanding of the Art.\n\nThe myths of Azuth portray the First Magister as being deeply in love with Mystra, which his priests say isn't idle gossip but the proper approach of any magic-user to magic itself: the Art must be wooed and treated with equal parts adoration and reverence, cultivated like a lifelong love. But Azuth is less concerned with good and evil than Mystra, and he tolerates evil spellcasters as long as they don't deceive or spread chaos. Azuth is friendly with Oghma, who shares his neutral outlook. Azuth wields the Old Staff, an Artifact of incalculable arcane power marked with sigils and topped by a shape-changing crystal. He communicates with his worshipers through a manifestation of the Magic Mouth spell with a gray beard and mustache, by sending a gray animal such as a cat or owl, or—in extreme cases—a sphinx.\n\nAzuth has few dedicated temples, but every temple to Mystra contains at least one shrine to Azuth within it or a chapel dedicated to him. His priests, the magistrati, host magic fairs and collect rare and unusual Spell Scrolls so the death of a spell's inventor doesn't leave their creation lost to time. Magistrati give away spellbooks to people with the potential to become spellcasters but who can't afford to pursue their study. Some magistrati teach at schools of magic. Azuth's priests spread and enforce the magebond, a social covenant among Faerûn's spellcasters. The magebond stipulates that personal disputes between spellcasters shouldn't attract the attention of or disturb mundane society. It encourages spellcasters to handle such issues among themselves, preferably in a peaceful way.\n\nAzuth's Chosen are called his Favored; they push the limits of magical research and arcane innovation, creating new ways to interact with and strengthen the Weave."
+  },
+  {
+    "slug": "bk_baervan-wildwanderer",
+    "name": "Baervan Wildwanderer",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Gnomish",
+    "alignment": "Neutral Good",
+    "domains": [
+      "Nature"
+    ],
+    "symbol": "Face of a raccoon"
+  },
+  {
+    "slug": "bk_bahgtru",
+    "name": "Bahgtru",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Orc",
+    "alignment": "Lawful Evil",
+    "domains": [
+      "War"
+    ],
+    "symbol": "Broken thigh bone"
+  },
+  {
+    "slug": "bk_bane",
+    "name": "Bane",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Bane, a god of tyrants and ambition, has a simple ethos: the strong have the duty to rule over the weak. A tyrant who can seize power must do so; not only does the tyrant benefit, but so do those under the tyrant's rule. When a ruler succumbs to decadence, corruption, or decrepitude, a stronger and more suitable ruler will rise. Bane is one of the Dead Three, a trio of gods including Bhaal and Myrkul who attained divinity when they absorbed the divine station of a former death god, Jergal, and were then slain during the Time of Troubles. Bane was the first of the three to return and has risen to a more prominent position than he ever held before his death.\n\nAlthough Bane's worshipers have committed dark deeds in his name, most of them don't do so out of malice. Bane represents ambition and control, and those who have the former but lack the latter pray to him to give them strength. Bane favors those with drive and courage, and he aids those who seek to become conquerors, carve kingdoms from the wilderness, and bring order to the lawless.\n\nWhatever form Bane takes, he is marked by his jet-black right hand. If he wishes to conceal his identity, he wears a gauntlet or glove over this hand. He appears to mortals in dreams as a powerful, shadowy figure in armor wearing a black, jeweled gauntlet. When he sends an emissary, it is usually a Horned Devil, or it could be a possessed Knight with pitch-black eyes who remembers nothing of the encounter later.\n\nAt many times and in many places in Faerûn, the faithful of Bane have been heralded as saviors for slaughtering raiders, throwing down corrupt rulers, or saving armies on the brink of defeat. But just as often, the worship of Bane has created or supported cruel dictatorships, aided mercantile monopolies, or subjugated entire populations. Priests of Bane wear a black-enameled gauntlet on one fist. Cults of Bane are particularly active in 2|Baldur's Gate, where noble patriar families are easily enraptured by Bane's promises of power.\n\nThe power-hungry Chosen of Bane become warlords or otherwise amass followers to help them seize and consolidate power. Bane's Chosen also act as whispering advisers, tempting and driving rulers to greater acts of cruelty and domination.\n\n**Knights of the Black Gauntlet.**\n\nThe Knights of the Black Gauntlet is a military order of crusaders dedicated to Bane. Based in the city of Mintar on the shores of the 2|Lake of Steam, this organization is ruled with an iron fist by the Lord Knight Imperceptor of Bane. The Black Gauntlet's roster boasts warriors and militant priests who are experienced in commanding troops and who are, in turn, prepared to execute orders without question.\n\nHopefuls join the order as soldiers (regardless of their class or background) and can expect to be treated as such. The rigid hierarchy of the Black Gauntlet ensures that only those who thrive in and master its unyielding structure can rise in rank. Soldiers follow their commanders on expeditions to secure borders, quell uprisings, and stamp out lawlessness that threatens stability.\n\nSoldiers who show obedience to their superiors, demonstrate leadership, and inspire loyalty or fear might receive knighthood. Candidates for knighthood must demonstrate their leadership on a successful expedition without undermining the Black Gauntlet's hierarchy. Those who are found worthy are promoted and given a contingent of soldiers to oversee. Many don a black gauntlet on one hand. (If your campaign uses renown, your character must also have a Renown Score of 3+ with the Knights of the Black Gauntlet to be knighted.)\n\nKnights of the Black Gauntlet learn tactics and leadership. If your character is a member of the Knights of the Black Gauntlet, you receive a free Comfortable lifestyle at any temple of Bane or outpost of the order. Additionally, if you have a Renown Score of 10+ and are leading an expedition in service to the order can request the temporary service of a Helmed Horror. Once you've used this benefit, you can't do so again until your Renown Score increases.\n\nKnights of the Black Gauntlet find allies in the cults of Bhaal and Myrkul, befitting their god's relationship among the Dead Three, as well as the worshipers of Loviatar. Their primary enemies include those who pose threats to the lands they govern, whether rivals from without or destabilizing elements and dissidents within their borders."
+  },
+  {
+    "slug": "bk_baravar-cloakshadow",
+    "name": "Baravar Cloakshadow",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Gnomish",
+    "alignment": "Neutral Good",
+    "domains": [
+      "Arcana",
+      "Trickery"
+    ],
+    "symbol": "Dagger against a hooded cloak"
+  },
+  {
+    "slug": "bk_beory",
+    "name": "Beory",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Green disk"
+  },
+  {
+    "slug": "bk_berei",
+    "name": "Berei",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Sheaf of wheat stalks"
+  },
+  {
+    "slug": "bk_berronar-truesilver",
+    "name": "Berronar Truesilver",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Dwarven",
+    "alignment": "Lawful Good",
+    "domains": [
+      "Life",
+      "Light",
+      "Peace"
+    ],
+    "symbol": "Intertwined silver rings"
+  },
+  {
+    "slug": "bk_beshaba",
+    "name": "Beshaba",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Beshaba is a god of misfortune, the counterpoint to her benevolent sister, Tymora, and as frequently acknowledged in daily life. Lady Doom is a cruel and capricious god who must be placated to avoid attracting her ruinous attention and interest.\n\nThe ancient empire of Netheril revered a single god of luck, Tyche, whose influence extended over both good luck and bad. According to myth, Tyche became corrupted and died, but her essence then manifested in Beshaba and Tymora, two sisters who share influence over Tyche's divine portfolio. Beshaba is petty and spiteful, and her actions and whims seem perplexing even to her followers. When Beshaba speaks directly to a mortal, her voice whispers from broken mirrors. Otherwise, she sends a Quasit disguised as a black cat, or a great stag (Deer, Elk, or Giant Elk) with black antlers dripping blood.\n\nMortals invoke Beshaba's name when beset by bad luck—anything as minor as stubbing a toe or as catastrophic as falling off a cliff. She is also petitioned to ward off her attentions when sudden bad luck could spell disaster, such as when crossing a rickety bridge. Although people tremble in fear at the prospect of Beshaba's presence at any event (even in spirit), those performing opening speeches or ceremonies at formal functions welcome and propitiate her—after all, if she isn't invited to an event, she might take offense and wreak misfortune on those involved.\n\nTemples to Beshaba are virtually unknown. It's common, however, for rural folk to erect a post and mount antlers on it at the site of a roadside accident or murder. In cities, where antlers are hard to come by, the pious draw the black antlers of Beshaba with charcoal on a nearby wall, leaving the symbol on display until weather scours it away. These makeshift shrines warn others about places of ill fortune.\n\nBeshaba's Chosen are conduits of misfortune. They move throughout the world manipulating people and events to drive disasters, unleash plagues, and let demons slip into the world."
+  },
+  {
+    "slug": "bk_bhaal",
+    "name": "Bhaal",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Bhaal is a god of murder who revels in violence and ritualistic killing. He lends power to those whose slaughters invoke fear and dread. The act of murder is only half the equation. The second half is the suspicion, paranoia, and fear that a seemingly unstoppable killer can evoke. Bhaal inspires fear by slaying those seemingly beyond the reach of death. He is a member of a trio of deities known as the Dead Three alongside Bane and Myrkul.\n\nBhaal always carries a red handkerchief somewhere on his manifested form. He can take on an alternate appearance regardless of his current form: a hulking figure armed with a long, curved dagger that drips blood. In this hairless form, he wears only a tattered loincloth and is covered with bleeding wounds caused by a blade. His face is a skull flayed of its flesh and surrounded by a halo of blood. When he sends emissaries to carry his word, he usually tasks a Doppelganger in the guise of someone the recipient later learns was dead during the conversation, or he sends a vicious Mezzoloth.\n\nWhile the folk of Faerûn don't normally pray to Bhaal, some propitiate him when they want to commit murder. A person might have an understandable reason to resort to murder, such as when they're unable to redress an injustice through lawful means, but it's far more common for prayers to Bhaal to be uttered by murderers motivated by jealousy, greed, or wrath. It's rare for anyone but assassins or compulsive killers to take Bhaal as a patron.\n\nMurder cults of Bhaal have arisen in the past, each led by a charismatic, self-styled priest of Bhaal, but organized worship of the Lord of Murder is extremely uncommon. Temples and shrines are similarly rare. Those who erect a shrine to Bhaal usually do so to thank him for a successful murder. Such shrines feature a skull or a severed head surrounded by drops of blood (both from the murdered victim). As with the other members of the Dead Three, Bhaal's cult has infiltrated 2|Baldur's Gate on the 2|Sword Coast, where a vast temple to the Lord of Murder is said to brood in the tunnels beneath the city.\n\nChosen of Bhaal are blood-soaked terrors with little or no capacity for empathy. Their divine gifts hone their killing skills to a razor's edge."
+  },
+  {
+    "slug": "bk_boccob",
+    "name": "Boccob",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Eye within a pentagram"
+  },
+  {
+    "slug": "bk_branchala",
+    "name": "Branchala",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "pantheon": "Dragonlance",
+    "alignment": "Neutral Good",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Bard's harp",
+    "province": "Music",
+    "description": "Called the Bard King, Branchala is the god of music, poetry, and the inner beauty of all living things. Many elves and kender worship him above all other gods. Both groups revere him as a champion of life and laughter, bringing solace and joy to those who listen."
+  },
+  {
+    "slug": "bk_brandobaris",
+    "name": "Brandobaris",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Halfling",
+    "alignment": "Neutral",
+    "domains": [
+      "Trickery"
+    ],
+    "symbol": "Halfling footprint"
+  },
+  {
+    "slug": "bk_callarduran-smoothhands",
+    "name": "Callarduran Smoothhands",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Gnomish",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge",
+      "Nature"
+    ],
+    "symbol": "Golden signet ring with six-pointed star"
+  },
+  {
+    "slug": "bk_celestian",
+    "name": "Celestian",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Arc of seven stars inside a circle"
+  },
+  {
+    "slug": "bk_chauntea",
+    "name": "Chauntea",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Chauntea is the most widely worshiped god among Faerûn's common folk. As a god of agriculture, she is especially popular among farmers and rural communities. The hearth and home also fall under her purview, and as such, people in cities pray to her at mealtimes or before the birth of a child. Some say Chauntea blessed the world with life when it was first formed.\n\nGrand spectacles and displays of power hold no interest to Chauntea. She prefers quiet and small acts of devotion. The Grain Goddess seldom appears directly to mortals, nor does she send divine messengers. On the rare occasions when she communicates with her followers, she does so through words scrawled on freshly tilled soil or the rustling sound of wind through crops, sounding faintly like whispered speech.\n\nSome worshipers of Chauntea celebrate fertility festivals each 2|Greengrass, wherein they arrange freshly cut flowers in beautiful arrangements as offerings for the god in exchange for a speedy growing season. Later in the year, folk across Faerûn express gratitude to Chauntea on the holiday of 2|Highharvestide, thanking her at sunset for the past year's plentiful bounty as winter approaches.\n\nChauntea's teachings are full of agricultural aphorisms and farming parables. Her faith teaches folk to nurture, tend, and plant wherever possible; anything torn down must have something new planted in its place. Temples of Chauntea are repositories of practical lore concerning farming and cultivation. Chauntea's priests work closely with rural communities to ensure plentiful harvests and are happy to roll up their sleeves and dig their hands into the dirt. They dress humbly, wearing shades of beige and muted green.\n\nIt's rare for Chauntea to select a Chosen, and it's even rarer to spot one. They usually dress and comport themselves no differently than any other member of her following.\n\n**Seeds of Cultivation.**\n\nThe Seeds of Cultivation is a nomadic order of Chauntea dedicated to easing the pain of communities experiencing blight or famine. These worshipers travel wherever they are needed. Many know crop-yielding spells such as Plant Growth, but the cause of a blight or famine is often more complicated than a simple lack of fertile soil. The origin might be a mysterious curse on the land, or the dastardly work of cultists of Talona—in which case, swords or skulduggery often prove more useful than spells. For this reason, the Seeds welcome folk with all manner of abilities in their ranks.\n\nThe group typically recruits from farming communities. If a city dweller or other aspiring recruit unfamiliar with pastoral life seeks to join the order, the prospective member must first spend at least one year tending to crops in a rural community. At the end of the year, a representative from the Seeds visits the community to survey its people. If the folk vouch for the aspiring recruit's work ethic and character, the Seeds of Cultivation welcomes the recruit into their ranks with open arms. (If your campaign uses renown, the Seeds of Cultivation might waive this requirement for characters who have a Renown Score of 5+ with the order.)\n\nLike Chauntea herself, the Seeds of Cultivation cares little for pomp and circumstance. When initiating a new member, a group of Seeds makes a humble home-cooked meal and enjoys it with the recruit. At the end of the meal, the Seeds bestow on the recruit a wooden brooch depicting the symbol of Chauntea: a blooming rose over a sheaf of grain. Members of the Seeds of Cultivation wear these brooches prominently over their otherwise unassuming attire.\n\nAnyone who grows crops recognizes the Seeds of Cultivation, and members of the order can lodge at any temple of Chauntea for as long as they wish.\n\nPestilence-bringing disciples of Talona rank among the Seeds' foremost enemies, along with followers of Talos who bring about destruction for destruction's sake. The Seeds typically count worshipers of nature deities among its allies, but the organization occasionally clashes with extremist druids of Silvanus who aim to turn cultivated farmland back into untamed wilds."
+  },
+  {
+    "slug": "bk_chemosh",
+    "name": "Chemosh",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "pantheon": "Dragonlance",
+    "alignment": "Lawful Evil",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Yellow skull",
+    "province": "Undead",
+    "description": "Chemosh is the god of undeath and false redemption, tempting his followers with the promise of immortality. Those who heed him find that while they may live forever, their bodies still decay and putrefy. Followers of Chemosh embrace his baleful reputation, dressing in white skull masks and black robes."
+  },
+  {
+    "slug": "bk_chislev",
+    "name": "Chislev",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "pantheon": "Dragonlance",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Feather",
+    "province": "Nature",
+    "description": "Chislev is the god of nature on its own terms, governing the rhythms of life that unfold heedless of mortal action. Though enigmatic and shy, they are fiercely protective of their domain, regarding all plants and animals as their children. Chislev's followers are often hermits, druids, and others who revere nature without asking anything in return."
+  },
+  {
+    "slug": "bk_clangeddin-silverbeard",
+    "name": "Clangeddin Silverbeard",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Dwarven",
+    "alignment": "Lawful Good",
+    "domains": [
+      "War"
+    ],
+    "symbol": "Crossed silver battleaxes"
+  },
+  {
+    "slug": "bk_corellon-larethian",
+    "name": "Corellon Larethian",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Elven",
+    "alignment": "Chaotic Good",
+    "domains": [
+      "Arcana",
+      "Light"
+    ],
+    "symbol": "Crescent moon"
+  },
+  {
+    "slug": "bk_cuthbert",
+    "name": "Cuthbert",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Circle at the center of a starburst of lines"
+  },
+  {
+    "slug": "bk_cyric",
+    "name": "Cyric",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Cyric is the power-hungry god of strife, chaos, and malicious deception. He revels in misleading unwitting individuals to perform acts that ruin their lives, and he will stop at nothing until all peoples are afraid, uneasy, and mired in constant discord.\n\nA relatively recent arrival to the Faerûnian pantheon, Cyric ascended from mortal life to godhood during the Time of Troubles by killing Bhaal. He went on to slay several other gods, stealing their portfolios. Aided by Shar, Cyric killed Mystra and caused the Spellplague. Today, many of the deities slain by Cyric have returned and wrenched back their portfolios. Ever petty and megalomaniacal, Cyric still believes himself the most powerful being in the universe. He whispers to his followers in haze-filled dreams and sends Undead riding Nightmares as his messengers.\n\nCyric's faith is strong in any area where evil plots flourish. Individuals who seek to gain control over others flock to his worship. Cyric's faithful believe he won't hear their prayers unless they first make a blood sacrifice. Good folk don't invoke his name, even when trying to deceive others; they call on Leira instead. \"The Dark Sun\" has become a colloquialism for strife in the Realms.\n\nTemples to Cyric are forbidden in most nations, although they thrive in 2|Amn. Cyric's faith fits in well with the nation's culture of ambition, self-reliance, and deception. Priests of Cyric dress in black or dark purple robes trimmed with silver and wear belts or jewelry adorned with the stamped skull-and-starburst symbol of their god. They spend much of their time scheming against each other, with each priest striving to strengthen their personal power.\n\nThe lies of Cyric's Chosen go undetected even by powerful magic, as if the Chosen had cast the Glibness spell. Spells that would otherwise compel the Chosen to tell the truth, such as Zone of Truth, have no effect. At any given time, one Chosen of Cyric is tasked with guarding the Cyrinishad, a magical tome that turns its readers into fanatical devotees of the Prince of Lies."
+  },
+  {
+    "slug": "bk_cyrrollalee",
+    "name": "Cyrrollalee",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Halfling",
+    "alignment": "Lawful Good",
+    "domains": [
+      "Life",
+      "Peace"
+    ],
+    "symbol": "An open door"
+  },
+  {
+    "slug": "bk_deep-duerra",
+    "name": "Deep Duerra",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Dwarven",
+    "alignment": "Lawful Evil",
+    "domains": [
+      "Arcana",
+      "War"
+    ],
+    "symbol": "Mind flayer skull"
+  },
+  {
+    "slug": "bk_deep-sashelas",
+    "name": "Deep Sashelas",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Elven",
+    "alignment": "Chaotic Good",
+    "domains": [
+      "Nature"
+    ],
+    "symbol": "Dolphin"
+  },
+  {
+    "slug": "bk_deneir",
+    "name": "Deneir",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Folk across Faerûn enjoy high rates of literacy, thanks primarily to the work of Deneir and his disciples. Deneir is a god of reading and writing. Any visual rendering that attempts to convey information or the truth falls under his domain, whether written or illustrated.\n\nDeneir is Oghma's scribe and is sometimes thought of as Oghma's right hand. In legends, Deneir is typically portrayed as scatterbrained and out-of-touch with mortal affairs. When Deneir must communicate with mortals, he does so through books. Words on a page rearrange themselves into messages, a quill writes on a blank page of its own accord, or the crease between an open book's pages splits into a papery, whispering mouth.\n\nIt's common practice for someone who writes a letter or records information to pray to Deneir to avoid mistakes. While many artists worship gods of creativity like Lathander or Milil, illustrators who strive to convey concrete information or realism in their work favor Deneir. They acknowledge Deneir before beginning and on completing paintings, particularly illuminated manuscripts, tapestries that relate stories, and any attempt to use visual art to capture the truth.\n\nFollowers of Deneir consider literacy one of the god's most important gifts. His priests teach people how to read and write, free of charge. Deneir's priests tend to be individualists, united by their shared faith but unconcerned with religious hierarchy and protocol. They seldom establish temples of their own, instead operating out of temples of Oghma, schoolhouses, and libraries, or visiting folks in their homes.\n\nThe Tome of Universal Harmony is the seminal text of Deneir's faith. Deneir's followers have read this thick, two-thousand-page holy book at least once. Many carry it with them wherever they go. Although copies of the tome are nonmagical, Deneir's Chosen can use them to channel powerful magic straight from Deneir himself."
+  },
+  {
+    "slug": "bk_dugmaren-brightmantle",
+    "name": "Dugmaren Brightmantle",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Dwarven",
+    "alignment": "Chaotic Good",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Open book"
+  },
+  {
+    "slug": "bk_dumathoin",
+    "name": "Dumathoin",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Dwarven",
+    "alignment": "Neutral",
+    "domains": [
+      "Death",
+      "Knowledge"
+    ],
+    "symbol": "Mountain silhouette with a central gemstone"
+  },
+  {
+    "slug": "bk_ehlonna",
+    "name": "Ehlonna",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Unicorn horn"
+  },
+  {
+    "slug": "bk_eilistraee",
+    "name": "Eilistraee",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "In realms such as the Underdark where worship of Lolth is prevalent, drow and other folk who oppose the Spider Queen turn to Eilistraee as a beacon of hope and freedom. She is the drow god of dance, song, beauty, moonlight, swordplay, and hunting.\n\nEilistraee was born to the gods Lolth and Corellon Larethian. Melancholy yet defiant, she resents the iron grip her mother has over drow cities such as 2|Menzoberranzan. In response, Eilistraee encourages her followers to pursue their own destinies, which might mean fleeing the Underdark and living on the surface. She communicates with her worshipers through dance-like dreams awash in gentle moonlight. In recent years, Eilistraee's message of freedom and harmony has begun to echo beyond drow society. Folk in regions plagued by conflict or oppression might enter Eilistraee's worship after being inspired by a story of a hopeful future that Eilistraee can provide.\n\nFollowers of Eilistraee show their gratitude to the god by dancing beneath every full moon. Her priests are passionate advocates of the arts, especially song and dance. Temples to Eilistraee are some of the few places willing to teach the elven technique of bladesinging, and travelers visit from afar to learn this ancient skill. Her priests practice a variant known as sword dancing, which blends bladesinging with bardic arts from the College of Dance. Eilistraee's temples in the Underdark are refuges from the region's subterranean perils, concealed with powerful magic and requiring a sword-shaped key to enter.\n\nEilistraee inspires two main adventuring orders: the Silverhair Knights and the Darksong Knights. The Silverhair Knights demonstrates the strength that lies in mercy and compassion. The order engages in combat only when absolutely necessary, even then strictly adhering to nonlethal techniques. The Darksong Knights is a smaller order, dedicated to hunting and destroying yochlols and Lolth's other demonic agents.\n\nEilistraee's Chosen are diplomats, traversing the surface and the Underdark alike. They put their lives on the line to broker mutual understanding in even the most unlikely places."
+  },
+  {
+    "slug": "bk_eldath",
+    "name": "Eldath",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Eldath is a god of comfort, healing, stillness, and peaceful waters. She is thought to be present at waterfalls, springs, pools, and glades, particularly those visited by druids. Her blessed waters heal the sick, ease troubled minds, and comfort the dying. When she speaks to her followers, Eldath appears as a serene humanlike face formed from flowing water in a pool or waterfall, or she sends a Centaur Warden or a Merfolk Wavebender to deliver her instructions.\n\nMost rural settlements have a pond or a glade that locals ascribe to Eldath. Tradition dictates that the site remain a place of quiet reflection. The body of water serves as a repository of offerings. Within a glade, people tie offerings to a bush or tree. Offerings are broken weapons or items associated with arguments, which the faithful discard while praying for peace. Many who favor Eldath are pacifists or people troubled by violence they have witnessed or experienced.\n\nEldath's priests don't organize into large sects. Instead they wander between holy sites and shrines, ensuring locations are cared for and that they remain places of sweet serenity. The faithful of Eldath are close to nature and allied to druids. It is taboo to strike a priest of Eldath, and killing one is said to bring great misfortune. Despite this protection, some priests of Eldath avoid conflict entirely, while others quickly step in to soothe strife and disharmony. Those who serve Eldath preside over peaceful negotiations and certify treaties. Eldath is served by the Yielding Way, an order of monks devoted to peace and protection, and by the Tall Trees, a circle of druids operating in the High Forest.\n\nEldath's Chosen are known as Lotuses and wear a lotus blossom blessed never to wilt as long as they have Eldath's favor. Lotuses serve as ambassadors and mediators whose mere presence can extinguish violence and rage."
+  },
+  {
+    "slug": "bk_erevan-ilesere",
+    "name": "Erevan Ilesere",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Elven",
+    "alignment": "Chaotic Neutral",
+    "domains": [
+      "Trickery"
+    ],
+    "symbol": "Asymmetrical eight-armed star"
+  },
+  {
+    "slug": "bk_erythnul",
+    "name": "Erythnul",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Blood drop"
+  },
+  {
+    "slug": "bk_fenmarel-mestarine",
+    "name": "Fenmarel Mestarine",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Elven",
+    "alignment": "Chaotic Neutral",
+    "domains": [
+      "Trickery"
+    ],
+    "symbol": "Two peering elven eyes"
+  },
+  {
+    "slug": "bk_fharlanghn",
+    "name": "Fharlanghn",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Circle crossed by a curved horizon line"
+  },
+  {
+    "slug": "bk_flandal-steelskin",
+    "name": "Flandal Steelskin",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Gnomish",
+    "alignment": "Neutral Good",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Flaming hammer"
+  },
+  {
+    "slug": "bk_gaerdal-ironhand",
+    "name": "Gaerdal Ironhand",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Gnomish",
+    "alignment": "Lawful Good",
+    "domains": [
+      "War",
+      "Peace"
+    ],
+    "symbol": "Iron band"
+  },
+  {
+    "slug": "bk_garl-glittergold",
+    "name": "Garl Glittergold",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Gnomish",
+    "alignment": "Lawful Good",
+    "domains": [
+      "Trickery"
+    ],
+    "symbol": "Gold nugget"
+  },
+  {
+    "slug": "bk_gilean",
+    "name": "Gilean",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "pantheon": "Dragonlance",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Open book",
+    "province": "Knowledge",
+    "description": "The god of knowledge and nominal leader of the neutral gods, Gilean embodies the ideal of neutrality. He stands back and observes, recording all that unfolds. Gilean is keeper of the Tobril, a book said to contain all the knowledge of the gods, though portions are sealed to all but Gilean. Some people believe the scribe Astinus of Palanthas to be Gilean in human form."
+  },
+  {
+    "slug": "bk_gond",
+    "name": "Gond",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Whether forging a sword or tinkering with a clockwork contraption, makers of all sorts pray to Gond to guide their work. He is a god of invention and craft, and his followers are responsible for much of Faerûn's industrial and magical innovation.\n\nGond is a driven and energetic god. He is the foremost god worshiped on 2|Lantan; over a century ago, he appeared on that archipelago in the form of a gnome and granted its islands the secrets of smokepowder. Since then, Gond communicates more subtly with mortals. He appears in dreams, providing inventors with the hint of inspiration they need to get their next big idea off the ground. On dire occasions, the flames of a forge twist into a semblance of his face and speak in his voice.\n\nTemples of Gond double as workshops and laboratories. Blacksmiths, woodworkers, engineers, and other crafters count themselves among Gond's followers, but inventors carry Gond's spirit of innovation and are most likely to become his priests. Priests of Gond practice experimentation and innovation and encourage these virtues in others. These priests rarely stay in one place for long, believing that to stagnate physically is to stagnate mentally. They wander the land in saffron vestments; belts of large, linked metal medallions; and enormous sunhats. A traveling priest of Gond offers services to distant villages as a tinker and civil engineer. When priests of Gond invent something, they make two copies: one to be stored in a temple and one to be smashed or burned as an offering to Gond.\n\nGond's faith has its own units of currency, called Gond bells. These small brass bells are equal in value to 10 GP and vary slightly depending on which temple of Gond constructed them. Priests of Gond delight in discovering Gond bells from faraway temples, understanding them as symbols of the speed at which ideas travel.\n\nChosen of Gond are gifted with a knack toward problem-solving and innovation. They can discern how an object works with a mere glance or design never-before-seen clockwork trinkets. It is said that they channel the inspiration of Gond himself.\n\n**Gatherers of Gond.**\n\nThe Gatherers of Gond is a clandestine order that secures materials and intelligence required for new inventions. Gatherers spy on builders or inventors unaffiliated with the faith—not to sabotage them, but to bring back trade secrets they can iterate and improve on.\n\nThe Gatherers of Gond partners with dwarf miners to find valuable metals such as adamantine, and they scour the Underdark alongside svirfneblin guides in search of sturdy zurkhwood bark. Gatherers explore ruins of ancient cities and draw schematics to record architectural techniques from bygone civilizations. Experienced Gatherers seek out magic items so the faith can study how they work.\n\nTo join the Gatherers, an individual must present the order with an original invention. A sword made of a unique metal, an innovative clockwork contraption, a new weaving technique—all are viable submissions. Initiates are welcomed in a \"forging\" ceremony where they step into the heatless fire of a Continual Flame spell and emerge as official members. (If your campaign uses renown, a character must also have a Renown Score of 5+ with the Gatherers of Gond to join the organization.)\n\nThe Gatherers' ranks include the Lockkeepers, members skilled in tracking and coercion. Gond's priests keep a few ideas proprietary: most notably, the secrets of making smokepowder. Whenever Gond's priests becomes aware of a breach in confidentiality, the Lockkeepers hunt down the suspect and make sure the secret doesn't spread, defusing the situation amicably. When targets are less cooperative, Lockkeepers steer clear of outright assassination, resorting to blackmail or spells such as Modify Memory.\n\nThe Gatherers of Gond partners with followers of Lathander, Oghma, Tempus, and Waukeen, since the inventions Gond's priests create often relate to creativity, knowledge, profit, or war. The Gatherers of Gond opposes Talos, whose unhindered destruction threatens not only Gond's inventions but also Gond's dominion over devices of destruction."
+  },
+  {
+    "slug": "bk_gorm-gulthyn",
+    "name": "Gorm Gulthyn",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Dwarven",
+    "alignment": "Lawful Good",
+    "domains": [
+      "War"
+    ],
+    "symbol": "Bronze half-mask"
+  },
+  {
+    "slug": "bk_grumbar",
+    "name": "Grumbar",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Mountain"
+  },
+  {
+    "slug": "bk_gruumsh",
+    "name": "Gruumsh",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Orc",
+    "alignment": "Chaotic Evil",
+    "domains": [
+      "Tempest",
+      "War"
+    ],
+    "symbol": "Unblinking eye"
+  },
+  {
+    "slug": "bk_gwaeron-windstrom",
+    "name": "Gwaeron Windstrom",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral Good",
+    "domains": [
+      "Knowledge",
+      "Nature"
+    ],
+    "symbol": "Paw print with a five-pointed star in its center",
+    "description": "Few aside from rangers of the North pray to Gwaeron Windstrom. Said to have been a mortal man elevated to godhood by Mielikki, Gwaeron serves rangers as their intercessor with Mielikki. He is seen as a master ranger, the perfect tracker, a peerless animal handler, and a dedicated foe of rapacious creatures such as trolls and orcs. He is said to look like an old man with a long white beard who is still hale and mighty, and he is believed to take rest and sleep in a stand of trees near Triboar.\n\nRangers pray to Gwaeron because he represents much of the work they do, and because he can speak to Mielikki on their behalf. In the North, most rangers view Mielikki as too mysterious, holy, and wild to be addressed directly with their requests, but they consider Gwaeron Windstrom to be one of them and thus understanding of their needs.\n\nGwaeron has no temples, but shrines dedicated to him can be found in many places that serve wilderness wanderers as trail markers. Each one is denoted by a carving of Gwaeron's symbol, a paw print with a star on the palm, on a prominent tree or stone."
+  },
+  {
+    "slug": "bk_habbakuk",
+    "name": "Habbakuk",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "pantheon": "Dragonlance",
+    "alignment": "Neutral Good",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Blue bird",
+    "province": "Animal life, natural balance",
+    "description": "Habbakuk, known as the Fisher King, oversees animal life, the sea, and the balance of nature. Many sailors, farmers, and hunters revere him. His holy sites are often marked with the image of a blue bird or a phoenix wreathed in blue flames."
+  },
+  {
+    "slug": "bk_haela-brightaxe",
+    "name": "Haela Brightaxe",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Dwarven",
+    "alignment": "Chaotic Good",
+    "domains": [
+      "War"
+    ],
+    "symbol": "Upright sword whose blade is spiraled in flame"
+  },
+  {
+    "slug": "bk_hanali-celanil",
+    "name": "Hanali Celanil",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Elven",
+    "alignment": "Chaotic Good",
+    "domains": [
+      "Life"
+    ],
+    "symbol": "Golden heart"
+  },
+  {
+    "slug": "bk_heironeous",
+    "name": "Heironeous",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Lightning bolt"
+  },
+  {
+    "slug": "bk_helm",
+    "name": "Helm",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Helm is a god of vigilance and protection—the ultimate guardian, watcher, and sentinel. He is venerated by those who must remain watchful for enemies or danger. Helm is a favorite deity of those who make a living by protecting someone or something, such as bodyguards, members of the city watch, and the guards of a treasury vault.\n\nHelm embodies the spirit of watchfulness without regard for good or evil. In legends, he is honorable and keeps his word to a fault. During the Time of Troubles, he guarded the celestial stairways, preventing the gods from ascending them and ensuring they continued to walk Faerûn. Helm appears as a towering figure in full plate armor with a concealing visor. When he speaks to mortals, he materializes in as a massive armored figure or sends a Planetar to deliver his word.\n\nHelm's faith has known dark days. He was slain in a duel with Tyr—a tragic injustice some say was arranged by Cyric. But worship of Helm never faded. Most of his followers believe the Watcher can't be vanquished, and his return after the Second Sundering verified that belief.\n\nHelm's priests teach followers to be vigilant, aware, and prepared for one's enemies. Patience, clear thought, and careful planning will always defeat rushed actions. Those who favor Helm strive to be alert, clearheaded, and true to their word. These traits don't necessarily make them nice people, however, and many consider the faithful of Helm to be inflexible and merciless.\n\nChosen of Helm—called Sentinels—arise from any walk of life, as the Watcher chooses those who stand against overwhelming peril for the sake of others. Occasionally, Helm looks into the heart of a mortal in the path of a great calamity and—if he judges them worthy—invests them with his power.\n\n**Everwatch Knights.**\n\nThe Everwatch Knights is a mercenary knighthood formed by Helm's faithful. The Everwatch makes Helm's vigilance readily available and generates income for the greater faith. While battle-savvy characters such as Clerics, Fighters, and Paladins fit among the Everwatch, these knights also prize the cunning of Bards, Rangers, and Rogues.\n\nRecruits to the Everwatch Knights are called seekers. They train through partnerships with established knights. Contrary to much of Helm's priesthood, the Everwatch Knights keeps a loose rank structure. While traditional knights begin as squires, learning from a single knight for years, Everwatch Knights have no squires, and seekers learn from many knights in succession. Experienced knights support this system by passing on their skills and wisdom.\n\nFor a seeker to be chosen for knighthood, they must establish a reputation for upholding contracts and defend themself in an armed encounter with enemies of Helm. A seeker tapped to ascend to knighthood must hold vigil at a post for a day, taking no food or rest with only water to drink. Once a seeker completes the vigil, they are knighted and join the ranks of the Everwatch. (If your campaign uses renown, a character must also have a Renown Score of 3+ with the Everwatch Knights to be knighted.)\n\nEverwatch Knights train their martial skills and hone their alertness by studying stealth and infiltration techniques. Knights receive a free Comfortable lifestyle when guarding caravans or ships in service of the Everwatch. They can arrange for the services of a Knight or Spy to assist in defending a charge or to gather information.\n\nThe Everwatch Knights opposes destabilizing deities such as Mask, Shar, and Bane. Despite ideological differences between the followers of Torm and Helm, the Everwatch maintains a close alliance with several Torm-worshiping organizations."
+  },
+  {
+    "slug": "bk_hextor",
+    "name": "Hextor",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Six down-pointing arrows in a fan"
+  },
+  {
+    "slug": "bk_hiddukel",
+    "name": "Hiddukel",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "pantheon": "Dragonlance",
+    "alignment": "Chaotic Evil",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Broken merchant's scales",
+    "province": "Greed, lies",
+    "description": "Hiddukel is the god of greed and treachery. He holds domain over all ill-gotten wealth in the world, and criminals and unscrupulous traders worship him in secret. While Hiddukel gladly accepts their worship, his true goal is the acquisition not of riches, but of souls."
+  },
+  {
+    "slug": "bk_hoar",
+    "name": "Hoar",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Faerûnian",
+    "alignment": "Lawful Neutral",
+    "domains": [
+      "War"
+    ],
+    "symbol": "A coin with a two-faced head",
+    "description": "Hoar, known in the lands along the Inner Sea as Assuran, is a god of revenge and retribution. He isn't typically worshiped habitually, but his name is invoked by those who seek vengeance. When a guilty party falls prey to fate - such as when a murderer escapes prosecution, but is then accidentally slain himself - the hand of Hoar is given credit. When one hears three rolls of thunder in succession, it is thought to be a sign from Hoar that some act of vengeance has been performed. Many human societies have the custom of ringing a bell or a gong three times when judgment of a crime is rendered or an execution takes place.\n\nFolk speak Hoar's name when they want revenge, particularly when they are incapable of avenging themselves. This invocation might be in response to a petty slight or a true injustice, and the acknowledgment of Hoar might be a short prayer said aloud or might be written down somewhere. It's generally believed that the more permanent the form of the prayer, the more likely it is to be fulfilled. For this reason, some etch their prayers in lead and bury it or hide their prayers inside diaries. Aside from bounty hunters and those on crusades of vengeance, few truly revere Hoar, and he is served by fewer still who would call themselves priests. Temples or shrines of Hoar are almost nonexistent except for ancient sites in Chessenta and Unther.\n\nHoar became a member of the Faerûnian pantheon when his worship extended beyond the lands that originally revered him. Most consider Tyr to be the arbiter of laws, and Hoar to be the god who metes out punishment that comes as a result of breaking those codes. A judge might favor the worship of Tyr, while a jailor or a headsman is more likely to pray to Hoar."
+  },
+  {
+    "slug": "bk_ilmater",
+    "name": "Ilmater",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Ilmater is a god of suffering, martyrdom, and perseverance, renowned for his compassion and endurance. He offers succor to those who are in pain, victimized, or in great need. He is the willing sufferer who takes the place of another to heft their burden or take their pain. He is a god of the oppressed and the unjustly treated.\n\nIf he had his way, Ilmater would take all the suffering in the world onto himself to spare others. Since he can't, he blesses those who endure on others' behalf, and he alleviates suffering when he can. Martyrs are blessed by Ilmater with a final rest and reward in the god's afterlife. Ilmater speaks to mortals in moments of despair and agony, where his voice soothes their hurt and fear. He sometimes sends a Shield Guardian to protect a mortal in need and shows favor by growing daisies and white roses or sending peaceful animals.\n\nIlmater's priests take in the sick, the starving, and the injured, and his temples give away most of what they receive to offset the suffering of the world. His followers provide succor when they can, using force to end torture and the suffering inflicted on others. Ilmater's priests travel to unfortunate places, ministering to the needs of the oppressed, the forgotten, and the poor. They put others ahead of themselves, share all they have, and emphasize the spiritual nature of life over the welfare of the material body.\n\nPriests of Ilmater wear hair shirts, vests of coarse fur. It is taboo to harm such priests as they go about their duties, including when they administer to the wounded on a battlefield. Even warlike groups avoid attacking a peaceful priest of Ilmater, as long as the priest administers to their fallen warriors.\n\nChosen of Ilmater become martyrs eventually, as they're driven to step between victims and the source of their suffering. The divine power coursing through them allows the Chosen to intervene in brutally perilous situations, pushing them closer to the embrace of the Crying God.\n\n**Broken Ones.**\n\nThe Broken Ones is a monastic order of temple and caravan guards dedicated to Ilmater. Monks are foremost members of the order, but others join to save others from suffering. Fighters, particularly Eldritch Knights, join the Broken Ones, as do Paladins who swear the Oath of Devotion. Other members are ascetics who distance themselves from worldly affairs, but some understand they must be active in the world to protect it.\n\nThose seeking to join the Broken Ones begin as supplicants tasked to defend a temple. Once they understand the basics of Ilmater's faith, they're assigned tasks in the wider world. During this time, they focus on protecting Ilmater's followers; the most trusted track down, punish, or retrieve targets who inflict suffering on others.\n\nTo be inducted into the Broken Ones, a supplicant must endure great personal suffering on behalf of others and in the course of their duties. Superiors evaluate the supplicant for endurance and compassion. A supplicant who passes these trials must then endure a period of fasting and carefully inflicted pain before being welcomed as a full member of the Broken Ones. Many inductees have scars, previously broken bones, and other lingering signs of the suffering they endured during their supplication. (If your campaign uses renown, a character must have Renown Score of 3+ with the Broken Ones to join the order.)\n\nBroken Ones train their bodies and minds to withstand pain and deprivation and learn techniques to make them better protectors of those who can't escape their suffering alone. Broken Ones receive a free Comfortable lifestyle at temples or monasteries of Ilmater. They can secure Potions of Healing and other items that soothe and salve.\n\nThe Broken Ones opposes anyone who oppresses and harms the weak and innocent, especially followers of Loviatar who delight in inflicting suffering. The order finds lasting allies in the faithful of Lathander."
+  },
+  {
+    "slug": "bk_ilneval",
+    "name": "Ilneval",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Orc",
+    "alignment": "Lawful Evil",
+    "domains": [
+      "War"
+    ],
+    "symbol": "Upright blood-spattered sword"
+  },
+  {
+    "slug": "bk_incabulos",
+    "name": "Incabulos",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Reptilian eye within a horizontal diamond"
+  },
+  {
+    "slug": "bk_istishia",
+    "name": "Istishia",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Tempest"
+    ],
+    "symbol": "Wave"
+  },
+  {
+    "slug": "bk_istus",
+    "name": "Istus",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Spindle with three strands"
+  },
+  {
+    "slug": "bk_iuz",
+    "name": "Iuz",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Grinning human skull"
+  },
+  {
+    "slug": "bk_jergal",
+    "name": "Jergal",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Faerûnian",
+    "alignment": "Lawful Neutral",
+    "domains": [
+      "Knowledge",
+      "Death"
+    ],
+    "symbol": "A skull biting a scroll",
+    "description": "Legend has it that Jergal is an ancient deity. The story goes that in the time of Netheril he was worshiped as the god of death, murder, and strife. Yet with the passing of time, he became bored with his position. Then one day three mortals, each a powerful adventurer, met Jergal in the lands of the dead, determined to destroy him and take his power. Instead, Jergal calmly abdicated his throne of bones and allowed each of the three mortals to take part of his divinity. Thus it was that Bane assumed the portfolio of strife, Myrkul the rulership of the dead, and Bhaal the portfolio of murder. Jergal lost his former stature and became a scribe of the dead.\n\nJergal is now seen as an uncaring custodian of the dead. He is thought to record the passing of the living and to aid Kelemvor in seeing that souls are properly bound to their appropriate afterlife. He is rarely acknowledged directly, except for being mentioned at funerals and among those who practice the custom of writing the name of the deceased on a sheet of parchment and placing it in the corpse's mouth. This rite is common in places where an individual's grave or tomb isn't marked with the person's name.\n\nFew people favor Jergal as a deity, and most who do are concerned with the dispensation of the dead in some way. Priests of Jergal serve communities as undertakers and caretakers of gravesites. Jergal has no temples dedicated to him aside from abandoned places devoted to his old, darker incarnation, but his priests are welcome in the temples of Kelemvor, Deneir, and Myrkul. His faithful send their annual recordings of mortality to holy sites where records of that sort are kept.\n\n**The Legend of Knucklebones, Skull Bowling, and the Empty Throne.**\n\nLong ago there was but one god of strife, death, and the dead, and he was known as Jergal, Lord of the End of Everything. Jergal fomented and fed on the discord among mortals and deific entities alike. When beings slew each other in their quest for power or in their hatred, he welcomed them into his shadowy kingdom of eternal gloom. As all things died, everything came to him eventually, and over time he built a kingdom unchallenged by any other god. But he grew tired of his duties, for he knew them too well, and without challenge there is nothing - and in nothingness there is only gloom. In such a state, the difference between absolute power and absolute powerlessness is undetectable.\n\nDuring this dark era arose three powerful mortals - Bane, Bhaal, and Myrkul - who lusted after the power Jergal possessed. The trio forged an unholy pact that they would gain such ultimate power or die in the attempt. Over the length and breadth of the world they strode, seeking powerful magic and spells and defying death at every turn. No matter what monster they confronted or what spells they braved, the three mortals emerged unscathed at every turn. Eventually, the trio journeyed into the Gray Waste and sought out the Castle of Bone. Through armies of skeletons, legions of zombies, hordes of wraiths, and a gauntlet of liches they battled. Eventually they reached the object of their lifelong quest - the Bone Throne.\n\n\"I claim this throne of evil,\" Bane the tyrant shouted to Jergal.\n\n\"I'll destroy you before you can raise a finger,\" threatened Bhaal the assassin.\n\n\"And I shall imprison your essence for eternity,\" promised Myrkul the necromancer.\n\nJergal arose from his throne with a weary expression and said, \"The throne is yours. I have grown weary of this empty power. Take it if you wish - l promise to serve and guide you as your seneschal until you grow comfortable with the position.\" Then, before the stunned trio could react, the Lord of the Dead asked, \"Who among you shall rule?\"\n\nThe trio immediately fell to fighting among themselves while Jergal looked on with indifference. When eventually it appeared that either they would all die of exhaustion or battle on for an eternity, the Lord of the End of Everything intervened.\n\n\"After all you have sacrificed, would you come away with nothing? Why don't you divide the portfolios of the office by engaging in a game of skill for them?\" asked Jergal.\n\nBane, Bhaal, and Myrkul considered the god's offer and agreed to it. So Jergal took the skulls of his three most powerful liches and gave them to the trio so they could compete in skull bowling. Each mortal rolled a skull across the Gray Waste, having agreed that the winner would be he who bowled the farthest.\n\nMalar the Beastlord arrived to visit Jergal at this moment. After quickly ascertaining that the winner of the contest would receive all of Jergal's power, he chased off after the three skulls to make sure that the contest would be halted until he had a chance to participate for part of the prize. Bane, Bhaal, and Myrkul again fell to fighting, as it was obvious their sport had been ruined, but again Jergal intervened. \"Why don't you allow Lady Luck to decide, so you don't have to share with the Beast?\"\n\nThe trio agreed to this alternative, and Jergal broke off his skeletal finger bones and gave them to the contestants. When Malar returned from chasing the skulls, he found that the trio had just finished a game of knucklebones.\n\nBane cried out triumphantly, \"As winner, I choose to rule for all eternity as the ultimate tyrant. I can induce hatred and strife at my whim, and all will bow down before me while in my kingdom.\"\n\nMyrkul, who had won second place, declared, \"But I choose the dead, and by doing so I truly win, because all that you are lord over, Bane, will eventually be mine. All things must die - even gods.\"\n\nBhaal, who finished third, proclaimed, \"I choose death, and it is by my hand that all that you rule, Lord Bane, will eventually pass to Lord Myrkul. Both of you must pay honor to me and obey my wishes, since I can destroy your kingdom, Bane, by murdering your subjects, and I can starve your kingdom, Myrkul, by staying my hand.\"\n\nMalar growled in frustration, but could do nothing, and so yet again only the beasts were left for him.\n\nAnd Jergal merely smiled, for he had been delivered."
+  },
+  {
+    "slug": "bk_kelemvor",
+    "name": "Kelemvor",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Kelemvor is the just, fair, and comforting god of death. When death occurs, Kelemvor takes a soul by the hand and leads it to the proper afterlife. Death isn't a thing to be feared in Kelemvor's eyes, but a natural part of life that must be accepted in its time. When Kelemvor speaks to his worshipers, he does so in dreams appearing as a silver-haired man wearing black, hooded robes and a silver funeral mask, or he speaks through the body of a person who recently died.\n\nPriests of Kelemvor—the most elite of whom are known as doomguides—provide people with peaceful transitions into death. Priests sort the dying's affairs, counsel bereaved mourners, and officiate funeral rites. The tenets of Kelemvor's faith compel his followers to forestall or prevent untimely deaths whenever possible, and to eliminate the scourge of the undead. Several organizations outside the formal priesthood focus on these tenets in different ways. The Vital Breath concentrates on stopping the spread of plagues and magical contagions, the Judge's Vigil focuses on the prevention of murder, and the Knights of the Eternal Order search for and destroy powerful undead.\n\nTheir vehement opposition to undead puts Kelemvor's followers at odds with necromancers, priests of Myrkul, and others who create undead, but it also causes conflict in unexpected ways. For instance, priests of Kelemvor routinely destroy writings about the creation of undead—an act that offends those who value knowledge for its own sake, such as the faithful of Oghma and Deneir. Undead of good alignment exist, but Kelemvor's devotees seek even their destruction.\n\nChosen of Kelemvor embody the natural course of death and are optimistic and jubilant. They rejoice in the thriving of life in its time and can resurrect the victims of improper deaths.\n\n**Knights of the Eternal Order.**\n\nThe Knights of the Eternal Order hunts undead in the name of Kelemvor and in defense of the natural order of life and death. While most members of the Eternal Order are battle-skilled warriors or priests, anyone with the courage to oppose undead is welcome.\n\nProspective knights join the order as aspirants and serve an established knight as a squire or warrior at arms. The knight oversees the aspirant's training and measures their suitability over time, leading them on quests in Kelemvor's name or sending the aspirant forth to serve. Adventurers might prove their worth on such endeavors.\n\nTo be knighted, the aspirant must show courage by destroying a dangerous undead. Those who are found worthy swear an oath to the order and receive a suit of black armor (as Kelemvor wore in his mortal days) or a silver-trimmed black tabard or robe marked with Kelemvor's holy symbol. (If your campaign uses renown, a character must also have a Renown Score of 3+ with the Knights of the Eternal Order to be knighted.)\n\nKnights of the Eternal Order learn to identify and destroy Undead creatures, and they study divine magic and fighting prowess. Knights receive a free Comfortable lifestyle at any temple of Kelemvor. Knights can call on the aid of a Priest of Kelemvor during a quest in service to the order.\n\nThe Knights of the Eternal Order allies with followers of Helm, Lathander, and Mystra to oppose undead. Its chief foe is Cyric and his followers, although the Knights of the Undying Dragon (an order of Death Knights) draws the Eternal Order's ire and attention."
+  },
+  {
+    "slug": "bk_kiaransalee",
+    "name": "Kiaransalee",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Drow",
+    "alignment": "Chaotic Evil",
+    "domains": [
+      "Arcana"
+    ],
+    "symbol": "Female drow hand wearing many silver rings"
+  },
+  {
+    "slug": "bk_kiri-jolith",
+    "name": "Kiri-Jolith",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "pantheon": "Dragonlance",
+    "alignment": "Lawful Good",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Bison's horns",
+    "province": "Honor, war",
+    "description": "Kiri-Jolith is the god of righteous war. He blesses all who fight in the name of good and scorns those who delight in slaughter and lust for battle. He is particularly revered by the Knights of the Sword, an order of the Knights of Solamnia that seeks to root out evil wherever it dwells."
+  },
+  {
+    "slug": "bk_kord",
+    "name": "Kord",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Spears and maces radiating from a point"
+  },
+  {
+    "slug": "bk_kossuth",
+    "name": "Kossuth",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Light"
+    ],
+    "symbol": "Flame"
+  },
+  {
+    "slug": "bk_labelas-enoreth",
+    "name": "Labelas Enoreth",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Elven",
+    "alignment": "Chaotic Good",
+    "domains": [
+      "Arcana",
+      "Knowledge"
+    ],
+    "symbol": "Setting sun"
+  },
+  {
+    "slug": "bk_laduguer",
+    "name": "Laduguer",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Dwarven",
+    "alignment": "Lawful Evil",
+    "domains": [
+      "Arcana",
+      "Death"
+    ],
+    "symbol": "Broken arrow"
+  },
+  {
+    "slug": "bk_lathander",
+    "name": "Lathander",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "When the folk of Faerûn gaze at the pastel hues of the morning sky, they thank Lathander. He is a god of dawn and the potential that comes with new beginnings. Spring, birth, youth, creativity, and renewal fall under his domain.\n\nAlthough occasionally given to excess, abundant enthusiasm, and vanity, Lathander is above all an optimistic deity. An early morning visit from an exuberant songbird might be a good omen from the god. He also sends pixies with iridescent wings the colors of sunrise.\n\nSince Lathander is a god of beginnings, people pray to him before undertaking journeys or endeavors. His priests officiate weddings and births, and his name is invoked to seal alliances and launch new ventures or companies. As a result, Lathander is popular among merchants, and his faith has benefited accordingly. Temples to Lathander are wealthy and unafraid to show it—sometimes to the point of gaudiness. Some feature elaborate stained-glass windows on every wall, while others have parapets designed to look like the spread wings of a rising phoenix. Lathander's temples pay Faerûn's best artists handsome amounts to create colorful statues and murals within their walls. Temples of Lathander hold a special ceremony called the Song of Dawn on 2|Midsummer morning and at the equinoxes. During this event, priests and the faithful sing praises to the Morninglord.\n\nLathander's followers include athletes, nobles, artists, and the young, all of whom often dress in flamboyant fashions. The Morninglord's priests wear shades of rose pink, orange, and gold—the colors of the dawn. They teach others not to wallow in negativity, that life comes from death and every morning offers a chance to turn a setback into a success. Priests and followers of Lathander despise undead, seeing them as both a corruption of the natural order and a disavowal of new beginnings because undead cling to their old existence rather than move on.\n\nChosen of Lathander wield powerful magic of light and life and spend their time lending these services to other good deities on Lathander's behalf. Some theorize that these acts of benevolence are Lathander's way of apologizing to the gods for the Dawn Cataclysm—an eons-old incident in which\n\nLathander foolishly attempted to remake all deities in his image, leading to the deaths of several gods whose names have been nearly forgotten.\n\n**Dawnbringers.**\n\nWhen the destructive forces of Faerûn bring a town or village to its knees, Dawnbringers help the survivors rise from the ashes. This order of Lathander dedicates itself to helping people start anew. That often means finding refugees new homes and teaching them the skills they'll need to thrive.\n\nDawnbringers find folk who need their help through word of mouth, divination magic, or omens from Lathander. When necessary, Dawnbringers recruit adventurers or mercenaries to help them reach people in need.\n\nDawnbringers wear distinctive tabards. The back of each tabard is dark gray, and the front is dyed any combination of sunrise-hued colors, as a symbolic reassurance that people's worst days are behind them. To become a Dawnbringer, one must be trusted by Lathander's followers. (If your campaign uses renown, a character must have a Renown Score of 5+ with the Dawnbringers to join the organization.) The typical Dawnbringer is gentle yet courageous, grounded yet optimistic. People who demonstrate these qualities are welcomed into the order. Many initiates undergo a renewal of their own by shedding their old name and picking a new one.\n\nWhen they aren't helping displaced people, Dawnbringers connect with town leaders. By strengthening these connections, finding out which leaders are receptive to outsiders, and gently encouraging those that aren't amenable to change, they lay the groundwork for future refugees to find homes. High-ranking Dawnbringers attend dinners and meetings with town mayors and city councils, although this glamorous perk can distract members from their order's goals. In realms such as 2|Thay where Dawnbringers don't have a foothold, they usher folk across long distances to safer lands.\n\nDawnbringers count Selûne's followers among their staunchest allies, which pits them against the forces of Shar. Dawnbringers despise Bane and Talos for the destruction those gods' faithful wreak on innocent folk."
+  },
+  {
+    "slug": "bk_leira",
+    "name": "Leira",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Rogues, con artists, illusionist mages, and actors hold Leira in high regard, though none can identify specifics about the god or her intentions. She is an enigmatic deity of illusions, disguises, and deception.\n\nShortly after the Time of Troubles, Cyric slew Leira and became the god of lies in her stead. On her return, Leira reclaimed most of her portfolio, but not all of it. The folk of Faerûn now attribute everyday dishonesty to Leira, categorizing particularly heinous deception as the work of Cyric—though the boundary between such types of falsehood is rarely clear cut. Leira isn't viewed as malicious or a trickster, but instead as a mysterious recluse. She seldom communicates with her followers or manifests on the Material Plane. Nevertheless, Displacer Beasts are sometimes seen as omens of her will, especially when encountered in places beyond the ordinary reach of fey influence.\n\nSome folk perform a swirling motion with a finger behind their backs when telling a lie as a way of beseeching Leira for aid.Her faithful keep their secrets close and refrain from telling the truth when falsehoods or half-truths would serve them better. Only among fellow worshipers of Leira do they feel comfortable enough to speak plainly.\n\nNo images or statues of Leira grace her temples, since her priests know it is useless to presume the true appearance of a god of illusion. Her temples are disguised as other sites, marked with signs that only the faithful recognize. Leira's temples are filled with a white mist that normally remains low but can rise to fill the room and thicken to obscure vision if the temple's high priest desires. Her priests wear vestments of white and mist gray, and their faces are covered by smooth, featureless masks. They are loath to reveal their faces to the unfaithful and sometimes wield sleep-inducing poisons.\n\nLeira's Chosen can alter their appearance at will. Little else is known about them, which is how they like it."
+  },
+  {
+    "slug": "bk_lliira",
+    "name": "Lliira",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Lliira is ever-changing, constantly moving, vibrantly alive. She embodies joy, contentment, dance, and freedom, and is beloved by many. As the patron of festivals, she is honored at celebrations and primarily worshiped in dance.\n\nArtists depict Lliira as a woman soaring through the sky in elated dance. She manifests on the Material Plane as a cluster of brightly whirling lights, a single light that leaves a glittering trail, or peals of joyous laughter. Will-o'-Wisps and the Dancing Lights spell are easily mistaken as signs of her presence to the untrained eye, and necromancers and charlatans take advantage of these similarities to fool unwitting victims. Joyful Empyrean Iotas or dancing pixies are Lliira's messengers of choice. Lliira is especially popular with satyrs. Several of the songs, dances, and prayers associated with her can be traced back to communities of these fun-loving fey.\n\nDancers and hedonists are among the Lliira's most devoted worshipers. Some of her followers train in bardic techniques of the College of Dance to better express their devotion. Her followers wear at least one item of clothing in a bright, cheerful color. They aren't frivolous, however. To them, divine joy is a greatly needed gift to the world of mortals.\n\nLliira's priests, known as joybringers, spread joy wherever possible. They throw excellent parties and are among the most beloved clergy in Faerûn. Joybringers' vestments more resemble festival attire than somber ecclesiastical garments. Joybringers are folk of whimsy and light spirits, prone to jokes but never pranks. Fighting or drawing weapons (except in ceremony) is strictly forbidden at joybringer celebrations.\n\nLliira's Chosen fight those who bring misery to others. These Chosen master mirthful spells such as Tasha's Hideous Laughter and Otto's Irresistible Dance, wielding them against evil forces like sharpened weapons. They battle fiercely against their foes and joyously revel when their work is done."
+  },
+  {
+    "slug": "bk_lolth",
+    "name": "Lolth",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Much of the Underdark is ensnared in the figurative web of Lolth, god of spiders. Lolth considers herself the true god of drow, though other members of the drow pantheon disagree. Lolth is a cruel god who encourages her followers to backstab and betray each other, reveling in their treachery.\n\nLolth was once known as Araushnee, spouse of the elven deity Corellon Larethian. After attempting to overthrow Corellon with an army of spirits, Araushnee was banished to the Abyss. There, she fashioned an arachnid form for herself and took her current name. Spiders of all kinds are seen as omens of Lolth, especially in the Underdark. Lolth often sends Yochlols, her signature demons, as messengers or spies.\n\nLolth's worship has an iron grip on the social structure of many drow cities in the Underdark. Recently folk unassociated with the Underdark have heard the spider god's call, guided by trails of spiders to join aboveground cults dedicated to Lolth. Disciples of Lolth proudly wear web-patterned clothing and practice blood sacrifice, preferring unwilling creatures. Their doctrine teaches them to find and kill non-worshipers. Lolth's followers aren't permitted to pray to other gods apart from Kiaransalee and Selvetarm, Lolth's two allies in the drow pantheon.\n\nThe stone walls of Lolth's grandest temples are adorned with floor-to-ceiling bas-reliefs of webbing. As a reflection of the matriarchy of spiders, Lolth's faith permits only women to rise to the priesthood. In the Underdark, drow priests of Lolth rule the noble houses of drow cities like 2|Menzoberranzan, where they wield absolute power. Some of these cities' residents despise the tyranny of Lolth's organization, fleeing to the surface or to drow communities that serve more lenient gods of the drow pantheon.\n\nWhen one of Lolth's worshipers shows great promise, Lolth summons them to the Demonweb Pits for a test of faith and strength. Those who fail the test are transformed into Driders, but those who succeed become Yor'thae, Chosen of Lolth. Yor'thae exercise divine mastery over spiders and carry out Lolth's machinations.\n\n**Silken Stewards.**\n\nCertain disciples of Lolth don't always kill their victims, instead putting them to sleep with Lolth's Sting (see 2 of the Dungeon Master's Guide). The victim awakes cocooned in sticky webs, suspended from the ceiling of a dark temple or underground room. In a matter of hours, a swarm of tiny creatures begins to wriggle in the victim's chest. The last feeling the victim experiences is a hair-raising, tickling sensation that quickly turns to agony as baby spiders chew their way out of the ribcage, killing the host.\n\nLolth's worshipers who practice this method of spider-egg incubation call themselves the Silken Stewards. The practice was pioneered by House Auvryndar, one of 2|Menzoberranzan ruling noble houses. The drow of this house found that implanting spider eggs into Humanoid hosts and performing a ritual to Lolth over the body caused the eggs to hatch in mere hours, rather than weeks. A Lesser Restoration spell cast on the host kills the spider eggs, ending the threat.\n\nSilken Stewards provide other disciples of Lolth with a steady supply of spiders used as mounts, trackers, sentries, and front-line forces in service to the Spider Queen. The Stewards raise all sorts of arachnids: Spiders, Giant Spiders, and even Phase Spiders. Silken Stewards wear gloves made of the finest spider silk, and their clothes bear brooches depicting the stylized image of a curled-up spider inside a white spider egg. High-ranking members oversee the implantation of eggs and the accompanying rituals. Middle-ranking members capture Humanoids to use as hosts. Lesser-ranking members rear the hatched spiders and train them.\n\nFollowers of Eilistraee are among the Stewards' greatest foes, particularly Eilistraee's militant orders. They lead raids into the Stewards' hatcheries, killing spiders, freeing captives, and curing infested hosts. Silken Stewards are ever vigilant for Eilistraee's adherents infiltrating their ranks. Underdark-dwelling followers of Silvanus also oppose the Stewards, viewing the Stewards' methods of spider incubation and domestication as a blasphemous affront to the creatures' natural life cycles."
+  },
+  {
+    "slug": "bk_loviatar",
+    "name": "Loviatar",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Loviatar is a god of agony, the mistress of physical and psychological suffering. Coldhearted and calculatingly cruel, Loviatar is an aggressive and domineering despot, and she deeply enjoys her divine remit. Pain isn't a means to an end for Loviatar, but an end unto itself. That quality endears her to the tyrant god Bane.\n\nLoviatar takes the form of a slender woman, like a whip in her movement and aspect. She speaks to her followers during extended sessions of enduring or inflicting pain, intruding on their perceptions in the delirium of agony or ecstasy. When she dispatches an emissary, she usually sends a Chain Devil, an Incubus, or a Succubus.\n\nTo the followers of Loviatar, nothing is as transcendent as suffering. All pain is holy, from the crudest brutality to the emotional suffering of the heartbroken or the betrayed, and is proof of Loviatar's attention. Pain—the ability both to inflict it and to endure it—is a path to power. Loviatar's followers consider a cold, cruel demeanor ideal because that best emulates Loviatar herself, and for the same reason her faithful appreciate beauty, cultural refinement, and skill at manipulation.\n\nThough temples to Loviatar are rare, her faithful are numerous. Loviatar is a preferred deity of those who inflict pain as a matter of course, including torturers and others who need to break the will of their victims. Her followers form cells of secret adherents led by someone who takes pleasure in administering pain and dominating others, supported and bolstered by submissive sycophants.\n\nWorshipers of Loviatar rarely gather in numbers except in populous cities, and never openly. When small cadres of the faithful operate quietly, few citizens take notice or raise a fuss when they witness cult activity. Loviatar's cults sometimes kidnap and keep prisoners, which can draw the attention of the authorities.\n\nThe Chosen of Loviatar are paragons of inflicting and receiving pain. They delight in insinuating themselves into the fabric of society and then tearing through it like a barbed whip."
+  },
+  {
+    "slug": "bk_lunitari",
+    "name": "Lunitari",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "pantheon": "Dragonlance",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Red circle or sphere",
+    "province": "Neutral magic",
+    "description": "Lunitari, the god of neutral magic and illusions, is patron of the Mages of High Sorcery's Order of the Red Robes and other neutral mages. With her cousins Solinari and Nuitari, she watches over the people of Krynn from the heavens, conveying her power through the red moon that shares her name. She appears as a trickster figure in mythology, using her mastery of illusions to fool gods and heroes alike."
+  },
+  {
+    "slug": "bk_luthic",
+    "name": "Luthic",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Orc",
+    "alignment": "Lawful Evil",
+    "domains": [
+      "Life",
+      "Nature"
+    ],
+    "symbol": "Orcish rune meaning \"cave entrance\""
+  },
+  {
+    "slug": "bk_majere",
+    "name": "Majere",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "pantheon": "Dragonlance",
+    "alignment": "Lawful Good",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Copper spider",
+    "province": "Meditation, order",
+    "description": "Austere and aloof, Majere is the god of meditation and discipline. Monks, his most devoted followers, honor him by leading lives of quiet contemplation in remote monasteries. Many orphans are raised in the monasteries of Majere; some become monks themselves, while those who leave the monastic life often take the surname Majere out of respect."
+  },
+  {
+    "slug": "bk_malar",
+    "name": "Malar",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Malar inspires the thrill of adrenaline experienced by a predator chasing its next meal. He epitomizes the bloody, sadistic side of nature, the world that is red in tooth and claw. He is the god of those who delight in the hunt, don't shy from bloodshed, and savor the fear of their prey.\n\nMalar is a bestial deity, depicted in paintings and murals as a feline monster. When he needs to make his will known on the Material Plane, he sends a ferocious predator drenched in blood, such as a Displacer Beast, an Owlbear, or a Peryton. Malar's intentions rumble and snarl in the minds of those experiencing the delights of savage violence, urging them on and basking in their bloodlust.\n\nFoolish mortals attempt to propitiate Malar with offerings or prayers, hoping to avoid attacks by wild animals. These efforts are in vain, for Malar shows no mercy. Those who worship him instead attempt to embody his peerless hunting skill. Berserkers scream prayers to Malar as they rage, and hunters whisper a prayer before closing in for the kill. Lycanthropes see themselves in Malar's uncontrollable savagery. Malar's followers wear or carry trinkets from the fearsome creatures they've slain. Teeth, pelts, wings, claws—the more ferocious, the better.\n\nPriests of Malar believe in the survival of the fittest, and none are allowed to enter the priesthood without first demonstrating prowess in hunting and combat. Malar has no temples in Faerûn's major cities, but villages on the edges of the wilderness might house a temple. During the tenday leading up to 2|Highharvestide, priests of Malar hunt tirelessly for as much game as they can find. They then invite members of the community to join them at a great feast on Highharvestide called the Feast of the Stags. They keep quiet the dreaded High Hunt ritual, in which priests of Malar choose someone to become their prey for a day and a night. If the prey survives, they gain a favor from the priests of Malar, but death is a far more likely outcome.\n\nMalar's Chosen are gifted trackers, sometimes blessed with lycanthropy. It is said that the Chosen of Malar can smell their quarry from miles away."
+  },
+  {
+    "slug": "bk_marthammor-duin",
+    "name": "Marthammor Duin",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Dwarven",
+    "alignment": "Neutral Good",
+    "domains": [
+      "Nature",
+      "Trickery"
+    ],
+    "symbol": "Upright mace in front of a tall boot"
+  },
+  {
+    "slug": "bk_mask",
+    "name": "Mask",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Mask is a trickster god, the patron of ne'er-do-wells, spies, and thieves. All that occurs within shadow is in the purview of Mask. People whisper a prayer to Mask whenever stealth is required or intrigue is afoot. Courtiers and diplomats invoke Mask's name in hope of a smooth negotiation.\n\nMask takes the form of a quick masculine being wielding two shadowy blades, his identity hidden by a mask. Sometimes he takes the form of masks that others might wear. When he speaks to his followers, he does so by claiming a mask as his temporary face, or he sends a living shadow (Neutral Evil Shadow Demon).\n\nThose who favor Mask practice thievery and try to acquire what belongs to others, engaging in pickpocketing, burglary, mugging, and con games. Ordinary folk pray to him so he'll avert his eyes from their valuables, but cautious individuals employ \"Mask's purse,\" a small, cheap cloth pouch worn in plain sight containing a small offering of coin. By convention, a pickpocket pilfers Mask's purse when encountering another person wearing one and considers it a gift from the god, while the one who lost the purse is grateful to Mask for accepting this respectful sacrifice. Of course, nothing prevents another pickpocket from targeting someone who has lost Mask's purse, and anyone with the ill luck to attract multiple pickpockets in a single outing has probably earned Mask's ire anyway.\n\nPriests of Mask are thieves by profession and serve as higher-ups in the local underworld or a criminal syndicate. They go by the title of demarche and wear veil-masks when acting in their priestly capacity.\n\nThe foremost organization serving Mask is the Shadowmasters of Telflamm, a criminal syndicate in the land of 2|Thesk. The Shadowmasters are based at Mask's largest temple, the House of Shadow, in Telflamm, but they also maintain safe houses throughout Thesk.\n\nChosen of Mask are master thieves, manipulative spies, and assassins who rarely walk in the light."
+  },
+  {
+    "slug": "bk_mielikki",
+    "name": "Mielikki",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Good natured, confident, and fiercely loyal to her allies, Mielikki is a god of the woods and the creatures who live within them. She is also a god of Rangers. When she makes her will known on the Material Plane, Mielikki manifests as a confident voice in a forest glade. Alternatively, she sends a Dryad, Hawk, or Unicorn as a messenger.\n\nMielikki's followers don't organize into official temples. Instead, they assemble in peaceful wooded glades to worship her or create shrines in her honor. A typical shrine to Mielikki is a dead tree trunk into which has been carved the likeness of her holy symbol: a unicorn or unicorn's head. Such a shrine marks a point in the forest beyond which locals know not to cut timber or hunt; in this way, followers thank Mielikki for the forest's bounty.\n\nPriests of Mielikki protect the forests of Faerûn, using magic to communicate with and protect the animals and plants within. Mielikki's priests wear capes of leaves to match the seasons: verdant green in the summer, burnt orange in autumn, and dotted with flowers in the spring. In winter, they forgo the capes and wear crowns of twigs. Whatever the garb, they wear Mielikki's holy symbol over the heart, carved of ivory or bone or stitched in silver thread.\n\nMielikki is allied with Silvanus but she takes pity on hurt creatures Silvanus ignores. Mielikki has a close bond with Lurue, god of unicorns, and Lurue serves as her mount when Mielikki goes hunting in the Beastlands. Rangers of Mielikki serve as a line of defense against marauders and followers of the god Malar.\n\nOn 2|Greengrass and 2|Midsummer, Mielikki blesses her followers with an event called the Wild Ride. She causes unicorns to gather in herds and gallop through the woods. Mielikki's followers ride the unicorns through the night, covering astonishing distances and enjoying nature's beauty.\n\nMielikki gifts her Chosen with an undying unicorn that serves them as a mount and companion. Some Chosen transcend their physical forms to become disembodied manifestations of natural spaces—such as Jeryth Phaulkon, a woman from 2|Cormyr who now inhabits an expansive garden estate in 2|Waterdeep as a disembodied spirit."
+  },
+  {
+    "slug": "bk_milil",
+    "name": "Milil",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Milil is a god of poetry, eloquence, and song. He is also a god of creativity and inspiration, of the essence of song beyond the lyrics or the music.\n\nLike Deneir, Milil defers to Oghma's will, and he is sometimes thought of as Oghma's left hand. Milil is the ideal to which performers aspire: poised and confident, winningly charismatic, and a source of inspiration. Songbirds are heralds of Milil. He manifests to mortals as a beautiful, haunting voice echoing through open spaces or through visions that appear to entertainers during performances.\n\nMilil is venerated by bards, troubadours, and other entertainers, but anyone preparing to entertain or speak before a crowd might pray to Milil for a successful performance. Milil's followers need not be entertainers themselves, but simply appreciate good music. His followers tend to be hedonistic in comparison to those of other gods. Milil's most daring followers become tuneservants, traveling with adventuring parties and composing ballads detailing the group's heroics. Fanciful gold netting is a hallmark of tuneservant attire; tuneservants drape this netting around their shoulders or use it to hold up their hair.\n\nWorshipers dedicate holy sites to Milil in performance venues and music schools. Whether the site is a vast concert hall or a small choral chamber, it must have excellent acoustic qualities. Milil's priests are patrons of the arts, performers, and tutors. Each year on 2|Midsummer, priests of Milil hold a holiday called the Grand Revel. In this ceremony, clergy and other followers of Milil dance, feast, act out parodies, and join in wickedly satirical song. Though it isn't an expressly political event, those in power are the revel's biggest targets. For this reason, tyrannical rulers outlaw the Grand Revel—though priests of Milil still conduct it in small, private ceremonies.\n\nMilil's Chosen have angelic voices that resonate far beyond those of most mortals. Their passionate words can crack the hardest of hearts, whether through song or oration."
+  },
+  {
+    "slug": "bk_mishakal",
+    "name": "Mishakal",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "pantheon": "Dragonlance",
+    "alignment": "Lawful Good",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Blue infinity sign",
+    "province": "Healing",
+    "description": "God of compassion, healing, and love, Mishakal is widely worshiped by healers and community guardians. Throughout history, she has reached out to chosen heroes to soothe others' suffering. Her faithful offer healing and solace to all—even enemies."
+  },
+  {
+    "slug": "bk_moradin",
+    "name": "Moradin",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Dwarven",
+    "alignment": "Lawful Good",
+    "domains": [
+      "Forge",
+      "Knowledge"
+    ],
+    "symbol": "Hammer and anvil"
+  },
+  {
+    "slug": "bk_morgion",
+    "name": "Morgion",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "pantheon": "Dragonlance",
+    "alignment": "Neutral Evil",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Hood with two red eyes",
+    "province": "Disease, secrecy",
+    "description": "Solitary and secretive, Morgion is the god of disease and decay. He doesn't consult or act in accord with the other gods, preferring to brood in his otherworldly fortress, the Bronze Tower, and pursue his own schemes. His worshipers follow his example, meeting in the dark and maintaining secrecy in all things."
+  },
+  {
+    "slug": "bk_myrkul",
+    "name": "Myrkul",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Myrkul is a god of death, decay, old age, exhaustion, dusk, and autumn. He claims power over corpses and souls and cares only for the acquisition of knowledge. Myrkul's faithful call him the Reaper. He is one of the Dead Three with Bane and Bhaal, former mortals who took the divine portfolio of the death god Jergal and were slain during the Time of Troubles.\n\nMyrkul can call forth the soul of any slain creature and bind it into a wax skull. To exercise this power, he grinds up a piece of the creature's body, working the powder into the wax skull. As long as the soul remains inside the skull, the eye sockets burn with cold blue flames, and Myrkul can compel the trapped soul to answer his questions and share its knowledge. The skull melts a little with each service the soul renders until it collapses and the soul is freed. When he speaks to his followers, Myrkul sends a Wraith or the Ghost of someone known to the mortal.\n\nMortals fear Myrkul as the ending of things and as a symbol of hopelessness. Individuals don't pray to him but rather dread him and blame him for aching bones and fading vision. Myrkul is passionless and uncaring even to his most devout worshipers. Those who venerate Myrkul tend to be morose, taciturn, and obsessed with death and the undead. Wizards and other spellcasters who wish to master the necromantic arts follow Myrkul's teachings, as do undertakers and morticians.\n\nShrines to Myrkul or engravings of his holy symbol appear where people bury their dead, but full-fledged temples are rare. The few that exist are hallowed places where the dead from hundreds of miles around are brought for interment, even if they were not of Myrkul's faith. There is little space set aside for the living in such a location, usually only a single modest shrine, but the surrounding catacombs and ossuaries might be vast. Wicked cults of Myrkul haunt 2|Baldur's Gate, plaguing the city alongside other followers of the Dead Three.\n\nMyrkul's Chosen are imbued with terrifying necromantic might. He teaches them the secret of binding souls, as well as ways to siphon life from others to render themselves immortal."
+  },
+  {
+    "slug": "bk_mystra",
+    "name": "Mystra",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "The Lady of Mysteries is a god of tremendous power, even among other deities. Her dominion is 5|The Weave, the sum total of magic, from which spells are drawn. Like magic itself, Mystra has undergone many changes over the millennia, including two known passings of her mantle.\n\nThe faith of Mystra is pervasive throughout Faerûn, which is unsurprising in a land so touched by magic. Her worshipers include those who use magic or work closely with it, such as alchemists and sages. The goals of her faithful are simple: to preserve and promulgate magic throughout the Realms. Mystra's faithful watch for those who demonstrate magical potential, and they help such people find tutelage with a suitable mentor. She communicates through her Chosen, by sending a Beast Lord or pixie, or through animals that are blue, white, or multicolored.\n\nThe blue-clad priests of Mystran temples, called dweomerkeepers, wield both arcane and divine magic. Mystra inspires magic-centric organizations such as the Knights of the Mystic Fire, her foremost martial champions. In cities and towns, the Children of the Starry Quill serves as an information and spy network, while the Order of the Shooting Star pursues her interests in the wilderness. The secretive Sisterhood of the Silver Fire opposes the 6|Cult of the Dragon, tracking down and destroying copies of the Tome of the Dragon, the book that details how to turn a dragon into a dracolich.\n\nMystra relies on Chosen more than most deities, and the ranks of her Chosen include the Seven Sisters (the daughters of Mystra, including Alustriel Silverhand, Laeral Silverhand, and the Simbul), Elminster Aumar, and other legendary spellcasters. She gives her Chosen the ability to call on silver fire, a destructive manifestation of pure magic that can also restore magic to places that have been cut off from the Weave.\n\n**Knights of the Mystic Fire.**\n\nElite warriors in service to Mystra can join the Knights of the Mystic Fire. These knights lead Mystra's martial efforts and command lesser soldiers. With sword and spell, they protect her temples, defend sacred sites, and attack her enemies. Eldritch Knights, Bladesingers, Paladins, Rangers, and other characters who combine fighting skill with magic make excellent Knights of the Mystic Fire.\n\nIndividuals who seek to become a Knight of the Mystic Fire must prove themselves in service to Mystra. This service lasts several years and includes garrison duty guarding Mystra's temples, or it might involve membership in one of Mystra's lesser orders (such as the Order of the Shooting Star). Adventurers might prove themselves by questing on Mystra's behalf or defending the faithful from violent assaults.\n\nTo be made a knight, a candidate must display three qualities: they must be trusted by Mystra's priests, they must be an exemplary warrior, and they must display leadership. The candidate must hold an all-night vigil under the stars and swear an oath of loyalty to Mystra before being invested with the order's distinctive blue tabard marked with a fiery silver star. They often use a knightly honorific before their name, such as \"Sir,\" \"Lady,\" \"Dame,\" and the like.\n\nKnights of the Mystic Fire receive training in arcane and divine magic as well as fighting techniques. Knights are supported with a free Comfortable lifestyle at any temple of Mystra. With sufficient notice and cause, they can call on a task force of lesser warriors such as Guards, Knights, Scouts, or Warrior Infantry.\n\nIn addition to serving Mystra's priests, Knights of the Mystic Fire work alongside followers of Azuth, Kelemvor, and Selûne, traditional allies of Mystra. Their foremost enemy is Cyric and his followers; they defend against Cyric's plots and aggressively seek out his temples and shrines to destroy them."
+  },
+  {
+    "slug": "bk_nebelun",
+    "name": "Nebelun",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Gnomish",
+    "alignment": "Chaotic Good",
+    "domains": [
+      "Knowledge",
+      "Trickery"
+    ],
+    "symbol": "Bellows and a lizard tail"
+  },
+  {
+    "slug": "bk_nerull",
+    "name": "Nerull",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Skull with a scythe"
+  },
+  {
+    "slug": "bk_nuitari",
+    "name": "Nuitari",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "pantheon": "Dragonlance",
+    "alignment": "Lawful Evil",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Black circle or sphere",
+    "province": "Evil magic",
+    "description": "Nuitari, the god of evil magic and darkness, is patron of the Mages of High Sorcery's Order of the Black Robes and other wicked mages. He encourages selfish and destructive magic. His power flows through the black moon that shares his name, which is visible only due to the stars it blocks in the sky."
+  },
+  {
+    "slug": "bk_obad-hai",
+    "name": "Obad-Hai",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Oak leaf and acorn"
+  },
+  {
+    "slug": "bk_oghma",
+    "name": "Oghma",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Oghma is a god of knowledge, thought, and ideas. His holy symbol, a blank scroll, is ubiquitous in places of learning. Oghma has an unbridled enthusiasm for knowledge, and he shares it with the people of Faerûn.\n\nOghma carries a great deal of wisdom behind his carefree demeanor. Should an existential threat to knowledge arise, he doesn't intervene immediately. Instead, he mulls and puzzles over complex plots before taking action, consulting his associated deities—Deneir, Milil, and Gond. If Oghma needs to interact with mortals, he sends an Owl. On rare occasions, he speaks directly into a mortal's mind while they're deep in thought.\n\nOghma's followers include sages and academics. Students pray for him to fill their minds, and teachers pray that he might guide their instruction. People in Faerûn casually invoke Oghma's name while trying to remember something, and they curse him when something in their memory is just out of reach. Oghma's passionate followers believe he vets every new idea that enters someone's mind. Since criminals use this as an excuse for their actions, this way of thinking has fallen out of favor.\n\nOghma's temples accumulate and distribute books, scrolls, knowledge, and lore. His clergy includes cloistered sages and archivists who analyze, file, and copy the temple's archives, as well as traveling scholars who seek out new learnings. Oghma's priests believe knowledge is the greatest tool of the mortal mind, and they oppose those who try to keep people ignorant.\n\nMost temples of Oghma double as public libraries. These temples hold a daily evening service called the Covenant, during which clergy and laypeople read works of wisdom, songs, and new knowledge aloud for the sake of Oghma and all others present. Temples financially support themselves by selling maps, Spell Scrolls, and other works of scribes. They partner with priests of Deneir to provide these services, since Deneir has few temples of his own.\n\nChosen of Oghma have supernatural memories that allow them to memorize vast quantities of lore. In communities with oral histories or in places where libraries have burned down, Oghma's Chosen serve as living fonts of knowledge."
+  },
+  {
+    "slug": "bk_olidammara",
+    "name": "Olidammara",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Laughing mask"
+  },
+  {
+    "slug": "bk_paladine",
+    "name": "Paladine",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "pantheon": "Dragonlance",
+    "alignment": "Lawful Good",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Silver triangle",
+    "province": "Good dragons, guardians, rulers",
+    "description": "Paladine is known as the Father of Good, the Master of Law, the Platinum Dragon, and—on other worlds of the multiverse—Bahamut. He leads the gods of good and watches over the world with an eye toward order, justice, and mercy. He teaches that wise and just laws are the basis of a functioning society, and his clerics often aid in crafting and upholding such laws. Paladine sometimes appears on Krynn in the guise of Fizban, a befuddled old human mage in faded robes."
+  },
+  {
+    "slug": "bk_pelor",
+    "name": "Pelor",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Sun"
+  },
+  {
+    "slug": "bk_pholtus",
+    "name": "Pholtus",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Silver sun partially eclipsed by a crescent moon"
+  },
+  {
+    "slug": "bk_ralishaz",
+    "name": "Ralishaz",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Three bone fate-casting sticks"
+  },
+  {
+    "slug": "bk_rao",
+    "name": "Rao",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "White heart"
+  },
+  {
+    "slug": "bk_reorx",
+    "name": "Reorx",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "pantheon": "Dragonlance",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Forging hammer",
+    "province": "Craft",
+    "description": "Reorx is the god of creation, inspiration, and artisanship, credited with creating the gnomes, dwarves, kender, and even Krynn itself. He invents new things that alter the world and spur its people to action."
+  },
+  {
+    "slug": "bk_rillifane-rallathil",
+    "name": "Rillifane Rallathil",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Elven",
+    "alignment": "Chaotic Good",
+    "domains": [
+      "Nature"
+    ],
+    "symbol": "Oak"
+  },
+  {
+    "slug": "bk_sargonnas",
+    "name": "Sargonnas",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "pantheon": "Dragonlance",
+    "alignment": "Lawful Evil",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Stylized red condor",
+    "province": "Fire, vengeance",
+    "description": "Sargonnas is the unpredictable god of flame, vengeance, and wrath. Though he's a consort to Takhisis, he schemes against her as often as he fights on her behalf. He is worshiped by those who seek retribution. His true form is that of a monstrous minotaur, and many minotaurs revere him under the name Sargas."
+  },
+  {
+    "slug": "bk_savras",
+    "name": "Savras",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Faerûnian",
+    "alignment": "Lawful Neutral",
+    "domains": [
+      "Arcana",
+      "Knowledge"
+    ],
+    "symbol": "Crystal ball containing many kinds of eyes",
+    "description": "Savras is a god of divination and fortunetelling. Few people worship him, but many pray to him when performing small rituals of foresight. For example, young men and women sometimes attempt to divine the names of their future spouses by saying a rhyming chant that calls upon Savras while gazing in a mirror.\n\nSavras has no currently active temples in Faerûn, and his shrines are few and far between, tucked away in the corners of libraries and scriptoria. Despite this lack of prominence, certain folk pay regular homage to Savras, including investigators, diviners, judges, and others who have a need to uncover the truth. Such individuals can sometimes be identified by the elaborate staffs they carry in homage to Savras. According to legend, Savras was trapped in Azuth's staff for ages. Azuth eventually freed Savras so long as Savras swore fealty, and today the staff is a potent symbol for those who revere Savras. Devout worshipers take great pains to decorate and embellish their staffs, each hoping that Savras might find it a welcoming place to stop for a time."
+  },
+  {
+    "slug": "bk_segojan-earthcaller",
+    "name": "Segojan Earthcaller",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Gnomish",
+    "alignment": "Neutral Good",
+    "domains": [
+      "Light"
+    ],
+    "symbol": "Glowing gemstone"
+  },
+  {
+    "slug": "bk_sehanine-moonbow",
+    "name": "Sehanine Moonbow",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Elven",
+    "alignment": "Chaotic Good",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Full moon under a moonbow"
+  },
+  {
+    "slug": "bk_selvetarm",
+    "name": "Selvetarm",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Drow",
+    "alignment": "Chaotic Evil",
+    "domains": [
+      "War"
+    ],
+    "symbol": "Spider over crossed sword-and-mace"
+  },
+  {
+    "slug": "bk_selune",
+    "name": "Selûne",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Selûne is a god of the moon, and she is among the most ancient of Faerûn's deities. People in Faerûn consider the moon to literally be the god gazing down on the world, and the trailing motes of light behind it her tears. She is also a god of stars, navigation, and motherhood.\n\nSelûne appears as a woman of varying ages. She sometimes changes slowly before an onlooker's gaze, passing through the phases of aging as the moon transitions through its cycle. In any form, she emits the silvery-blue glow of the brightest full moon. When she sends an emissary to mortals, she sends an Owl or other night bird, a moonlight-hued Planetar, or a benevolent lycanthrope, commonly a Werebear. Lycanthropes are said to be blessed by Selûne.\n\nThe principal legend about Selûne recounts the battle at the beginning of time between Selûne and her sister, Shar. The Tears of Selûne, the cluster of starry lights that follow the moon around the sky, are said to be the result of her joy, sorrow, or both.\n\nSelûne is venerated by navigators, sailors, those who work at night, those seeking protection in the dark, the lost, and the questing. Temples to the Moonmaiden include a series of windows that reveal the moon in the night sky at various positions and in different phases throughout the year.\n\nSelûne's rites include trances and meditation. Those who favor her set a bowl of milk outside on each night of the full moon.\n\nChosen of Selûne step into danger to light the way through darkness. A select few of her Chosen can create moonfire, a mysterious substance that grants magical power to objects or people.\n\n**Swords of the Lady.**\n\nThe Swords of the Lady is an order of knights devoted to Selûne. Swords are known for an incongruously jovial, even joking, nature, as well as for their unpredictable tactics in battle. The order welcomes those who contemplate the moon and her lessons. The Swords of the Lady eagerly seeks out and recruit arcane spellcasters who were born under a full moon.\n\nIndividuals seeking to join the Swords of the Lady are welcomed as Slivers, referring to the first glint of light following the dark of a new moon. Slivers learn the unorthodox manner in which Swords carry out their duty and are encouraged to improvise, use their surroundings, and otherwise employ change and surprise when facing enemies of the Lady.\n\nOnce a Sliver has proven worthy in the eyes of their comrades and superiors, the initiate undergoes a vigil held under a waxing half-moon, symbolizing the way in which the new knight's commitment and responsibility has grown. The knight receives their vestments: a tabard, cloak, and cloth mask of gleaming white fabric stitched with silver. (If your campaign uses renown, a character must also have a Renown Score of 3+ with the Swords of the Lady to be knighted.)\n\nThereafter, the new Sword trains in battle skills, learning a smattering of divine or arcane magic. Swords of the Lady wield both magic and steel to confound their enemies and glorify the Moonmaiden. Swords receive a free Comfortable lifestyle at the organization's holdings. If they demonstrate legitimate need, Swords can secure silvered weaponry on loan or buy these weapons for half their normal price. In times of crisis, a knight can call on a friendly lycanthrope to aid the fight against Selûne's enemies.\n\nThe Swords of the Lady sets itself against the children of Shar. The order also finds bitter enemies in the followers of Mask, god of thieves, as well as Umberlee for her callous endangerment of sailors on night seas. They find allies in the followers of Lathander, Mystra, and Sune."
+  },
+  {
+    "slug": "bk_shar",
+    "name": "Shar",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "The dark twin of Selûne, Shar is a god of darkness, both in its physical form and as it exists in the minds and souls of mortals. People worship Shar as the god of night, secrets, loss, and forgetfulness. She represents hidden pain and vengeances hidden from the light. She has the power to make individuals forget their pain or become inured to a loss, and people in distress pray to Shar for this blessing.\n\nShar appears as a lithe dancer with skin like a black night set with glittering stars, or as a mysterious woman clad in swirling, black robes. In her guise as the dancer, she is charismatic and magnetic, and in her dark-robed form foreboding and haunting. Rarely, she appears as a black sphere limned in swaying, purple flames, like a strange solar eclipse. She appears to mortals in dreams, or she sends a Death Tyrant or Shadow as an emissary.\n\nShar is revered by those who venture into dark places, such as miners, as well as by those who fall into melancholy and despair, who wish to forget something, or who wish to recover something lost. Priests who serve Shar nurture their own deep wounds or dark secrets, which in their minds makes them best suited to console those who suffer from a similar ill. Followers of Shar have carried out many dark deeds in her name, and the Shadovar of 2|Anauroch is an entire society dedicated to her. The tragedies and losses brought about by her followers have caused realms to outlaw her worship, driving her priests into secrecy. Such prohibitions only heighten the priests' umbrage toward authorities and make the faithful a focal point for rebellion and revenge against whoever rules.\n\nChosen of Shar forget who they once were and know only who Shar has made them into. She delights in taking followers from her rivals or from otherwise happy lives and breaking them down until they forget their past, remembering only devotion to the Mistress of the Night.\n\n**Order of the Dark Moon.**\n\nShar's Order of the Dark Moon studies darkness, deception, stealth, assassination, and espionage. Monks, Rogues, Sorcerers, grim Rangers, and other characters who seek to cast away their grief into Shar's blissful forgetfulness are welcomed into the order.\n\nProspective members don't approach the Dark Moon; instead, the order notes a candidate's reputations and deeds, then approaches the potential initiate, offering them succor for their anguish or a way to indulge their darker impulses. Once inducted, the initiate is called a Wanderer—one who searches the darkness. Wanderers are subjected to lessons woven with enchantment magic designed to mold them into spies and weapons. These enchantments cause a Wanderer to doubt their memories and their identity, replacing the candidate's fractured bits of self with a new personality befitting Shar's service.\n\nOnce a Wanderer has proved their loyalty and devotion to the cause, they undergo a midnight ceremony and are anointed a Dark Sibling. (If your campaign uses renown, a character must also have a Renown Score of 3+ with the Order of the Dark Moon to be inducted.)\n\nThe Dark Sibling learns the crafts of subtle strikes, deception, and ambush through skill and magic. Dark Siblings receive a free Comfortable lifestyle at any holding of Shar's faith. Those ordained into the Dark Moon secure assistance hiding their identity, such as disguises, magical assistance, or forged or stolen credentials useful for travels and on missions.\n\nDespite the enveloping nature of the Order of the Dark Moon, a Wanderer can reclaim bits of who they once were. Such a soul is faced with a difficult path to rebuild their true self or forge a new identity of their own devising while struggling to avoid Shar's clutches.\n\nSelûne is the bitter rival of Shar, and the Order of the Dark Moon frequently works against Selûne's militant orders and priests. The order finds allies in the cult of the death god Myrkul."
+  },
+  {
+    "slug": "bk_shargaas",
+    "name": "Shargaas",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Orc",
+    "alignment": "Neutral Evil",
+    "domains": [
+      "Trickery"
+    ],
+    "symbol": "Red crescent moon with a skull between the moon's horns"
+  },
+  {
+    "slug": "bk_sharindlar",
+    "name": "Sharindlar",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Dwarven",
+    "alignment": "Chaotic Good",
+    "domains": [
+      "Life"
+    ],
+    "symbol": "Burning needle"
+  },
+  {
+    "slug": "bk_shaundakul",
+    "name": "Shaundakul",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Shaundakul is a god of journeys and travelers. Both mundane and magical means of travel fall under his sphere of influence. Though the heyday of his worship has long since passed, the Rider of the Winds still leaves his mark on Faerûn via rare portal-shrines dotted across the continent.\n\nShaundakul is an ancient deity, but his worship dwindled in the aftermath of the fall of Myth Drannor, where his chief temple was located. A small but dedicated contingent of scattered priests carries on his faith. Shaundakul communicates with these remaining followers by manifesting as an elderly voice carried on a crisp zephyr.\n\nTravelers pray to Shaundakul before embarking on long treks. Spellcasters invoke his name while casting the Teleport spell in the hope that he will take them safely to their desired destination. Apart from such brief invocations, lay worship of Shaundakul is rare in the Realms.\n\nShaundakul's priests wear garb appropriate for arduous treks. Each wears a gauntlet or glove on their left hand: silken lace, gauze, or other diaphanous material trails at the wrist. His only remaining temple is Shaundakul's Throne in the ruins of Myth Drannor. The ruins are infamously perilous, so priests seldom congregate there. Instead, they aim to unearth and protect other shrines to Shaundakul left from long-gone eras. These stone shrines bear the chiseled holy symbol of Shaundakul: a humanlike figure walking on the wind. Each shrine of Shaundakul is linked to another somewhere in Faerûn. When a hopeful traveler stands before the shrine and uses the appropriate command word, a two-way portal of swirling air materializes to connect the two locations. Unless these command words are displayed at the shrine, Shaundakul's priests must sift through ancient dungeons to find them or beseech adventurers to do so.\n\nChosen of Shaundakul take to the skies through spells like Fly and Wind Walk. These Chosen help Shaundakul's lesser priests make the dangerous pilgrimage through Myth Drannor to Shaundakul's Throne. Some take vows to cleanse the ruins of Myth Drannor of the monsters that lurk therein."
+  },
+  {
+    "slug": "bk_sheela-peryroyl",
+    "name": "Sheela Peryroyl",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Halfling",
+    "alignment": "Neutral",
+    "domains": [
+      "Nature",
+      "Tempest"
+    ],
+    "symbol": "Flower"
+  },
+  {
+    "slug": "bk_shevarash",
+    "name": "Shevarash",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Elven",
+    "alignment": "Chaotic Neutral",
+    "domains": [
+      "War"
+    ],
+    "symbol": "Broken arrow over a tear"
+  },
+  {
+    "slug": "bk_shinare",
+    "name": "Shinare",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "pantheon": "Dragonlance",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Griffon's wing",
+    "province": "Trade, wealth",
+    "description": "Shinare is the god of wealth, industry, and commerce. Though many of her followers are merchants, her influence spans legitimate and underhanded commerce alike, and she receives occasional worship from thieves. Despite this, most consider her a god of fair dealing; supplicants pray she favors them as they bargain."
+  },
+  {
+    "slug": "bk_silvanus",
+    "name": "Silvanus",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Silvanus, god of wild nature, is closely associated with forests, mountains, and plains. In truth, Silvanus represents the entirety of nature: deserts as well as forests, sharks as much as deer. In legends he commands other nature deities, dealing out rewards and punishments to them as he sees fit.\n\nInterpretations of Silvanus's personality vary wildly. Many see him as a vengeful god, looking with aloof disgust on the inhabitants of Faerûn as a shopkeeper regards an infestation of rats. However, worshipers of Silvanus believe that Silvanus doesn't hold people in disdain but rather wishes to maintain the balance of nature. Wilderness is brutally fair when it comes to matters of life and death, and so is the Oak Father.\n\nWhenever he wishes, Silvanus can bring the natural world to sentient life, with streams finding their own courses and trees uprooting to walk around. When he needs to communicate directly with his followers, he sends a Dryad, Treant, or Twig Blight as a divine messenger.\n\nDruids make up most of Silvanus's following. His creed dictates that nature's glory must be preserved not merely because nature is beautiful, but because wild nature is the true state of the world. Nature refreshes and revitalizes the mortal soul, giving breath to the world. His faithful oppose the expansion of settlements into wild places and consider the excessive consumption of natural resources to be not only wasteful but blasphemous.\n\nThe oak leaf is Silvanus's symbol, and villagers might dedicate a grove of oaks nearby as a shrine to him. In places where oak trees don't grow, an oak leaf etched into the bark of another kind of tree signifies a sacred site. Official temples to Silvanus are few and far between and likely to be hidden away in the depths of a forest rather than in a bustling urban center.\n\nSilvanus tasks his Chosen with presiding over a forest, a desert, a lake, or another natural region. Some develop spiritual relationships with their assigned domain, not unlike a dryad's link to its sanctuary. When their domain flourishes, these Chosen become invigorated; when it suffers or comes under attack, they feel the pain."
+  },
+  {
+    "slug": "bk_sirrion",
+    "name": "Sirrion",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "pantheon": "Dragonlance",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Multicolored fire",
+    "province": "Change, fire",
+    "description": "Passionate and impulsive, Sirrion is the god of alchemy, transformation, serendipitous creation, and flames. He embodies momentary excitement, flaring quickly into fiery passion and smoldering long afterward. Sirrion's followers embrace extremes of emotion as forms of divine expression."
+  },
+  {
+    "slug": "bk_solinari",
+    "name": "Solinari",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "pantheon": "Dragonlance",
+    "alignment": "Lawful Good",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "White circle or sphere",
+    "province": "Good magic",
+    "description": "Solinari, the god of good magic, is patron of the Mages of High Sorcery's Order of the White Robes and other benevolent mages. His power manifests through the white moon of Krynn, the brightest of its three moons. Along with his cousins Lunitari and Nuitari, he watches Krynn from the heavens and encourages magic that aids, heals, and protects."
+  },
+  {
+    "slug": "bk_solonor-thelandira",
+    "name": "Solonor Thelandira",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Elven",
+    "alignment": "Chaotic Good",
+    "domains": [
+      "War"
+    ],
+    "symbol": "Silver arrow with green fletching"
+  },
+  {
+    "slug": "bk_sune",
+    "name": "Sune",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Sune Firehair is a deity of passion and the delights of the senses. She is the god of beauty in all its forms—not just pleasing sights, but also enchanting sounds, luxurious tastes and scents, and exquisite sensual pleasures, from a lover's caress to the whispering brush of silk on the skin. Her worshipers seek out these pleasures in life, not out of mere decadence, but because the experience of pleasure is an act of worship.\n\nSune appears as a woman of unearthly beauty. Regardless of what features she takes on, her hair is always impossibly long and fiery red. When she doesn't speak in dreams or visions, she sends a Couatl or Deva to act as muse on her behalf.\n\nThe followers of Sune have a reputation as hedonists. Her priests foster beauty in the world by creating art or acting as patrons for promising talents. Her priests consider loveliness to be one of their greatest callings and train in comportment, fashion, and cosmetics.\n\nBut beauty is more than skin deep, say Sune's followers; it issues from the core of one's being and shows one's true face to the world. The followers of Sune believe in romance, true love winning over all, and following the heart to its true destination. Fated matches, impossible loves, and embracing beauty beyond the physical are the purview of Sune.\n\nTemples dedicated to Sune serve as public baths and places of relaxation. A temple features a mirrored and well-lit salon where individuals can enhance their appearance, as well as see others and be seen. In remote locales or in parts of sprawling cities far from a temple, small, roofed shrines to Sune provide her followers convenient access to beautification resources. Each shrine bears a mirror and is stocked with free perfumes and cosmetics.\n\nSune's Chosen exemplify some aspect of beauty. For some, this is physical loveliness, but others create beauty through art, music, writing, or other creative endeavors. They inspire through expression and show that beauty exists in all facets of the world.\n\n**Sodality of the Ruby Rose.**\n\nThe Sodality of the Ruby Rose is a knightly order dedicated to Lady Firehair and tasked with guarding Sune's temples and holy sites. The Sodality also accompanies Sune's priests and those questing on the Lady's behalf. Anyone with a drive to protect beauty and oppose those who seek to tear it down find acceptance in the Ruby Rose.\n\nProspective members are called Hopefuls. A Hopeful who demonstrates adherence to Sune's ideals accompanies knights on simple assignments. When the Hopeful wishes to pursue initiation, they keep vigil in a temple of Sune for one night. If the god shows her favor by granting a vision or other boon, the Hopeful is accepted as a Sodalis, also known as a Companion.\n\nTo win Sune's acceptance, a Hopeful must have protected a meaningful aspect of beauty from something that would destroy it, whether through ignorance or malice. Once inducted, the Companion is granted an enameled red rose brooch and joins the order. Members of special distinction bear brooches with ruby petals. (If your campaign uses renown, a character must have a Renown Score of 3+ with the Sodality of the Ruby Rose to join the organization.)\n\nCompanions of the Ruby Rose are trained in battle, presentation, and poise. Companions receive a free Comfortable lifestyle when staying at holdings of Sune's faithful. When need arises, Companions can requisition the aid of a Mage or Priest of Sune.\n\nThe Sodality of the Ruby Rose strives against creatures that are corrupt and eager to destroy beauty. Sune's nature ensures that most people, even followers of other gods, are unlikely to remain in conflict with her for long, though the Ruby Rose occasionally clashes with the faithful of Talona, Talos, Tempus, and Umberlee."
+  },
+  {
+    "slug": "bk_syrul",
+    "name": "Syrul",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Forked tongue"
+  },
+  {
+    "slug": "bk_takhisis",
+    "name": "Takhisis",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "pantheon": "Dragonlance",
+    "alignment": "Lawful Evil",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Spiral of five dragon claws",
+    "province": "Evil dragons, hatred, night",
+    "description": "Takhisis, leader of Krynn's evil gods, is known as the Dragon Queen, the Queen of Darkness, and—on other worlds—Tiamat. She is the god of power, pride, and control, as well as the queen of chromatic dragons. She tempts mortals to her service with offers of dominance over others. Barred from Krynn since before the Cataclysm, she found her chance to return in the centuries that followed. She sometimes appears as a powerful human warrior with gleaming armor and long black hair, but her true form is a five-headed dragon."
+  },
+  {
+    "slug": "bk_talona",
+    "name": "Talona",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "One of Faerûn's most feared deities, Talona is a god of plague and poison, blamed for everything from common illnesses to crop failure, from brackish wells to plague. She craves propitiation from mortals and pursues it by any means necessary.\n\nTalona is a fickle god. She is more petulant than conniving, more reactive than active. Though she receives many prayers, Talona has almost no temples or cults dedicated to her, and she resents the neglect. When she lashes out with plagues, blights, and magical contagions, victims desperately pray to her for respite, placating her for a time. But once the contagion ends, prayers dwindle, and it isn't long before the neglected god lashes out again.\n\nWhen Talona communicates with mortals—usually to demand some sort of propitiation—she sends a Vulture, a Giant Rat, or the corpse of a creature infested by insects. Whatever method she chooses, her messenger is shrouded in a sickly yellow-brown glow.\n\nRituals to placate Talona involve three drops of blood or three tears dropped into a well that has gone bad, dripped into the handkerchief of someone beset by coughing, dropped into a fire made by burning a withered crop, dripped into the mouth of a plague sufferer, and so on. It's common practice to mark a container of poison with her holy symbol, three droplets in a triangle. During epidemics, this image is painted on the homes of the infected.\n\nTalona's priests rarely enter into her service willingly. Some are forced into the role by their communities, while other individuals simply have nothing else to live for. This latter category includes the sole survivors of harrowing magical contagions, or people who have lost loved ones to Talona's whims. They dedicate their lives to the priesthood to make sure the same fate doesn't befall others. A priest of Talona maintains a small shrine instead of a temple. Despite the priest's best efforts, people often lavish these shrines with offerings during tough times while neglecting them in times of health and abundance.\n\nDevoted followers of Talona brew poisons in her name and summon magical contagions to unleash on the people of Faerûn as punishments for neglecting the Mistress of Disease. Among these fanatics, her Chosen are gifted with immunity to poisons and magical maladies."
+  },
+  {
+    "slug": "bk_talos",
+    "name": "Talos",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Talos personifies the destructive aspects of nature. He is best known as a god of storms, but he is also associated with forest fires, earthquakes, tornadoes, and general destruction. Raiders, looters, and brigands flock to his worship.\n\nThe Storm Lord's actions seem petty and vengeful, motivated by rage, anger, and the need to posture among other gods. Talos is an ancient god who sprang up from the wreckage of the first battle between Selûne and Shar. Religious art often depicts him as a broad-shouldered, bearded man with an eye patch, but the folk of 2|Calimshan know him by the name Bhaelros and depict him with a genie-like appearance. Talos rules over the gods of fury—Auril, Malar, and Umberlee—though it's said Malar would kill him if he could. The Raging One manifests to mortals as bellowing laughter in the heart of strong winds or as red lightning strikes in a storm.\n\nDay-to-day worship of the Storm Lord is outlawed in most of Faerûn, though folk make desperate offerings to save themselves from natural disasters. Talos's faithful love destruction, and they call storms on towns and cities in the name of their deity. Many become brigands, wandering from place to place demanding loot and threatening destruction. Sometimes Talos's faithful forgo any ultimatum, causing wanton destruction for destruction's sake. They are taught that life is chaos and that each person should seize what they can when they can—after all, who can say when Talos will strike and bring them to the afterlife?\n\nPriests of Talos have few temples, instead traveling like a wayward storm.They wear ragged robes and cloaks shot through with jagged lines of gold and silver. Many wear an eye patch in deference to their god. Priests and other devout worshipers of Talos make pilgrimages to a canyon called the Gulf of Storms in eastern 2|Amn. The peculiar iron ore in the canyon's walls attracts electrical charges, making the chasm prone to spectacular, deadly arrays of crisscrossing, leaping lightning bolts. This energy develops into storms that race down the valley to lash across Amn and 2|Tethyr.\n\nTalos's Chosen bring terror to Faerûn. They wield incredibly powerful destructive spells such as Storm of Vengeance, Earthquake, and Meteor Swarm, unleashing annihilation on cities and villages that don't bend to the Storm Lord's will."
+  },
+  {
+    "slug": "bk_tempus",
+    "name": "Tempus",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Tempus is a war god concerned with brave conduct, using force to settle disputes, and encouraging bloodshed. The Foehammer is friendly with Gond for his war machines and was once Beshaba's lover. Tempus sponsored the Red Knight's ascension to divinity.\n\nThis god of war is random in his favors, meaning his chaotic nature favors all sides equally. Tempus might be an army's ally one day and its enemy the next. When he manifests before a battle, he can appear to either side in the conflict. If he rides Veiros, his white mare, the army will succeed. If he rides Deiros, his black stallion, defeat is certain. Most often, he rides with one foot in each mount's stirrup, signifying the unpredictable nature of battle.\n\nIn such visions, Tempus is a powerfully built warrior dressed for battle in the style of those who see him. When he speaks to mortals directly, his voice reverberates in a clash of weapons, or he sends a Celestial Berserker to carry his will.\n\nOver the centuries, Tempus's priests have spread and enforced a common code that encourages rules of war, respect for reputation, and professional behavior on the battlefield. This code, called Tempus's Honor, encourages conflicts to be brief, decisive, and as safe as possible for bystanders. The rules in the code include the following: arm anyone who has need of a weapon, disparage no foe, acquit yourself with bravery, train all for battle, and don't engage in feuds. Those who poison wells, taint fields, kill noncombatants, or engage in torture in the name of war are considered enemies.\n\nWorshipers of Tempus are a legion, and soldiers carry his name in their hearts. His priests are tacticians skilled in the art of war. Many of his priests serve as battlefield chaplains with armies and mercenary companies, encouraging fellow soldiers with word and blade. Priests of Tempus teach that war conducted properly is fair because it impacts all sides equally, with each soldier poised for both death and glory. Mortals shouldn't fear war but should see it as a natural force—the storm that civilization brings about by its existence.\n\nThe Chosen of Tempus are masterful tacticians, fearsome warriors, and powerful leaders. They find their way to battlefields with such certainty that many suspect the Chosen's presence causes battles to break out.\n\n**Stormknives.**\n\nMercenaries loyal to Tempus have long identified themselves through the symbol of a rusty dagger dripping four drops of blood. In recent years, these mercenaries have organized around a common code of conduct beyond Tempus's Honor. These individuals call themselves Stormknives.\n\nA warrior who wishes to become a Stormknife simply declares themself to be one. They carry a dagger at all times—even while sleeping or bathing—and wear a patch bearing four drops of blood. When these individuals sign a mercenary contract, or any other binding agreement related to war or conflict, they add four red marks to their signature, signifying the commitments of a Stormknife.\n\nEach of the four drops of blood in the Stormknives' symbol represents a commitment, ranked in ascending order of importance. The first of these represents loyalty to the sword and signifies the Stormknife's obligation to seek out battle at every opportunity. Whenever a Stormknife is given a choice between violent and nonviolent methods to solve a problem, they should choose violence.\n\nThe second drop represents loyalty to the client. A Stormknife respects the wishes of the individual they're working for, obeying them whenever possible. A client, for example, might order a Stormknife to put away their weapons and retreat from battle, and the Stormknife is obliged to obey.\n\nThe third drop represents loyalty to the contract, emphasizing the letter of the contract over the client's wishes. If, for example, a client instructs a Stormknife not to loot a body, but the contract includes such plunder as the Stormknife's right, the mercenary can disobey the client in favor of the contract.\n\nAnd finally, the fourth drop represents loyalty to Tempus. The wishes and whims of the Lord of Battles supersede other rules, even a written contract. But it's up to individual Stormknives to determine what Tempus's will might be, leading to corruption and abuse. Some Stormknives use this part of their code as an excuse to break a contract or disobey a client's wishes, claiming such deeds are the will of Tempus and thus unavoidable."
+  },
+  {
+    "slug": "bk_tharizdun",
+    "name": "Tharizdun",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Spiral rune"
+  },
+  {
+    "slug": "bk_the-red-knight",
+    "name": "The Red Knight",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Where other war gods focus on the bravery, duty, or pain of battle, the Red Knight is concerned solely with the art of tactics. She is a god of planning and strategy. Her military genius allows her and her followers to see the greater picture in any war, rather than a series of battles won and lost.\n\nIn spite of her calm and logical demeanor, the Lady of Strategy isn't without compassion. Faerûn's myths and legends depict her as a wise, daughter-like figure to the god Tempus, advising him in times of need. She aids mortal tacticians by fashioning boulders into red-veined Stone Golems shaped like lanceboard pieces, sending crimson Pegasi from the heavens above, or animating lanceboard pieces to demonstrate tactical maneuvers.\n\nDevotees of the Red Knight are rare in the general population. Her name is seldom invoked outside of battle, except perhaps in games of strategy such as lanceboard. High-ranking commanders of armies, instructors in colleges of war, quartermasters, and authors of tomes of tactics revere her.\n\nWorship of the Red Knight arose among a hero-venerating monastic order of Tempus in 2|Tethyr shortly after the Time of Troubles. The Lady of Strategy visited these monks in a dream and delivered to them the Great Stratagem: an imperative to travel to places of warfare to educate generals and monarchs in the arts of strategy and battlefield tactics. Known as the Red Fellowship, her priests traveled throughout southwestern Faerûn sharing their wisdom. Many leaders they approached turned them away at first, but it soon became apparent that those who accepted the counsel of the Lady of Strategy gained a distinct tactical edge. Grateful victors built temples to the Red Knight, and gradually her faith spread. Today, her followers appear in nearly any land that has seen warfare in the past century. The Red Knight's greatest temples include an enchanted war table that visiting generals can rent out to visualize their tactics.\n\nThe Red Knight's Chosen ride the god's crimson pegasi into combat. However, their most crucial work takes place in war rooms far from the front lines. These Chosen act as trusted advisers to powerful military forces in Faerûn, predicting their foes' next moves with eerie accuracy."
+  },
+  {
+    "slug": "bk_torm",
+    "name": "Torm",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Those who favor Torm believe salvation is found through service. He is a god of courage and self-sacrifice, an unyielding deity who dutifully puts himself on the front line of the fight against evil and injustice. He is a patron god of many Paladins, embodying the tenets of the Oath of Devotion.\n\nTorm's name carries gravitas and strikes fear into treacherous hearts, but his heart is filled with goodness. In legends, he is kind and gentle when dealing with faithful friends, the weak, and the defenseless. But he is stern and righteous against the forces of evil and injustice. When Torm appears in dreams, he takes the form of an enormous, flying metal gauntlet surrounded by arcs of lightning. He might send a golden Lion or, in extreme cases, a Deva clad in gleaming armor to make his will known.\n\nTorm's faithful believe that brave acts of service please their god. They strive to maintain peace and order while opposing unjust laws and standing alert against corruption. Though many of Torm's followers are warriors, skill in combat isn't required to uphold Torm's ideals. For instance, a council member who worships Torm advocates for what is just, even if this puts their position at risk. Torm's followers believe every failure of duty diminishes Torm and every success adds to his luster. The faithful know everyone stumbles from time to time, but they never cease aspiring to Torm's standards.\n\nFollowers construct fortress-temples dedicated to Torm on defensible heights. These structures offer drilling grounds, stables, and austere quarters for residents and visiting knights. Lion statues and armored figures feature in these temples' decor, with the coats of arms of fallen heroes decorating the white-granite walls. The priesthood of Torm is friendly with the priesthoods of Tyr and Ilmater: together with Torm, these gods make up a trio of deities called the Triad. Torm's priests are also allied with the Red Knight and Lathander.\n\nChosen of Torm dedicate themselves to the fight against evil, especially against the forces of Bane. Torm and Bane battled each other to their mutual destruction during the Time of Troubles—both gods have since returned, and the animosity between them still seethes.\n\n**Order of the Golden Lion.**\n\nEast of the 2|Dalelands, the city of Tantras is home to the greatest concentration of Torm worshipers in Faerûn. There, Torm manifested and slew Bane during the Time of Troubles. While this era was a time of great pride for Torm's followers, it also became one of great shame. After returning to his godly state, Torm was disgusted to find that Tantras's priests had been persecuting believers of other gods, and that this practice had spread throughout the Dalelands and along the Sea of Fallen Stars. As punishment, Torm dictated a series of responsibilities and obligations—the Penance of Duty—for his followers to perform as atonement. Over a century has passed since this decree, and Torm's followers have regained trust in the regions around Tantras. Still, a select group of Torm's faithful vowed to continue the atonement of the Penance of Duty, and those people are known as the Order of the Golden Lion.\n\nThe Order of the Golden Lion involves righting three Debts: Persecution, Dereliction, and Destruction. Typically knights of the Golden Lion devote themselves to righting a single debt. Those who choose the Debt of Persecution aid good religions wherever possible. Followers of the Debt of Dereliction atone for abdications of duty by seeking out and eliminating cults of Bane, as well as routing the 6|Zhentarim. Adherents to the Debt of Destruction are obliged to report and repair areas of dead magic and wild magic throughout Faerûn as penance for the destruction to 5|The Weave caused by Torm's battle against Bane.\n\nThe Order of the Golden Lion is most active in the Dalelands and the region around Tantras, but faithful as far as the 2|Sword Coast have picked up the mantle. The order is largely composed of warriors, and members wear the order's signature article of clothing: a pair of golden pauldrons, each carved in the shape of a lion's head. To become a member of the Order of the Golden Lion, an individual must prove their dedication by completing a holy quest for a temple of Torm. (If your campaign uses renown, a character must also have a Renown Score of 5+ with the Order of the Golden Lion to join the organization.)"
+  },
+  {
+    "slug": "bk_trithereon",
+    "name": "Trithereon",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Triskelion"
+  },
+  {
+    "slug": "bk_tymora",
+    "name": "Tymora",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Tymora is a bright-faced god of fortune, the patron deity of game players and gamblers. Our Smiling Lady loves those who gamble with skill and daring. She watches over all who take risks to better their fortunes. Tymora takes the form of a tall, graceful young woman with flowing platinum-blond or silver hair. She might send a faerie dragon as an emissary.\n\nTymora is Beshaba's sister. Long ago, the Netherese revered Tyche, the god of luck, whose influence extended over both good luck and bad. Tyche perished, but Beshaba and Tymora manifested soon after, each commanding half of Tyche's portfolio.\n\nThe battle cry of Tymora is \"Fortune favors the bold.\" Folk pray to Tymora before any endeavor in which a little good luck would help. One common method of divining the future is to toss a coin to a stranger and ask if it's heads. If it is, the coin is left with the stranger as payment for Tymora's favor. If it's not, the stranger can keep it (and the bad luck that comes with it) or return it.\n\nThose who favor Tymora—as distinct from those who merely invoke her name whenever they roll dice—are daring sorts. Many of her followers are adventurers and gamblers. They believe that the good in their lives results from having both good luck and the bravery to seek it out. Tymora draws all sorts of worshipers: the dashing noble, the risk-taking merchant, the daydreaming field hand, and the scheming ne'er-do-well.\n\nPriests of Tymora and temples devoted to Lady Luck are scarce, since her faith doesn't stress a need for intermediaries: \"Let the lucky man and the Smiling Lady suss it out,\" as the old saying goes. Shrines to Tymora at gambling parlors aren't unusual, however, and such establishments might attract a priest and effectively become temples.\n\nTymora's Chosen become infused with her extraordinary luck. Some never realize they are Chosen, ascribing their luck to mere chance. The Smiling Lady chooses individuals who embrace her tenets and dive boldly into action and risk, rolling the dice and betting big."
+  },
+  {
+    "slug": "bk_tyr",
+    "name": "Tyr",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Tyr Grimjaws, Tyr the Evenhanded, Wounded Tyr, the Maimed God, the Lord of Justice—all these names speak to the nature of the god of justice.\n\nTyr appears as a noble warrior without his right hand, which he lost to Kezef the Chaos Hound in an act of bravery and sacrifice. His eyes are wrapped in cloth, his blindness signifying that justice applies evenly to all. Weary of the foolishness of mortals, Tyr seldom appears or speaks directly to mortals, instead sending an awakened Mastiff as an emissary or sending the sound of a war gong or a choir.\n\nTyr's followers devote themselves to achieving justice, righting wrongs, and delivering vengeance. This devotion isn't concerned with equality or fairness, but rather discovering the truth and punishing the guilty. Those who favor Tyr are stiff necked about theology and laws, evaluating actions according to a rigid moral code.\n\nTyr's credo of lawfulness and honesty is demanding, and his priests remind the faithful not to judge too harshly those who fail to live up to Tyr's standards. If Tyr's commands were easily followed, they wouldn't be worth obeying.\n\nMany orders of knighthood devote their lives to Tyr, including the Knights of Holy Judgment and the Knights of the Merciful Sword. Such knights—as well as judges, priests, and others who worship Tyr—wear thin strips of diaphanous cloth over their eyes as a symbol of their faith.\n\nTyr's Chosen have suffered in their commitment to pursuing justice, but Tyr's power strengthens them, helping them remain true to Tyr's strict code."
+  },
+  {
+    "slug": "bk_ulaa",
+    "name": "Ulaa",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Ruby-hearted mountain"
+  },
+  {
+    "slug": "bk_umberlee",
+    "name": "Umberlee",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "No seaside community can ignore the influence of Umberlee, the furious sea god whose tempestuous nature is reflected by the waters of the deep. Coastal villages and towns host festivals to propitiate the Wavemother, seek her favor, and avoid seafaring disaster. Although mercurial in temperament, she can be generous to those who do her honor, as any great queen should be. Some Druids worship Umberlee as a manifestation of nature in its cruelest form.\n\nUmberlee manifests as a woman colored like the sea in blues and greens, with taloned hands and fins on her elbows. Clad in a cape of purple jellyfish and wielding a trident, she rises from the sea to terrify sailors. When she speaks through emissaries, she sends an Air Elemental, a Water Elemental, an awakened Giant Shark, or a Kraken.\n\nThe Wavemother is worshiped out of fear instead of adoration. Ship crews toss gems over the side as offerings to calm storm-tossed waters. She is capricious and cruel; the sea is a savage place, and those who travel it must be willing to pay the price of challenging her domain.\n\nUmberlee's priesthood thrives in its lack of organization. Her priests roam coastal cities, warning of doom and demanding free passage on ships in return for ensuring the god's pleasure, or at least her indifference. They wear the colors of waves and decorative items reminiscent of the sea's dangerous nature—a necklace of shark teeth, seaweed wrapped around a bone, and so on. The preserved hand of a drowned person is thought to be a particularly holy object, and her priests use such severed hands as holy symbols. Sailors leave flowers or small candies at Umberlee's shrines in coastal cities in hope she will spare them on their next voyage. Both 2|Waterdeep and 2|Baldur's Gate have temples dedicated to Umberlee, staffed by priests whose loved ones were lost at sea.\n\nUmberlee imbues aquatic people and creatures as her Chosen, counting mighty sahuagin warlords and krakens among their ranks. These Chosen enjoy power over the tides and storm and carry their queen's fury into the dry world."
+  },
+  {
+    "slug": "bk_urdlen",
+    "name": "Urdlen",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Gnomish",
+    "alignment": "Chaotic Evil",
+    "domains": [
+      "Death",
+      "War"
+    ],
+    "symbol": "White clawed mole emerging from ground"
+  },
+  {
+    "slug": "bk_urogalan",
+    "name": "Urogalan",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Halfling",
+    "alignment": "Lawful Neutral",
+    "domains": [
+      "Death",
+      "Knowledge"
+    ],
+    "symbol": "Silhouette of a dog's head"
+  },
+  {
+    "slug": "bk_valkur",
+    "name": "Valkur",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Faerûnian",
+    "alignment": "Chaotic Good",
+    "domains": [
+      "Tempest",
+      "War"
+    ],
+    "symbol": "A cloud and three lightning bolts"
+  },
+  {
+    "slug": "bk_vecna",
+    "name": "Vecna",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "An eye in the palm of a left hand"
+  },
+  {
+    "slug": "bk_vergadain",
+    "name": "Vergadain",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Dwarven",
+    "alignment": "Neutral",
+    "domains": [
+      "Trickery"
+    ],
+    "symbol": "Gold coin with the face of a dwarf"
+  },
+  {
+    "slug": "bk_vhaeraun",
+    "name": "Vhaeraun",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Drow",
+    "alignment": "Chaotic Evil",
+    "domains": [
+      "Trickery"
+    ],
+    "symbol": "Black mask with blue glass lenses inset over eyes"
+  },
+  {
+    "slug": "bk_waukeen",
+    "name": "Waukeen",
+    "edition": "2024",
+    "source": "FRHoF",
+    "pantheon": "Faerûnian",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "description": "Waukeen is a god of wealth and trade. She is interested in anything that increases trade and the flow of money, whether new trade routes, new inventions, or the whim of changing fashion. Waukeen keeps cordial relationships with other deities, save for Mask, who is her only real enemy—larceny is bad for business, after all.\n\nWaukeen takes the form of a splendidly dressed woman with long golden hair, often accompanied by two golden Lions. She might more subtly manifest as sprouting golden daffodils, or a stack of gold coins that writhes and slithers like a snake. When she sends an emissary, she sends an awakened golden Cat, Lion, or eagle (Hawk), or she might send a Sphinx of Lore.\n\nHer ardent worshipers include shopkeepers, members of trade organizations, wealthy merchants, caravan guides, itinerant peddlers, moneychangers, and smugglers. Greed motivates those who take Waukeen as a patron, but the Coinmaiden frowns on misers and smiles on the industrious and the profligate. For these reasons, priests who bear her holy symbol are welcome in towns and cities.\n\nTemples of Waukeen resemble guildhalls and serve as meeting places for trade associations. Those who follow Waukeen's ethos create opportunity for all and see competition for wealth as society's best method of progress. Thus, the faithful of Our Lady of Gold are at odds with guilds and others who form monopolies. It's common practice for her followers to set aside a tithe of ten percent of their profits, but rather than being given to a temple, the money is spent to help a struggling business, to finance a new endeavor, or, if all else fails, on frivolous fun.\n\nChosen of Waukeen possess their god's keen understanding of contracts and agreements and can rival powerful devils at unwinding convoluted terms. They intervene when the wealth of nations is at stake."
+  },
+  {
+    "slug": "bk_wee-jas",
+    "name": "Wee Jas",
+    "edition": "2024",
+    "source": "XDMG",
+    "pantheon": "Greyhawk",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Red skull in front of fireball"
+  },
+  {
+    "slug": "bk_yondalla",
+    "name": "Yondalla",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Halfling",
+    "alignment": "Lawful Good",
+    "domains": [
+      "Life",
+      "Twilight"
+    ],
+    "symbol": "Cornucopia on a shield"
+  },
+  {
+    "slug": "bk_yurtrus",
+    "name": "Yurtrus",
+    "edition": "2014",
+    "source": "SCAG",
+    "pantheon": "Orc",
+    "alignment": "Neutral Evil",
+    "domains": [
+      "Death"
+    ],
+    "symbol": "White hand, palm outward"
+  },
+  {
+    "slug": "bk_zeboim",
+    "name": "Zeboim",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "pantheon": "Dragonlance",
+    "alignment": "Chaotic Evil",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Turtle shell",
+    "province": "Seas, storms",
+    "description": "Zeboim is the god of the ocean in its destructive aspect, including storms and dangerous sea creatures. She is a mercurial god, and even her followers aren't safe from her frequent bouts of rage. Most sailors pray to Habbakuk to keep Zeboim at bay, but some make offerings to Zeboim to allay her wrath."
+  },
+  {
+    "slug": "bk_zivilyn",
+    "name": "Zivilyn",
+    "edition": "2014",
+    "source": "DSotDQ",
+    "pantheon": "Dragonlance",
+    "alignment": "Neutral",
+    "domains": [
+      "Knowledge"
+    ],
+    "symbol": "Great green or gold tree",
+    "province": "Wisdom",
+    "description": "Where Gilean embodies knowledge, Zivilyn exemplifies the calm wisdom necessary to wield knowledge in the world. He's said to exist in all times and places, possessing the collected wisdom of every plane of existence. Zivilyn often attracts the worship of eccentrics, philosophers, and sages."
+  }
+]
