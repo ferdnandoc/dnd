@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import type { MapRow, TokenRow } from '@/lib/types';
+import { colorForUser } from '@/lib/boardLive';
+import { useBoardLive } from '@/lib/useBoardLive';
 import { isVideoPath } from '@/lib/mapMedia';
 import { tokenArtUrl } from '@/lib/monsterTokens';
 import { formatDistance, rulerDistance, snapPoint, templateCells, type Pt, type TemplateShape } from '@/lib/measure';
@@ -118,6 +120,7 @@ export function Board({
   onOpenVisionSettings?: (() => void) | null;
 }) {
   const supabase = useMemo(() => createClient(), []);
+  const live = useBoardLive({ supabase, mapId: map.id, userId });
   const [fogMode, setFogMode] = useState<FogMode>(null);
   const [fogTool, setFogTool] = useState<FogTool>('area');
   useEffect(() => {
@@ -132,7 +135,7 @@ export function Board({
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [calibrating, setCalibrating] = useState(false);
   // Ruler and area templates: a purely local overlay, nothing is saved.
-  const [measureMode, setMeasureMode] = useState<'ruler' | TemplateShape | null>(null);
+  const [measureMode, setMeasureMode] = useState<'ruler' | 'ping' | TemplateShape | null>(null);
   const [measureSize, setMeasureSize] = useState(4);
   const measuringRef = useRef(false);
   const [measureDrag, setMeasureDrag] = useState<{ start: Point; current: Point } | null>(null);
@@ -588,6 +591,10 @@ export function Board({
     if (pinching() || placementRef.current) return;
     onSelect(null);
     const point = pointFromEvent(e);
+    if (measureMode === 'ping') {
+      live.sendPing(point.x, point.y);
+      return;
+    }
     if (measureMode) {
       measuringRef.current = true;
       setMeasureDrag({ start: point, current: point });
@@ -789,6 +796,7 @@ export function Board({
   return (
     <div className="flex min-h-0 min-w-0 flex-col gap-2 lg:h-full">
       <BoardToolbar
+        online={live.online.map((u) => ({ ...u, color: colorForUser(u.userId) }))}
         isDm={isDm}
         isLive={isLive}
         fogEnabled={map.fog_enabled}
@@ -1004,8 +1012,31 @@ export function Board({
             })}
 
 
+
+            {/* pings from anyone on the map, gone after three seconds */}
+            {live.pings.length > 0 && (
+              <svg className="pointer-events-none absolute inset-0" width={boardWidth} height={boardHeight} data-testid="pings">
+                {live.pings.map((pg) => {
+                  const c = colorForUser(pg.userId);
+                  const r = cellSize * 0.9;
+                  return (
+                    <g key={pg.id}>
+                      <circle cx={pg.x} cy={pg.y} r={r * 0.2} fill={c} />
+                      <circle cx={pg.x} cy={pg.y} r={r * 0.3} fill="none" stroke={c} strokeWidth={4 / view.scale}>
+                        <animate attributeName="r" from={r * 0.3} to={r} dur="1s" repeatCount="3" />
+                        <animate attributeName="opacity" from="1" to="0" dur="1s" repeatCount="3" />
+                      </circle>
+                      <text x={pg.x + r * 0.3} y={pg.y - r * 0.3} fontSize={14 / view.scale} fill="white" stroke="black" strokeWidth={3 / view.scale} paintOrder="stroke">
+                        {pg.name}
+                      </text>
+                    </g>
+                  );
+                })}
+              </svg>
+            )}
+
             {/* ruler / area template: local overlay, nothing is saved */}
-            {measureMode && measureDrag && (() => {
+            {measureMode && measureMode !== 'ping' && measureDrag && (() => {
               const toCell = (pt: Point): Pt => ({ x: (pt.x - offsetX) / cellSize, y: (pt.y - offsetY) / cellSize });
               const px = (c: Pt) => ({ x: offsetX + c.x * cellSize, y: offsetY + c.y * cellSize });
               const fs = 14 / view.scale;

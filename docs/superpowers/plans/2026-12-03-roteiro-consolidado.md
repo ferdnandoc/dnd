@@ -32,12 +32,11 @@ Feito nesta rodada, no PR 62:
 |---|---|
 | Régua 5-10-5 | feito, PR 62 |
 | Gabaritos de área | feito, PR 62 |
-| Ping no mapa | falta, via `broadcast` |
-| Presença, quem está online | falta, via `presence` |
+| Ping no mapa | feito, canal `board-live:{mapId}:{uuid}` (`useBoardLive`, `boardLive.ts`) |
+| Presença, quem está online | feito, avatares na barra do tabuleiro |
 | Mapas em vídeo | feito, PR 62 |
 
-Próximo passo: hook `useBoardLive` em canal `board-live:{mapId}:{uuid}`, com ping animado e lista de presentes na barra.
-Opcional depois: compartilhar a régua com a mesa por `broadcast`.
+Onda A concluída no PR 62. Opcional depois: compartilhar a régua com a mesa por `broadcast`.
 
 ### Onda B: ficha
 Descanso curto e longo com dados de vida e recursos de classe, concentração (CD é `max(10, dano/2)`, conferir o teto no SRD 5.2), subir de nível.
@@ -64,7 +63,7 @@ Passo seguinte: montar a tabela recurso, o que já temos, o que falta, e distrib
 
 ## 5. Ordem de execução
 
-1. Fechar a onda A, ping e presença.
+1. Onda A concluída.
 2. Onda B inteira, uma ferramenta por PR.
 3. Onda C inteira.
 4. Levantamento da onda E e priorização com o usuário.
