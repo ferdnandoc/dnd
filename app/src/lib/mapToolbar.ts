@@ -4,7 +4,7 @@
  */
 
 export type FogMode = 'reveal' | 'hide' | null;
-export type FogTool = 'area' | 'brush';
+export type FogTool = 'area' | 'brush' | 'circle';
 /** Vision tools of the DM; lights and walls arrive in later phases. */
 export type VisionTool = 'preview' | 'lights' | 'walls' | null;
 
@@ -34,8 +34,8 @@ export function toolHint(s: {
   if (s.fogMode) {
     const verb = s.fogMode === 'reveal' ? 'reveal' : 'hide';
     const effect = s.fogMode === 'reveal' ? 'to players' : 'from players';
-    const how = s.fogTool === 'area' ? 'Drag over the map to' : 'Paint over the map to';
-    const target = s.fogTool === 'area' ? 'an area' : 'cells';
+    const how = s.fogTool === 'brush' ? 'Paint over the map to' : s.fogTool === 'circle' ? 'Drag from the center outwards to' : 'Drag over the map to';
+    const target = s.fogTool === 'brush' ? 'cells' : s.fogTool === 'circle' ? 'a circle' : 'an area';
     const base = `${how} ${verb} ${target} ${effect}. Esc to stop.`;
     return {
       text: s.fogEnabled ? base : `Fog is off. ${base}`,

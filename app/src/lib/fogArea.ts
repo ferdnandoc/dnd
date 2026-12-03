@@ -105,3 +105,43 @@ export function sameCells(a: ReadonlyArray<readonly number[]>, b: ReadonlyArray<
   if (a.length !== b.length) return false;
   return a.every((cell, i) => cell[0] === b[i][0] && cell[1] === b[i][1]);
 }
+
+/**
+ * Cells whose centers lie within `radius` cells (Euclidean) of the center of `center`, clamped to the
+ * grid. The drag of a circle tool goes from the center cell to any cell on the edge, so the radius is
+ * the distance between the two cell centers. Row by row.
+ */
+export function cellsInCircle(center: CellPos, radius: number, cols: number, rows: number): FogCell[] {
+  if (cols <= 0 || rows <= 0 || !(radius >= 0)) return [];
+  const out: FogCell[] = [];
+  const r0 = Math.max(0, Math.floor(center.row - radius));
+  const r1 = Math.min(rows - 1, Math.ceil(center.row + radius));
+  const c0 = Math.max(0, Math.floor(center.col - radius));
+  const c1 = Math.min(cols - 1, Math.ceil(center.col + radius));
+  for (let row = r0; row <= r1; row++) {
+    for (let col = c0; col <= c1; col++) {
+      if (Math.hypot(col - center.col, row - center.row) <= radius + 1e-9) out.push([col, row]);
+    }
+  }
+  return out;
+}
+
+/** Reveals the given cells; cells already revealed are not duplicated. */
+export function revealCells(revealed: ReadonlyArray<readonly number[]>, cells: ReadonlyArray<FogCell>): FogCell[] {
+  const base = normalizeCells(revealed);
+  const seen = new Set(base.map(([c, r]) => `${c},${r}`));
+  for (const [col, row] of cells) {
+    const key = `${col},${row}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      base.push([col, row]);
+    }
+  }
+  return base;
+}
+
+/** Hides the given cells. */
+export function hideCells(revealed: ReadonlyArray<readonly number[]>, cells: ReadonlyArray<FogCell>): FogCell[] {
+  const gone = new Set(cells.map(([c, r]) => `${c},${r}`));
+  return normalizeCells(revealed).filter(([c, r]) => !gone.has(`${c},${r}`));
+}
