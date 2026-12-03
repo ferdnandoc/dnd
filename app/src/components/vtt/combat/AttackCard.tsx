@@ -199,7 +199,7 @@ export function ResolvePanel({
             [
               ['none', 'Nothing'],
               ['hit', 'The attack lands'],
-              ['damage', `${card.target_label} takes ${applied ?? 0}`],
+              ...(card.target_character_id !== null ? ([['damage', `${card.target_label} takes ${applied ?? 0}`]] as const) : []),
             ] as const
           ).map(([k, label]) => (
             <button
@@ -282,7 +282,7 @@ export function ResolvePanel({
         <select aria-label="Show result to table" className={select} value={show} onChange={(e) => setShow(e.target.value as typeof show)}>
           <option value="none">Nothing</option>
           <option value="hit">The attack lands</option>
-          <option value="damage">{card.target_label} takes {amount} damage</option>
+          {card.target_character_id !== null && <option value="damage">{card.target_label} takes {amount} damage</option>}
         </select>
       </label>
       <div className="flex flex-wrap gap-2">

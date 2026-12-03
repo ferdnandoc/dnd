@@ -21,7 +21,7 @@ desconhecida do monstro. Entao os dados ficam em duas tabelas com permissoes dif
 | Tabela | Quem le | O que tem |
 |---|---|---|
 | `combat_attacks` (cartao publico) | membros (linha `gm` so o mestre e o autor) | atacante, alvo, nome do ataque, modo e motivos, total e dado natural, acerto ou erro, critico, dano ROLADO por parte (antes de qualquer ajuste), e, se o mestre quiser, uma linha de resultado (`shown_kind` e `shown_amount`) |
-| `combat_attack_resolutions` (so do mestre) | so o mestre (RLS, tabela e Realtime) | modo aplicado (inteiro, metade, nada), quanto foi aplicado, a conta por parte (tipo, resistencia, multiplicador), PV do alvo depois |
+| `combat_attack_resolutions` (so do mestre) | so o mestre (RLS na tabela; fora da publicacao Realtime, o cliente do mestre le de novo a linha quando o cartao muda) | modo aplicado (inteiro, metade, nada), quanto foi aplicado, a conta por parte (tipo, resistencia, multiplicador), PV do alvo depois |
 
 A tabela publica nao tem coluna secreta: nada e "escondido no CSS". A CA do alvo nunca e gravada
 em nenhuma das duas (o servidor a le para decidir acerto ou erro e descarta). A mesa ve acerto ou
@@ -98,5 +98,27 @@ Cura entra pelo mesmo cartao com `combat_apply_healing`.
 
 ## Rollback
 
-No cabecalho da migration: tirar as tabelas do Realtime, `drop function` das tres funcoes, `drop
+No cabecalho da migration: tirar `combat_attacks` do Realtime (so ela e publicada), `drop function` das tres funcoes, `drop
 table combat_attack_resolutions, combat_attacks`. Nada existente e alterado.
+
+## Regras da revisao (v1.1)
+
+- Migration `20261227120000_combat_targeted_attacks.sql`. Resolucoes com FK composta
+  `(attack_id, campaign_id)` para o cartao; `resolved_by` so pelo default (`auth.uid()`).
+- Gatilho invoker impede `resolved_at` de voltar a null ou mudar depois de definido.
+- `p_damage` e validado inteiro antes da primeira rolagem (ate 6 partes, termos 1 a 20, dados 1 a 50
+  de 2 a 1000 lados, constante ate 10000), entao uma entrada malformada nao deixa mensagem no chat.
+  Total do dano limitado a 100000. O ataque exige encontro ativo.
+- Jogador: erro unico `invalid attack` para qualquer recusa, visibilidade checada antes de dono;
+  modificador de -10 a 20 e `p_target_ac` ignorado. Mestre: modificador de -30 a 60.
+- Cartao do mestre vira `gm` automaticamente se o token (atacante ou alvo) esta escondido, sob a
+  nevoa, ou o mapa nao e visivel aos jogadores.
+- Numero de dano na linha publica so para alvo personagem (para monstro revelaria resistencia).
+- Funcao definer com `search_path = pg_catalog, public`.
+
+## Riscos aceitos (M9)
+
+O texto exato do item M9 da revisao nao chegou a esta sessao; estes sao os riscos aceitos conhecidos:
+busca binaria da CA por varias rolagens (inerente ao jogo); `reasons` e `mode` enviados pelo cliente
+sao so cosmeticos (o servidor nao os usa para decidir acerto); rolagens do mesmo ataque tem o mesmo
+`created_at` e a ordem entre elas vem do id; o mestre pode forcar qualquer resolucao (e quem decide).

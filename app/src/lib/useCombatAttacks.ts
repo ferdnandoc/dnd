@@ -38,9 +38,6 @@ export type ResolveInput = {
 
 export function declareErrorText(message: string | undefined): string {
   const m = (message ?? '').toLowerCase();
-  if (m.includes('target not visible')) return 'You cannot see that target.';
-  if (m.includes('players cannot target')) return 'Players cannot target a character.';
-  if (m.includes('not your character')) return 'You can only attack with your own character.';
   if (m.includes('invalid attack')) return 'That attack is not possible right now.';
   return ERR_ATTACK;
 }
@@ -100,7 +97,7 @@ export function useCombatAttacks({
     }
     void load();
 
-    let channel = supabase
+    const channel = supabase
       .channel(`attacks:${campaignId}:${crypto.randomUUID()}`)
       .on(
         'postgres_changes',
@@ -111,20 +108,21 @@ export function useCombatAttacks({
             if (id) setCards((prev) => prev.filter((x) => x.id !== id));
             return;
           }
-          setCards((prev) => mergeCard(prev, payload.new as AttackCardRow));
+          const row = payload.new as AttackCardRow;
+          setCards((prev) => mergeCard(prev, row));
+          // The resolutions table is not published: the GM refetches it when its card changes.
+          if (withResolutions && row.resolved_at) {
+            void supabase
+              .from('combat_attack_resolutions')
+              .select('*')
+              .eq('attack_id', row.id)
+              .maybeSingle()
+              .then((r) => {
+                if (r.data) setResolutions((prev) => ({ ...prev, [row.id]: r.data as ResolutionRow }));
+              });
+          }
         },
       );
-    if (withResolutions) {
-      channel = channel.on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'combat_attack_resolutions', filter: `campaign_id=eq.${campaignId}` },
-        (payload) => {
-          if (payload.eventType === 'DELETE') return;
-          const row = payload.new as ResolutionRow;
-          setResolutions((prev) => ({ ...prev, [row.attack_id]: row }));
-        },
-      );
-    }
     channel.subscribe((status) => {
       if (status === 'SUBSCRIBED') void load();
     });

@@ -5,20 +5,22 @@
 --   combat_attacks            the card the table sees: who attacked whom, the roll, hit or
 --                             miss, critical, the damage ROLLED (before any adjustment) and, only
 --                             if the DM chooses, a result line. No secret column exists.
---   combat_attack_resolutions DM only (table and realtime): what was applied (full, half, none),
---                             the per-part math with resistances, the target hit points after.
+--   combat_attack_resolutions DM only (table; NOT in the realtime publication): what was applied
+--                             (full, half, none), the per-part math with resistances, the target
+--                             hit points after. The DM client refetches it when the card updates.
 -- The target's armor class is read inside combat_declare_attack and never stored.
 --
 -- Purely additive: nothing existing is altered except the realtime publication.
 --
 -- ROLLBACK (run as postgres):
 --   begin;
---   alter publication supabase_realtime drop table public.combat_attack_resolutions, public.combat_attacks;
+--   alter publication supabase_realtime drop table public.combat_attacks;
 --   drop function public.combat_attack_show_result(uuid, text, int);
 --   drop function public.combat_resolve_attack(uuid, text, int, jsonb, text);
 --   drop function public.combat_declare_attack(uuid, uuid, text, text, int, text, text, text[], jsonb, boolean, int);
 --   drop table public.combat_attack_resolutions;
 --   drop table public.combat_attacks;
+--   drop function public.combat_attacks_guard_update();
 --   commit;
 
 -- 1. Public card ---------------------------------------------------------------------------
@@ -46,11 +48,12 @@ create table public.combat_attacks (
   hit                   boolean,  -- null: no armor class is known, the DM decides
   crit                  boolean not null default false,
   damage                jsonb not null default '[]'::jsonb,
-  damage_total          int not null default 0 check (damage_total >= 0),
+  damage_total          int not null default 0 check (damage_total between 0 and 100000),
   resolved_at           timestamptz,
   shown_kind            text check (shown_kind is null or shown_kind in ('hit', 'damage')),
   shown_amount          int check (shown_amount is null or shown_amount between 0 and 100000),
   created_at            timestamptz not null default now(),
+  unique (id, campaign_id),  -- target of the composite FK from the resolutions
   check ((shown_kind = 'damage') = (shown_amount is not null)),
   check (shown_kind is null or resolved_at is not null)
 );
@@ -58,10 +61,31 @@ create table public.combat_attacks (
 create index combat_attacks_encounter_idx on public.combat_attacks (encounter_id, created_at desc);
 create index combat_attacks_campaign_idx on public.combat_attacks (campaign_id, created_at desc);
 
+-- Once resolved, a card stays resolved: resolved_at cannot go back to null nor change.
+create or replace function public.combat_attacks_guard_update()
+returns trigger
+language plpgsql
+security invoker
+set search_path = pg_catalog, public
+as $$
+begin
+  if old.resolved_at is not null and new.resolved_at is distinct from old.resolved_at then
+    raise exception 'already resolved';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger combat_attacks_guard_update
+  before update on public.combat_attacks
+  for each row execute function public.combat_attacks_guard_update();
+
+revoke execute on function public.combat_attacks_guard_update() from public, anon, authenticated;
+
 -- 2. DM-only resolution --------------------------------------------------------------------
 
 create table public.combat_attack_resolutions (
-  attack_id      uuid primary key references public.combat_attacks(id) on delete cascade,
+  attack_id      uuid primary key,
   campaign_id    uuid not null references public.campaigns(id) on delete cascade,
   mode           text not null check (mode in ('full', 'half', 'none')),
   amount_applied int not null check (amount_applied between 0 and 100000),
@@ -70,7 +94,9 @@ create table public.combat_attack_resolutions (
   hp_max         int,
   hp_temp_after  int,
   resolved_by    uuid not null references public.profiles(id) default auth.uid(),
-  created_at     timestamptz not null default now()
+  created_at     timestamptz not null default now(),
+  -- the campaign of the resolution is always the campaign of the card
+  foreign key (attack_id, campaign_id) references public.combat_attacks(id, campaign_id) on delete cascade
 );
 
 -- 3. Row level security --------------------------------------------------------------------
@@ -111,7 +137,10 @@ revoke all on table public.combat_attacks, public.combat_attack_resolutions from
 grant select on table public.combat_attacks to authenticated;
 grant update (resolved_at, shown_kind, shown_amount) on table public.combat_attacks to authenticated;
 grant delete on table public.combat_attacks to authenticated;
-grant select, insert on table public.combat_attack_resolutions to authenticated;
+-- resolved_by and created_at are always the defaults (auth.uid(), now()).
+grant select on table public.combat_attack_resolutions to authenticated;
+grant insert (attack_id, campaign_id, mode, amount_applied, breakdown, hp_after, hp_max, hp_temp_after)
+  on table public.combat_attack_resolutions to authenticated;
 
 -- 4. Declare an attack ---------------------------------------------------------------------
 -- SECURITY DEFINER because a player must learn hit or miss against an armor class they cannot
@@ -120,9 +149,12 @@ grant select, insert on table public.combat_attack_resolutions to authenticated;
 --
 -- p_damage: [{"type": "piercing", "terms": [<Term>...]}, ...], at most 6 parts, rolled only if the
 -- attack hits (or if hit is unknown). On a critical hit the dice COUNT of every dice term is
--- doubled, not the total.
+-- doubled, not the total. The whole p_damage is validated BEFORE the first roll, already with the
+-- doubling in mind, so a later roll_dice can never fail because of the input.
 -- p_target_ac: honoured only for the DM and only when the target is a player character (the sheet
 -- armor class is computed in the app, not stored).
+-- A player gets one generic error ('invalid attack') for every refusal, so the answer does not say
+-- what exists or what they may not see.
 
 create or replace function public.combat_declare_attack(
   p_attacker    uuid,
@@ -141,7 +173,7 @@ returns public.combat_attacks
 language plpgsql
 volatile
 security definer
-set search_path = public, extensions
+set search_path = pg_catalog, public
 as $$
 declare
   v_user       uuid := auth.uid();
@@ -151,6 +183,7 @@ declare
   v_dm         boolean;
   v_att_token  public.tokens;
   v_tgt_token  public.tokens;
+  v_map_shown  boolean;
   v_att_label  text;
   v_tgt_label  text;
   v_ac         int;
@@ -193,9 +226,54 @@ begin
   if cardinality(p_reasons) > 8 or exists (select 1 from unnest(p_reasons) r where r is null or char_length(r) > 80) then
     raise exception 'invalid attack';
   end if;
+
+  -- Validate the whole damage input before anything is rolled. Dice counts are limited to 50 so
+  -- that doubling them on a critical hit stays within the 100 dice roll_dice accepts.
   if p_damage is null or jsonb_typeof(p_damage) <> 'array' or jsonb_array_length(p_damage) > 6 then
     raise exception 'invalid attack';
   end if;
+  for v_part in select value from jsonb_array_elements(p_damage) loop
+    if jsonb_typeof(v_part) <> 'object'
+       or jsonb_typeof(v_part->'type') is distinct from 'string'
+       or jsonb_typeof(v_part->'terms') is distinct from 'array'
+       or jsonb_array_length(v_part->'terms') < 1 or jsonb_array_length(v_part->'terms') > 20 then
+      raise exception 'invalid attack';
+    end if;
+    for v_pterm in select value from jsonb_array_elements(v_part->'terms') loop
+      if jsonb_typeof(v_pterm) <> 'object'
+         or jsonb_typeof(v_pterm->'type') is distinct from 'string'
+         or v_pterm->>'type' not in ('dice', 'const')
+         or jsonb_typeof(v_pterm->'sign') is distinct from 'number'
+         or (v_pterm->>'sign') not in ('1', '-1') then
+        raise exception 'invalid attack';
+      end if;
+      if v_pterm->>'type' = 'const' then
+        if jsonb_typeof(v_pterm->'value') is distinct from 'number'
+           or (v_pterm->>'value') !~ '^[0-9]{1,5}$'
+           or (v_pterm->>'value')::int > 10000 then
+          raise exception 'invalid attack';
+        end if;
+      else
+        if jsonb_typeof(v_pterm->'count') is distinct from 'number' or (v_pterm->>'count') !~ '^[0-9]{1,3}$'
+           or jsonb_typeof(v_pterm->'sides') is distinct from 'number' or (v_pterm->>'sides') !~ '^[0-9]{1,4}$'
+           or (v_pterm->>'count')::int < 1 or (v_pterm->>'count')::int > 50
+           or (v_pterm->>'sides')::int < 2 or (v_pterm->>'sides')::int > 1000 then
+          raise exception 'invalid attack';
+        end if;
+        if v_pterm->'keep' is not null and jsonb_typeof(v_pterm->'keep') <> 'null' then
+          if jsonb_typeof(v_pterm->'keep') <> 'object'
+             or jsonb_typeof(v_pterm->'keep'->'mode') is distinct from 'string'
+             or (v_pterm->'keep'->>'mode') not in ('h', 'l')
+             or jsonb_typeof(v_pterm->'keep'->'n') is distinct from 'number'
+             or (v_pterm->'keep'->>'n') !~ '^[0-9]{1,3}$'
+             or (v_pterm->'keep'->>'n')::int < 1
+             or (v_pterm->'keep'->>'n')::int > (v_pterm->>'count')::int then
+            raise exception 'invalid attack';
+          end if;
+        end if;
+      end if;
+    end loop;
+  end loop;
 
   select * into v_att from public.encounter_combatants where id = p_attacker;
   select * into v_tgt from public.encounter_combatants where id = p_target;
@@ -210,24 +288,40 @@ begin
   v_dm := public.is_campaign_dm(v_enc.campaign_id);
   select * into v_att_token from public.tokens where id = v_att.token_id;
   select * into v_tgt_token from public.tokens where id = v_tgt.token_id;
+  select m.visible_to_players into v_map_shown from public.maps m where m.id = v_enc.map_id;
   v_att_label := coalesce(v_att_token.label, 'Attacker');
   v_tgt_label := coalesce(v_tgt_token.label, 'Target');
 
   if v_dm then
-    v_visibility := case when coalesce(p_secret, false) then 'gm' else 'public' end;
-  else
-    -- A player attacks with a character of their own, at a visible monster or NPC.
-    if v_att.character_id is null
-       or not exists (select 1 from public.characters c where c.id = v_att.character_id and c.owner_user_id = v_user) then
-      raise exception 'not your character';
+    -- A card about a token the players cannot see (hidden, under the fog, or on a map they
+    -- cannot see) is a GM card, whatever was asked: the public card would name it.
+    v_visibility := 'public';
+    if coalesce(p_secret, false)
+       or not coalesce(v_map_shown, false)
+       or v_att_token.id is null or v_tgt_token.id is null
+       or not v_att_token.visible_to_players or not v_tgt_token.visible_to_players
+       or not public.token_cell_revealed(v_att_token.map_id, v_att_token.grid_col, v_att_token.grid_row)
+       or not public.token_cell_revealed(v_tgt_token.map_id, v_tgt_token.grid_col, v_tgt_token.grid_row) then
+      v_visibility := 'gm';
     end if;
-    if v_tgt.character_id is not null then
-      raise exception 'players cannot target characters';
+  else
+    -- A player attacks with a character of their own, at a visible monster or NPC. Visibility
+    -- first, and one generic error for every refusal.
+    if p_to_hit < -10 or p_to_hit > 20 then
+      raise exception 'invalid attack';
     end if;
     if v_tgt_token.id is null
+       or not coalesce(v_map_shown, false)
        or not v_tgt_token.visible_to_players
        or not public.token_cell_revealed(v_tgt_token.map_id, v_tgt_token.grid_col, v_tgt_token.grid_row) then
-      raise exception 'target not visible';
+      raise exception 'invalid attack';
+    end if;
+    if v_att.character_id is null
+       or not exists (select 1 from public.characters c where c.id = v_att.character_id and c.owner_user_id = v_user) then
+      raise exception 'invalid attack';
+    end if;
+    if v_tgt.character_id is not null then
+      raise exception 'invalid attack';
     end if;
     v_visibility := 'public';
   end if;
@@ -273,21 +367,10 @@ begin
 
   if v_hit is distinct from false then
     for v_part in select value from jsonb_array_elements(p_damage) loop
-      if jsonb_typeof(v_part) <> 'object'
-         or jsonb_typeof(v_part->'type') is distinct from 'string'
-         or jsonb_typeof(v_part->'terms') is distinct from 'array' then
-        raise exception 'invalid attack';
-      end if;
       v_type := lower(left(btrim(v_part->>'type'), 30));
       v_pterms := '[]'::jsonb;
       for v_pterm in select value from jsonb_array_elements(v_part->'terms') loop
-        if jsonb_typeof(v_pterm) <> 'object' or jsonb_typeof(v_pterm->'type') is distinct from 'string' then
-          raise exception 'invalid attack';
-        end if;
         if v_crit and v_pterm->>'type' = 'dice' then
-          if jsonb_typeof(v_pterm->'count') is distinct from 'number' or (v_pterm->>'count') !~ '^[0-9]{1,6}$' then
-            raise exception 'invalid attack';
-          end if;
           v_pterm := jsonb_set(v_pterm, '{count}', to_jsonb(((v_pterm->>'count')::int) * 2));
         end if;
         v_pterms := v_pterms || jsonb_build_array(v_pterm);
@@ -299,7 +382,7 @@ begin
              || case when v_crit then ', critical' else '' end, 200),
         v_visibility);
       v_ptotal := greatest((v_row.roll->>'total')::int, 0);
-      v_dmg_total := v_dmg_total + v_ptotal;
+      v_dmg_total := least(v_dmg_total + v_ptotal, 100000);
       v_dmg := v_dmg || jsonb_build_array(jsonb_build_object(
         'type', v_type, 'total', v_ptotal, 'expression', v_row.roll->>'expression', 'message_id', v_row.id));
     end loop;
@@ -323,6 +406,8 @@ end;
 $$;
 
 -- 5. Resolve (DM only, SECURITY INVOKER: the policies and the existing damage function decide) --
+-- A public result line may carry a damage number only for a player character (the sheet shows it
+-- to its owner anyway). For a monster only 'hit' can be shown: a number would give away resistance.
 
 create or replace function public.combat_resolve_attack(
   p_attack_id uuid,
@@ -335,7 +420,7 @@ returns jsonb
 language plpgsql
 volatile
 security invoker
-set search_path = public
+set search_path = pg_catalog, public
 as $$
 declare
   v_card   public.combat_attacks;
@@ -351,6 +436,7 @@ begin
   end if;
   if p_mode is null or p_mode not in ('full', 'half', 'none')
      or p_show is null or p_show not in ('none', 'hit', 'damage')
+     or (p_show = 'damage' and v_card.target_character_id is null)
      or p_amount is null or p_amount < 0 or p_amount > 100000
      or p_breakdown is null or jsonb_typeof(p_breakdown) <> 'array' then
     raise exception 'invalid resolution';
@@ -384,7 +470,7 @@ returns void
 language plpgsql
 volatile
 security invoker
-set search_path = public
+set search_path = pg_catalog, public
 as $$
 declare
   v_card public.combat_attacks;
@@ -397,7 +483,7 @@ begin
     raise exception 'resolve the attack first';
   end if;
   if p_kind is null or p_kind not in ('none', 'hit', 'damage')
-     or (p_kind = 'damage' and (p_amount is null or p_amount < 0 or p_amount > 100000)) then
+     or (p_kind = 'damage' and (p_amount is null or p_amount < 0 or p_amount > 100000 or v_card.target_character_id is null)) then
     raise exception 'invalid result';
   end if;
   update public.combat_attacks
@@ -414,6 +500,8 @@ grant execute on function public.combat_declare_attack(uuid, uuid, text, text, i
 grant execute on function public.combat_resolve_attack(uuid, text, int, jsonb, text) to authenticated;
 grant execute on function public.combat_attack_show_result(uuid, text, int) to authenticated;
 
--- 6. Realtime (RLS filters what each user receives) --------------------------------------------
+-- 6. Realtime ------------------------------------------------------------------------------------
+-- Only the public card is published (RLS filters what each user receives). The resolutions are not:
+-- the DM client refetches the row when the card updates. Replica identity stays the default on both.
 
-alter publication supabase_realtime add table public.combat_attacks, public.combat_attack_resolutions;
+alter publication supabase_realtime add table public.combat_attacks;

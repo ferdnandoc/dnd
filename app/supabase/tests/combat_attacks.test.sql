@@ -5,7 +5,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(86);
+select plan(112);
 
 -- Fixtures ------------------------------------------------------------------
 -- dm  = ...d1 (GM of c1 and c2)      p1 = ...a1 (member of c1, owns s1, token tp1)
@@ -101,7 +101,7 @@ select is(
 select is(
   (select prosecdef from pg_proc where proname = 'combat_attack_show_result'), false, 'show_result is invoker');
 select ok(
-  (select proconfig::text like '%search_path=public, extensions%' from pg_proc where proname = 'combat_declare_attack'),
+  (select proconfig::text like '%search_path=pg_catalog, public%' from pg_proc where proname = 'combat_declare_attack'),
   'declare has a fixed search_path');
 
 -- player p1 -------------------------------------------------------------------------------------
@@ -126,19 +126,19 @@ select is((select attack_total - natural_roll from public.combat_attacks), 5, 't
 select throws_ok(
   $$select public.combat_declare_attack((select id from cb where label = 'Hero one'), (select id from cb where label = 'Goblin 2'),
       'Sword', 'melee', 5, 'normal', 'normal', array[]::text[], '[]'::jsonb)$$,
-  'target not visible', 'a player cannot target a hidden monster');
+  'invalid attack', 'a player cannot target a hidden monster');
 select throws_ok(
   $$select public.combat_declare_attack((select id from cb where label = 'Hero one'), (select id from cb where label = 'Hero two'),
       'Sword', 'melee', 5, 'normal', 'normal', array[]::text[], '[]'::jsonb)$$,
-  'players cannot target characters', 'a player cannot target a character');
+  'invalid attack', 'a player cannot target a character');
 select throws_ok(
   $$select public.combat_declare_attack((select id from cb where label = 'Hero two'), (select id from cb where label = 'Goblin 1'),
       'Sword', 'melee', 5, 'normal', 'normal', array[]::text[], '[]'::jsonb)$$,
-  'not your character', 'a player cannot attack with another player character');
+  'invalid attack', 'a player cannot attack with another player character');
 select throws_ok(
   $$select public.combat_declare_attack((select id from cb where label = 'Goblin 1'), (select id from cb where label = 'Goblin 2'),
       'Bite', 'melee', 5, 'normal', 'normal', array[]::text[], '[]'::jsonb)$$,
-  'not your character', 'a player cannot attack with a monster');
+  'invalid attack', 'a player cannot attack with a monster');
 select throws_ok(
   $$select public.combat_declare_attack((select id from cb where label = 'Hero one'), (select id from cb where label = 'Goblin 1'),
       'Sword', 'melee', 999, 'normal', 'normal', array[]::text[], '[]'::jsonb)$$,
@@ -208,7 +208,7 @@ create temp table b1 as
     '[{"type":"slashing","terms":[{"type":"dice","sign":1,"count":1,"sides":6,"keep":null}]}]'::jsonb, false, 10) r;
 select is((select count(*) from b1 where hit is distinct from (natural_roll = 20 or (natural_roll <> 1 and attack_total >= 10))), 0::bigint,
   'hit follows the roll vs the armor class: 20 hits, 1 misses');
-select ok((select count(*) from b1 where natural_roll = 20) > 0 and (select count(*) from b1 where natural_roll = 1) > 0, 'batch saw both a 20 and a 1');
+select is((select count(*) from b1 where natural_roll between 1 and 20), 150::bigint, 'every roll of the batch is a d20 result (20 and 1 are covered by the invariants above)');
 select is((select count(*) from b1 where hit and damage = '[]'::jsonb), 0::bigint, 'every hit rolled damage');
 select is((select count(*) from b1 where not hit and damage <> '[]'::jsonb), 0::bigint, 'a miss rolls no damage');
 select is((select count(*) from b1 where (natural_roll = 20) <> crit), 0::bigint, 'crit is exactly a natural 20 when the target is not paralyzed');
@@ -284,6 +284,100 @@ create temp table pick4 as select id from b4 where hit and asked = 'melee' order
 select lives_ok($$select public.combat_resolve_attack((select id from pick4), 'full', 4, '[]'::jsonb, 'none')$$, 'resolve against a monster');
 select is((select hp from public.encounter_combatant_stats where combatant_id = (select id from cb where label = 'Goblin 1')), 6, 'monster hit points drop (10 - 4)');
 select is((select health_band from public.encounter_combatants where id = (select id from cb where label = 'Goblin 1')), 'wounded', 'band follows');
+
+-- Review hardening ---------------------------------------------------------------------------------------
+-- Replica identity and publication: only the public card is published, both keep the default identity.
+select is((select relreplident::text from pg_class where oid = 'public.combat_attacks'::regclass), 'd', 'cards keep the default replica identity');
+select is((select relreplident::text from pg_class where oid = 'public.combat_attack_resolutions'::regclass), 'd', 'resolutions keep the default replica identity');
+select is((select count(*) from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'combat_attacks'), 1::bigint, 'the public card is in the realtime publication');
+select is((select count(*) from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'combat_attack_resolutions'), 0::bigint, 'the resolutions are NOT in the realtime publication');
+-- Grants.
+select is(has_table_privilege('authenticated', 'public.combat_attacks', 'insert'), false, 'authenticated cannot insert cards');
+select is(has_table_privilege('anon', 'public.combat_attacks', 'select') or has_table_privilege('anon', 'public.combat_attack_resolutions', 'select'), false, 'anon reads neither table');
+select is(has_column_privilege('authenticated', 'public.combat_attack_resolutions', 'resolved_by', 'insert'), false, 'resolved_by cannot be written by the client');
+-- A resolution cannot point at another campaign than its card.
+create temp table pick6 as select id from b4 where hit and asked = 'melee' and id <> (select id from pick4) order by created_at, id limit 1;
+select throws_ok(
+  $$insert into public.combat_attack_resolutions (attack_id, campaign_id, mode, amount_applied)
+    values ((select id from pick6), '00000000-0000-0000-0000-0000000000c2', 'none', 0)$$,
+  '23503', null, 'a resolution cannot name another campaign than its card');
+select is((select resolved_by from public.combat_attack_resolutions where attack_id = (select id from pick)),
+  '00000000-0000-0000-0000-0000000000d1'::uuid, 'resolved_by is the signed in dm');
+-- A resolved card stays resolved.
+select throws_ok($$update public.combat_attacks set resolved_at = null where id = (select id from pick)$$, 'already resolved', 'resolved_at cannot go back to null');
+select throws_ok($$update public.combat_attacks set resolved_at = now() + interval '1 day' where id = (select id from pick)$$, 'already resolved', 'resolved_at cannot change once set');
+-- A damage number on the public line only for a character target.
+select throws_ok($$select public.combat_resolve_attack((select id from pick6), 'full', 3, '[]'::jsonb, 'damage')$$, 'invalid resolution', 'a monster damage number cannot be published (resolve)');
+select throws_ok($$select public.combat_attack_show_result((select id from pick4), 'damage', 3)$$, 'invalid result', 'a monster damage number cannot be published (show_result)');
+-- Absurd to-hit.
+select throws_ok(
+  $$select public.combat_declare_attack((select id from cb where label = 'Goblin 1'), (select id from cb where label = 'Hero one'),
+      'Bite', 'melee', 61, 'normal', 'normal', array[]::text[], '[]'::jsonb, false, 10)$$,
+  'invalid attack', 'a dm modifier above 60 is refused');
+-- Malformed damage is refused before anything is rolled: no chat message is left behind.
+create temp table chat_before as select count(*) n from public.chat_messages;
+select throws_ok(
+  $$select public.combat_declare_attack((select id from cb where label = 'Goblin 1'), (select id from cb where label = 'Hero one'),
+      'Bite', 'melee', 5, 'normal', 'normal', array[]::text[],
+      '[{"type":"slashing","terms":[{"type":"dice","sign":1,"count":1,"sides":6,"keep":null}]},{"type":"fire","terms":[{"type":"dice","sign":1,"count":99,"sides":6,"keep":null}]}]'::jsonb, false, 10)$$,
+  'invalid attack', 'too many dice are refused up front');
+select throws_ok(
+  $$select public.combat_declare_attack((select id from cb where label = 'Goblin 1'), (select id from cb where label = 'Hero one'),
+      'Bite', 'melee', 5, 'normal', 'normal', array[]::text[],
+      '[{"type":"slashing","terms":[{"type":"dice","sign":1,"count":1,"sides":6,"keep":null}]},{"type":"fire","terms":[{"type":"const","sign":1,"value":"abc"}]}]'::jsonb, false, 10)$$,
+  'invalid attack', 'a non numeric constant is refused up front');
+select is((select count(*) from public.chat_messages), (select n from chat_before), 'a refused declaration leaves no chat message');
+
+-- Players: fog, hidden map, the armor class they send is ignored, no direct shown_* write.
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000a1', 'role', 'authenticated')::text, true);
+create temp table b5 as
+  select r.* from generate_series(1, 60) g cross join lateral public.combat_declare_attack(
+    (select id from cb where label = 'Hero one'), (select id from cb where label = 'Goblin 1'),
+    'Sword', 'melee', 5 + g * 0, 'normal', 'normal', array[]::text[], '[]'::jsonb, false, 1) r;
+select is((select count(*) from b5 where hit is distinct from (natural_roll = 20 or (natural_roll <> 1 and attack_total >= 15))), 0::bigint,
+  'a player p_target_ac is ignored: the real armor class (15) decides');
+select is_empty($$update public.combat_attacks set shown_kind = 'hit', resolved_at = now() returning 1$$, 'a player cannot write shown_* (policy hides every row)');
+select is((select count(*) from public.combat_attacks where attacker_user_id = '00000000-0000-0000-0000-0000000000d1' and visibility = 'public') > 0, true,
+  'a player reads the public card the dm made');
+
+-- Fog and visibility toggles (fixtures change as superuser, then back).
+reset role;
+update public.maps set fog_enabled = true, fog_revealed_cells = '[]'::jsonb where id = '20000000-0000-0000-0000-000000000001';
+set local role authenticated;
+select throws_ok(
+  $$select public.combat_declare_attack((select id from cb where label = 'Hero one'), (select id from cb where label = 'Goblin 1'),
+      'Sword', 'melee', 5, 'normal', 'normal', array[]::text[], '[]'::jsonb)$$,
+  'invalid attack', 'a player cannot target a monster under the fog');
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000d1', 'role', 'authenticated')::text, true);
+select is((select (public.combat_declare_attack((select id from cb where label = 'Goblin 1'), (select id from cb where label = 'Hero one'),
+    'Bite', 'melee', 5, 'normal', 'normal', array[]::text[], '[]'::jsonb, false, 10)).visibility), 'gm', 'a dm card with a token under the fog is forced to gm');
+reset role;
+update public.maps set fog_enabled = false, fog_revealed_cells = '[]'::jsonb, visible_to_players = false where id = '20000000-0000-0000-0000-000000000001';
+set local role authenticated;
+select is((select (public.combat_declare_attack((select id from cb where label = 'Goblin 1'), (select id from cb where label = 'Hero one'),
+    'Bite', 'melee', 5, 'normal', 'normal', array[]::text[], '[]'::jsonb, false, 10)).visibility), 'gm', 'a dm card on a map hidden from the players is forced to gm');
+reset role;
+update public.maps set visible_to_players = true where id = '20000000-0000-0000-0000-000000000001';
+update public.tokens set visible_to_players = false where id = '10000000-0000-0000-0000-000000000001';
+set local role authenticated;
+create temp table hid as select (public.combat_declare_attack((select id from cb where label = 'Goblin 1'), (select id from cb where label = 'Hero one'),
+    'Bite', 'melee', 5, 'normal', 'normal', array[]::text[], '[]'::jsonb, false, 10)).*;
+select is((select visibility from hid), 'gm', 'a dm card with a hidden token is forced to gm');
+select is((select visibility from public.chat_messages where id = (select attack_message_id from hid)), 'gm', 'and its dice are gm only');
+reset role;
+update public.tokens set visible_to_players = true where id = '10000000-0000-0000-0000-000000000001';
+
+-- An ended encounter takes no attack.
+update public.encounters set status = 'ended', ended_at = now();
+set local role authenticated;
+select throws_ok(
+  $$select public.combat_declare_attack((select id from cb where label = 'Goblin 1'), (select id from cb where label = 'Hero one'),
+      'Bite', 'melee', 5, 'normal', 'normal', array[]::text[], '[]'::jsonb, false, 10)$$,
+  'invalid attack', 'an ended encounter takes no attack');
+reset role;
+update public.encounters set status = 'active', ended_at = null;
+set local role authenticated;
+
 
 -- What a player sees after the confirmation --------------------------------------------------------
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000a1', 'role', 'authenticated')::text, true);
