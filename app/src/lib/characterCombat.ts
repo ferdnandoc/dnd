@@ -1,0 +1,80 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from '@/lib/database.types';
+import type { CharacterRow } from '@/lib/types';
+import type { RangeKind } from '@/lib/attackRules';
+import { fetchItemsBySlugs } from '@/lib/compendiumLookup';
+import { computeArmorClass, toInventoryEntry, weaponAttack, type InventoryEntry } from '@/lib/inventory';
+import { computeSheet, type SheetInput } from '@/lib/sheet';
+
+/** One thing a character can attack with, ready to hand to the attack declaration. */
+export type AttackOption = {
+  key: string;
+  name: string;
+  toHit: number;
+  /** Empty dice: the attack rolls no damage. */
+  damageDice: string;
+  damageBonus: number;
+  damageType: string;
+  range: RangeKind;
+};
+
+export type CharacterCombat = { armorClass: number; attacks: AttackOption[] };
+
+type Client = SupabaseClient<Database>;
+
+/** Ranged when the weapon needs ammunition; the player can still be told apart from melee by the name. */
+export function weaponRange(properties: string[] | null | undefined): RangeKind {
+  return (properties ?? []).some((p) => p.toLowerCase().startsWith('ammunition')) ? 'ranged' : 'melee';
+}
+
+export function combatFromEntries(character: CharacterRow, entries: InventoryEntry[]): CharacterCombat {
+  const sheet = computeSheet(character as unknown as SheetInput);
+  const armorClass = computeArmorClass({
+    dexModifier: sheet.abilities.dex.modifier,
+    entries,
+    adjust: character.armor_class_adjust,
+  }).computed.total;
+
+  const attacks: AttackOption[] = sheet.attacks.map(({ attack, toHit, damageBonus }, i) => ({
+    key: `attack.${i}`,
+    name: attack.name,
+    toHit: toHit.total,
+    damageDice: attack.damage_dice,
+    damageBonus: damageBonus.total,
+    damageType: attack.damage_type,
+    range: 'melee',
+  }));
+  for (const entry of entries) {
+    const w = weaponAttack(entry, {
+      strModifier: sheet.abilities.str.modifier,
+      dexModifier: sheet.abilities.dex.modifier,
+      proficiencyBonus: sheet.proficiencyBonus.total,
+    });
+    if (!w) continue;
+    attacks.push({
+      key: `weapon.${entry.id}`,
+      name: w.name,
+      toHit: w.toHit.total,
+      damageDice: w.damageDice,
+      damageBonus: w.damageBonus.total,
+      damageType: w.damageType,
+      range: weaponRange(entry.weapon?.properties),
+    });
+  }
+  return { armorClass, attacks };
+}
+
+/**
+ * Reads the items of a sheet (the owner and the GM can) and computes its armor class and the
+ * attacks it offers. The armor class is not stored in the database, so the GM's client sends it
+ * when a monster attacks a character.
+ */
+export async function loadCharacterCombat(supabase: Client, character: CharacterRow): Promise<CharacterCombat> {
+  const { data, error } = await supabase.from('character_items').select('*').eq('character_id', character.id);
+  if (error) throw error;
+  const rows = data ?? [];
+  const slugs = [...new Set(rows.flatMap((r) => (r.item_slug ? [r.item_slug] : [])))];
+  const compendium = await fetchItemsBySlugs(supabase, slugs);
+  const entries = rows.map((r) => toInventoryEntry(r, r.item_slug ? compendium.get(r.item_slug) : undefined));
+  return combatFromEntries(character, entries);
+}

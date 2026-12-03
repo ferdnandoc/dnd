@@ -3,6 +3,8 @@
 import { OutcomeDice, type Roller } from '@/components/character/play/RollButton';
 import { formatModifier } from '@/lib/dnd';
 import type { MonsterAction } from '@/lib/monsterActions';
+import { monsterActionRange } from '@/lib/attackRules';
+import { AttackButton, type Targeting } from './AttackTargeting';
 import { critButtonText, critDice, damageButtonText, damageRollLabel, saveText } from '@/lib/monsterStatblock';
 
 const rollBtn =
@@ -28,17 +30,52 @@ function Outcome({ roller, myKey }: { roller: Roller; myKey: string }) {
   );
 }
 
-export function ActionRow({ action, index, slug, roller }: { action: MonsterAction; index: number; slug: string; roller: Roller }) {
+export function ActionRow({
+  action,
+  index,
+  slug,
+  roller,
+  targeting,
+  secret = false,
+}: {
+  action: MonsterAction;
+  index: number;
+  slug: string;
+  roller: Roller;
+  /** With a target chosen, the attack rolls against it and the damage rolls with it. */
+  targeting?: Targeting;
+  secret?: boolean;
+}) {
   const { parsed } = action;
   const base = `monster.${slug}.${index}`;
   const damage = parsed.kind === 'other' ? [] : parsed.damage;
+  const aimed = !!targeting?.target && parsed.kind === 'attack';
 
   return (
     <li className="space-y-1.5 rounded border border-line p-2">
       <p className="text-aux text-bone">
         <strong className="font-semibold text-bone">{action.name}.</strong> {action.desc}
       </p>
-      {parsed.kind !== 'other' && (
+      {aimed && parsed.kind === 'attack' && targeting && (
+        <div className="space-y-1">
+          <AttackButton
+            targeting={targeting}
+            secret={secret}
+            className={rollBtn}
+            spec={{
+              name: action.name,
+              toHit: parsed.toHit,
+              range: monsterActionRange(action.desc),
+              damage: parsed.damage.filter((d) => !d.conditional).map((d) => ({ type: d.type, dice: d.dice, bonus: 0 })),
+            }}
+          />
+          <p className="text-mist">
+            Damage rolls with the attack on a hit (doubled dice on a critical hit):{' '}
+            {parsed.damage.filter((d) => !d.conditional).map((d) => `${d.dice} ${d.type}`).join(' + ') || 'none'}.
+          </p>
+        </div>
+      )}
+      {!aimed && parsed.kind !== 'other' && (
         <div className="flex flex-wrap items-center gap-2">
           {parsed.kind === 'attack' ? (
             <>

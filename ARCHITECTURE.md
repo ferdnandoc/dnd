@@ -507,6 +507,19 @@ no bucket `adventure-assets`.
   `app/supabase/tests/adventure_library.test.sql` (admin, mestre, outro mestre,
   jogador, quem não tem campanha, anon).
 
+### 5.6. Ataque mirando em um alvo (combate)
+
+Spec: `docs/superpowers/specs/2026-12-03-combate-ataque-alvo-design.md`. Do statblock (mestre) ou do
+tracker (jogador, com o proprio personagem), o ataque escolhe um alvo e rola no servidor.
+Duas tabelas com publicos diferentes: `combat_attacks` (cartao que a mesa le: atacante, alvo, rolagem,
+acerto ou erro, critico, dano ROLADO, e a linha de resultado so se o mestre mandar mostrar) e
+`combat_attack_resolutions` (so do mestre, tabela e Realtime: inteiro, metade ou nada, a conta de
+resistencias, PV depois). A CA do alvo nunca e gravada. `combat_declare_attack` e a unica funcao
+SECURITY DEFINER nova (o jogador precisa de acerto ou erro contra uma CA que nao pode ler);
+`combat_resolve_attack` e `combat_attack_show_result` sao SECURITY INVOKER, so do mestre, e o dano passa por
+`combat_apply_damage`. Regras puras (vantagem e desvantagem por condicao, sugestao de dano) em
+`app/src/lib/attackRules.ts`.
+
 ## 6. Ingestão do compêndio
 
 Duas fontes, **um único formato de saída**. Esta parte ainda não grava no

@@ -9,6 +9,8 @@ import { fetchMonstersBySlugs } from '@/lib/compendiumLookup';
 import type { EncounterRealtimeEvent } from '@/lib/useBoardSync';
 import { combatHealthBand, parseConditions, type HealthBand } from '@/lib/combat';
 import { createEncounterActions, type CombatantView } from '@/lib/encounterActions';
+import { loadCharacterCombat } from '@/lib/characterCombat';
+import { useCombatAttacks, type DeclareInput, type ResolveInput } from '@/lib/useCombatAttacks';
 
 export type { CombatantView, Result } from '@/lib/encounterActions';
 
@@ -283,6 +285,55 @@ export function useEncounter({
     viewsRef.current = combatants;
   });
 
+  // Attack cards: the public part for everyone, the confirmation data only for the GM.
+  const attackData = useCombatAttacks({ supabase, campaignId, isDm });
+  const attackCards = useMemo(
+    () => (encounter ? attackData.cards.filter((c) => c.encounter_id === encounter.id).reverse() : []),
+    [attackData.cards, encounter],
+  );
+
+  // The armor class of a character is computed from the sheet and its items, not stored: the GM's
+  // client sends it when a monster attacks a character. The server ignores it from anyone else.
+  const declareAttack = useCallback(
+    async (input: Omit<DeclareInput, 'targetAc'>) => {
+      const target = viewsRef.current.find((v) => v.id === input.targetId);
+      let targetAc: number | null = null;
+      if (isDm && target?.characterId) {
+        const ch = charactersRef.current[target.characterId];
+        if (ch) {
+          try {
+            targetAc = (await loadCharacterCombat(supabase, ch)).armorClass;
+          } catch {
+            targetAc = null;
+          }
+        }
+      }
+      return attackData.declare({ ...input, targetAc });
+    },
+    [attackData, isDm, supabase],
+  );
+
+  const resolveAttack = useCallback(
+    async (attackId: string, input: ResolveInput) => {
+      const card = attackData.cards.find((c) => c.id === attackId);
+      const r = await attackData.resolve(attackId, input);
+      if (r.error || !r.hp || !card?.target_combatant_id) return { error: r.error };
+      const view = viewsRef.current.find((v) => v.id === card.target_combatant_id);
+      if (view?.characterId) {
+        setCharacters((prev) =>
+          prev[view.characterId!]
+            ? { ...prev, [view.characterId!]: { ...prev[view.characterId!], hit_points_current: r.hp!.hp, hit_points_max: r.hp!.hp_max, hit_points_temp: r.hp!.hp_temp } }
+            : prev,
+        );
+      } else if (view) {
+        setStatsMap((prev) => ({ ...prev, [view.id]: { ...prev[view.id], combatant_id: view.id, hp: r.hp!.hp, hp_max: r.hp!.hp_max, hp_temp: r.hp!.hp_temp } as CombatantStatsRow }));
+      }
+      if (view) setRows((prev) => prev.map((x) => (x.id === view.id ? { ...x, health_band: combatHealthBand(r.hp!.hp, r.hp!.hp_max) } : x)));
+      return { error: null };
+    },
+    [attackData],
+  );
+
   const actions = useMemo(
     () =>
       createEncounterActions({
@@ -327,5 +378,18 @@ export function useEncounter({
     [supabase, mapId, campaignId, ensureRefs, clear, load],
   );
 
-  return { encounter, combatants, monsters, hiddenTurn, rolling, error, rowErrors, handleRealtime, reload, ...actions };
+  return {
+    encounter,
+    combatants,
+    monsters,
+    characters,
+    hiddenTurn,
+    rolling,
+    error,
+    rowErrors,
+    handleRealtime,
+    reload,
+    attacks: { cards: attackCards, resolutions: attackData.resolutions, declare: declareAttack, resolve: resolveAttack, showResult: attackData.showResult },
+    ...actions,
+  };
 }

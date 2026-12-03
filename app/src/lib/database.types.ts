@@ -644,6 +644,83 @@ export type Database = {
           },
         ];
       };
+      combat_attack_resolutions: {
+        Row: {
+          amount_applied: number;
+          attack_id: string;
+          breakdown: Json;
+          campaign_id: string;
+          created_at: string;
+          hp_after: number | null;
+          hp_max: number | null;
+          hp_temp_after: number | null;
+          mode: string;
+          resolved_by: string;
+        };
+        Insert: {
+          amount_applied: number;
+          attack_id: string;
+          breakdown?: Json;
+          campaign_id: string;
+          created_at?: string;
+          hp_after?: number | null;
+          hp_max?: number | null;
+          hp_temp_after?: number | null;
+          mode: string;
+          resolved_by?: string;
+        };
+        Update: {
+          amount_applied?: number;
+          attack_id?: string;
+          breakdown?: Json;
+          campaign_id?: string;
+          created_at?: string;
+          hp_after?: number | null;
+          hp_max?: number | null;
+          hp_temp_after?: number | null;
+          mode?: string;
+          resolved_by?: string;
+        };
+        Relationships: [];
+      };
+      combat_attacks: {
+        Row: {
+          attack_message_id: string | null;
+          attack_total: number;
+          attacker_character_id: string | null;
+          attacker_combatant_id: string | null;
+          attacker_label: string;
+          attacker_user_id: string;
+          auto_mode: string;
+          campaign_id: string;
+          created_at: string;
+          crit: boolean;
+          damage: Json;
+          damage_total: number;
+          encounter_id: string;
+          hit: boolean | null;
+          id: string;
+          label: string;
+          mode: string;
+          natural_roll: number;
+          range_kind: string;
+          reasons: string[];
+          resolved_at: string | null;
+          shown_amount: number | null;
+          shown_kind: string | null;
+          target_character_id: string | null;
+          target_combatant_id: string | null;
+          target_label: string;
+          visibility: string;
+        };
+        Insert: never;
+        Update: {
+          resolved_at?: string | null;
+          shown_amount?: number | null;
+          shown_kind?: string | null;
+        };
+        Relationships: [];
+      };
       compendium_entries: {
         Row: {
           category: string;
@@ -1806,6 +1883,27 @@ export type Database = {
       install_adventure: { Args: { p_adventure: Json; p_assets: Json; p_book: Json; p_campaign_id: string }; Returns: Json };
       add_encounter_monsters: { Args: { p_map_id: string; p_monsters: Json }; Returns: string[] };
       clear_chat_log: { Args: { p_campaign_id: string }; Returns: undefined };
+      combat_attack_show_result: { Args: { p_amount?: number; p_attack_id: string; p_kind: string }; Returns: undefined };
+      combat_declare_attack: {
+        Args: {
+          p_attacker: string;
+          p_auto_mode: string;
+          p_damage: Json;
+          p_label: string;
+          p_mode: string;
+          p_range: string;
+          p_reasons: string[];
+          p_secret?: boolean;
+          p_target: string;
+          p_target_ac?: number;
+          p_to_hit: number;
+        };
+        Returns: Database['public']['Tables']['combat_attacks']['Row'];
+      };
+      combat_resolve_attack: {
+        Args: { p_amount: number; p_attack_id: string; p_breakdown?: Json; p_mode: string; p_show?: string };
+        Returns: Json;
+      };
       combat_apply_damage: { Args: { p_amount: number; p_combatant_id: string }; Returns: Json };
       combat_apply_healing: { Args: { p_amount: number; p_combatant_id: string }; Returns: Json };
       combat_health_band: { Args: { p_hp: number; p_hp_max: number }; Returns: string };
