@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ACTION_FILTERS, matchesActionFilter, type ActionKind } from '@/lib/actionKind';
 import { ABILITIES, formatModifier } from '@/lib/dnd';
 import type { ComputedSheet } from '@/lib/sheet';
 import type { useCharacterInventory } from '@/lib/useCharacterInventory';
@@ -26,10 +27,13 @@ export function SpellsBlock({
   onConcentrate?: (spell: string) => Promise<{ error: string | null }>;
 }) {
   const [picking, setPicking] = useState(false);
+  const [filter, setFilter] = useState<ActionKind | 'all'>('all');
   const sc = sheet.spellcasting;
   const abilityName = sc ? ABILITIES.find((a) => a.key === sc.ability)?.label : null;
   const groups = new Map<number | 'unknown', typeof inventory.spells>();
   for (const e of inventory.spells) {
+    // A spell whose data has not loaded yet only shows under All.
+    if (filter !== 'all' && !(e.spell && matchesActionFilter(filter, e.spell.casting_time))) continue;
     const key = e.spell ? e.spell.level : 'unknown';
     groups.set(key, [...(groups.get(key) ?? []), e]);
   }
@@ -74,6 +78,20 @@ export function SpellsBlock({
         loaded={inventory.slotsLoaded}
         loadError={inventory.slotsError}
         setSlotMax={inventory.setSlotMax} restoreSlots={inventory.restoreSlots} />
+      <div role="group" aria-label="Filter spells by action" className="mb-2 flex flex-wrap gap-1">
+        {ACTION_FILTERS.map((f) => (
+          <button
+            key={f.key}
+            type="button"
+            aria-pressed={filter === f.key}
+            onClick={() => setFilter(f.key)}
+            className={`${btn} ${filter === f.key ? 'ring-1 ring-inset ring-line-strong' : ''}`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+      {keys.length === 0 && inventory.spells.length > 0 && <p className="mb-2 text-aux text-mist">No spells of this kind.</p>}
       {keys.map((k) => (
         <div key={k} className="mb-2">
           <h3 className="text-aux font-semibold text-mist">
