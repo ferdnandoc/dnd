@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { AdventureInstaller } from '@/components/AdventureInstaller';
+import { LIBRARY_LIST_COLUMNS, type LibraryEntry } from '@/lib/adventures/library';
 
 export const metadata = { title: 'Install an adventure' };
 
@@ -24,6 +25,13 @@ export default async function InstallAdventurePage({ params }: { params: Promise
   // Only the game master installs; anyone else is sent back to the campaign.
   if (membership?.role !== 'dm') redirect(`/campaigns/${id}`);
 
+  // The library (every game master reads it) and what this campaign already has from it.
+  const [{ data: library }, { data: installs }, { data: me }] = await Promise.all([
+    supabase.from('adventure_library').select(LIBRARY_LIST_COLUMNS).order('title'),
+    supabase.from('adventure_installs').select('adventure_slug, version').eq('campaign_id', id),
+    supabase.from('profiles').select('is_site_admin').eq('id', user.id).single(),
+  ]);
+
   return (
     <>
       <div aria-hidden className="table-band" />
@@ -33,10 +41,16 @@ export default async function InstallAdventurePage({ params }: { params: Promise
         </Link>
         <h1 className="mb-2 mt-4 text-display">Install an adventure</h1>
         <p className="mb-8 max-w-measure text-body text-mist">
-          Open an adventure file from your converter. You will see the scenes, monsters and Book it contains before anything is
-          created. Installing the same adventure again only adds what is new.
+          Pick an adventure from the library, or upload a file from your converter. You will see the scenes, monsters and Book it
+          contains before anything is created. Installing into a campaign that is already running is safe: it only adds what is new
+          and never changes what you have.
         </p>
-        <AdventureInstaller campaignId={id} />
+        <AdventureInstaller
+          campaignId={id}
+          library={(library ?? []) as unknown as LibraryEntry[]}
+          installed={installs ?? []}
+          isSiteAdmin={!!me?.is_site_admin}
+        />
       </main>
     </>
   );

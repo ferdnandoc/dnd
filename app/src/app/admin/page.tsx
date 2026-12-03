@@ -37,6 +37,10 @@ export default async function AdminPage() {
           <span className="block text-body">Compendium admin</span>
           <span className="block text-aux text-mist">Import monsters, spells and items in bulk.</span>
         </Link>
+        <Link href="/admin/adventures" className="row-link block px-4 py-3 hover:bg-slate-hover">
+          <span className="block text-body">Adventure library</span>
+          <span className="block text-aux text-mist">Keep adventure packages that game masters install in their campaigns.</span>
+        </Link>
       </nav>
 
       <h2 className="mb-1 text-section">Documents</h2>
