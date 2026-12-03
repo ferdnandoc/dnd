@@ -696,6 +696,15 @@ hashes the images, uploads them to the private `adventure-assets` bucket, and ca
 
 - Migration: `supabase/migrations/20261221120000_adventures_install.sql` (rollback in its header).
   Deploy rule: apply it by hand to production as a single file, after review. Never automatically.
+- **Missing compendium report.** After a file or library item is validated, the page asks the compendium (with
+  the game master's own session, so RLS decides what counts) about every slug the package references:
+  `monster_slug` of tokens and reinforcements, and `[[kind:slug]]` links in any text (scene notes, pins,
+  encounters, Book, handouts), covering monsters, spells, items and the 24 generic categories. Pure collection and
+  formatting in `src/lib/adventures/compendiumRefs.ts` (tests in `compendiumRefs.test.ts`), queries in
+  `installClient.ts` (`loadRefStatuses`, chunks of 100), UI in `MissingCompendiumReport.tsx` (grouped by
+  category, where each is used, "Copy list"; a green notice when nothing is missing). It never blocks Install:
+  `install_adventure` only warns (`monster_missing`, `monster_pack_not_in_campaign`). The CLI does the same
+  offline with `--compendium-slugs slugs.json` (see `docs/adventure-templates/README.md`).
 - Maps and tokens of an installed adventure use signed URLs (1 hour, refreshed every 50 minutes).
   `maps.visible_to_players` hides a scene and everything on it from players; the game master
   toggles it in the map page. Installed scenes start hidden except the starting one.

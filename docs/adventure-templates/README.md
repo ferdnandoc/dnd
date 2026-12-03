@@ -65,6 +65,33 @@ Aceita um `.dndmod` ou uma pasta com `adventure.json`, `book.json` e `images/`. 
 
 Conferências além do JSON Schema: chaves únicas, referências entre cenas, tokens, encontros e seções, imagens do zip contra `assets` (existência, tipo e tamanho reais lidos do cabeçalho), fórmula da grade, pegada dos tokens, névoa dentro da grade, prefixos de slug, links do Book, nada de PV no arquivo, limites de tamanho. Para ver quais formas o schema aceita, o código fica em `app/src/lib/adventures/`.
 
+### Conferir o compêndio offline (`--compendium-slugs`)
+
+O validador não consulta o banco. Para saber, antes de enviar o arquivo, quais slugs de monstro, magia, item e demais entradas o pacote usa e **não existem** no seu compêndio, dê a ele uma lista de slugs conhecidos:
+
+```
+npm run adventure:validate -- caminho/aventura.dndmod --compendium-slugs slugs.json
+```
+
+Formato de `slugs.json`: um objeto com uma lista por categoria, com os mesmos nomes dos links `[[tipo:slug]]` (`monster`, `spell`, `item`, e as outras categorias como `feat`, `condition`, `class`...). Categoria ausente do arquivo **não é conferida** (sai como "not checked"), nunca como faltante.
+
+```json
+{ "monster": ["goblin", "bk_ghoul-da-cripta"], "spell": ["fireball"], "item": ["srd_crowbar"] }
+```
+
+Para gerar o arquivo, rode no SQL Editor do Supabase (ou `psql`) do seu projeto, como dono (vê todos os packs):
+
+```sql
+select jsonb_object_agg(kind, slugs)
+from (select kind, jsonb_agg(slug order by slug) as slugs
+      from public.compendium_index
+      group by kind) t;
+```
+
+Copie o JSON do resultado para `slugs.json`. É só leitura; o CLI nunca acessa o banco. A saída lista cada faltante com a cena, o encontro ou a seção do Book onde é usado, e uma lista limpa por categoria (um slug por linha) para levar ao gerador. Faltante é **aviso**: o código de saída não muda (0 sem erros de validação, 1 com erros, 2 arquivo ilegível, inclusive o `slugs.json`). Com `--json` a saída ganha o campo `compendium`.
+
+A página de instalação (`/campaigns/{id}/adventures/install`) faz a mesma conferência sozinha, contra o que o mestre consegue ler no compêndio, e mostra "What is missing from the compendium" com o botão "Copy list". Diferença: ela também separa o que existe mas está num pack não ligado à campanha.
+
 ## Como validar só a forma (sem o validador)
 
 Com Node (sem instalar nada no projeto):

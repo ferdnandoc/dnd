@@ -31,7 +31,7 @@ export function CopyButton({
   const [copied, setCopied] = useState(false);
   const [manual, setManual] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const manualRef = useRef<HTMLInputElement>(null);
+  const manualRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
 
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
@@ -66,7 +66,11 @@ export function CopyButton({
       {manual !== null && (
         <Notice tone="error" className="mt-2">
           <p className="mb-2">Could not copy automatically. Select the text and copy it by hand.</p>
-          <input ref={manualRef} readOnly value={manual} aria-label={label} onFocus={(e) => e.currentTarget.select()} className={inputClasses} />
+          {manual.includes('\n') ? (
+            <textarea ref={manualRef} readOnly rows={8} value={manual} aria-label={label} onFocus={(e) => e.currentTarget.select()} className={inputClasses} />
+          ) : (
+            <input ref={manualRef} readOnly value={manual} aria-label={label} onFocus={(e) => e.currentTarget.select()} className={inputClasses} />
+          )}
         </Notice>
       )}
     </div>

@@ -3,17 +3,26 @@ import {
   ADVENTURE_BUCKET,
   type ExistingInstall,
   type InstallReport,
-  type MonsterFact,
   type MonsterPreviewRow,
-  type PackFact,
   type UploadedAsset,
-  bookCompendiumLinks,
   buildRpcArgs,
   buildUploads,
-  classifyMonster,
   monsterSlugs,
   objectId,
 } from './install';
+import {
+  type CompendiumRef,
+  type CompendiumRefs,
+  type MissingReport,
+  type PackInfo,
+  type RefFact,
+  type RefStatus,
+  TYPED_TABLE,
+  buildMissingReport,
+  classifyRef,
+  collectCompendiumRefs,
+  slugsByKind,
+} from './compendiumRefs';
 import type { Adventure, Book } from './schemas';
 import { type ValidationResult, validatePackage } from './validate';
 import { readDndmod } from './zip';
@@ -64,8 +73,41 @@ const chunk = <T,>(items: T[], size: number): T[][] => {
 
 export interface PreviewContext {
   monsters: MonsterPreviewRow[];
-  unresolvedLinks: { kind: string; slug: string }[];
+  /** Everything the package references in the compendium that the game master cannot use as is. */
+  missing: MissingReport;
   existing: ExistingInstall | null;
+}
+
+/**
+ * Asks the compendium about every referenced slug with the game master's own session, so the answer
+ * follows RLS: only packs the game master can read count (public, or linked to one of their campaigns).
+ * A slug whose pack is readable but not public and not linked to THIS campaign is `pack_not_linked`.
+ */
+export async function loadRefStatuses(
+  supabase: SupabaseClient,
+  campaignId: string,
+  refs: CompendiumRefs,
+): Promise<(ref: CompendiumRef) => RefStatus> {
+  const facts = new Map<string, RefFact>();
+  for (const [kind, slugs] of slugsByKind(refs)) {
+    const table = TYPED_TABLE[kind] ?? 'compendium_entries';
+    for (const part of chunk(slugs, 100)) {
+      let q = supabase.from(table).select(table === 'compendium_entries' ? 'slug, pack_id, category' : 'slug, pack_id').in('slug', part);
+      if (table === 'compendium_entries') q = q.eq('category', kind);
+      const { data, error } = await q;
+      if (error) throw error;
+      for (const r of (data ?? []) as unknown as { slug: string; pack_id: string }[]) facts.set(`${kind}:${r.slug}`, r);
+    }
+  }
+  const packIds = [...new Set([...facts.values()].map((f) => f.pack_id))];
+  const packs = new Map<string, PackInfo>();
+  for (const part of chunk(packIds, 100)) {
+    const { data } = await supabase.from('compendium_packs').select('id, visibility').in('id', part);
+    for (const p of data ?? []) packs.set(p.id as string, p as PackInfo);
+  }
+  const { data: links } = await supabase.from('compendium_pack_campaigns').select('pack_id').eq('campaign_id', campaignId);
+  const linked = new Set((links ?? []).map((l) => l.pack_id as string));
+  return (ref) => classifyRef(facts.get(`${ref.kind}:${ref.slug}`), packs, linked);
 }
 
 /** Everything the preview needs from the database, read with the game master's own session. */
@@ -75,38 +117,15 @@ export async function loadPreviewContext(
   adventure: Adventure,
   book: Book | undefined,
 ): Promise<PreviewContext> {
-  // Monsters: which slugs the game master can read, and whether their packs are linked here.
+  const refs = collectCompendiumRefs(adventure, book);
+  const statusOf = await loadRefStatuses(supabase, campaignId, refs);
+  const missing = buildMissingReport(refs, statusOf);
   const slugCounts = monsterSlugs(adventure);
-  const slugs = [...slugCounts.keys()];
-  const monsters = new Map<string, MonsterFact>();
-  for (const part of chunk(slugs, 100)) {
-    const { data } = await supabase.from('compendium_monsters').select('slug, pack_id').in('slug', part);
-    for (const m of data ?? []) monsters.set(m.slug as string, m as MonsterFact);
-  }
-  const packIds = [...new Set([...monsters.values()].map((m) => m.pack_id))];
-  const packs = new Map<string, PackFact>();
-  if (packIds.length) {
-    const { data } = await supabase.from('compendium_packs').select('id, visibility').in('id', packIds);
-    for (const p of data ?? []) packs.set(p.id as string, p as PackFact);
-  }
-  const { data: links } = await supabase.from('compendium_pack_campaigns').select('pack_id').eq('campaign_id', campaignId);
-  const linked = new Set((links ?? []).map((l) => l.pack_id as string));
-  const monsterRows: MonsterPreviewRow[] = slugs.map((slug) => ({
+  const monsterRows: MonsterPreviewRow[] = [...slugCounts.keys()].map((slug) => ({
     slug,
     tokens: slugCounts.get(slug) ?? 0,
-    status: classifyMonster(slug, monsters, packs, linked),
+    status: statusOf({ kind: 'monster', slug, uses: [] }),
   }));
-
-  // Book links into the compendium that do not resolve (a warning, never an error).
-  const wanted = bookCompendiumLinks(book);
-  const found = new Set<string>();
-  for (const part of chunk([...new Set(wanted.map((l) => l.slug))], 100)) {
-    for (const table of ['compendium_monsters', 'compendium_spells', 'compendium_items', 'compendium_entries']) {
-      const { data } = await supabase.from(table).select('slug').in('slug', part);
-      for (const r of data ?? []) found.add((r as { slug: string }).slug);
-    }
-  }
-  const unresolvedLinks = wanted.filter((l) => !found.has(l.slug));
 
   // Re-install: what this campaign already has from this adventure.
   const { data: install } = await supabase
@@ -150,7 +169,7 @@ export async function loadPreviewContext(
     }
     existing = { version: install.version as string, objects, deletedScenes, bookVersion };
   }
-  return { monsters: monsterRows, unresolvedLinks, existing };
+  return { monsters: monsterRows, missing, existing };
 }
 
 export interface UploadProgress {
