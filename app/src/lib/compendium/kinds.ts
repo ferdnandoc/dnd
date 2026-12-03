@@ -139,26 +139,42 @@ export function rulesetOf(pack: { license: string; edition: string }): Ruleset {
  * Who may read what, for the screens. The database (RLS) is the real gate; these lists only keep the
  * screens from offering what the database will refuse. Keep them in step with
  * public.compendium_player_category() and public.compendium_dm_only_category()
- * (migration 20261228120000_compendium_player_categories.sql).
+ * (migration 20261229120000_compendium_player_categories.sql).
  */
 
-/** Entry categories a player reads in a pack for game masters ('dms'): the character-creation ones. */
-export const PLAYER_ENTRY_CATEGORIES = ['species', 'class', 'subclass', 'background', 'feat'] as const
+/** Entry categories a player reads in a pack for game masters ('dms'): the ones that go on the character sheet. */
+export const PLAYER_ENTRY_CATEGORIES = [
+  'species',
+  'class',
+  'subclass',
+  'background',
+  'feat',
+  'class-option',
+  'character-option',
+  'language',
+  'condition',
+  'action',
+  'item-property',
+] as const
 
 /** Every kind a player reads in a 'dms' pack: the entry categories above plus spells. */
 export const PLAYER_CREATION_KINDS: readonly CompendiumKind[] = [...PLAYER_ENTRY_CATEGORIES, 'spell']
 
-/** Kinds only a game master (or the site admin) reads, in any pack. */
+/** Kinds only a game master (or the site admin) reads, in any pack, public ones included. */
 export const DM_ONLY_KINDS: readonly CompendiumKind[] = ['monster', 'trap', 'hazard', 'object']
 
-/** The kinds a reader sees: all for a game master, all but the DM-only ones for a player. */
+/**
+ * The kinds a reader sees on the compendium screens: all for a game master, only the player kinds for
+ * a player. Items, deities and the rest are not offered to a player (in 'dms' packs the database refuses
+ * them; in public and campaign packs it still allows them, the screens just do not list them).
+ */
 export function visibleKinds(isDm: boolean): CompendiumKind[] {
   const all: CompendiumKind[] = [...TYPED_KINDS, ...ENTRY_CATEGORIES]
-  return isDm ? all : all.filter((k) => !DM_ONLY_KINDS.includes(k))
+  return isDm ? all : all.filter((k) => PLAYER_CREATION_KINDS.includes(k))
 }
 
 export function isKindVisible(kind: CompendiumKind, isDm: boolean): boolean {
-  return isDm || !DM_ONLY_KINDS.includes(kind)
+  return isDm || PLAYER_CREATION_KINDS.includes(kind)
 }
 
 /** The category a compendium screen opens on: the bestiary for a game master, the classes for a player. */

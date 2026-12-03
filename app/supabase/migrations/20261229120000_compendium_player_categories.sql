@@ -1,4 +1,4 @@
--- Compendium: players read the character-creation categories of 'dms' packs, and monsters, traps,
+-- Compendium: players read the character-sheet categories of 'dms' packs, and monsters, traps,
 -- hazards and objects become game-master only. Policy and function changes only: no table, column,
 -- data or grant of an existing object changes.
 -- Spec: docs/superpowers/specs/2026-12-03-compendio-categorias-jogador-design.md
@@ -9,26 +9,35 @@
 -- when the books were loaded as 'dms'. The public packs (SRD, homebrew) and the campaign packs were
 -- readable by everyone, monsters and traps included.
 --
--- After:
+-- After (no filter by book, pack or source: the rule is by visibility and category only):
 --   * Anyone with a site invite who belongs to at least one campaign (any role) reads, in packs
---     'dms', the rows of species, class, subclass, background, feat (compendium_entries) and every
---     spell (compendium_spells), and the 'dms' pack row itself (the creator needs the pack's name
---     and edition to build its lists).
+--     'dms', the rows of these entry categories: species, class, subclass, background, feat,
+--     class-option, character-option, language, condition, action, item-property; and every spell
+--     (compendium_spells); and the 'dms' pack row itself (the creator needs the pack's name and
+--     edition to build its lists).
+--   * Still game master only in a 'dms' pack: monsters, items, disease, deity, gift, cult, boon,
+--     bastion-facility, deck, vehicle, table, psionic, trap, hazard, object, and any category added later.
 --   * compendium_monsters, and the entries of category trap, hazard and object, are read only by a
 --     game master (the 'dm' of at least one campaign) or the site admin, whatever the pack
 --     visibility (public, campaigns or dms). This is audit proposal 3.2, nothing wider.
 --   * Not changed: packs 'private' (site admin only) and 'campaigns' (members of the linked
---     campaigns); items; every other entry category; every write policy (site admin only); the
---     anon role (still no grant); compendium_readable_pack_ids(); the token pack guard.
+--     campaigns); items, deities and the other categories in 'public' and 'campaigns' packs; every
+--     write policy (site admin only); the anon role (still no grant); compendium_readable_pack_ids();
+--     the token pack guard.
 --   * compendium_index (security_invoker view) inherits all of this.
 -- Known residual (same as the audit): the rule is per user, not per campaign. The 'dm' of campaign A
 -- who plays in campaign B keeps reading monsters and 'dms' packs in B too.
 --
 -- New helper functions are SECURITY INVOKER: they read campaign_members (a member sees their own row
 -- through "members can see the roster") and compendium_packs (the policy below is row-local for 'dms',
--- so the function cannot recurse). No new SECURITY DEFINER function.
+-- so the function cannot recurse). No new SECURITY DEFINER function. The two pure category functions
+-- have no SET clause on purpose, so the planner can inline them into the policies.
 --
--- Rollback (restores the policies of 20261210120000_compendium_packs_entries.sql):
+-- Rollback: this file is a NEW migration (never edit an applied one). To undo it, add a new migration
+-- with the statements below. They restore the policies of 20261210120000_compendium_packs_entries.sql.
+-- WARNING: after the rollback, tests/compendium_entries.test.sql and tests/compendium_dm_visibility.test.sql
+-- (which were edited with this change: players no longer read monsters, and the 'dms' fixture uses a
+-- deity) must be reverted too, or they fail.
 --   drop policy "members read player packs" on public.compendium_packs;
 --   create policy "members read readable packs" on public.compendium_packs for select to authenticated
 --     using (id in (select public.compendium_readable_pack_ids()));
@@ -48,15 +57,17 @@
 --   drop function public.compendium_player_category(text);
 
 -- 1. Category lists (pure) ----------------------------------------------------------------------
--- Keep these in step with PLAYER_ENTRY_CATEGORIES and DM_ONLY_KINDS in app/src/lib/compendium/kinds.ts.
--- 'spell' is not here: spells live in compendium_spells, which has its own policy.
+-- Keep these in step with PLAYER_ENTRY_CATEGORIES and DM_ONLY_KINDS in app/src/lib/compendium/kinds.ts
+-- (a vitest test compares them). 'spell' is not here: spells live in compendium_spells, which has its
+-- own policy.
 create function public.compendium_player_category(p_category text) returns boolean
-language sql immutable parallel safe set search_path = public as $$
-  select p_category in ('species', 'class', 'subclass', 'background', 'feat')
+language sql immutable parallel safe as $$
+  select p_category in ('species', 'class', 'subclass', 'background', 'feat', 'class-option', 'character-option',
+                        'language', 'condition', 'action', 'item-property')
 $$;
 
 create function public.compendium_dm_only_category(p_category text) returns boolean
-language sql immutable parallel safe set search_path = public as $$
+language sql immutable parallel safe as $$
   select p_category in ('trap', 'hazard', 'object')
 $$;
 
@@ -77,7 +88,7 @@ language sql stable security invoker set search_path = public as $$
      and exists (select 1 from public.campaign_members cm where cm.user_id = auth.uid())
 $$;
 
--- The 'dms' packs a campaign member may read the character-creation categories of. Empty for anyone
+-- The 'dms' packs a campaign member may read the character-sheet categories of. Empty for anyone
 -- who is not an invited campaign member. Runs as the caller: compendium_packs RLS applies and its
 -- 'dms' clause below depends on the row alone.
 create function public.compendium_player_pack_ids() returns setof uuid
@@ -114,7 +125,7 @@ create policy "members read player spells" on public.compendium_spells for selec
          or pack_id in (select public.compendium_player_pack_ids()));
 
 -- Entries: readable packs, except traps, hazards and objects which only a game master reads; plus the
--- character-creation categories of the 'dms' packs for every campaign member.
+-- character-sheet categories of the 'dms' packs for every campaign member.
 drop policy "members read readable packs" on public.compendium_entries;
 create policy "members read player categories" on public.compendium_entries for select to authenticated
   using ((pack_id in (select public.compendium_readable_pack_ids())
