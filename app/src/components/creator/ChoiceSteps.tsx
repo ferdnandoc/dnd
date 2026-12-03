@@ -1,7 +1,9 @@
 'use client';
 
 import { useId, useMemo, useState } from 'react';
+import { Button } from '@/components/ui/Button';
 import { Combobox } from '@/components/ui/Combobox';
+import { suggestNames } from '@/lib/creator/random';
 import { Field } from '@/components/ui/Field';
 import { Notice } from '@/components/ui/Notice';
 import { checkBoxClasses, checkRowClasses, inputClasses } from '@/components/ui/styles';
@@ -265,13 +267,33 @@ export function EquipmentStep({
   );
 }
 
+function NameSuggestions({ species, onPick }: { species: string; onPick: (name: string) => void }) {
+  // Drawn once per species (the parent keys this by species) and again on "More".
+  const [names, setNames] = useState(() => suggestNames(species));
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-2" aria-label="Suggested names">
+      <span className="text-aux text-mist">Suggested names:</span>
+      {names.map((n) => (
+        <Button key={n} variant="secondary" size="sm" onClick={() => onPick(n)}>
+          {n}
+        </Button>
+      ))}
+      <Button variant="secondary" size="sm" onClick={() => setNames((prev) => suggestNames(species, 4, Math.random, prev))} aria-label="More name suggestions">
+        More
+      </Button>
+    </div>
+  );
+}
+
 export function DetailsStep({
   draft,
+  speciesName,
   alignments,
   nameError,
   onChange,
 }: {
   draft: CreatorDraft;
+  speciesName: string;
   alignments: PickOption[];
   nameError: string | null;
   onChange: (patch: Partial<CreatorDraft>) => void;
@@ -286,6 +308,7 @@ export function DetailsStep({
             <input {...props} value={draft.name} onChange={(e) => onChange({ name: e.target.value })} maxLength={80} autoComplete="off" className={inputClasses} />
           )}
         </Field>
+        <NameSuggestions key={speciesName} species={speciesName} onPick={(name) => onChange({ name })} />
       </div>
       <div className="sm:col-span-2">
         <Combobox label="Alignment (optional)" value={draft.alignment ?? ''} onChange={(v) => onChange({ alignment: v })} options={alignments} />
