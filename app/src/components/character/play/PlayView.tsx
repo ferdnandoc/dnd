@@ -86,7 +86,7 @@ export function PlayView({
       </div>
       <AttacksBlock {...common} weaponAttacks={weaponAttacks} />
       <EquipmentBlock entries={inventory.items} strScore={character.str_score} inventory={inventory} />
-      <SpellsBlock {...common} inventory={inventory} />
+      <SpellsBlock {...common} inventory={inventory} concentratingOn={character.concentrating_on} onConcentrate={(spell) => save({ concentrating_on: spell })} />
       <TextBlock title="Spell notes" text={character.spells} />
       <TextBlock title="Features & Traits" text={character.features_traits} />
       <TextBlock title="Equipment notes" text={character.equipment} />

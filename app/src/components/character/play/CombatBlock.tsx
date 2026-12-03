@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { formatModifier } from '@/lib/dnd';
 import type { computeArmorClass } from '@/lib/inventory';
 import { formatSenses, parseSenses } from '@/lib/senses';
+import { concentrationAfterDamage } from '@/lib/concentration';
 import { applyDamage, applyHealing, type ComputedSheet } from '@/lib/sheet';
 import type { CharacterPatch } from '@/lib/useCharacter';
 import type { CharacterRow } from '@/lib/types';
@@ -76,6 +77,7 @@ export function CombatBlock({
   const [amountText, setAmountText] = useState('');
   const [tempText, setTempText] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [concNote, setConcNote] = useState<string | null>(null);
   const amount = parseInt0(amountText, 1, 9999);
   const sensesText = formatSenses(parseSenses(character.senses));
 
@@ -88,7 +90,19 @@ export function CombatBlock({
     if (amount === null) return;
     const next = applyDamage({ current: character.hit_points_current, temp: character.hit_points_temp }, amount);
     setAmountText('');
-    void commit({ hit_points_current: next.current, hit_points_temp: next.temp });
+    const patch: CharacterPatch = { hit_points_current: next.current, hit_points_temp: next.temp };
+    // Concentration is checked on the HP that were actually lost, not on what temporary HP absorbed.
+    const lost = character.hit_points_current - next.current;
+    if (character.concentrating_on) {
+      const c = concentrationAfterDamage(next.current, lost);
+      if (c.ends) {
+        patch.concentrating_on = null;
+        setConcNote(`Dropped to 0 HP: concentration on ${character.concentrating_on} ended.`);
+      } else if (c.dc !== null) {
+        setConcNote(`Concentration on ${character.concentrating_on}: make a Constitution save, DC ${c.dc}. End it in the Concentration block if you fail.`);
+      } else setConcNote(null);
+    }
+    void commit(patch);
   }
 
   function heal() {
@@ -216,6 +230,11 @@ export function CombatBlock({
           />
         </div>
       </div>
+      {concNote && (
+        <p role="status" className="mt-2 text-aux text-bone" data-testid="concentration-note">
+          {concNote}
+        </p>
+      )}
       {error && (
         <p role="alert" className="mt-2 text-aux text-danger-soft">
           {error}

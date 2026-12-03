@@ -23,3 +23,12 @@ describe('concentration', () => {
     expect(cleanSpellName(' Haste ')).toBe('Haste');
   });
 });
+
+import { concentrationAfterDamage } from './concentration';
+describe('concentrationAfterDamage', () => {
+  it('ends at 0 HP, saves otherwise, nothing for no damage', () => {
+    expect(concentrationAfterDamage(0, 12)).toEqual({ ends: true, dc: null });
+    expect(concentrationAfterDamage(5, 30)).toEqual({ ends: false, dc: 15 });
+    expect(concentrationAfterDamage(5, 0)).toEqual({ ends: false, dc: null });
+  });
+});
