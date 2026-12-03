@@ -134,6 +134,13 @@ describe('cellVisibleToPlayer', () => {
   it('dynamic: null masks (everything seen) are visible', () => {
     expect(cellVisibleToPlayer({ ...base, paint: { black: null, memory: null }, col: 3, row: 2 })).toBe(true);
   });
+  it('dynamic: a finer mask (sub 2) is read at the centre of the cell, and unseen counts as hidden', () => {
+    const fine = new Uint8Array(4 * 2 * 3 * 2);
+    fine[(1 * 2 + 1) * (4 * 2) + 2 * 2 + 1] = 1; // col 2 row 1
+    const paint = { sub: 2, black: null, memory: null, unseen: fine };
+    expect(cellVisibleToPlayer({ ...base, paint, col: 2, row: 1 })).toBe(false);
+    expect(cellVisibleToPlayer({ ...base, paint, col: 1, row: 1 })).toBe(true);
+  });
   it('destinationProblem gives the short messages', () => {
     expect(destinationProblem({ ...base, col: 2, row: 1 })).toBe(MOVE_MESSAGES.notVisible);
     expect(destinationProblem({ ...base, col: 9, row: 1 })).toBe(MOVE_MESSAGES.outside);

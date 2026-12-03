@@ -644,6 +644,83 @@ export type Database = {
           },
         ];
       };
+      combat_attack_resolutions: {
+        Row: {
+          amount_applied: number;
+          attack_id: string;
+          breakdown: Json;
+          campaign_id: string;
+          created_at: string;
+          hp_after: number | null;
+          hp_max: number | null;
+          hp_temp_after: number | null;
+          mode: string;
+          resolved_by: string;
+        };
+        Insert: {
+          amount_applied: number;
+          attack_id: string;
+          breakdown?: Json;
+          campaign_id: string;
+          created_at?: string;
+          hp_after?: number | null;
+          hp_max?: number | null;
+          hp_temp_after?: number | null;
+          mode: string;
+          resolved_by?: string;
+        };
+        Update: {
+          amount_applied?: number;
+          attack_id?: string;
+          breakdown?: Json;
+          campaign_id?: string;
+          created_at?: string;
+          hp_after?: number | null;
+          hp_max?: number | null;
+          hp_temp_after?: number | null;
+          mode?: string;
+          resolved_by?: string;
+        };
+        Relationships: [];
+      };
+      combat_attacks: {
+        Row: {
+          attack_message_id: string | null;
+          attack_total: number;
+          attacker_character_id: string | null;
+          attacker_combatant_id: string | null;
+          attacker_label: string;
+          attacker_user_id: string;
+          auto_mode: string;
+          campaign_id: string;
+          created_at: string;
+          crit: boolean;
+          damage: Json;
+          damage_total: number;
+          encounter_id: string;
+          hit: boolean | null;
+          id: string;
+          label: string;
+          mode: string;
+          natural_roll: number;
+          range_kind: string;
+          reasons: string[];
+          resolved_at: string | null;
+          shown_amount: number | null;
+          shown_kind: string | null;
+          target_character_id: string | null;
+          target_combatant_id: string | null;
+          target_label: string;
+          visibility: string;
+        };
+        Insert: never;
+        Update: {
+          resolved_at?: string | null;
+          shown_amount?: number | null;
+          shown_kind?: string | null;
+        };
+        Relationships: [];
+      };
       compendium_entries: {
         Row: {
           category: string;
@@ -1551,6 +1628,83 @@ export type Database = {
           },
         ];
       };
+      map_light_notes: {
+        Row: {
+          campaign_id: string;
+          label: string;
+          light_id: string;
+        };
+        Insert: {
+          campaign_id: string;
+          label?: string;
+          light_id: string;
+        };
+        Update: {
+          campaign_id?: string;
+          label?: string;
+          light_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'map_light_notes_light_fkey';
+            columns: ['light_id', 'campaign_id'];
+            isOneToOne: true;
+            referencedRelation: 'map_lights';
+            referencedColumns: ['id', 'campaign_id'];
+          },
+        ];
+      };
+      map_lights: {
+        Row: {
+          bright_ft: number;
+          campaign_id: string;
+          col: number;
+          created_at: string;
+          dim_ft: number;
+          id: string;
+          kind: string;
+          map_id: string;
+          row: number;
+        };
+        Insert: {
+          bright_ft?: number;
+          campaign_id?: string;
+          col: number;
+          created_at?: string;
+          dim_ft?: number;
+          id?: string;
+          kind?: string;
+          map_id: string;
+          row: number;
+        };
+        Update: {
+          bright_ft?: number;
+          campaign_id?: string;
+          col?: number;
+          created_at?: string;
+          dim_ft?: number;
+          id?: string;
+          kind?: string;
+          map_id?: string;
+          row?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'map_lights_campaign_id_fkey';
+            columns: ['campaign_id'];
+            isOneToOne: false;
+            referencedRelation: 'campaigns';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'map_lights_map_id_fkey';
+            columns: ['map_id'];
+            isOneToOne: false;
+            referencedRelation: 'maps';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       maps: {
         Row: {
           ambient_light: string;
@@ -1716,6 +1870,9 @@ export type Database = {
           created_at: string;
           created_by: string;
           creature_size: string | null;
+          ethereal: boolean;
+          flying: boolean;
+          invisible: boolean;
           grid_col: number;
           grid_row: number;
           id: string;
@@ -1723,6 +1880,8 @@ export type Database = {
           image_path: string | null;
           kind: string;
           label: string;
+          light_bright_ft: number;
+          light_dim_ft: number;
           locked: boolean;
           map_id: string;
           monster_slug: string | null;
@@ -1739,6 +1898,9 @@ export type Database = {
           created_at?: string;
           created_by: string;
           creature_size?: string | null;
+          ethereal?: boolean;
+          flying?: boolean;
+          invisible?: boolean;
           grid_col?: number;
           grid_row?: number;
           id?: string;
@@ -1746,6 +1908,8 @@ export type Database = {
           image_path?: string | null;
           kind?: string;
           label: string;
+          light_bright_ft?: number;
+          light_dim_ft?: number;
           locked?: boolean;
           map_id: string;
           monster_slug?: string | null;
@@ -1762,6 +1926,9 @@ export type Database = {
           created_at?: string;
           created_by?: string;
           creature_size?: string | null;
+          ethereal?: boolean;
+          flying?: boolean;
+          invisible?: boolean;
           grid_col?: number;
           grid_row?: number;
           id?: string;
@@ -1769,6 +1936,8 @@ export type Database = {
           image_path?: string | null;
           kind?: string;
           label?: string;
+          light_bright_ft?: number;
+          light_dim_ft?: number;
           locked?: boolean;
           map_id?: string;
           monster_slug?: string | null;
@@ -1843,6 +2012,27 @@ export type Database = {
       install_adventure: { Args: { p_adventure: Json; p_assets: Json; p_book: Json; p_campaign_id: string }; Returns: Json };
       add_encounter_monsters: { Args: { p_map_id: string; p_monsters: Json }; Returns: string[] };
       clear_chat_log: { Args: { p_campaign_id: string }; Returns: undefined };
+      combat_attack_show_result: { Args: { p_amount?: number; p_attack_id: string; p_kind: string }; Returns: undefined };
+      combat_declare_attack: {
+        Args: {
+          p_attacker: string;
+          p_auto_mode: string;
+          p_damage: Json;
+          p_label: string;
+          p_mode: string;
+          p_range: string;
+          p_reasons: string[];
+          p_secret?: boolean;
+          p_target: string;
+          p_target_ac?: number;
+          p_to_hit: number;
+        };
+        Returns: Database['public']['Tables']['combat_attacks']['Row'];
+      };
+      combat_resolve_attack: {
+        Args: { p_amount: number; p_attack_id: string; p_breakdown?: Json; p_mode: string; p_show?: string };
+        Returns: Json;
+      };
       combat_apply_damage: { Args: { p_amount: number; p_combatant_id: string }; Returns: Json };
       combat_apply_healing: { Args: { p_amount: number; p_combatant_id: string }; Returns: Json };
       combat_health_band: { Args: { p_hp: number; p_hp_max: number }; Returns: string };

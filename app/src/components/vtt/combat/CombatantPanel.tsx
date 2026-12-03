@@ -6,6 +6,7 @@ import { COMBAT_WORDS } from '@/lib/combatFlow';
 import type { CompendiumMonsterRow } from '@/lib/compendium';
 import type { CombatantView, useEncounter } from '@/lib/useEncounter';
 import { Button } from '@/components/ui/Button';
+import { useAttackTargeting } from './AttackTargeting';
 import { ConditionPicker } from './ConditionPicker';
 import { MonsterStatblock } from './MonsterStatblock';
 
@@ -58,6 +59,7 @@ export function CombatantPanel({
   const [statblockOpen, setStatblockOpen] = useState(true);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const rootRef = useRef<HTMLElement>(null);
+  const targeting = useAttackTargeting({ encounter, attacker: c, isDm: true });
   // The panel mounts when a combatant is selected: bring it (and its statblock) into view.
   useEffect(() => {
     rootRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -245,7 +247,7 @@ export function CombatantPanel({
           </div>
           {statblockOpen && (
             <div id={`statblock-${c.id}`}>
-              <MonsterStatblock embedded monster={monster} tokenLabel={c.label} campaignId={campaignId} onClose={() => setStatblockOpen(false)} />
+              <MonsterStatblock embedded monster={monster} tokenLabel={c.label} campaignId={campaignId} targeting={targeting} onClose={() => setStatblockOpen(false)} />
             </div>
           )}
         </div>

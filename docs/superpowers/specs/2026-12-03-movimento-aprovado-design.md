@@ -25,7 +25,7 @@ Resultado esperado: o jogador arrasta o próprio token, o token NÃO muda de pos
 
 ### 3.1. Como impedir o `UPDATE` direto de posição
 
-- **A. Trocar a política de `UPDATE` de `tokens`** para exigir que o mapa não peça aprovação (`maps.require_move_approval = false`). Declarativo, falha fechado, o rollback é recriar a política antiga. Um `UPDATE` bloqueado devolve 0 linhas, sem erro (o cliente passa a usar `select()` para notar).
+- **A. Trocar a política de `UPDATE` de `tokens`** (descartada na revisão após o merge das luzes: bloquearia a edição de luz e voo pelo dono; ficou um gatilho só na posição) para exigir que o mapa não peça aprovação (`maps.require_move_approval = false`). Declarativo, falha fechado, o rollback é recriar a política antiga. Um `UPDATE` bloqueado devolve 0 linhas, sem erro (o cliente passa a usar `select()` para notar).
 - B. Fazer o gatilho `tokens_guard_owner_columns` recusar mudança de posição. Erro explícito, mas o gatilho só dispara em linhas que a política já deixou passar, e esconde a regra dentro de uma função compartilhada com outras travas.
 - C. Mover o jogador para uma função `SECURITY DEFINER` e tirar o `UPDATE` do dono. Cria superfície nova de privilégio sem necessidade.
 
@@ -68,7 +68,7 @@ Combate: em combate o movimento do jogador é o mesmo `UPDATE` de `tokens`, ent�
 
 ### 6.1. O que muda
 
-Uma política muda: `owner can move their unlocked token` em `tokens` ganha, em `USING` e em `WITH CHECK`, a condição `exists (select 1 from maps m where m.id = tokens.map_id and not m.require_move_approval)`. Efeito colateral aceito e mais seguro: um jogador não move mais o token de um mapa que ele não pode ler (mapa oculto), porque a subconsulta passa pela RLS de `maps`. Todo o resto de `tokens` é igual. O rollback no cabeçalho da migração recria a política com o texto exato de `20261215120000`.
+Nenhuma política de `tokens` muda. A política `owner can move their unlocked token` continua como está, porque desde `20261225120000` (luzes) o dono também edita `light_bright_ft`, `light_dim_ft` e `flying` por ela, e isso tem de seguir valendo em mapa que exige aprovação. Só a **posição** é barrada: o gatilho `tokens_require_move_approval` (INVOKER, `BEFORE UPDATE OF grid_col, grid_row`, só quando a célula muda) recusa com `move_requires_approval` (42501) quem não é mestre, a menos que o mapa tenha `require_move_approval = false`. O mapa é lido sob a RLS do chamador, então um mapa que o jogador não lê (cena oculta) também bloqueia: falha fechada. O gatilho convive com `tokens_guard_owner_columns` (que continua como a migração das luzes deixou; ele já impede o jogador de mudar `map_id`, `locked`, dono e o resto). O mestre e o papel `postgres` nunca são bloqueados. O rollback no cabeçalho remove o gatilho e a função.
 
 Nova tabela `token_move_requests` com RLS:
 
@@ -86,7 +86,7 @@ Nova tabela `token_move_requests` com RLS:
 
 | Regra | Onde |
 |---|---|
-| Jogador não move o token direto pela API quando o mapa exige aprovação | Banco (política de `UPDATE` de `tokens`) |
+| Jogador não move o token direto pela API quando o mapa exige aprovação | Banco (gatilho de `tokens`) |
 | Só o dono, só token destravado, só na origem real, só em mapa que exige aprovação | Banco (política de `INSERT`) |
 | Um pedido pendente por token | Banco (índice único parcial) |
 | Destino em célula sob névoa não revelada é recusado | Banco (`token_cell_revealed`, a mesma regra de leitura de tokens) |
@@ -108,12 +108,12 @@ Nova tabela `token_move_requests` com RLS:
 
 | # | Risco | Mitigação |
 |---|---|---|
-| R1 | Bypass: jogador move o token direto pela API REST | Política de `UPDATE` exige `not require_move_approval`. pgTAP prova 0 linhas com o interruptor ligado e 1 com ele desligado; mutação que remove a condição derruba o teste. |
+| R1 | Bypass: jogador move o token direto pela API REST | Gatilho `tokens_require_move_approval` exige `not require_move_approval`. pgTAP prova a recusa com o interruptor ligado e 1 com ele desligado; mutação que remove a condição derruba o teste. |
 | R2 | Corrida de aprovação: dois cliques, ou o mestre move o token enquanto o pedido espera | `select ... for update` na linha do pedido e `UPDATE` com compare-and-swap na origem. Segundo aprovador recebe `move_request_not_pending`; token fora da origem vira `stale` e não se move. |
 | R3 | Token de outro jogador | A política de `INSERT` exige `owner_user_id = auth.uid()`; a função recusa antes com erro claro. Teste com um jogador pedindo pelo token do outro e por token de monstro. |
 | R4 | Vazamento de posição | `SELECT` só mestre e solicitante; sem checagem de ocupação (seção 6.2); `DELETE` de Realtime só mostra o `id` do pedido, sem posição. |
 | R5 | Jogador aprova ou recusa o próprio pedido | Sem política de `UPDATE` para ele e sem concessão de coluna além de `status`; a função confere `is_campaign_dm`. Teste. |
-| R6 | Cliente com a tela atrasada e o mapa passou a exigir aprovação: `UPDATE` direto volta 0 linhas | O arrasto direto passa a usar `select()` e trata 0 linhas como falha (volta o token e mostra aviso). |
+| R6 | Cliente com a tela atrasada e o mapa passou a exigir aprovação: `UPDATE` direto da posição é recusado (`move_requires_approval`) | O arrasto direto passa a usar `select()` e trata erro ou 0 linhas como falha (volta o token e mostra aviso). |
 | R7 | Mudança de comportamento em produção: ao aplicar, todo mapa existente passa a exigir aprovação | Padrão ligado, inclusive nos mapas existentes, é decisão do dono. Ordem de deploy: aplicar a migração junto ou logo depois do deploy do app e pedir que todos recarreguem; um cliente antigo que ainda arrasta direto recebe 0 linhas e mostra "Could not move the token" até recarregar. Não aplicar antes do app. Para manter um mapa livre: `update maps set require_move_approval = false where id = ...` ou o interruptor na barra do mapa. A migração não deve ser aplicada no meio de uma sessão de jogo. |
 | R8 | Pedido vencido ou de token que mudou | Vencimento de 30 minutos, `stale` na aprovação e limpeza ao desligar a aprovação. |
 | R9 | `SELECT ... FOR UPDATE` sob RLS | Roda com as políticas de `SELECT` e `UPDATE`; para um jogador a linha some (`move_request_not_found`), sem revelar que existe. |

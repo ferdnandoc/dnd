@@ -1,9 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { parseChatInput, type ChatMember } from '@/lib/chat';
 import { useCompendiumBridge } from '@/components/compendium/CompendiumBridge';
 import { useCampaignChat } from '@/lib/useCampaignChat';
+import { useCombatAttacks } from '@/lib/useCombatAttacks';
+import { createClient } from '@/lib/supabase/client';
+import { AttackCardView } from '@/components/vtt/combat/AttackCard';
 import { ChatMessageRow } from './ChatMessageRow';
 
 const DICE = [4, 6, 8, 10, 12, 20, 100];
@@ -25,6 +28,16 @@ export function ChatPanel({
 }) {
   const { messages, status, hasMore, loadError, loadOlder, send, clear } = useCampaignChat(campaignId, userId);
   const bridge = useCompendiumBridge();
+  // Attack cards are read-only here (the GM confirms them on the map); no resolution data is loaded.
+  const supabase = useMemo(() => createClient(), []);
+  const attacks = useCombatAttacks({ supabase, campaignId, isDm, withResolutions: false });
+  const items = useMemo(() => {
+    const all = [
+      ...messages.map((m) => ({ at: m.created_at, order: 0, id: m.id, message: m, card: null })),
+      ...attacks.cards.map((c) => ({ at: c.created_at, order: 1, id: c.id, message: null, card: c })),
+    ];
+    return all.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.order - b.order || (a.id < b.id ? -1 : 1)));
+  }, [messages, attacks.cards]);
   const [open, setOpen] = useState(true);
   // False until mounted: below xl the drawer must start closed, but the server
   // cannot know the screen size, so it stays hidden by CSS (not flashed) until
@@ -98,7 +111,7 @@ export function ChatPanel({
   useLayoutEffect(() => {
     const el = listRef.current;
     if (el && atBottomRef.current) el.scrollTop = el.scrollHeight;
-  }, [messages, open]);
+  }, [items, open]);
 
   function onScroll() {
     const el = listRef.current;
@@ -139,6 +152,7 @@ export function ChatPanel({
   async function onClear() {
     if (!window.confirm('Clear the whole log for everyone?')) return;
     const result = await clear();
+    if (!result.error) await attacks.clearCards();
     setError(result.error);
   }
 
@@ -213,9 +227,15 @@ export function ChatPanel({
               </button>
             </li>
           )}
-          {messages.map((m) => (
-            <ChatMessageRow key={m.id} message={m} members={members} userId={userId} onOpenEntry={openInPanel ? openEntry : undefined} />
-          ))}
+          {items.map((it) =>
+            it.message ? (
+              <ChatMessageRow key={it.id} message={it.message} members={members} userId={userId} onOpenEntry={openInPanel ? openEntry : undefined} />
+            ) : (
+              <li key={it.id} className="px-3 py-2">
+                <AttackCardView card={it.card!} campaignId={campaignId} isDm={isDm} />
+              </li>
+            ),
+          )}
         </ul>
 
         <div className="border-t border-zinc-800 p-2">

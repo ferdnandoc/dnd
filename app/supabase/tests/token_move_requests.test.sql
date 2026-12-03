@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(134);
+select plan(135);
 
 -- Fixtures ------------------------------------------------------------------
 -- dm = ...d1 (GM of c1)  dm2 = ...d2 (GM of c2)  p1 = ...a1, p2 = ...a2 (players of c1)  out = ...f1 (nobody)
@@ -81,10 +81,12 @@ select ok(exists (select 1 from pg_publication_tables where pubname = 'supabase_
 -- 1. Direct movement (the bypass) ---------------------------------------------------------
 set local role authenticated;
 select public.test_as('00000000-0000-0000-0000-0000000000a1');
-select is(public.test_rows($$update public.tokens set grid_col = 6, grid_row = 6 where id = '10000000-0000-0000-0000-0000000000a1'$$), 0,
+select throws_ok($$update public.tokens set grid_col = 6, grid_row = 6 where id = '10000000-0000-0000-0000-0000000000a1'$$, '42501', 'move_requires_approval',
   '1. owner cannot move the own token directly while the map requires approval');
+select lives_ok($$update public.tokens set light_bright_ft = 20, flying = true where id = '10000000-0000-0000-0000-0000000000a1'$$,
+  'the owner still edits light and flying on a map that requires approval');
 select is((select grid_col from public.tokens where id = '10000000-0000-0000-0000-0000000000a1'), 1, 'the token did not move');
-select is(public.test_rows($$update public.tokens set locked = true where id = '10000000-0000-0000-0000-0000000000a1'$$), 0,
+select throws_ok($$update public.tokens set locked = true where id = '10000000-0000-0000-0000-0000000000a1'$$, 'P0001', 'only the dm can change this token field',
   'owner still cannot change other columns');
 
 select public.test_as('00000000-0000-0000-0000-0000000000d1');
@@ -325,7 +327,7 @@ select is((select relreplident from pg_class where oid = 'public.token_move_requ
 -- 20. a player changing the map of the own token
 set local role authenticated;
 select public.test_as('00000000-0000-0000-0000-0000000000a1');
-select is(public.test_rows($$update public.tokens set map_id = '20000000-0000-0000-0000-000000000006' where id = '10000000-0000-0000-0000-000000000051'$$), 0,
+select throws_ok($$update public.tokens set map_id = '20000000-0000-0000-0000-000000000006' where id = '10000000-0000-0000-0000-000000000051'$$, 'P0001', null,
   '20. cannot move the token from a map that requires approval to one that does not');
 select is((select map_id from public.tokens where id = '10000000-0000-0000-0000-000000000051'), '20000000-0000-0000-0000-000000000005'::uuid, 'the token stayed on its map');
 select ok(public.test_fails($$update public.tokens set map_id = '20000000-0000-0000-0000-000000000005' where id = '10000000-0000-0000-0000-000000000053'$$),
@@ -375,7 +377,7 @@ set local role authenticated;
 select public.test_as('00000000-0000-0000-0000-0000000000a1');
 select throws_ok($$select public.request_token_move('10000000-0000-0000-0000-000000000054', 2, 2)$$, 'move_map_unavailable',
   '25. a hidden map: the request is refused as unavailable');
-select is(public.test_rows($$update public.tokens set grid_col = 3 where id = '10000000-0000-0000-0000-000000000054'$$), 0, 'and a direct move changes 0 rows');
+select throws_ok($$update public.tokens set grid_col = 3 where id = '10000000-0000-0000-0000-000000000054'$$, '42501', 'move_requires_approval', 'and a direct move is refused (fails closed)');
 select ok(public.test_fails($$insert into public.token_move_requests (campaign_id, map_id, token_id, from_col, from_row, to_col, to_row)
   values ('00000000-0000-0000-0000-0000000000c1', '20000000-0000-0000-0000-000000000007', '10000000-0000-0000-0000-000000000054', 1, 1, 2, 2)$$),
   'and a direct insert is refused');

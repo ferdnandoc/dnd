@@ -33,9 +33,10 @@ describe('visionPaint', () => {
     expect(Array.from(p.dim!)).toEqual([0, 0, 0, 1, 0]);
   });
 
-  it('paintPlayer without fog and perception 0 is black', () => {
+  it('paintPlayer without fog and perception 0 is unseen (soft black, not fog)', () => {
     const p = paintPlayer({ cols: 2, rows: 1, fogEnabled: false, revealed: [], vision: vision([0, 3]) });
-    expect(Array.from(p.black!)).toEqual([1, 0]);
+    expect(Array.from(p.unseen!)).toEqual([1, 0]);
+    expect(Array.from(p.black!)).toEqual([0, 0]);
     expect(Array.from(p.memory!)).toEqual([0, 0]);
   });
 
@@ -51,8 +52,27 @@ describe('visionPaint', () => {
 
   it('paintPreview', () => {
     const p = paintPreview({ vision: vision([0, 3]) });
-    expect(Array.from(p.black!)).toEqual([1, 0]);
+    expect(Array.from(p.unseen!)).toEqual([1, 0]);
+    expect(p.black).toBeNull();
     expect(p.dmFog).toBeNull();
+  });
+
+  it('paintPlayer with a fine perception: masks are sub times finer, fog stays on whole cells', () => {
+    // 2x1 map, sub 2: the fog hides cell 1 entirely; cell 0 is perceived in its left half only
+    const fine = { sub: 2, perception: Uint8Array.from([3, 0, 0, 0, 3, 0, 0, 0]) };
+    const p = paintPlayer({ cols: 2, rows: 1, fogEnabled: true, revealed: [[0, 0]], vision: vision([3, 0]), fine });
+    expect(p.sub).toBe(2);
+    expect(Array.from(p.black!)).toEqual([0, 0, 1, 1, 0, 0, 1, 1]);
+    expect(Array.from(p.memory!)).toEqual([0, 1, 0, 0, 0, 1, 0, 0]);
+    expect(Array.from(p.dim!)).toEqual([0, 0, 0, 0, 0, 0, 0, 0]);
+  });
+
+  it('paintPreview with a fine perception keeps its resolution', () => {
+    const p = paintPreview({ vision: vision([0, 3]), fine: { sub: 2, perception: Uint8Array.from([0, 1, 2, 3]) } });
+    expect(p.sub).toBe(2);
+    expect(Array.from(p.unseen!)).toEqual([1, 0, 0, 0]);
+    expect(Array.from(p.gray!)).toEqual([0, 1, 0, 0]);
+    expect(Array.from(p.dim!)).toEqual([0, 0, 1, 0]);
   });
 });
 

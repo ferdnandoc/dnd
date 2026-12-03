@@ -8,6 +8,7 @@ import { abilityLine, savesText, sensesText, skillsText, speedText } from '@/lib
 import { useSheetRoller } from '@/lib/useSheetRoller';
 import type { RollMode } from '@/lib/sheetRolls';
 import { ActionRow } from './ActionRow';
+import { ModePicker, TargetPicker, type Targeting } from './AttackTargeting';
 
 const MODES: { mode: RollMode; label: string }[] = [
   { mode: 'normal', label: 'Normal' },
@@ -34,6 +35,7 @@ export function MonsterStatblock({
   campaignId,
   onClose,
   embedded = false,
+  targeting,
 }: {
   monster: CompendiumMonsterRow;
   tokenLabel: string;
@@ -41,6 +43,8 @@ export function MonsterStatblock({
   onClose: () => void;
   /** Inside the combatant panel: no frame of its own and no Close button (the panel hides it). */
   embedded?: boolean;
+  /** In combat: lets an attack aim at another combatant. */
+  targeting?: Targeting;
 }) {
   const roller = useSheetRoller(campaignId, tokenLabel, { initialSecret: true });
   const traits = useMemo(() => parseMonsterActions(monster.traits), [monster.traits]);
@@ -103,7 +107,9 @@ export function MonsterStatblock({
       </div>
 
       <div className="space-y-2 rounded-md border border-line p-2" aria-label="Roll settings">
-        <div className="flex flex-wrap gap-1" role="group" aria-label="Roll mode">
+        {targeting && <TargetPicker targeting={targeting} id={`target-${monster.slug}`} allowNone />}
+        {targeting?.target && <ModePicker targeting={targeting} />}
+        <div className={`flex flex-wrap gap-1 ${targeting?.target ? 'hidden' : ''}`} role="group" aria-label="Roll mode">
           {MODES.map(({ mode, label }) => (
             <button
               key={mode}
@@ -122,6 +128,11 @@ export function MonsterStatblock({
           <input type="checkbox" className="size-5" checked={!roller.secret} onChange={(e) => roller.setSecret(!e.target.checked)} />
           <span>Roll in the open</span>
         </label>
+        {targeting?.error && (
+          <p role="alert" className="text-danger-soft">
+            {targeting.error}
+          </p>
+        )}
         <p className={roller.secret ? 'text-ember' : 'text-mist'}>
           {roller.secret ? 'GM rolls: only you see these.' : 'Everyone at the table sees these rolls.'}
         </p>
@@ -146,7 +157,7 @@ export function MonsterStatblock({
               <h5 className="font-semibold text-bone">{s.title}</h5>
               <ul className="space-y-1.5">
                 {s.items.map((a, i) => (
-                  <ActionRow key={i} action={a} index={i} slug={`${monster.slug}.${s.title.toLowerCase().replace(/\s+/g, '_')}`} roller={roller} />
+                  <ActionRow key={i} action={a} index={i} targeting={targeting} secret={roller.secret} slug={`${monster.slug}.${s.title.toLowerCase().replace(/\s+/g, '_')}`} roller={roller} />
                 ))}
               </ul>
             </div>

@@ -364,9 +364,88 @@ jogador, mestre e prévia). `MapTable` calcula tudo num `useMemo` quando
   `visible_to_players = false` até a hora de aparecer. Nada da visão dinâmica
   entra em política, função de RLS ou filtro do banco.
 
-### 5.3b. Movimento com aprovação do mestre
+### 5.3b. Luzes, marcas do token e cegueira (fase F2)
 
-Migração `20261226120000_token_move_requests.sql` (design em `docs/superpowers/specs/2026-12-03-movimento-aprovado-design.md`; **muda uma regra de permissão**, aplicar à mão depois da revisão). `maps.require_move_approval` (padrão `true`, por mapa) liga a regra. Ligada, a política `owner can move their unlocked token` de `tokens` deixa de valer: o jogador pede o movimento em `token_move_requests` (um pedido pendente por token, vence em 30 minutos) e o mestre aprova com `approve_token_move` (transação única, compare-and-swap na célula de origem) ou recusa com `decline_token_move`. As três funções são `SECURITY INVOKER`; a segurança está nas políticas e nas colunas concedidas. Só o mestre e o solicitante leem um pedido (Realtime filtrado pela RLS; o `DELETE` leva só o `id`). O banco recusa destino sob névoa não revelada (`token_cell_revealed`); a visão dinâmica e os limites da grade são só do cliente (D1). Cliente: `lib/moveRequests.ts` (regras puras), `useMoveRequests.ts`, `components/vtt/useMoveApproval.tsx`, `MoveApprovalBar`, `MoveGhosts`; o `Board` só ganhou a prop `moveApproval`.
+Migração `20261225120000_vision_lights.sql` (rollback no cabeçalho; **pede
+autorização do dono e revisão do Opus antes de ir à produção**: cria RLS,
+gatilho e substitui a função de proteção do token). O que ela faz:
+
+- **Colunas em `tokens`:** `light_bright_ft`, `light_dim_ft` (0 a 1000; a
+  penumbra é adicional além da plena, como no SRD), `invisible`, `ethereal`,
+  `flying`. Aditivas, padrão sem luz e sem marcas.
+- **Tabela `map_lights`:** `col`/`row` (0 a 999), `kind` (`light` ou
+  `darkness`), `bright_ft` (em `darkness`, o raio), `dim_ft` (em `darkness`,
+  sempre 0), sem rótulo, no máximo 200 por mapa (o gatilho toma um
+  `pg_advisory_xact_lock` por mapa antes de contar, então inserções
+  concorrentes não passam do teto). `campaign_id` vem do mapa por gatilho
+  **SECURITY INVOKER** (nenhuma função DEFINER nova) e, junto de `map_id`, não
+  muda depois. Está em `supabase_realtime`.
+- **Tabela `map_light_notes`:** o rótulo (até 60) que o mestre digita, em
+  tabela à parte, só do mestre (`FOR ALL` com `is_campaign_dm`, sem acesso para
+  `anon`), porque `map_lights` chega ao jogador e o texto não pode ir junto. FK
+  composta `(light_id, campaign_id)` garante a mesma campanha da luz, com
+  `on delete cascade`; fora do realtime.
+- **RLS.** Escrita: só o mestre da campanha (`is_campaign_dm`). Leitura: o
+  mestre lê todas; o membro lê só a luz que **alcança uma célula já revelada**
+  (névoa desligada: todas; névoa ligada: alguma célula revelada dentro de uma
+  caixa de `ceil(alcance / 5)` quadrados em torno da luz, com alcance
+  `plena + penumbra` ft, ou `plena` ft na escuridão mágica). **O cliente
+  desenha o alcance como círculo (euclidiano); a caixa contém o círculo, então
+  o banco nunca entrega menos luz do que o cliente desenha, só um pouco mais
+  (os cantos), o lado conservador.** Isso reutiliza a névoa manual como única fonte da
+  RLS, como em `token_cell_revealed`, e evita que uma tocha numa sala lacrada
+  entregue a posição da sala. A subconsulta em `maps` usa a política do próprio
+  chamador, então mapa escondido não mostra luz ao jogador. O cliente do jogador
+  recarrega as luzes quando a névoa muda (já recarrega os tokens). Desvio do
+  plano, que deixava todo membro ler todas as luzes.
+- **Proteção do token revista** (`tokens_guard_owner_columns`, mesma função,
+  mesmo gatilho): o dono de um token destravado pode gravar também
+  `light_bright_ft`, `light_dim_ft` e `flying` (D6 b); `invisible`, `ethereal`,
+  `senses`, `label`, visibilidade e `character_id` continuam do mestre. Uma luz
+  gravada por quem não é mestre passa de no máximo 120 ft (`light too large`,
+  só quando o valor muda). Alterar `visible_to_players`/`locked` junto com
+  `light_*` falha a instrução inteira.
+- **Alcance em círculo (euclidiano).** Em `vision.ts`, a distância é euclidiana
+  em ft, medida dos centros das células de borda da pegada (no eixo, 60 ft
+  ainda são 12 quadrados). Vale para luz, Darkvision, Devil's Sight, Truesight,
+  Blindsight e Tremorsense; a mesma tabela de ft por quadrado, o melhor sentido
+  por célula, sem somar. A pintura amostra a grade em `sub` = 4 por quadrado
+  (`computePerceptionFine`) e as camadas de visão têm borda suave (blur
+  gaussiano); a névoa do mestre continua nítida. Só a pintura é fina:
+  visibilidade de token, tom e tremor continuam na grade do mapa. Segue D1:
+  tudo visual e só no cliente.
+- **Cliente.** `useMapLights` (carga, rótulos do mestre, mescla por id, `add`,
+  `move`, `remove`; o mestre chama `notifyTokensChanged` depois de cada
+  mudança para os jogadores recarregarem) e o
+  evento `onLightEvent` do `useBoardSync`. `lightSourcesFrom` junta as luzes do
+  mapa e as dos tokens (pegada do portador); para jogador e "View as", token
+  escondido (`visible_to_players = false`) de outro dono não ilumina (N10, a luz
+  de monstro escondido nunca entrega a sala). "View as" emula a leitura das
+  luzes (`lightsVisibleAsPlayer`). A cegueira vem da condição `blinded` do
+  combatente no encontro ativo. `invisible`, `ethereal` e `flying` alimentam
+  `targetsFrom` e `observerOf`.
+- **Interface.** Grupo `Vision` da barra: `Lights` (mestre, só em `Dynamic`).
+  Num mapa `Manual` o grupo aparece com `Lights` apagado e a frase que manda
+  ligar `Dynamic` nas configurações do mapa (clicar abre `Map settings`).
+  `LightsPanel` na coluna lateral: presets `Candle` 5/5, `Torch` 20/20,
+  `Lantern` 30/30, `Light spell` 20/20, `Daylight` 60/60, `Darkness` raio 15 e
+  `Custom`; `Place light` (um clique numa célula, inclusive sob um token),
+  `Move`, `Remove`. Ícone de cada luz só na visão do próprio mestre (nunca no
+  "View as" nem na prévia). No token: `Light` (`Off` e presets), `Flying`
+  (mestre e dono) e `Invisible`/`Ethereal` (só mestre, bloco ember).
+- **Sol e luz do dia.** Luz do sol sobre o mapa inteiro é a luz ambiente
+  `Bright` do mapa (`maps.ambient_light`), sem fonte. O preset `Daylight` é a
+  magia (60/60) e a luz local de uma fonte; não há "luz global".
+- **Limite (D10).** `invisible` e `ethereal` viajam na linha do token que a RLS
+  já entrega; para segredo forte, mantenha a criatura escondida. O painel do
+  token avisa: "Players' browsers still receive this token. Hide it from
+  players to keep it secret." quando `Invisible` está ligado num token visível.
+- **Rollback idempotente** no cabeçalho da migração (`drop table` da
+  publicação só se existir).
+
+### 5.3c. Movimento com aprovação do mestre
+
+Migração `20261226120000_token_move_requests.sql` (design em `docs/superpowers/specs/2026-12-03-movimento-aprovado-design.md`; **muda uma regra de permissão**, aplicar à mão depois da revisão). `maps.require_move_approval` (padrão `true`, por mapa) liga a regra. Ligada, o gatilho `tokens_require_move_approval` recusa a mudança de posição do token feita pelo jogador (a política `owner can move their unlocked token` e a edição de luz e voo do dono ficam como estão): o jogador pede o movimento em `token_move_requests` (um pedido pendente por token, vence em 30 minutos) e o mestre aprova com `approve_token_move` (transação única, compare-and-swap na célula de origem) ou recusa com `decline_token_move`. As três funções são `SECURITY INVOKER`; a segurança está nas políticas e nas colunas concedidas. Só o mestre e o solicitante leem um pedido (Realtime filtrado pela RLS; o `DELETE` leva só o `id`). O banco recusa destino sob névoa não revelada (`token_cell_revealed`); a visão dinâmica e os limites da grade são só do cliente (D1). Cliente: `lib/moveRequests.ts` (regras puras), `useMoveRequests.ts`, `components/vtt/useMoveApproval.tsx`, `MoveApprovalBar`, `MoveGhosts`; o `Board` só ganhou a prop `moveApproval`.
 
 ### 5.4. Instalador de aventuras e armazenamento privado (fase A2)
 
@@ -520,6 +599,19 @@ no bucket `adventure-assets`.
   baixado), testada com Vitest. RLS testada em
   `app/supabase/tests/adventure_library.test.sql` (admin, mestre, outro mestre,
   jogador, quem não tem campanha, anon).
+
+### 5.6. Ataque mirando em um alvo (combate)
+
+Spec: `docs/superpowers/specs/2026-12-03-combate-ataque-alvo-design.md`. Do statblock (mestre) ou do
+tracker (jogador, com o proprio personagem), o ataque escolhe um alvo e rola no servidor.
+Duas tabelas com publicos diferentes: `combat_attacks` (cartao que a mesa le: atacante, alvo, rolagem,
+acerto ou erro, critico, dano ROLADO, e a linha de resultado so se o mestre mandar mostrar) e
+`combat_attack_resolutions` (so do mestre, tabela e Realtime: inteiro, metade ou nada, a conta de
+resistencias, PV depois). A CA do alvo nunca e gravada. `combat_declare_attack` e a unica funcao
+SECURITY DEFINER nova (o jogador precisa de acerto ou erro contra uma CA que nao pode ler);
+`combat_resolve_attack` e `combat_attack_show_result` sao SECURITY INVOKER, so do mestre, e o dano passa por
+`combat_apply_damage`. Regras puras (vantagem e desvantagem por condicao, sugestao de dano) em
+`app/src/lib/attackRules.ts`.
 
 ## 6. Ingestão do compêndio
 

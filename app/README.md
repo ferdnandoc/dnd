@@ -181,6 +181,14 @@ toolbar, the Table/Compendium tabs, the character sheet and the admin forms).
   Decline (A and D; Shift+A approves all), and an "All n" list with Approve all. Turning
   approval off while requests wait asks inline. Players get "Move declined" over the map. A destination the player cannot
   see is refused at once ("You can only move to cells you can see."); what the database also refuses is in the design doc.
+- **Attack a target.** With a target chosen (statblock for the GM, "Attack with <character>" in the
+  tracker for players) the attack rolls on the server against the target's AC, with Advantage or
+  Disadvantage suggested from conditions (Auto, overridable with Normal, Advantage, Disadvantage; the
+  card keeps the reasons). The card shows hit or miss, critical and the damage rolled; the target's HP
+  changes only when the GM confirms in the tracker (Full, Half or Nothing, per-part resistance
+  suggestion). That confirmation panel is GM only and ember; the table never receives resistances,
+  multipliers or HP, and sees a result line (`The attack lands.` or `X takes N damage.`) only if the GM
+  chooses "Show result to table". Spec: `docs/superpowers/specs/2026-12-03-combate-ataque-alvo-design.md`.
 - **Movement** only answers an action (opening, copying, confirming). No entrance animations,
   decorative gradients, uppercase "eyebrow" labels or arrows on buttons.
 - **Words.** English, sentence case, one verb for the whole flow ("Save changes", then
@@ -503,6 +511,27 @@ encounter** on a monster.
   they do not see are not drawn; allies show dashed; Tremorsense shows a pulsing ring only.
 - Dynamic vision is drawn in the browser; tokens in revealed fog cells still reach the player's
   browser. Keep a creature hidden (not visible to players) when it must stay secret.
+
+### Lights and vision marks (vision phase F2)
+- **Lights tool** (game master only, ember, in the `Vision` toolbar group). On a Manual map the
+  group shows a muted `Lights` button and the line "Lights need Dynamic vision. Turn it on in Map
+  settings, under Vision."; clicking it opens Map settings. On a Dynamic map `Lights` opens the
+  lights panel in the side column: Candle 5/5, Torch 20/20, Lantern 30/30, Light spell 20/20,
+  Daylight 60/60 (bright/dim ft), Darkness (radius, magical) and Custom (`Bright (ft)`,
+  `Dim (ft)`). `Place light` then "Click a cell to place the light. Esc to cancel."; each light
+  can be moved or removed from the list. Light markers show only on the game master's own view
+  (never in "View as" or "Preview vision").
+- Sunlight over the whole map is the map's `Ambient light: Bright`; a Daylight light is the
+  60 ft spell, not a global light. Magical darkness beats any light and Darkvision inside it.
+- **Token marks** in the token's Vision panel: `Light` (Off or a preset) and `Flying` for the game
+  master and for the owner of an unlocked token; `Invisible` and `Ethereal` for the game master only
+  (ember block). A token hidden from players never lights anything for players. Combat `Blinded`
+  makes a token perceive only its own cell (and Blindsight).
+- Players only receive the lights that reach a cell the fog has already revealed. The light's name is
+  a game master note kept in a separate table players cannot read.
+- Vision ranges are circles (Euclidean), not squares: 60 ft of Darkvision is a disc of radius 12
+  squares, with a soft edge. Players' browsers still receive an invisible token's row; hide it from
+  players to keep it secret.
 
 ## What's in the prototype
 

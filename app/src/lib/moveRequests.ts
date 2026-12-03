@@ -89,12 +89,15 @@ export function cellVisibleToPlayer(a: {
   rows: number;
   fogEnabled: boolean;
   revealed: ReadonlyArray<readonly number[]>;
-  paint: Pick<VisionPaint, 'black' | 'memory'> | null;
+  paint: (Pick<VisionPaint, 'black' | 'memory'> & Partial<Pick<VisionPaint, 'sub' | 'unseen'>>) | null;
 }): boolean {
   if (a.col < 0 || a.row < 0 || a.col >= a.cols || a.row >= a.rows) return false;
   if (a.paint) {
-    const i = a.row * a.cols + a.col;
-    return a.paint.black?.[i] !== 1 && a.paint.memory?.[i] !== 1;
+    // The masks are sampled `sub` times per square on each axis: read the sample at the centre of the cell.
+    const sub = a.paint.sub ?? 1;
+    const mid = Math.floor(sub / 2);
+    const i = (a.row * sub + mid) * (a.cols * sub) + a.col * sub + mid;
+    return a.paint.black?.[i] !== 1 && a.paint.memory?.[i] !== 1 && a.paint.unseen?.[i] !== 1;
   }
   if (!a.fogEnabled) return true;
   return a.revealed.some((c) => c.length === 2 && c[0] === a.col && c[1] === a.row);

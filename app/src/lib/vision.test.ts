@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { NO_SENSES, deriveSenses, type Senses } from './senses';
 import {
+  cellRangeFt,
   computeLightGrid,
+  computePerceptionFine,
   computeVision,
   perceptionAt,
   rangeSquares,
@@ -261,5 +263,54 @@ describe('Roll20 regressions', () => {
   it('R4 tremorsense ignores a token outside the map', () => {
     const r = computeVision({ grid: dark(), observers: [obs('a', 5, 0, { tremorsense: 60 })], targets: [tgt('t', -1, 0)] });
     expect(r.tremorIds.size).toBe(0);
+  });
+});
+
+describe('ranges are circles (Euclidean)', () => {
+  it('cellRangeFt keeps the axis values and uses the hypotenuse on diagonals', () => {
+    const fp = { col: 0, row: 0, size: 1 };
+    expect(cellRangeFt(fp, 12, 0)).toBe(60);
+    expect(cellRangeFt(fp, 3, 4)).toBe(25);
+    expect(cellRangeFt({ col: 0, row: 0, size: 2 }, 13, 0)).toBe(60);
+  });
+
+  it('darkvision 60 reaches (8,8) but not (9,9) or (12,12), which a square would have reached', () => {
+    const o = obs('a', 0, 0, { darkvision: 60 });
+    const g = dark();
+    expect([at(o, g, 8, 8), at(o, g, 9, 9), at(o, g, 12, 12)]).toEqual([1, 0, 0]);
+  });
+
+  it('a torch 20/20 lights a disc: bright to (4,0) and (2,3), not to (4,4)', () => {
+    const g = computeLightGrid({ cols: 30, rows: 30, ambient: 'dark', sources: [{ col: 10, row: 10, size: 1, kind: 'light', brightFt: 20, dimFt: 20 }] });
+    const L = (c: number, r: number) => g.light[r * 30 + c];
+    expect([L(14, 10), L(12, 13), L(14, 14), L(18, 10), L(16, 14), L(18, 18)]).toEqual([2, 2, 1, 1, 1, 0]);
+  });
+
+  it('a fine grid draws the same circle with finer edges: every sample inside the radius, none outside', () => {
+    const sub = 4;
+    const g = computeLightGrid({ cols: 20, rows: 20, sub, ambient: 'dark', sources: [{ col: 10, row: 10, size: 1, kind: 'light', brightFt: 20, dimFt: 0 }] });
+    expect(g.cols).toBe(80);
+    let inside = 0;
+    for (let r = 0; r < g.rows; r++)
+      for (let c = 0; c < g.cols; c++) {
+        const d = Math.hypot((c + 0.5) / sub - 10.5, (r + 0.5) / sub - 10.5);
+        const lit = g.light[r * g.cols + c] === 2;
+        expect(lit).toBe(d <= 4 + 1e-9);
+        if (lit) inside++;
+      }
+    // area of a disc of radius 4 squares is about 50 squares (800 samples at 4x4)
+    expect(inside).toBeGreaterThan(780);
+    expect(inside).toBeLessThan(820);
+  });
+
+  it('computePerceptionFine agrees with the map grid on the cell centers', () => {
+    const sources: LightSource[] = [{ col: 5, row: 5, size: 1, kind: 'light', brightFt: 20, dimFt: 20 }];
+    const observers = [obs('a', 5, 5, { darkvision: 30 })];
+    const coarse = computeVision({ grid: computeLightGrid({ cols: 12, rows: 12, ambient: 'dark', sources }), observers, targets: [] });
+    const fine = computePerceptionFine({ cols: 12, rows: 12, sub: 3, ambient: 'dark', sources, observers });
+    // the middle sample of each 3x3 block is the cell center
+    let same = 0;
+    for (let r = 0; r < 12; r++) for (let c = 0; c < 12; c++) if (fine[(r * 3 + 1) * 36 + c * 3 + 1] === coarse.perception[r * 12 + c]) same++;
+    expect(same).toBe(144);
   });
 });

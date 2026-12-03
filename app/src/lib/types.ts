@@ -21,6 +21,7 @@ export type MapRow = Refine<
   { fog_revealed_cells: [number, number][]; ambient_light: AmbientLight; vision_mode: VisionMode }
 >;
 export type TokenRow = Refine<Tables['tokens']['Row'], { kind: TokenKind }>;
+export type MapLightRow = Refine<Tables['map_lights']['Row'], { kind: 'light' | 'darkness' }>;
 export type CharacterRow = Tables['characters']['Row'];
 export type CompendiumSourceRow = Refine<Tables['compendium_sources']['Row'], { kind: CompendiumSourceKind }>;
 export type ChatMessage = Refine<

@@ -6,7 +6,8 @@ import type { TokenRow } from '@/lib/types';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Notice } from '@/components/ui/Notice';
-import { inputClasses, selectClasses } from '@/components/ui/styles';
+import { checkBoxClasses, checkRowClasses, inputClasses, selectClasses } from '@/components/ui/styles';
+import { TOKEN_LIGHT_PRESETS, presetOfToken } from './lightPresets';
 import { IntInput } from '@/components/character/edit/IntInput';
 import {
   NO_SENSES,
@@ -84,6 +85,7 @@ export function TokenVisionPanel({
         <span className="text-mist">{SOURCE_LABEL[source]}</span>{' '}
         <span className="num font-semibold">{text || 'None'}</span>
       </p>
+      <TokenMarks key={`marks-${token.id}`} supabase={supabase} token={token} isDm={isDm} setTokens={setTokens} />
       {isDm && source === 'custom' && (
         <CustomSenses
           key={`senses-${token.id}`}
@@ -94,6 +96,111 @@ export function TokenVisionPanel({
         />
       )}
     </section>
+  );
+}
+
+/**
+ * Light and flying: the game master and the owner of an unlocked token (the database guard allows
+ * exactly these columns). Invisible and Ethereal: game master only, in the ember block.
+ */
+function TokenMarks({
+  supabase,
+  token,
+  isDm,
+  setTokens,
+}: {
+  supabase: ReturnType<typeof createClient>;
+  token: TokenRow;
+  isDm: boolean;
+  setTokens: Dispatch<SetStateAction<TokenRow[]>>;
+}) {
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const canEdit = isDm || !token.locked;
+  const current = presetOfToken(token.light_bright_ft, token.light_dim_ft);
+
+  const save = async (patch: Partial<Pick<TokenRow, 'light_bright_ft' | 'light_dim_ft' | 'flying' | 'invisible' | 'ethereal'>>) => {
+    setError(null);
+    setPending(true);
+    const before = token;
+    setTokens((prev) => prev.map((t) => (t.id === token.id ? { ...t, ...patch } : t)));
+    const { data, error: failure } = await supabase.from('tokens').update(patch).eq('id', token.id).select('*').single();
+    setPending(false);
+    if (failure || !data) {
+      setTokens((prev) => prev.map((t) => (t.id === before.id ? before : t)));
+      setError(SAVE_ERROR);
+      return;
+    }
+    const row = data as unknown as TokenRow;
+    setTokens((prev) => prev.map((t) => (t.id === row.id ? { ...t, ...row } : t)));
+  };
+
+  const setLight = (key: string) => {
+    if (key === 'off') return void save({ light_bright_ft: 0, light_dim_ft: 0 });
+    const p = TOKEN_LIGHT_PRESETS.find((x) => x.key === key);
+    if (p) void save({ light_bright_ft: p.bright_ft, light_dim_ft: p.dim_ft });
+  };
+
+  return (
+    <div className="space-y-2">
+      <Field label="Light">
+        {(p) => (
+          <select {...p} value={current} disabled={!canEdit || pending} onChange={(e) => setLight(e.target.value)} className={selectClasses}>
+            <option value="off">Off</option>
+            {TOKEN_LIGHT_PRESETS.map((x) => (
+              <option key={x.key} value={x.key}>
+                {x.label}
+              </option>
+            ))}
+            {current === 'custom' && (
+              <option value="custom" disabled>
+                Custom ({token.light_bright_ft}/{token.light_dim_ft} ft)
+              </option>
+            )}
+          </select>
+        )}
+      </Field>
+      <label className={checkRowClasses}>
+        <input
+          type="checkbox"
+          className={checkBoxClasses}
+          checked={token.flying}
+          disabled={!canEdit || pending}
+          onChange={(e) => void save({ flying: e.target.checked })}
+        />
+        Flying
+      </label>
+      {isDm && (
+        <div className="space-y-1 rounded-md border border-ember/60 p-3">
+          <label className={checkRowClasses}>
+            <input
+              type="checkbox"
+              className={checkBoxClasses}
+              checked={token.invisible}
+              disabled={pending}
+              onChange={(e) => void save({ invisible: e.target.checked })}
+            />
+            Invisible
+          </label>
+          <label className={checkRowClasses}>
+            <input
+              type="checkbox"
+              className={checkBoxClasses}
+              checked={token.ethereal}
+              disabled={pending}
+              onChange={(e) => void save({ ethereal: e.target.checked })}
+            />
+            Ethereal
+          </label>
+          {token.invisible && token.visible_to_players && (
+            <p className="text-aux text-ember" data-testid="invisible-leak-hint">
+              Players&apos; browsers still receive this token. Hide it from players to keep it secret.
+            </p>
+          )}
+        </div>
+      )}
+      {error && <Notice tone="error">{error}</Notice>}
+    </div>
   );
 }
 

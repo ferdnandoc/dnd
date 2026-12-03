@@ -1,8 +1,10 @@
 -- Movement with game master approval (design: docs/superpowers/specs/2026-12-03-movimento-aprovado-design.md).
 --
 -- PERMISSION CHANGE. Before: the owner of an unlocked token could UPDATE its position directly
--- (policy "owner can move their unlocked token"). After: that policy only applies on a map with
--- maps.require_move_approval = false. With it true (the default, so EVERY existing map starts
+-- (policy "owner can move their unlocked token"). After: a BEFORE UPDATE trigger on tokens refuses a
+-- change of grid_col or grid_row by a non game master unless the map has
+-- maps.require_move_approval = false (error move_requires_approval, 42501; the policy and the
+-- light and flying edits of the owner are untouched). With it true (the default, so EVERY existing map starts
 -- requiring approval) a player asks through token_move_requests and the game master approves.
 -- The game master (policy "dm manages tokens") always moves directly. Apply by hand to production,
 -- as a single file, after review, and not in the middle of a game session.
@@ -10,7 +12,7 @@
 -- DEPLOY ORDER (owner decision: every existing map also starts with approval ON). Apply this file
 -- together with, or right after, the deploy of the app that understands it, and ask everyone with
 -- the table open to reload: an old client that still drags tokens directly gets "Could not move the
--- token" (the database now returns 0 rows) until it reloads. Do not apply it first and leave the old
+-- token" (the database now refuses with move_requires_approval) until it reloads. Do not apply it first and leave the old
 -- app running. A map that should stay free: update maps set require_move_approval = false where id = ...
 --
 -- Decisions kept in the file: approve_token_move also refuses a LOCKED token (the request turns
@@ -41,10 +43,8 @@
 --   end $r$;
 --   drop table if exists public.token_move_requests;
 --   drop function if exists public.token_move_requests_guard();
---   drop policy "owner can move their unlocked token" on public.tokens;
---   create policy "owner can move their unlocked token" on public.tokens for update to authenticated
---     using (owner_user_id = auth.uid() and locked = false and (select public.has_site_invite()))
---     with check (owner_user_id = auth.uid() and (select public.has_site_invite()));
+--   drop trigger if exists tokens_require_move_approval on public.tokens;
+--   drop function if exists public.tokens_require_move_approval();
 --   alter table public.maps drop column require_move_approval;
 --   commit;
 -- Roll the app back first (it reads the column and calls the functions).
@@ -55,18 +55,31 @@ begin;
 alter table public.maps add column require_move_approval boolean not null default true;
 
 -- 2. The permission change: a player moves directly only where approval is not required.
--- The subquery reads maps under the caller's own RLS, so a map the player cannot read (hidden
--- scene) also blocks the move: it fails closed.
-drop policy "owner can move their unlocked token" on public.tokens;
-create policy "owner can move their unlocked token" on public.tokens for update to authenticated
-  using (
-    owner_user_id = auth.uid() and locked = false and (select public.has_site_invite())
-    and exists (select 1 from public.maps m where m.id = tokens.map_id and not m.require_move_approval)
-  )
-  with check (
-    owner_user_id = auth.uid() and (select public.has_site_invite())
-    and exists (select 1 from public.maps m where m.id = tokens.map_id and not m.require_move_approval)
-  );
+-- The policy "owner can move their unlocked token" is NOT touched: since 20261225120000 the owner
+-- also edits light_bright_ft, light_dim_ft and flying through it, and that must keep working on a
+-- map that requires approval. Only the POSITION is gated, by a trigger that sits next to
+-- tokens_guard_owner_columns (which stays as the lights migration left it). The map is read under
+-- the caller's own RLS, so a map the player cannot read (hidden scene) also blocks the move:
+-- it fails closed. The game master (and the postgres role) is never blocked.
+create function public.tokens_require_move_approval() returns trigger
+language plpgsql
+security invoker
+set search_path = public
+as $$
+begin
+  if current_user = 'authenticated' and not public.is_campaign_dm(old.campaign_id)
+     and not exists (select 1 from public.maps m where m.id = new.map_id and not m.require_move_approval) then
+    raise exception 'move_requires_approval' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function public.tokens_require_move_approval() from public, anon, authenticated;
+create trigger tokens_require_move_approval
+  before update of grid_col, grid_row on public.tokens
+  for each row
+  when (old.grid_col is distinct from new.grid_col or old.grid_row is distinct from new.grid_row)
+  execute function public.tokens_require_move_approval();
 
 -- 3. Requests ----------------------------------------------------------------------------------
 -- One live row per token: a new request deletes the token's older rows (pending or resolved).
