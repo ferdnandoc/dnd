@@ -52,6 +52,10 @@ Falta:
 - Teste pgTAP das duas tabelas novas.
 - Convite por link: o site é só por convite e o convite é do admin (`site_invites`). Um link público abriria um furo nessa regra, então precisa de decisão do usuário antes de implementar. Hoje o mestre já entra jogadores pela página de convites do admin.
 
+### Onda G: macros e mods da Roll20, pedido do usuário
+Feito: tradutor puro de macros (`lib/roll20Macro.ts`, testes). Desenho em `specs/2026-12-03-mods-e-macros-roll20-design.md`.
+Próximo: interface de importar e salvar macros (junto da onda D, macros) e decidir o caminho dos mods: recursos nativos, sandbox ou só macros. Aguarda decisão do dono.
+
 ### Onda F: automação de ataques e magias, pedido do usuário
 Feito, lado da ficha:
 - Conjurar executa tudo: gasta o espaço, anuncia no chat, rola o ataque de magia e o dano com os dados por nível do espaço, e inicia a concentração avisando qual magia terminou (`lib/castPlan.ts`).
