@@ -68,6 +68,27 @@ Falta, lado da mesa. O desenho do servidor está escrito em `specs/2026-12-03-co
 ### Onda D: avançado
 Macros, homebrew pela interface, trilha sonora, desenho livre, névoa em polígono.
 
+### Onda E: paridade com a Roll20, levantamento pronto
+Pedido do usuário: incluir os recursos divulgados em https://www.youtube.com/@Roll20App/playlists.
+O quadro completo, com o que já temos, o que falta e o esforço de cada item, está em `specs/2026-12-03-paridade-roll20-vtt.md`. O YouTube não abre daqui, então a fonte foi o texto oficial "35 VTT upgrades you might have missed", e os dois vídeos que o usuário mandou depois não puderam ser lidos.
+Ordem proposta: lote pequeno de tabuleiro sem migração, lote de edição (copiar, girar, seleção múltipla, desfazer), paredes e portas, depois efeitos, primeiro plano e pastas de mapas.
+
+### Onda F: automação de ataques e magias, pedido do usuário
+Feito, lado da ficha:
+- Conjurar executa tudo: gasta o espaço, anuncia no chat, rola o ataque de magia e o dano com os dados por nível do espaço, e inicia a concentração avisando qual magia terminou (`lib/castPlan.ts`).
+- Magias de salvaguarda mostram a linha "SAB save DC 15, fogo" no cartão.
+- Sofrer dano com concentração ativa mostra a CD da salvaguarda de Constituição e encerra a concentração ao chegar a 0 PV (`concentrationAfterDamage`).
+- Ataque + dano em um clique para ataques da ficha e armas do inventário.
+Falta, lado da mesa. O desenho do servidor está escrito em `specs/2026-12-03-combate-magia-alvo-design.md`, aguardando revisão do dono, nada aplicado:
+- Magia com alvo: o cartão do ataque contra alvo já existe para ataques. Estender para magia de ataque e para magia de salvaguarda (rolar a salvaguarda de cada alvo contra a CD, metade do dano no sucesso, aplicar pelo mestre).
+- Áreas: usar os gabaritos da régua para escolher os alvos dentro da área.
+- Condições vindas de magia e de ataque (envenenado, caído) aplicadas ao alvo, e fim de condição por duração em rodadas.
+- Concentração do monstro e do alvo durante o combate.
+- Espaços de magia e características de classe que sobem por nível a partir das tabelas de classe.
+
+### Onda D: avançado
+Macros, homebrew pela interface, trilha sonora, desenho livre, névoa em polígono.
+
 ### Onda E: paridade com a Roll20, nova
 Pedido do usuário: incluir os recursos divulgados em https://www.youtube.com/@Roll20App/playlists.
 As playlists relevantes são "Roll20 VTT Updates", "Roll20 Dynamic Lighting", "Dungeon Scrawl Updates", "Releases", "Roll20 Tutorials" e "Game Master Walkthroughs and First Looks".
