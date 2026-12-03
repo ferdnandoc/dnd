@@ -44,7 +44,7 @@ Feito: concentração (`lib/concentration.ts`, coluna `characters.concentrating_
 Onda B concluída.
 
 ### Onda C: mestre
-Feito: orçamento de encontro (`lib/encounterBudget.ts`, `EncounterBudgetPanel` dentro do construtor de encontro). A tabela de PV por nível está de memória do livro de 2024 e precisa ser conferida contra o SRD 5.2.
+Feito: orçamento de encontro (`lib/encounterBudget.ts`, `EncounterBudgetPanel` dentro do construtor de encontro). A tabela de orçamento de XP por nível está de memória do livro de 2024 e precisa ser conferida contra o SRD 5.2.
 Falta (exigem tabelas novas com RLS): Diário e handouts (exigem ser membro da campanha), notas de sessão, tabelas roláveis, convite por link, orçamento de encontro (usar o modelo do 5.5e, não a tabela de 2014).
 
 ### Onda D: avançado
