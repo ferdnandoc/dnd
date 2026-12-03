@@ -79,9 +79,27 @@ Duas observações que mudam a ordem:
 - O kit de segurança é barato, não precisa de interface complexa e tem valor real para jogar com
   desconhecidos. Entra no lote P.
 
+## Acréscimo: configurar a iluminação dinâmica (resumo colado pelo dono)
+
+Resumo de um vídeo curto da playlist Dynamic Lighting: ligar o recurso na página, definir visão e luz
+no token e testar com a prévia do jogador.
+
+| Recurso mostrado | Hoje no nosso VTT | Proposta | Esforço |
+|---|---|---|---|
+| Ligar a iluminação dinâmica por página, com a página escurecendo | Feito: o mapa tem modo manual ou dinâmico e luz ambiente | Nada. Conferir que o escurecimento fica claro ao ligar | feito |
+| Visão do token (enxergar no escuro) | Feito: sentidos no token (visão no escuro, visão às cegas, sentido de tremor, visão verdadeira) | Nada | feito |
+| Token que emite luz, com alcance (tocha de 20 pés) | Luzes são objetos do mapa, não saem de um token | Luz presa a um token: alcance, tipo e liga ou desliga, que acompanha o token ao mover | M |
+| Visão e luz juntas por token, em uma aba | Sentidos no token e luzes no mapa, em lugares separados | Aba única de luz e visão no painel do token | M |
+| Prévia do que o jogador vê, com atalho Ctrl+L no token | Feito: "Ver como" e prévia do token, só pelo botão | Atalho de teclado que liga e desliga a prévia do token selecionado | P |
+| Exigir plano pago | Não se aplica: todo recurso é do mesmo site | Nada | n/a |
+
+O que mais pesa: a luz presa ao token, porque tochas e magias de luz andam com o personagem e hoje o
+mestre teria de mover uma luz solta do mapa junto. Precisa de coluna nova em `map_lights` (token a que
+a luz segue) e de ajuste no cálculo de visão. Entra junto do lote M.
+
 ## Ordem sugerida (depois do que já está no PR 63)
 
-1. Lote P de tabuleiro: kit de segurança, rolador rápido, numerar tokens, recentrar com 100%, centrar no token ao entrar, zoom fino,
+1. Lote P de tabuleiro: atalho da prévia do jogador, kit de segurança, rolador rápido, numerar tokens, recentrar com 100%, centrar no token ao entrar, zoom fino,
    tecla V, atalho de abrir ficha, /rh, duplicar no diário. Tudo no cliente, sem migração.
 2. Mapa ativo da campanha (a fita amarela), depois lote M de edição: copiar e colar, rotação e espelho, menu de contexto, seleção múltipla,
    desfazer e refazer.
