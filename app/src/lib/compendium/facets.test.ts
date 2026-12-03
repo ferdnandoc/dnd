@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ENTRY_CATEGORIES, TYPED_KINDS } from './kinds'
-import { COMMON_FACETS, FACETS, facetsToFilters } from './facets'
+import { COMMON_FACETS, FACETS, facetsToFilters, packsByRuleset } from './facets'
 
 const ALL = [...TYPED_KINDS, ...ENTRY_CATEGORIES]
 
@@ -111,5 +111,25 @@ describe('facetsToFilters', () => {
   it('ignores a value of the wrong shape', () => {
     expect(facetsToFilters('monster', { cr: 'x' as never })).toEqual([])
     expect(facetsToFilters('spell', { ritual: 'yes' as never })).toEqual([])
+  })
+})
+
+describe('ruleset facet', () => {
+  const packs = [
+    { id: 'a', license: 'cc-by-4.0', edition: '2024' },
+    { id: 'b', license: 'personal-copy', edition: '2014' },
+    { id: 'c', license: 'own', edition: '2024' },
+    { id: 'd', license: 'personal-copy', edition: '2024' },
+  ]
+  it('groups pack ids by ruleset', () => {
+    expect(packsByRuleset(packs)).toEqual({ srd: ['a'], '5e': ['b'], '5.5e': ['c', 'd'] })
+  })
+  it('filters by the packs of the chosen ruleset', () => {
+    const ctx = { packsByRuleset: packsByRuleset(packs) }
+    expect(facetsToFilters('monster', { ruleset: '5.5e' }, ctx)).toEqual([{ op: 'in', column: 'pack_id', value: ['c', 'd'] }])
+  })
+  it('matches nothing for a ruleset with no packs, and adds no filter without context', () => {
+    expect(facetsToFilters('monster', { ruleset: 'srd' }, { packsByRuleset: {} })).toEqual([{ op: 'in', column: 'pack_id', value: [] }])
+    expect(facetsToFilters('monster', { ruleset: 'srd' })).toEqual([])
   })
 })

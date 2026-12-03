@@ -146,3 +146,14 @@ describe('alignmentOptions', () => {
     expect(out[8]).toBe('Chaotic Evil');
   });
 });
+
+describe('allowedPackIds with game master packs', () => {
+  it('keeps a pack for game masters without a campaign link', () => {
+    const packs = [
+      { id: 'a', name: 'A', edition: '2024', visibility: 'dms' },
+      { id: 'b', name: 'B', edition: '2024', visibility: 'private' },
+    ];
+    expect([...allowedPackIds(packs, [], true)]).toEqual(['a']);
+    expect([...allowedPackIds(packs, [], false)]).toEqual(['a']);
+  });
+});

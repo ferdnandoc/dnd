@@ -34,13 +34,15 @@ import {
   type ManualClass,
   type ManualSpecies,
 } from '@/lib/creator/manual';
-import type { CreatorData } from '@/lib/creatorData';
+import { RULESETS } from '@/lib/compendium/kinds';
+import type { CreatorData, CreatorView } from '@/lib/creatorData';
 import type { CompendiumItemInput } from '@/lib/inventory';
 import { buildPrintSheet } from '@/lib/print/sheetPrint';
 import { createClient } from '@/lib/supabase/client';
 import { AbilitiesStep } from './AbilitiesStep';
 import { DetailsStep, EquipmentStep, SkillsStep, SpellsStep } from './ChoiceSteps';
 import { BackgroundStep, ClassStep, SpeciesStep } from './PickSteps';
+import { RulesetFilter, type RulesetChoice } from './RulesetFilter';
 
 type Step = CreatorStep | 'review';
 
@@ -96,6 +98,10 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
   const router = useRouter();
   const [draft, setDraft] = useState<CreatorDraft>(emptyDraft);
   const [names, setNames] = useState({ species: '', cls: '', bg: '' });
+  // The ruleset filter on screen, and the one in force when each name was picked: a pick keeps the
+  // entry it was made from even if the filter changes afterwards.
+  const [ruleset, setRuleset] = useState<RulesetChoice>('all');
+  const [pickedIn, setPickedIn] = useState<{ species: RulesetChoice; cls: RulesetChoice; bg: RulesetChoice }>({ species: 'all', cls: 'all', bg: 'all' });
   const [manualSpecies, setManualSpecies] = useState<ManualSpecies>(EMPTY_MANUAL_SPECIES);
   const [manualClass, setManualClass] = useState<ManualClass>(EMPTY_MANUAL_CLASS);
   const [manualBg, setManualBg] = useState<ManualBackground>(EMPTY_MANUAL_BACKGROUND);
@@ -110,9 +116,12 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
   const update = (patch: Partial<CreatorDraft>) => setDraft((d) => applyChoice(d, patch));
 
   // ---- the refs behind the three names ------------------------------------------------------
-  const speciesListed = names.species ? (data.species[names.species] ?? null) : null;
-  const classListed = names.cls ? (data.classes[names.cls] ?? null) : null;
-  const bgListed = names.bg ? (data.backgrounds[names.bg] ?? null) : null;
+  const viewOf = (r: RulesetChoice): CreatorView => (r === 'all' ? data : (data.views[r] ?? data));
+  const speciesListed = names.species ? (viewOf(pickedIn.species).species[names.species] ?? null) : null;
+  const classListed = names.cls ? (viewOf(pickedIn.cls).classes[names.cls] ?? null) : null;
+  const bgListed = names.bg ? (viewOf(pickedIn.bg).backgrounds[names.bg] ?? null) : null;
+  const shown = viewOf(ruleset);
+  const availableRulesets = RULESETS.filter((r) => data.views[r]);
   const species: SpeciesRef | null = speciesListed ?? (names.species.trim() ? manualSpeciesRef(names.species, manualSpecies) : null);
   const cls: ClassRef | null = classListed ?? (names.cls.trim() ? manualClassRef(names.cls, manualClass) : null);
   const bg: BackgroundRef | null = bgListed ?? (names.bg.trim() ? manualBackgroundRef(names.bg, manualBg) : null);
@@ -128,9 +137,11 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
   const slugFor = (ref: { slug: string } | null, name: string) => (ref ? ref.slug : name.trim() ? `${MANUAL_SLUG}:${name.trim()}` : null);
   const changeName = (which: 'species' | 'cls' | 'bg', value: string) => {
     setNames((n) => ({ ...n, [which]: value }));
-    if (which === 'species') update({ speciesSlug: slugFor(data.species[value] ?? null, value) });
-    if (which === 'cls') update({ classSlug: slugFor(data.classes[value] ?? null, value) });
-    if (which === 'bg') update({ backgroundSlug: slugFor(data.backgrounds[value] ?? null, value) });
+    setPickedIn((p) => ({ ...p, [which]: ruleset }));
+    const view = viewOf(ruleset);
+    if (which === 'species') update({ speciesSlug: slugFor(view.species[value] ?? null, value) });
+    if (which === 'cls') update({ classSlug: slugFor(view.classes[value] ?? null, value) });
+    if (which === 'bg') update({ backgroundSlug: slugFor(view.backgrounds[value] ?? null, value) });
   };
   const effective = draft;
 
@@ -283,11 +294,14 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
         </h2>
         <p className="mb-5 max-w-measure text-body text-mist">{INTRO[step]}</p>
 
+        {(step === 'species' || step === 'background' || step === 'class') && (
+          <RulesetFilter available={availableRulesets} value={ruleset} onChange={setRuleset} />
+        )}
         {step === 'species' && (
           <SpeciesStep
             name={names.species}
             onName={(v) => changeName('species', v)}
-            options={data.lists.race}
+            options={shown.lists.race}
             ref_={speciesListed}
             manual={manualSpecies}
             onManual={setManualSpecies}
@@ -297,7 +311,7 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
           <BackgroundStep
             name={names.bg}
             onName={(v) => changeName('bg', v)}
-            options={data.lists.background}
+            options={shown.lists.background}
             ref_={bgListed}
             manual={manualBg}
             onManual={setManualBg}
@@ -307,7 +321,7 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
           <ClassStep
             name={names.cls}
             onName={(v) => changeName('cls', v)}
-            options={data.lists.class}
+            options={shown.lists.class}
             ref_={classListed}
             manual={manualClass}
             onManual={setManualClass}

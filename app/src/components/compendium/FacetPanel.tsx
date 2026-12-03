@@ -1,7 +1,7 @@
 'use client';
 
 import { COMMON_FACETS, FACETS, type FacetDef, type FacetValue } from '@/lib/compendium/facets';
-import type { CompendiumKind } from '@/lib/compendium/kinds';
+import type { CompendiumKind, Ruleset } from '@/lib/compendium/kinds';
 
 const field = 'min-h-10 w-full rounded-md border border-zinc-700 bg-zinc-900 px-2 text-sm';
 
@@ -10,15 +10,22 @@ export function FacetPanel({
   kind,
   values,
   packs,
+  rulesets,
   onChange,
 }: {
   kind: CompendiumKind;
   values: Record<string, FacetValue>;
   packs: { id: string; name: string }[];
+  /** Rulesets that have at least one readable pack; the filter shows only these. */
+  rulesets: Ruleset[];
   onChange: (key: string, value: FacetValue | undefined) => void;
 }) {
   const defs: FacetDef[] = [...COMMON_FACETS, ...FACETS[kind]].map((d) =>
-    d.key === 'pack' && d.kind === 'enum' ? { ...d, options: packs.map((p) => ({ value: p.id, label: p.name })) } : d,
+    d.key === 'pack' && d.kind === 'enum'
+      ? { ...d, options: packs.map((p) => ({ value: p.id, label: p.name })) }
+      : d.key === 'ruleset' && d.kind === 'enum'
+        ? { ...d, options: d.options.filter((o) => rulesets.includes(o.value as Ruleset)) }
+        : d,
   );
   const id = (k: string) => `facet-${kind}-${k}`;
 
@@ -28,6 +35,7 @@ export function FacetPanel({
       {defs.map((d) => {
         if (d.kind === 'enum') {
           if (d.key === 'pack' && packs.length < 2) return null;
+          if (d.key === 'ruleset' && rulesets.length < 2) return null;
           const v = typeof values[d.key] === 'string' ? (values[d.key] as string) : '';
           return (
             <div key={d.key}>

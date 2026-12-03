@@ -9,6 +9,8 @@ import { KIND_LABEL, isCompendiumKind, type CompendiumKind } from '@/lib/compend
 import { PAGE_SIZE, fetchEntry, fetchPacks, findEntryByName, searchKind } from '@/lib/compendium/query';
 import { EntryDetail } from './EntryDetail';
 import { FacetPanel } from './FacetPanel';
+import { packsByRuleset as packsByRulesetOf } from '@/lib/compendium/facets';
+import { RULESETS } from '@/lib/compendium/kinds';
 import { KindNav } from './KindNav';
 import { ResultList } from './ResultList';
 import type { LinkTarget } from './details/shared';
@@ -63,6 +65,7 @@ export function CompendiumExplorer({ isAdmin }: { isAdmin: boolean }) {
   }, [supabase]);
 
   const facetsKey = JSON.stringify(facets);
+  const packsByRuleset = useMemo(() => packsByRulesetOf(packs), [packs]);
 
   useEffect(() => {
     if (!ready) return;
@@ -71,7 +74,7 @@ export function CompendiumExplorer({ isAdmin }: { isAdmin: boolean }) {
       setLoading(true);
       setError(null);
       try {
-        const res = await searchKind(supabase, { kind, text, facets, page, withCount: page === 0 });
+        const res = await searchKind(supabase, { kind, text, facets, page, withCount: page === 0, packsByRuleset });
         if (cancelled) return;
         setRows(res.rows);
         if (page === 0) setTotal(res.total);
@@ -90,7 +93,7 @@ export function CompendiumExplorer({ isAdmin }: { isAdmin: boolean }) {
     };
     // facets is tracked through facetsKey
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, supabase, kind, text, facetsKey, page]);
+  }, [ready, supabase, kind, text, facetsKey, page, packsByRuleset]);
 
   // After a selection, the heading takes focus: keyboard and screen reader users land on the entry, and on narrow screens it scrolls into view.
   useEffect(() => {
@@ -102,11 +105,12 @@ export function CompendiumExplorer({ isAdmin }: { isAdmin: boolean }) {
   const changeKind = useCallback((k: CompendiumKind) => {
     setKind(k);
     setPage(0);
-    // The edition and the pack stay; the other facets belong to the old kind.
+    // The edition, the ruleset and the pack stay; the other facets belong to the old kind.
     setFacets((f) => {
       const keep: Record<string, FacetValue> = {};
       if (f.edition !== undefined) keep.edition = f.edition;
       if (f.pack !== undefined) keep.pack = f.pack;
+      if (f.ruleset !== undefined) keep.ruleset = f.ruleset;
       return keep;
     });
   }, []);
@@ -226,6 +230,7 @@ export function CompendiumExplorer({ isAdmin }: { isAdmin: boolean }) {
             kind={kind}
             values={facets}
             packs={packs.map((p) => ({ id: p.id, name: p.name }))}
+            rulesets={RULESETS.filter((r) => (packsByRuleset[r]?.length ?? 0) > 0)}
             onChange={changeFacet}
           />
 

@@ -1,5 +1,5 @@
 import { CREATURE_SIZES } from '@/lib/compendium'
-import { EDITION_LABEL, EDITIONS, type CompendiumKind } from './kinds'
+import { EDITION_LABEL, EDITIONS, RULESET_LABEL, RULESETS, rulesetOf, type CompendiumKind, type Ruleset } from './kinds'
 
 type Option = { value: string; label: string }
 
@@ -25,6 +25,7 @@ export type FacetValue = string | boolean | [number, number]
 export type Filter =
   | { op: 'eq'; column: string; value: string | number | boolean }
   | { op: 'contains'; column: string; value: unknown }
+  | { op: 'in'; column: string; value: string[] }
   | { op: 'gte' | 'lte'; column: string; value: number }
 
 function title(v: string): string {
@@ -103,6 +104,8 @@ const dataScalar = (key: string, label: string, values: readonly string[], dataP
 
 /** Facets every kind has. The `pack` options are filled by the screen from the packs it can read. */
 export const COMMON_FACETS: FacetDef[] = [
+  // Derived from the pack (license and edition): see rulesetOf. It filters by the ids of the packs of that group.
+  { key: 'ruleset', label: 'Ruleset', kind: 'enum', column: 'pack_id', options: RULESETS.map((r) => ({ value: r, label: RULESET_LABEL[r] })) },
   { key: 'edition', label: 'Edition', kind: 'enum', column: 'edition', options: EDITIONS.map((e) => ({ value: e, label: EDITION_LABEL[e] })) },
   { key: 'pack', label: 'Pack', kind: 'enum', column: 'pack_id', options: [] },
 ]
@@ -278,7 +281,17 @@ function isRange(v: unknown): v is [number, number] {
  * and values of the wrong shape give no filter. A range that covers the whole
  * scale gives none either, and a range open at one end only gives the other bound.
  */
-export function facetsToFilters(kind: CompendiumKind, values: Record<string, FacetValue>): Filter[] {
+/** Pack ids grouped by ruleset, for the readable packs. */
+export function packsByRuleset(packs: { id: string; license: string; edition: string }[]): Partial<Record<Ruleset, string[]>> {
+  const out: Partial<Record<Ruleset, string[]>> = {}
+  for (const p of packs) (out[rulesetOf(p)] ??= []).push(p.id)
+  return out
+}
+
+export type FilterContext = { packsByRuleset?: Partial<Record<Ruleset, string[]>> }
+
+/** `ctx.packsByRuleset` is needed for the `ruleset` facet; without it that facet adds no filter. */
+export function facetsToFilters(kind: CompendiumKind, values: Record<string, FacetValue>, ctx: FilterContext = {}): Filter[] {
   const out: Filter[] = []
   for (const def of defsOf(kind)) {
     const v = values[def.key]
@@ -301,6 +314,10 @@ export function facetsToFilters(kind: CompendiumKind, values: Record<string, Fac
 
     // enum
     if (typeof v !== 'string' || v === '') continue
+    if (def.key === 'ruleset') {
+      if (ctx.packsByRuleset) out.push({ op: 'in', column: 'pack_id', value: ctx.packsByRuleset[v as Ruleset] ?? [] })
+      continue
+    }
     if (def.dataPath) {
       out.push({ op: 'contains', column: 'data', value: { [def.dataPath]: def.scalar ? v : [v] } })
     } else if (def.column) {
