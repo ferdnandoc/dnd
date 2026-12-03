@@ -359,6 +359,38 @@ export type Database = {
           },
         ];
       };
+      character_macros: {
+        Row: {
+          body: string;
+          character_id: string;
+          created_at: string;
+          id: string;
+          name: string;
+        };
+        Insert: {
+          body: string;
+          character_id: string;
+          created_at?: string;
+          id?: string;
+          name: string;
+        };
+        Update: {
+          body?: string;
+          character_id?: string;
+          created_at?: string;
+          id?: string;
+          name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'character_macros_character_id_fkey';
+            columns: ['character_id'];
+            isOneToOne: false;
+            referencedRelation: 'characters';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       character_spell_slots: {
         Row: {
           character_id: string;
