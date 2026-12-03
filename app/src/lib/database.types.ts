@@ -1551,6 +1551,32 @@ export type Database = {
           },
         ];
       };
+      map_light_notes: {
+        Row: {
+          campaign_id: string;
+          label: string;
+          light_id: string;
+        };
+        Insert: {
+          campaign_id: string;
+          label?: string;
+          light_id: string;
+        };
+        Update: {
+          campaign_id?: string;
+          label?: string;
+          light_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'map_light_notes_light_fkey';
+            columns: ['light_id', 'campaign_id'];
+            isOneToOne: true;
+            referencedRelation: 'map_lights';
+            referencedColumns: ['id', 'campaign_id'];
+          },
+        ];
+      };
       map_lights: {
         Row: {
           bright_ft: number;
@@ -1560,7 +1586,6 @@ export type Database = {
           dim_ft: number;
           id: string;
           kind: string;
-          label: string;
           map_id: string;
           row: number;
         };
@@ -1572,7 +1597,6 @@ export type Database = {
           dim_ft?: number;
           id?: string;
           kind?: string;
-          label?: string;
           map_id: string;
           row: number;
         };
@@ -1584,7 +1608,6 @@ export type Database = {
           dim_ft?: number;
           id?: string;
           kind?: string;
-          label?: string;
           map_id?: string;
           row?: number;
         };

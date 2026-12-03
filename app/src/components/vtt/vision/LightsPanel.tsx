@@ -23,6 +23,7 @@ export function LightsPanel({
   lights,
   setPlacement,
   onClose,
+  onChanged,
 }: {
   lights: ReturnType<typeof useMapLights>;
   setPlacement: (
@@ -33,8 +34,12 @@ export function LightsPanel({
     } | null,
   ) => void;
   onClose: () => void;
+  /** Called after a light was added, moved or removed, so players reload the lights they may see. */
+  onChanged: () => void;
 }) {
   const headingId = useId();
+  const nameOf = (l: { id: string; kind: string }) =>
+    lights.labels[l.id] || (l.kind === 'darkness' ? 'Darkness' : 'Light');
   const [choice, setChoice] = useState<Choice>('torch');
   const [bright, setBright] = useState(20);
   const [dim, setDim] = useState(20);
@@ -73,7 +78,7 @@ export function LightsPanel({
       message: PLACE_MESSAGE,
       onCell: (col, row) => {
         done();
-        void lights.add({ col, row, ...spec }).then((r) => setError(r.error));
+        void lights.add({ col, row, ...spec }).then(afterWrite(setError, onChanged));
       },
       onCancel: done,
     });
@@ -90,7 +95,7 @@ export function LightsPanel({
       message: 'Click a cell to move the light. Esc to cancel.',
       onCell: (col, row) => {
         done();
-        void lights.move(id, col, row).then((r) => setError(r.error));
+        void lights.move(id, col, row).then(afterWrite(setError, onChanged));
       },
       onCancel: done,
     });
@@ -201,7 +206,7 @@ export function LightsPanel({
           {lights.lights.map((l) => (
             <li key={l.id} className="flex min-h-11 items-center justify-between gap-2 text-aux">
               <span className="min-w-0 truncate">
-                <span className="font-semibold">{l.label || (l.kind === 'darkness' ? 'Darkness' : 'Light')}</span>{' '}
+                <span className="font-semibold">{nameOf(l)}</span>{' '}
                 <span className="num text-mist">
                   {l.kind === 'darkness' ? `${l.bright_ft} ft` : `${l.bright_ft}/${l.dim_ft} ft`} at {l.col + 1},{' '}
                   {l.row + 1}
@@ -212,15 +217,15 @@ export function LightsPanel({
                   variant="secondary"
                   size="sm"
                   onClick={() => moveLight(l.id)}
-                  aria-label={`Move ${l.label || 'light'} at ${l.col + 1}, ${l.row + 1}`}
+                  aria-label={`Move ${nameOf(l)} at ${l.col + 1}, ${l.row + 1}`}
                 >
                   Move
                 </Button>
                 <Button
                   variant="secondary"
                   size="sm"
-                  onClick={() => void lights.remove(l.id).then((r) => setError(r.error))}
-                  aria-label={`Remove ${l.label || 'light'} at ${l.col + 1}, ${l.row + 1}`}
+                  onClick={() => void lights.remove(l.id).then(afterWrite(setError, onChanged))}
+                  aria-label={`Remove ${nameOf(l)} at ${l.col + 1}, ${l.row + 1}`}
                 >
                   Remove
                 </Button>
@@ -231,6 +236,14 @@ export function LightsPanel({
       )}
     </section>
   );
+}
+
+/** After a write: show the error, or tell the board that players must reload their lights. */
+function afterWrite(setError: (e: string | null) => void, onChanged: () => void) {
+  return (r: { error: string | null }) => {
+    setError(r.error);
+    if (!r.error) onChanged();
+  };
 }
 
 function commitValue(n: number | null, set: (v: number) => void, setInvalid: (b: boolean) => void) {

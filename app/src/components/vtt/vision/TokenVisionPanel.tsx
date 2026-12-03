@@ -192,6 +192,11 @@ function TokenMarks({
             />
             Ethereal
           </label>
+          {token.invisible && token.visible_to_players && (
+            <p className="text-aux text-ember" data-testid="invisible-leak-hint">
+              Players&apos; browsers still receive this token. Hide it from players to keep it secret.
+            </p>
+          )}
         </div>
       )}
       {error && <Notice tone="error">{error}</Notice>}

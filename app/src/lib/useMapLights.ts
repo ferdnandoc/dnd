@@ -13,6 +13,7 @@ export type NewLight = {
   kind: 'light' | 'darkness';
   bright_ft: number;
   dim_ft: number;
+  /** The game master's note, stored apart (map_light_notes) so a player never receives it. */
   label: string;
 };
 
@@ -28,18 +29,22 @@ export function applyLightEvent(prev: MapLightRow[], e: LightRealtimeEvent): Map
 }
 
 /**
- * The lights of one map. The game master reads them all; a player reads only those the database
- * lets through (see the vision_lights migration), so the player reloads when the fog changes.
+ * The lights of one map. The game master reads them all, with their notes (a separate table the
+ * database never shows to players); a player reads only the lights the database lets through (see
+ * the vision_lights migration), so the player reloads when the fog changes.
  */
 export function useMapLights({
   supabase,
   mapId,
+  isDm,
 }: {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   supabase: SupabaseClient<any, any, any>;
   mapId: string;
+  isDm: boolean;
 }) {
   const [lights, setLights] = useState<MapLightRow[]>([]);
+  const [labels, setLabels] = useState<Record<string, string>>({});
 
   const reload = useCallback(() => {
     void supabase
@@ -50,7 +55,14 @@ export function useMapLights({
       .then(({ data, error }: { data: unknown[] | null; error: unknown }) => {
         if (!error && data) setLights(data as unknown as MapLightRow[]);
       });
-  }, [supabase, mapId]);
+    if (!isDm) return;
+    void supabase
+      .from('map_light_notes')
+      .select('light_id,label')
+      .then(({ data, error }: { data: { light_id: string; label: string }[] | null; error: unknown }) => {
+        if (!error && data) setLabels(Object.fromEntries(data.map((n) => [n.light_id, n.label])));
+      });
+  }, [supabase, mapId, isDm]);
 
   useEffect(() => {
     reload();
@@ -60,13 +72,18 @@ export function useMapLights({
 
   const add = useCallback(
     async (l: NewLight): Promise<{ error: string | null }> => {
-      const { data, error } = await supabase
-        .from('map_lights')
-        .insert({ ...l, map_id: mapId })
-        .select('*')
-        .single();
+      const { label, ...light } = l;
+      const { data, error } = await supabase.from('map_lights').insert({ ...light, map_id: mapId }).select('*').single();
       if (error || !data) return { error: LIGHT_SAVE_ERROR };
       const row = data as unknown as MapLightRow;
+      if (label) {
+        const note = await supabase.from('map_light_notes').insert({ light_id: row.id, campaign_id: row.campaign_id, label });
+        if (note.error) {
+          await supabase.from('map_lights').delete().eq('id', row.id);
+          return { error: LIGHT_SAVE_ERROR };
+        }
+        setLabels((prev) => ({ ...prev, [row.id]: label }));
+      }
       setLights((prev) => (prev.some((x) => x.id === row.id) ? prev : [...prev, row]));
       return { error: null };
     },
@@ -89,10 +106,14 @@ export function useMapLights({
       const { error } = await supabase.from('map_lights').delete().eq('id', id);
       if (error) return { error: LIGHT_SAVE_ERROR };
       setLights((prev) => prev.filter((l) => l.id !== id));
+      setLabels((prev) => {
+        const { [id]: _gone, ...rest } = prev;
+        return rest;
+      });
       return { error: null };
     },
     [supabase],
   );
 
-  return { lights, handleRealtime, reload, add, move, remove };
+  return { lights, labels, handleRealtime, reload, add, move, remove };
 }

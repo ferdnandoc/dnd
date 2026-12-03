@@ -237,6 +237,11 @@ describe('lightsVisibleAsPlayer (mirrors the map_lights policy)', () => {
     const dark4 = L(10, 14, 'darkness', 15, 0);
     expect(lightsVisibleAsPlayer(m, [near, far, edge, tooFar, dark3, dark4])).toEqual([near, edge, dark3]);
   });
+  it('rounds the reach up, like the database (23 ft is 5 squares)', () => {
+    const l = L(15, 10, 'light', 12, 11);
+    expect(lightsVisibleAsPlayer(m, [l])).toEqual([l]);
+    expect(lightsVisibleAsPlayer(m, [L(16, 10, 'light', 12, 11)])).toEqual([]);
+  });
   it('shows every light when the fog is off, none when nothing is revealed', () => {
     const l = [L(1, 1, 'light', 5, 5)];
     expect(lightsVisibleAsPlayer(map({ fog_enabled: false }), l)).toEqual(l);

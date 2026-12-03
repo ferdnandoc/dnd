@@ -512,7 +512,11 @@ encounter** on a monster.
   master and for the owner of an unlocked token; `Invisible` and `Ethereal` for the game master only
   (ember block). A token hidden from players never lights anything for players. Combat `Blinded`
   makes a token perceive only its own cell (and Blindsight).
-- Players only receive the lights that reach a cell the fog has already revealed.
+- Players only receive the lights that reach a cell the fog has already revealed. The light's name is
+  a game master note kept in a separate table players cannot read.
+- Vision ranges are circles (Euclidean), not squares: 60 ft of Darkvision is a disc of radius 12
+  squares, with a soft edge. Players' browsers still receive an invisible token's row; hide it from
+  players to keep it secret.
 
 ## What's in the prototype
 

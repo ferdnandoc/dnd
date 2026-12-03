@@ -35,7 +35,7 @@ import { CombatantPanel } from './combat/CombatantPanel';
 import { EncounterBuilder } from './combat/EncounterBuilder';
 import { hiddenMonsterTokenIds } from '@/lib/combatFlow';
 import { setTokenVisibility } from '@/lib/tokenActions';
-import { computeLightGrid, computeVision } from '@/lib/vision';
+import { computeLightGrid, computePerceptionFine, computeVision } from '@/lib/vision';
 import {
   lightSourcesFrom,
   lightsVisibleAsPlayer,
@@ -49,6 +49,9 @@ import {
   visionSummary,
 } from '@/lib/visionInputs';
 import { paintDm, paintPlayer, paintPreview } from '@/lib/visionPaint';
+
+/** Samples per map square for the painted circles of dynamic vision (the rules use the map grid). */
+const PAINT_SUB = 4;
 
 /**
  * Owns the state of the map page (map row, tokens, selection) so that
@@ -175,7 +178,7 @@ export function MapTable({
   }
 
   const encounter = useEncounter({ supabase, mapId: map.id, campaignId, userId, isDm, tokens });
-  const lights = useMapLights({ supabase, mapId: map.id });
+  const lights = useMapLights({ supabase, mapId: map.id, isDm });
 
   // Replaces the token list with what RLS lets this user read now (players
   // lose tokens under fog). A token being dragged keeps its local position.
@@ -303,24 +306,26 @@ export function MapTable({
     if (!dynamic) return null;
     const { cols, rows } = gridDims;
     if (cols <= 0 || rows <= 0) return null;
-    const grid = (sources: ReturnType<typeof lightSourcesFrom>) =>
-      computeLightGrid({ cols, rows, ambient: map.ambient_light, sources });
+    const grid = (sources: ReturnType<typeof lightSourcesFrom>, sub = 1) =>
+      computeLightGrid({ cols, rows, sub, ambient: map.ambient_light, sources });
+    // The rules run on the map grid; the painter samples SUB times finer so the edges are circles.
+    const fineOf = (sources: ReturnType<typeof lightSourcesFrom>, observers: ReturnType<typeof observersFor>) => ({
+      sub: PAINT_SUB,
+      perception: computePerceptionFine({ cols, rows, sub: PAINT_SUB, ambient: map.ambient_light, sources, observers }),
+    });
     if (isDm && previewToken) {
       // The preview is the creature's own view in the world: every token and every light counts.
-      const g = grid(lightSourcesFrom(tokens, lights.lights));
-      const v = computeVision({
-        grid: g,
-        observers: [observerOf(previewToken, blindedIds.has(previewToken.id))],
-        targets: targetsFrom(tokens),
-      });
+      const sources = lightSourcesFrom(tokens, lights.lights);
+      const observers = [observerOf(previewToken, blindedIds.has(previewToken.id))];
+      const v = computeVision({ grid: grid(sources), observers, targets: targetsFrom(tokens) });
       return {
-        paint: paintPreview({ vision: v }),
+        paint: paintPreview({ vision: v, fine: fineOf(sources, observers) }),
         tokenModes: previewTokenView({ tokens, observerId: previewToken.id, vision: v }),
         asPlayer: false,
       };
     }
     if (isDm && !viewAs) {
-      const g = showLighting ? grid(lightSourcesFrom(tokens, lights.lights)) : null;
+      const g = showLighting ? grid(lightSourcesFrom(tokens, lights.lights), PAINT_SUB) : null;
       return {
         paint: paintDm({ cols, rows, fogEnabled: map.fog_enabled, revealed: map.fog_revealed_cells, lighting: g }),
         tokenModes: null,
@@ -331,17 +336,25 @@ export function MapTable({
     const viewer = isDm ? (viewAs as string) : userId;
     const rowsOf = tokensVisibleAsPlayer(map, tokens, viewer);
     const lightsOf = isDm ? lightsVisibleAsPlayer(map, lights.lights) : lights.lights;
-    const g = grid(lightSourcesFrom(rowsOf, lightsOf, { forPlayer: true, viewerUserId: viewer }));
-    const v = computeVision({ grid: g, observers: observersFor(rowsOf, viewer, blindedIds), targets: targetsFrom(rowsOf) });
+    const sources = lightSourcesFrom(rowsOf, lightsOf, { forPlayer: true, viewerUserId: viewer });
+    const observers = observersFor(rowsOf, viewer, blindedIds);
+    const v = computeVision({ grid: grid(sources), observers, targets: targetsFrom(rowsOf) });
     return {
-      paint: paintPlayer({ cols, rows, fogEnabled: map.fog_enabled, revealed: map.fog_revealed_cells, vision: v }),
+      paint: paintPlayer({
+        cols,
+        rows,
+        fogEnabled: map.fog_enabled,
+        revealed: map.fog_revealed_cells,
+        vision: v,
+        fine: fineOf(sources, observers),
+      }),
       tokenModes: playerTokenView({ map, tokens, viewerUserId: viewer, vision: v, cols, rows }),
       asPlayer: isDm,
     };
   }, [dynamic, gridDims, map, tokens, lights.lights, blindedIds, isDm, userId, viewAs, previewToken, showLighting]);
 
   const dmOwnView = isDm && dynamic && !viewAs && !previewId;
-  const lightMarkers = dmOwnView ? lights.lights : null;
+  const lightMarkers = dmOwnView ? lights.lights.map((l) => ({ ...l, label: lights.labels[l.id] ?? '' })) : null;
   const lightsPanelOpen = lightsOpen && dmOwnView;
   const openVisionSettings = () => {
     setTab('table');
@@ -565,7 +578,12 @@ export function MapTable({
               </div>
             )}
             {lightsPanelOpen && (
-              <LightsPanel lights={lights} setPlacement={setPlacement} onClose={() => setLightsOpen(false)} />
+              <LightsPanel
+                lights={lights}
+                setPlacement={setPlacement}
+                onClose={() => setLightsOpen(false)}
+                onChanged={notifyTokensChanged}
+              />
             )}
             {showBook && book?.scene && <SceneNotesPanel gm={book.scene.gm} onOpenInBook={openInBook} />}
             {message && (!message.forId || message.forId === selectedId) && <Notice tone={message.tone}>{message.text}</Notice>}

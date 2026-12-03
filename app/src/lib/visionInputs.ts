@@ -59,14 +59,15 @@ export function lightSourcesFrom(
 
 /**
  * Mirrors the read policy of map_lights for a player: with the fog off every light of the map, with
- * the fog on only the lights whose reach (Chebyshev squares: (bright + dim) / 5 for a light, bright / 5
- * for a darkness, integer division) touches at least one revealed cell. Used by "View as", so the
+ * the fog on only the lights with a revealed cell inside the square box of ceil(range / 5) squares
+ * around them (range: bright + dim for a light, bright for a darkness). The painted circle always fits
+ * in that box, so the database never delivers fewer lights than the client draws. Used by "View as", so the
  * game master sees exactly what a player's browser receives.
  */
 export function lightsVisibleAsPlayer<L extends MapLightLike>(map: MapRow, lights: ReadonlyArray<L>): L[] {
   if (!map.fog_enabled) return [...lights];
   return lights.filter((l) => {
-    const reach = Math.floor((l.kind === 'light' ? l.bright_ft + l.dim_ft : l.bright_ft) / 5);
+    const reach = Math.ceil((l.kind === 'light' ? l.bright_ft + l.dim_ft : l.bright_ft) / 5);
     return map.fog_revealed_cells.some(
       ([c, r]) => c >= l.col - reach && c <= l.col + reach && r >= l.row - reach && r <= l.row + reach,
     );
