@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import slugs from './monsterTokenSlugs.json';
-import { hasMonsterToken, monsterTokenUrl, tokenArtUrl } from './monsterTokens';
+import { hasMonsterToken, monsterTokenKeys, monsterTokenUrl, tokenArtUrl } from './monsterTokens';
 
 const dir = join(__dirname, '../../public/monster-tokens');
 
@@ -28,6 +28,17 @@ describe('monsterTokenUrl', () => {
     expect(monsterTokenUrl('goblin-nobody-drew')).toBeNull();
     expect(monsterTokenUrl(null)).toBeNull();
     expect(monsterTokenUrl('')).toBeNull();
+  });
+  it('finds the art through a pack prefix and the old-edition suffix', () => {
+    expect(monsterTokenUrl('bk_beholder')).toBe('/monster-tokens/beholder.webp');
+    expect(monsterTokenUrl('phb24_beholder')).toBe('/monster-tokens/beholder.webp');
+    expect(monsterTokenUrl('beholder-2014')).toBe('/monster-tokens/beholder.webp');
+    expect(monsterTokenUrl('bk_beholder-2014')).toBe('/monster-tokens/beholder.webp');
+    expect(monsterTokenUrl('bk_nobody-drew-this')).toBeNull();
+  });
+  it('lists the candidate keys, most specific first', () => {
+    expect(monsterTokenKeys('bk_aarakocra-2014')).toEqual(['bk_aarakocra-2014', 'aarakocra-2014', 'bk_aarakocra', 'aarakocra']);
+    expect(monsterTokenKeys('goblin')).toEqual(['goblin']);
   });
 });
 
