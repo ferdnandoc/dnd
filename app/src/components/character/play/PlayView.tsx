@@ -21,11 +21,14 @@ export function PlayView({
   campaignId,
   userId,
   save,
+  compact = false,
 }: {
   character: CharacterRow;
   campaignId: string;
   userId: string;
   save: (patch: CharacterPatch) => Promise<{ error: string | null }>;
+  /** Narrow host (the map's side column): blocks stack in one column whatever the window width. */
+  compact?: boolean;
 }) {
   const sheet = useMemo(() => computeSheet(character as unknown as SheetInput), [character]);
   const roller = useSheetRoller(campaignId, character.name);
@@ -65,7 +68,7 @@ export function PlayView({
       <CombatBlock {...common} character={character} armorClass={armorClass}
         armorPending={inventory.itemsLoading || inventory.itemsError !== null}
         save={save} />
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className={compact ? 'grid gap-4' : 'grid gap-4 md:grid-cols-2'}>
         <AbilitiesBlock {...common} />
         <SkillsBlock {...common} />
       </div>
