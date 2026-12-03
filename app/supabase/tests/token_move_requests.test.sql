@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(135);
+select plan(159);
 
 -- Fixtures ------------------------------------------------------------------
 -- dm = ...d1 (GM of c1)  dm2 = ...d2 (GM of c2)  p1 = ...a1, p2 = ...a2 (players of c1)  out = ...f1 (nobody)
@@ -446,6 +446,82 @@ set local role anon;
 select throws_ok($$select public.approve_token_move('10000000-0000-0000-0000-000000000099')$$, '42501', null, '30. anon cannot approve');
 select throws_ok($$select public.decline_token_move('10000000-0000-0000-0000-000000000099')$$, '42501', null, 'anon cannot decline');
 reset role;
+
+
+-- 31+. Opus review of the position trigger ----------------------------------------------------------
+reset role;
+-- 31. catalog: the position trigger and the clear triggers
+select is((select tgenabled::text from pg_trigger where tgrelid = 'public.tokens'::regclass and tgname = 'tokens_z_require_move_approval'), 'O', '31. the position trigger is enabled');
+select ok((select (tgtype & 1) = 1 and (tgtype & 2) = 2 and (tgtype & 16) = 16 from pg_trigger where tgrelid = 'public.tokens'::regclass and tgname = 'tokens_z_require_move_approval'),
+  'and it is BEFORE UPDATE FOR EACH ROW');
+select ok((select pg_get_triggerdef(oid) !~ 'UPDATE OF' from pg_trigger where tgrelid = 'public.tokens'::regclass and tgname = 'tokens_z_require_move_approval'),
+  'with no column list');
+select is((select max(tgname::text) from pg_trigger where tgrelid = 'public.tokens'::regclass and not tgisinternal and (tgtype & 2) = 2 and (tgtype & 16) = 16),
+  'tokens_z_require_move_approval', 'it sorts last among the BEFORE UPDATE triggers, so it runs last');
+select is((select tgenabled::text from pg_trigger where tgrelid = 'public.tokens'::regclass and tgname = 'tokens_clear_move_requests'), 'O', 'the clear trigger of tokens is enabled');
+select ok((select pg_get_triggerdef(oid) ~ 'campaign_id' from pg_trigger where tgrelid = 'public.tokens'::regclass and tgname = 'tokens_clear_move_requests'),
+  'and it also watches campaign_id');
+select is((select tgenabled::text from pg_trigger where tgrelid = 'public.maps'::regclass and tgname = 'maps_clear_move_requests'), 'O', 'the clear trigger of maps is enabled');
+
+-- 32. the trigger functions are invoker functions nobody can call
+select is((select count(*)::int from pg_proc where proname in ('tokens_z_require_move_approval', 'tokens_clear_move_requests', 'maps_clear_move_requests', 'token_move_requests_guard') and prosecdef), 0,
+  '32. none of the trigger functions is SECURITY DEFINER');
+select is((select count(*)::int from pg_proc p where p.proname in ('tokens_z_require_move_approval', 'tokens_clear_move_requests', 'maps_clear_move_requests', 'token_move_requests_guard')
+   and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'))), 0,
+  'and neither anon nor authenticated can execute them');
+
+-- 33. regression: the guard of the lights migration is intact
+select ok((select pg_get_functiondef('public.tokens_guard_owner_columns()'::regprocedure) like '%light_bright_ft%'), '33. the owner guard still knows light_bright_ft');
+select ok((select pg_get_functiondef('public.tokens_guard_owner_columns()'::regprocedure) like '%light too large%'), 'and the 120 ft ceiling');
+
+-- 34. the owner on a map that requires approval: only the position is gated
+set local role authenticated;
+select public.test_as('00000000-0000-0000-0000-0000000000a1');
+select is(public.test_rows($$update public.tokens set grid_col = grid_col, grid_row = grid_row, light_bright_ft = 30 where id = '10000000-0000-0000-0000-000000000051'$$), 0,
+  '34. (position untouched, light) passes the trigger but the token is locked now (0 rows by policy)');
+reset role;
+update public.tokens set locked = false where id = '10000000-0000-0000-0000-000000000051';
+set local role authenticated;
+select public.test_as('00000000-0000-0000-0000-0000000000a1');
+select is(public.test_rows($$update public.tokens set grid_col = grid_col, grid_row = grid_row, light_bright_ft = 30 where id = '10000000-0000-0000-0000-000000000051'$$), 1,
+  'the owner sets a light while naming the position columns unchanged');
+select is((select light_bright_ft from public.tokens where id = '10000000-0000-0000-0000-000000000051'), 30, 'and the light was applied');
+select throws_ok($$update public.tokens set light_bright_ft = 40, grid_col = 9 where id = '10000000-0000-0000-0000-000000000051'$$, '42501', 'move_requires_approval',
+  'a light plus a position change is refused');
+select is((select light_bright_ft from public.tokens where id = '10000000-0000-0000-0000-000000000051'), 30, 'and the light was not applied');
+select throws_ok($$update public.tokens set light_bright_ft = 200 where id = '10000000-0000-0000-0000-000000000051'$$, 'P0001', 'light too large', 'a light over 120 ft is refused');
+select ok(public.test_fails($$insert into public.tokens (id, map_id, campaign_id, kind, label, grid_col, grid_row, owner_user_id, created_by)
+  values ('10000000-0000-0000-0000-000000000051', '20000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-0000000000c1', 'player', 'x', 9, 9,
+          '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a1')
+  on conflict (id) do update set grid_col = 9, grid_row = 9$$), '35. an upsert by the owner cannot slip a position change in');
+
+-- 36. hidden scene with approval OFF still blocks the owner
+reset role;
+update public.maps set require_move_approval = false where id = '20000000-0000-0000-0000-000000000007';
+set local role authenticated;
+select public.test_as('00000000-0000-0000-0000-0000000000a1');
+select throws_ok($$update public.tokens set grid_col = 3 where id = '10000000-0000-0000-0000-000000000054'$$, '42501', 'move_requires_approval',
+  '36. a hidden map blocks the owner even with approval off');
+reset role;
+update public.maps set require_move_approval = true where id = '20000000-0000-0000-0000-000000000007';
+
+-- 37. an owner who is the game master of ANOTHER campaign stays blocked
+insert into public.tokens (id, map_id, campaign_id, kind, label, grid_col, grid_row, owner_user_id, visible_to_players, created_by) values
+  ('10000000-0000-0000-0000-000000000058', '20000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-0000000000c1', 'player', 't58', 9, 9, '00000000-0000-0000-0000-0000000000d2', true, '00000000-0000-0000-0000-0000000000d1');
+set local role authenticated;
+select public.test_as('00000000-0000-0000-0000-0000000000d2');
+select throws_ok($$update public.tokens set grid_col = 8 where id = '10000000-0000-0000-0000-000000000058'$$, '42501', 'move_requires_approval',
+  '37. the GM of another campaign who owns a token here is blocked');
+reset role;
+
+-- 38. turning approval off drops only the pending requests
+select public.test_req('10000000-0000-0000-0000-000000000051', 2, 3) is not null as made \gset
+select is((select count(*)::int from public.token_move_requests where map_id = '20000000-0000-0000-0000-000000000005' and status = 'pending'), 1, '38. a pending request on the map');
+select cmp_ok((select count(*)::int from public.token_move_requests where map_id = '20000000-0000-0000-0000-000000000005' and status <> 'pending'), '>=', 1, 'and a resolved one');
+update public.maps set require_move_approval = false where id = '20000000-0000-0000-0000-000000000005';
+select is((select count(*)::int from public.token_move_requests where map_id = '20000000-0000-0000-0000-000000000005' and status = 'pending'), 0, 'approval off drops the pending request');
+select cmp_ok((select count(*)::int from public.token_move_requests where map_id = '20000000-0000-0000-0000-000000000005' and status <> 'pending'), '>=', 1, 'and keeps the resolved one');
+update public.maps set require_move_approval = true where id = '20000000-0000-0000-0000-000000000005';
 
 select * from finish();
 rollback;

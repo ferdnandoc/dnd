@@ -23,9 +23,12 @@
 -- RLS and would then carry the whole row (positions) to every subscriber; with the default identity
 -- they carry only the id (tested through pg_class.relreplident = 'd').
 --
--- No SECURITY DEFINER is added. The three functions are SECURITY INVOKER: the security lives in
--- the table policies and in the granted columns, so a direct REST call has no path the functions
--- do not have. The only existing definer function used is token_cell_revealed (fog rule).
+-- No SECURITY DEFINER is added. The functions and triggers of this file are SECURITY INVOKER: the
+-- security lives in the table policies and in the granted columns, so a direct REST call has no path
+-- the functions do not have. They call existing SECURITY DEFINER helpers (not changed here):
+-- is_campaign_dm, is_campaign_member and token_cell_revealed (fog rule); has_site_invite is only used
+-- by the existing tokens policies. Hidden scene: with approval OFF a player who cannot read the map
+-- also cannot move the token (new, fails closed; the old policy allowed it).
 --
 -- ROLLBACK (run as postgres, in this order; restores the previous behaviour and drops the data):
 --   begin;
@@ -43,9 +46,9 @@
 --   end $r$;
 --   drop table if exists public.token_move_requests;
 --   drop function if exists public.token_move_requests_guard();
---   drop trigger if exists tokens_require_move_approval on public.tokens;
---   drop function if exists public.tokens_require_move_approval();
---   alter table public.maps drop column require_move_approval;
+--   drop trigger if exists tokens_z_require_move_approval on public.tokens;
+--   drop function if exists public.tokens_z_require_move_approval();
+--   alter table public.maps drop column if exists require_move_approval;
 --   commit;
 -- Roll the app back first (it reads the column and calls the functions).
 
@@ -55,13 +58,19 @@ begin;
 alter table public.maps add column require_move_approval boolean not null default true;
 
 -- 2. The permission change: a player moves directly only where approval is not required.
+-- The trigger has no column list on purpose and is named tokens_z_... so it fires LAST among the
+-- BEFORE UPDATE triggers of tokens (Postgres runs them in name order): it then judges the final
+-- NEW position, even if an earlier trigger changed it, and it fires on any statement that changes
+-- the position, whatever columns the UPDATE names (upsert included).
 -- The policy "owner can move their unlocked token" is NOT touched: since 20261225120000 the owner
 -- also edits light_bright_ft, light_dim_ft and flying through it, and that must keep working on a
 -- map that requires approval. Only the POSITION is gated, by a trigger that sits next to
 -- tokens_guard_owner_columns (which stays as the lights migration left it). The map is read under
 -- the caller's own RLS, so a map the player cannot read (hidden scene) also blocks the move:
--- it fails closed. The game master (and the postgres role) is never blocked.
-create function public.tokens_require_move_approval() returns trigger
+-- it fails closed: a hidden map blocks the owner even with approval OFF (the same rule that already
+-- blocks them from reading it). The game master of the campaign (and the postgres role) is never
+-- blocked; being the game master of ANOTHER campaign does not help.
+create function public.tokens_z_require_move_approval() returns trigger
 language plpgsql
 security invoker
 set search_path = public
@@ -74,12 +83,12 @@ begin
   return new;
 end;
 $$;
-revoke execute on function public.tokens_require_move_approval() from public, anon, authenticated;
-create trigger tokens_require_move_approval
-  before update of grid_col, grid_row on public.tokens
+revoke execute on function public.tokens_z_require_move_approval() from public, anon, authenticated;
+create trigger tokens_z_require_move_approval
+  before update on public.tokens
   for each row
   when (old.grid_col is distinct from new.grid_col or old.grid_row is distinct from new.grid_row)
-  execute function public.tokens_require_move_approval();
+  execute function public.tokens_z_require_move_approval();
 
 -- 3. Requests ----------------------------------------------------------------------------------
 -- One live row per token: a new request deletes the token's older rows (pending or resolved).
@@ -353,7 +362,8 @@ grant execute on function public.request_token_move(uuid, int, int) to authentic
 grant execute on function public.approve_token_move(uuid) to authenticated;
 grant execute on function public.decline_token_move(uuid) to authenticated;
 
--- 5. Turning approval off on a map drops its pending requests (they have nothing to wait for). ------
+-- 5. Turning approval off on a map drops its PENDING requests (they have nothing to wait for);
+-- resolved rows stay until the token asks again, so the owner still receives the outcome. ------
 create function public.maps_clear_move_requests() returns trigger
 language plpgsql
 security invoker
@@ -361,7 +371,7 @@ set search_path = public
 as $$
 begin
   if old.require_move_approval and not new.require_move_approval then
-    delete from public.token_move_requests where map_id = new.id;
+    delete from public.token_move_requests where map_id = new.id and status = 'pending';
   end if;
   return new;
 end;
@@ -373,7 +383,7 @@ create trigger maps_clear_move_requests
 
 revoke all on function public.maps_clear_move_requests() from public, anon, authenticated;
 
--- 5b. A token that changes owner or map drops its requests (they described another situation). ------
+-- 5b. A token that changes owner, map or campaign drops its requests (they described another situation). ------
 create function public.tokens_clear_move_requests() returns trigger
 language plpgsql
 security invoker
@@ -386,9 +396,10 @@ end;
 $$;
 
 create trigger tokens_clear_move_requests
-  after update of owner_user_id, map_id on public.tokens
+  after update of owner_user_id, map_id, campaign_id on public.tokens
   for each row
-  when (old.owner_user_id is distinct from new.owner_user_id or old.map_id is distinct from new.map_id)
+  when (old.owner_user_id is distinct from new.owner_user_id or old.map_id is distinct from new.map_id
+        or old.campaign_id is distinct from new.campaign_id)
   execute function public.tokens_clear_move_requests();
 
 revoke all on function public.tokens_clear_move_requests() from public, anon, authenticated;
