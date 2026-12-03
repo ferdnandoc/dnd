@@ -1,0 +1,71 @@
+# Roteiro consolidado
+
+Data: 2026-12-03
+Substitui a ordem sugerida em `specs/2026-12-01-ideias-paridade-roll20-dndbeyond.md` e a seção 5 do
+roteiro `specs/2026-11-12-vtt-roadmap-design.md`. Os planos antigos continuam valendo para o que já foi feito.
+
+## 1. Onde estamos
+
+Feito e em produção:
+- Dados e chat, ficha inteligente, combate (fases A a D mais ataque contra alvo), visão dinâmica, movimento com aprovação.
+- Compendium único com SRD, 5e e 5.5e, tudo categorizado e filtrável, inclusive no criador de personagem.
+- Livros importados (4501 registros), tokens de monstro vinculados, 18 tokens ainda sem monstro (lista em `app/supabase/seed-data/books/CORRECOES.md`).
+- Acesso por convite com login Google, admin do site (`profiles.is_site_admin`), `carlapari@gmail.com` é admin.
+- Criador de personagem em `/characters/new`, com teste de fumaça contra os livros.
+- Hospedagem na Vercel, com previews funcionando.
+
+Feito nesta rodada, no PR 62:
+- Régua com diagonal 5-10-5 e gabaritos de cone, esfera, linha e cubo (`app/src/lib/measure.ts`). Sobreposição local, nada é salvo.
+- Mapas em vídeo, MP4 e WebM, até 100 MB, reconhecidos pela extensão do arquivo (`app/src/lib/mapMedia.ts`). Sem migração, o bucket `maps` não tem limite de tipo.
+
+## 2. Regras de trabalho
+
+- Um PR por ferramenta, com teste. Lógica pura em `app/src/lib/`, banco é a autoridade.
+- Nunca fazer merge sem o usuário pedir. Salvar e documentar tudo para os outros bots.
+- Repositório privado, por causa do conteúdo com direitos autorais. Sem segredos no código.
+- Realtime: um canal por escopo. `postgres_changes` para estado salvo, `broadcast` e `presence` para o que é efêmero.
+
+## 3. Ondas
+
+### Onda A: mesa ao vivo
+| Item | Estado |
+|---|---|
+| Régua 5-10-5 | feito, PR 62 |
+| Gabaritos de área | feito, PR 62 |
+| Ping no mapa | falta, via `broadcast` |
+| Presença, quem está online | falta, via `presence` |
+| Mapas em vídeo | feito, PR 62 |
+
+Próximo passo: hook `useBoardLive` em canal `board-live:{mapId}:{uuid}`, com ping animado e lista de presentes na barra.
+Opcional depois: compartilhar a régua com a mesa por `broadcast`.
+
+### Onda B: ficha
+Descanso curto e longo com dados de vida e recursos de classe, concentração (CD é `max(10, dano/2)`, conferir o teto no SRD 5.2), subir de nível.
+
+### Onda C: mestre
+Diário e handouts (exigem ser membro da campanha), notas de sessão, tabelas roláveis, convite por link, orçamento de encontro (usar o modelo do 5.5e, não a tabela de 2014).
+
+### Onda D: avançado
+Macros, homebrew pela interface, trilha sonora, desenho livre, névoa em polígono.
+
+### Onda E: paridade com a Roll20, nova
+Pedido do usuário: incluir os recursos divulgados em https://www.youtube.com/@Roll20App/playlists.
+As playlists relevantes são "Roll20 VTT Updates", "Roll20 Dynamic Lighting", "Dungeon Scrawl Updates", "Releases", "Roll20 Tutorials" e "Game Master Walkthroughs and First Looks".
+O YouTube só carrega com JavaScript, então ainda falta abrir os vídeos um a um e extrair a lista de recursos.
+Passo seguinte: montar a tabela recurso, o que já temos, o que falta, e distribuir nas ondas acima. Sem copiar texto ou arte da Roll20, só a ideia do recurso.
+
+## 4. Pendências fora das ondas
+
+- Ilustrações do criador de personagem.
+- Rodar os testes pgTAP de visibilidade `dms` e de convite e admin.
+- 18 tokens sem monstro e defeitos de texto vindos do 5etools.
+- Confirmar o domínio final de produção e as variáveis de ambiente na Vercel. Migração para Cloudflare só se o usuário pedir.
+- Armazenamento de vídeo grande: se os mapas animados crescerem, avaliar bucket próprio ou R2.
+
+## 5. Ordem de execução
+
+1. Fechar a onda A, ping e presença.
+2. Onda B inteira, uma ferramenta por PR.
+3. Onda C inteira.
+4. Levantamento da onda E e priorização com o usuário.
+5. Onda D conforme a prioridade da onda E.
