@@ -54,7 +54,7 @@ Cada item é o mínimo para o sistema contar como online. Nada de ângulo, efeit
 - Resolver os 18 tokens sem monstro e os defeitos de texto vindos do 5etools.
 
 ### 1.2 Personagem
-- Criador em três cartões: classe, espécie e antecedente, com descrição curta, atributo principal, talento do antecedente, botão de sortear e nomes sugeridos. Hoje é um formulário simples (`CreateCharacterForm.tsx`). Referência: capturas do D&D Beyond.
+- Criador: já é um passo a passo completo (`components/creator/CharacterCreator.tsx`: espécie, antecedente, classe, atributos, perícias, magias, equipamento, detalhes, revisão) e já mostra o talento de origem. O formulário simples de `CreateCharacterForm.tsx` é só o atalho da página da campanha. Lacunas em relação ao D&D Beyond: escolha por cartões com descrição curta e atributo principal, botão de sortear em cada passo e nomes sugeridos. Referência: capturas do D&D Beyond.
 - Ficha com filtros de ações por tipo (ataque, ação, ação bônus, reação, uso limitado) e tabela única com acerto e dano clicáveis.
 - Ficha com defesas, condições e inspiração heroica no topo.
 - Espaços de magia e características por nível a partir das tabelas de classe, no lugar do preenchimento manual.
@@ -71,7 +71,8 @@ Cada item é o mínimo para o sistema contar como online. Nada de ângulo, efeit
 - Condições aplicadas ao alvo e removidas pelo mestre.
 
 ### 1.5 Visão
-- Conferir em mapa real o modo manual com Circle e o modo dinâmico. Se o "cubo" ainda aparecer, descobrir em qual modo.
+- Regra decidida pelo dono: o mestre pode revelar a névoa em células (cubo ou círculo), mas o personagem só enxerga em raio. O modo dinâmico já faz isso: células rereveladas viram memória escurecida e a área vista agora é um círculo de luz ou sentido. Falta só conferir em mapa real com a névoa ligada.
+- Decidir se mapas novos nascem no modo dinâmico. Hoje o padrão é manual, onde não existe raio de visão do personagem.
 
 ### 1.6 Mestre
 - Teste pgTAP das tabelas `campaign_journal` e `campaign_roll_tables`.
@@ -114,11 +115,11 @@ Ordem proposta, ajustável com o dono. Detalhes de cada recurso em `specs/2026-1
 
 ## 6. Perguntas abertas para o dono
 
-1. Em qual modo de visão apareceu o cubo, manual ou dinâmico, e em qual mapa.
+1. Mapas novos devem nascer no modo dinâmico, para o personagem sempre ver em raio?
 2. Quais mods da Roll20 vocês usam de fato.
 3. As cinco decisões do desenho de magia com alvo.
 4. Texto da wiki de macros da Roll20, que bloqueou o leitor automático com 403.
-5. Escopo do criador em cartões: só a tela, ou já incluir sorteio e nomes sugeridos.
+5. Criador: aceitar cartões com descrição, sorteio por passo e nomes sugeridos como a primeira entrega.
 
 ## 7. Ordem de execução
 

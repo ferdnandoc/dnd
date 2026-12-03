@@ -151,6 +151,7 @@ token e o mestre podem girar, igual ao movimento.
 
 ## Adendo: vista em raio (cubo) e novos itens dos vídeos
 
+- Regra do dono: o mestre pode revelar em células, mas o personagem só vê em raio. No modo dinâmico isso já vale: célula revelada vira memória e a área vista agora é um círculo.
 - Vista em cubo: no modo dinâmico, luz e visão já são círculos (distância euclidiana, `lib/vision.ts`). O quadrado vinha do modo manual, onde a névoa é revelada por células. Entregue: ferramenta **Circle** na névoa (`cellsInCircle` em `lib/fogArea.ts`), arrasta do centro para fora e revela ou oculta um disco.
 - Visão do token (vídeo de configuração de visão): campo de visão em graus (ex: 120), direção da visão (0 cima, 90 direita, 180 baixo, 270 esquerda), rotação do token (E + roda = 45 graus, Alt = livre, alça azul acima do token), cor de tom da visão noturna e efeito de nitidez. Nada disso existe ainda: precisa de colunas `vision_angle`, `vision_dir`, `rotation` e `night_tint` em tokens.
 - Fichas sincronizadas com o site de personagens (vídeo de importação): importar do VTT, acesso fora da mesa, sincronização em tempo real das duas pontas, opção de copiar ou manter desconectada. Para nós: a ficha já vive no site, então falta só o modo "copiar para outra campanha".
@@ -170,6 +171,6 @@ Prioridade: baixa, depende de decidir o escopo do QuickBuilder e dos encontros p
 
 Observado nas capturas enviadas (criador de personagem e ficha do Balam, Tiefling Rogue 1):
 - Criador: três cartões grandes (Class, Species, Background) com arte, botão de dado para sortear cada um e "See options". Nome sugerido e retrato no lado direito. Cada opção mostra uma frase de descrição, o atributo principal e, no antecedente, o talento que ele dá (ex: Criminal dá Alert). Botões "Learn more" e "Select". Dá para montar sem conta e salvar depois.
-- Nosso criador hoje (`CreateCharacterForm.tsx`): um formulário de nome, raça, classe, antecedente e alinhamento, sem descrição, sem sorteio e sem nomes sugeridos. Lacuna: cartões com descrição, botão de sortear, nomes sugeridos e o talento do antecedente.
+- Nosso criador hoje: passo a passo completo em `components/creator/CharacterCreator.tsx`, que já mostra o talento de origem. O `CreateCharacterForm.tsx` é só o atalho da campanha. Lacuna: cartões com descrição e atributo principal, botão de sortear por passo e nomes sugeridos.
 - Ficha: cabeçalho com nome, espécie, classe e nível, botões Short Rest, Long Rest e Find a Group. Linha de atributos com modificador grande, bônus de proficiência, deslocamento, inspiração heroica, PV com campos de curar e dano, CA, iniciativa, defesas e condições. Perícias com marca de proficiência e expertise, salvaguardas, percepção passiva e sentidos (ex: Visão no Escuro 60 pés). Aba Actions com filtros (Attack, Action, Bonus Action, Reaction, Limited Use), tabela de ataques com alcance, bônus e dano clicáveis, e a lista de "Actions in Combat".
 - A nossa ficha já cobre descansos, PV, perícias e ataques. Falta conferir: filtros de ações por tipo, bônus e dano clicáveis em uma única tabela, defesas e condições no topo, inspiração heroica.
