@@ -12,6 +12,7 @@ import {
   revealResultText,
   rollButtonLabel,
 } from '@/lib/combatFlow';
+import { needsOverwriteConfirm, type InitiativeScope } from '@/lib/initiativeSelection';
 import { Button } from '@/components/ui/Button';
 import { AttackFeed, PlayerAttackPanel } from './AttackPanels';
 import { CombatantRow } from './CombatantRow';
@@ -46,6 +47,9 @@ export function InitiativeTracker({
   const [note, setNote] = useState<string | null>(null);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [confirmReroll, setConfirmReroll] = useState(false);
+  // GM picks combatants to roll for; a pending scope waits for confirmation when it would replace rolled values.
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [pendingScope, setPendingScope] = useState<InitiativeScope | null>(null);
 
   async function run(fn: () => Promise<{ error: string | null }>) {
     setBusy(true);
@@ -114,6 +118,16 @@ export function InitiativeTracker({
     );
   }
 
+  const pickedIds = combatants.filter((c) => picked.has(c.id)).map((c) => c.id);
+  // Rolls a scope without touching rolled values, or asks first when the GM explicitly targets rolled ones.
+  function rollScope(scope: InitiativeScope) {
+    if (scope.kind === 'selected' && needsOverwriteConfirm(combatants, scope)) {
+      setPendingScope(scope);
+      return;
+    }
+    void run(() => encounter.rollInitiative(scope, false));
+  }
+
   const selectedInFight = combatants.some((c) => c.tokenId === selectedTokenId);
   const nextIs = phase.next;
   const rollVariant = setup ? (nextIs === 'roll' ? 'primary' : 'secondary') : 'secondary';
@@ -161,6 +175,20 @@ export function InitiativeTracker({
                 canMoveUp={i > 0}
                 canMoveDown={i < combatants.length - 1}
                 onSelect={() => onSelectToken(c.tokenId)}
+                pick={
+                  isDm
+                    ? {
+                        checked: picked.has(c.id),
+                        onChange: (on) =>
+                          setPicked((prev) => {
+                            const next = new Set(prev);
+                            if (on) next.add(c.id);
+                            else next.delete(c.id);
+                            return next;
+                          }),
+                      }
+                    : undefined
+                }
                 onInitiative={(v) => void encounter.setInitiative(c.id, v)}
                 onMove={(dir) => void encounter.move(c.id, dir)}
               />
@@ -238,6 +266,55 @@ export function InitiativeTracker({
           <Button variant="danger" disabled={busy} onClick={() => setConfirmEnd(true)}>
             {COMBAT_WORDS.end}
           </Button>
+        </div>
+      )}
+
+      {isDm && combatants.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Roll initiative for part of the fight">
+          <Button
+            variant="secondary"
+            disabled={busy || rolling !== null || pickedIds.length === 0}
+            onClick={() => rollScope({ kind: 'selected', ids: pickedIds })}
+          >
+            Roll selected ({pickedIds.length})
+          </Button>
+          <Button variant="secondary" disabled={busy || rolling !== null} onClick={() => rollScope({ kind: 'monsters' })}>
+            All monsters
+          </Button>
+          <Button variant="secondary" disabled={busy || rolling !== null} onClick={() => rollScope({ kind: 'missing' })}>
+            Missing only
+          </Button>
+          <Button variant="secondary" disabled={busy || rolling !== null} onClick={() => setConfirmReroll(true)}>
+            Roll all
+          </Button>
+        </div>
+      )}
+
+      {pendingScope && (
+        <div role="alertdialog" aria-label="Confirm reroll of selected" className="space-y-2 rounded-md border border-line-strong p-2">
+          <p className="text-aux">Some selected combatants already have an initiative. Roll again and replace it?</p>
+          <div className="flex gap-2">
+            <Button
+              variant="secondary"
+              onClick={() => {
+                const scope = pendingScope;
+                setPendingScope(null);
+                void run(() => encounter.rollInitiative(scope, true));
+              }}
+            >
+              Replace and roll
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                const scope = pendingScope;
+                setPendingScope(null);
+                void run(() => encounter.rollInitiative(scope, false));
+              }}
+            >
+              Roll only empty ones
+            </Button>
+          </div>
         </div>
       )}
 
