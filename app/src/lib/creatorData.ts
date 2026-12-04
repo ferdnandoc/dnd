@@ -10,6 +10,7 @@ import {
   speciesRefFromEntry,
   type EntryRow,
 } from '@/lib/creator/refs';
+import { cardSummary } from '@/lib/creator/cards';
 import type { SpellOption } from '@/lib/creator/spells';
 
 /**
@@ -102,13 +103,13 @@ export async function loadCreatorData(supabase: SupabaseClient<Database>): Promi
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await supabase
       .from('compendium_entries')
-      .select('slug, name, edition, pack_id, category, data')
+      .select('slug, name, edition, pack_id, category, data, summary, description_md')
       .in('category', [...CREATOR_PICK_CATEGORIES])
       .order('category')
       .order('slug')
       .range(from, from + PAGE - 1);
     if (error || !data) break;
-    entries.push(...data);
+    for (const { description_md, summary, ...row } of data) entries.push({ ...row, summary: cardSummary(summary, description_md) });
     if (data.length < PAGE) break;
   }
 

@@ -37,6 +37,7 @@ import {
   hideCells,
 } from '@/lib/fogArea';
 import { levelsFromFog } from '@/lib/visionRender';
+import { stepRotation } from '@/lib/rotation';
 import { popFogHistory, pushFogHistory } from '@/lib/fogHistory';
 import { saveFogEnabled } from '@/lib/fogActions';
 import { toolHint, type FogMode, type FogTool } from '@/lib/mapToolbar';
@@ -350,12 +351,38 @@ export function Board({
     return () => ro.disconnect();
   }, [applyView, boardWidth, boardHeight, naturalSize]);
 
+  // Rotation: hold E and turn the wheel over the board to turn the selected token (Alt for 5 degree steps).
+  const eHeldRef = useRef(false);
+  const rotateRef = useRef<(deltaY: number, fine: boolean) => boolean>(() => false);
+  const rotateSaveRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName));
+    const down = (e: KeyboardEvent) => {
+      if ((e.key === 'e' || e.key === 'E') && !typing(e.target)) eHeldRef.current = true;
+    };
+    const up = (e: KeyboardEvent) => {
+      if (e.key === 'e' || e.key === 'E') eHeldRef.current = false;
+    };
+    const blur = () => {
+      eHeldRef.current = false;
+    };
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    window.addEventListener('blur', blur);
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', blur);
+    };
+  }, []);
+
   // Wheel zoom needs a non-passive listener to be able to preventDefault.
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
+      if (eHeldRef.current && rotateRef.current(e.deltaY, e.altKey)) return;
       const r = el.getBoundingClientRect();
       const factor = wheelScaleFactor(e.deltaY, e.deltaMode);
       const anchor = { x: e.clientX - r.left, y: e.clientY - r.top };
@@ -741,6 +768,18 @@ export function Board({
   };
 
   const canDragToken = (token: TokenRow) => isDm || (token.owner_user_id === userId && !token.locked);
+  rotateRef.current = (deltaY, fine) => {
+    const token = tokens.find((t) => t.id === selectedId);
+    if (!token || !canDragToken(token)) return false;
+    const next = stepRotation(token.rotation ?? 0, deltaY > 0 ? 1 : -1, fine);
+    setTokens((prev) => prev.map((t) => (t.id === token.id ? { ...t, rotation: next } : t)));
+    if (rotateSaveRef.current) clearTimeout(rotateSaveRef.current);
+    rotateSaveRef.current = setTimeout(async () => {
+      const { error } = await supabase.from('tokens').update({ rotation: next }).eq('id', token.id);
+      if (error) setNotice('Could not save the rotation.');
+    }, 300);
+    return true;
+  };
 
   const handleTokenPointerDown = (token: TokenRow) => (e: React.PointerEvent) => {
     if (calibrating || fogMode || measureMode || pinching() || placementRef.current) return; // those modes own the board while active

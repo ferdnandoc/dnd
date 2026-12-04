@@ -12,6 +12,8 @@ export type PickOption = {
   value: string;
   /** Secondary text, such as the book or edition. */
   detail?: string;
+  /** Short text from the compendium entry (its summary, or the start of its description). */
+  summary?: string;
   /** True for the value already on the sheet when it is not in the list. */
   current?: boolean;
 };
@@ -37,7 +39,7 @@ export function alignmentOptions(): PickOption[] {
 export const CREATOR_PICK_CATEGORIES = ['species', 'class', 'background'] as const;
 
 /** A compendium row as the loader selects it. */
-export type EntryName = { name: string; edition: string | null; pack_id: string };
+export type EntryName = { name: string; edition: string | null; pack_id: string; summary?: string };
 export type PackInfo = { id: string; name: string; edition: string; visibility: string; license?: string };
 
 /**
@@ -102,7 +104,12 @@ export function buildOptions(entries: EntryName[], packs: PackInfo[], allowed: S
     const parts: string[] = [];
     if (packIds.size > 1 && pack) parts.push(pack.name);
     if (editions.size > 1 && entry.edition) parts.push(entry.edition);
-    return parts.length > 0 ? { value: entry.name, detail: parts.join(', ') } : { value: entry.name };
+    const summary = entry.summary?.trim();
+    return {
+      value: entry.name,
+      ...(parts.length > 0 ? { detail: parts.join(', ') } : {}),
+      ...(summary ? { summary } : {}),
+    };
   });
   return options.sort(compareOptions);
 }
