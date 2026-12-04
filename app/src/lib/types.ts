@@ -22,6 +22,7 @@ export type MapRow = Refine<
 >;
 export type TokenRow = Refine<Tables['tokens']['Row'], { kind: TokenKind }>;
 export type MapLightRow = Refine<Tables['map_lights']['Row'], { kind: 'light' | 'darkness' }>;
+export type MapWallRow = Refine<Tables['map_walls']['Row'], { kind: 'wall' | 'door' | 'window' }>;
 export type CharacterRow = Tables['characters']['Row'];
 export type CompendiumSourceRow = Refine<Tables['compendium_sources']['Row'], { kind: CompendiumSourceKind }>;
 export type ChatMessage = Refine<

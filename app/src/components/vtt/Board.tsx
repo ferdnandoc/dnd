@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type MutableRefObject, type ReactNode, type SetStateAction } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import type { MapRow, TokenRow } from '@/lib/types';
 import { colorForUser } from '@/lib/boardLive';
@@ -90,6 +90,7 @@ export function Board({
   moveApproval = null,
   lightMarkers = null,
   onOpenVisionSettings = null,
+  overlay = null,
 }: {
   map: MapRow;
   setMap: Dispatch<SetStateAction<MapRow>>;
@@ -123,6 +124,8 @@ export function Board({
   lightMarkers?: { id: string; col: number; row: number; kind: 'light' | 'darkness'; label: string }[] | null;
   /** Manual map: lets the toolbar send the game master to the Vision setting. */
   onOpenVisionSettings?: (() => void) | null;
+  /** Game master wall tool: draws inside the board (above the tokens), given the board pixel geometry. */
+  overlay?: ((g: { cellSize: number; offsetX: number; offsetY: number; width: number; height: number }) => ReactNode) | null;
 }) {
   const supabase = useMemo(() => createClient(), []);
   const live = useBoardLive({ supabase, mapId: map.id, userId });
@@ -1034,6 +1037,7 @@ export function Board({
               height={boardHeight}
               paint={paint}
             />
+            {overlay?.({ cellSize, offsetX, offsetY, width: boardWidth, height: boardHeight })}
 
             {visibleTokens.map((token) => {
               const { x, y } = pixelOfCell(token.grid_col, token.grid_row);

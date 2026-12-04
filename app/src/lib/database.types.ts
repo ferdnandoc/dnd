@@ -1818,6 +1818,60 @@ export type Database = {
           },
         ];
       };
+      map_walls: {
+        Row: {
+          campaign_id: string;
+          created_at: string;
+          door_open: boolean;
+          id: string;
+          kind: string;
+          map_id: string;
+          x1: number;
+          x2: number;
+          y1: number;
+          y2: number;
+        };
+        Insert: {
+          campaign_id?: string;
+          created_at?: string;
+          door_open?: boolean;
+          id?: string;
+          kind?: string;
+          map_id: string;
+          x1: number;
+          x2: number;
+          y1: number;
+          y2: number;
+        };
+        Update: {
+          campaign_id?: string;
+          created_at?: string;
+          door_open?: boolean;
+          id?: string;
+          kind?: string;
+          map_id?: string;
+          x1?: number;
+          x2?: number;
+          y1?: number;
+          y2?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'map_walls_campaign_id_fkey';
+            columns: ['campaign_id'];
+            isOneToOne: false;
+            referencedRelation: 'campaigns';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'map_walls_map_id_fkey';
+            columns: ['map_id'];
+            isOneToOne: false;
+            referencedRelation: 'maps';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       maps: {
         Row: {
           ambient_light: string;
