@@ -9,6 +9,48 @@ export type Database = {
   };
   public: {
     Tables: {
+      adventure_encounters: {
+        Row: {
+          book_section: string | null;
+          campaign_id: string;
+          difficulty: string | null;
+          id: string;
+          install_id: string;
+          key: string;
+          map_id: string;
+          name: string;
+          notes_md: string | null;
+          reinforcements: Json;
+          token_keys: string[];
+        };
+        Insert: {
+          book_section?: string | null;
+          campaign_id: string;
+          difficulty?: string | null;
+          id?: string;
+          install_id: string;
+          key: string;
+          map_id: string;
+          name: string;
+          notes_md?: string | null;
+          reinforcements?: Json;
+          token_keys?: string[];
+        };
+        Update: {
+          book_section?: string | null;
+          campaign_id?: string;
+          difficulty?: string | null;
+          id?: string;
+          install_id?: string;
+          key?: string;
+          map_id?: string;
+          name?: string;
+          notes_md?: string | null;
+          reinforcements?: Json;
+          token_keys?: string[];
+        };
+        Relationships: [];
+      };
       adventure_installs: {
         Row: {
           adventure_slug: string;
@@ -2331,6 +2373,10 @@ export type Database = {
       combat_apply_damage: { Args: { p_amount: number; p_combatant_id: string }; Returns: Json };
       combat_apply_healing: { Args: { p_amount: number; p_combatant_id: string }; Returns: Json };
       combat_health_band: { Args: { p_hp: number; p_hp_max: number }; Returns: string };
+      combat_set_own_initiative: {
+        Args: { p_combatant_id: string; p_initiative: number; p_initiative_bonus?: number };
+        Returns: undefined;
+      };
       combat_set_initiatives: { Args: { p_encounter_id: string; p_entries: Json }; Returns: undefined };
       combat_set_temp_hp: { Args: { p_combatant_id: string; p_value: number }; Returns: Json };
       is_campaign_dm: { Args: { p_campaign_id: string }; Returns: boolean };
@@ -2344,6 +2390,10 @@ export type Database = {
       is_username_available: { Args: { p_name: string }; Returns: boolean };
       session_state: { Args: Record<string, never>; Returns: Json };
       is_site_admin: { Args: Record<string, never>; Returns: boolean };
+      start_adventure_encounter: {
+        Args: { p_adventure_encounter_id: string };
+        Returns: { out_encounter_id: string; out_skipped_tokens: number }[];
+      };
       open_encounter: { Args: { p_map_id: string }; Returns: string };
       start_prepared_encounter: {
         Args: { p_prepared_encounter_id: string };

@@ -3,10 +3,12 @@
 import { useEffect, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/database.types';
+import { parseStartResult, skippedWarning, startErrorMessage } from '@/lib/adventureStart';
 import {
   groupAdventureEncounters,
   tokenCountText,
   type AdventureEncounterGroup,
+  type AdventureEncounterItem,
   type AdventureEncounterRow,
   type AdventureInstallRow,
 } from '@/lib/adventureEncounterList';
@@ -36,21 +38,52 @@ export function useCampaignCharacterLevels(supabase: SupabaseClient<Database>, c
  * Read-only list of the encounters of installed adventures, grouped by installation.
  * The tables are game master only (RLS), so the caller renders this panel for the game master alone.
  */
-export function PreparedEncountersPanel({ supabase, campaignId }: { supabase: SupabaseClient<Database>; campaignId: string }) {
+export function PreparedEncountersPanel({
+  supabase,
+  campaignId,
+  currentMapId,
+  onStarted,
+}: {
+  supabase: SupabaseClient<Database>;
+  campaignId: string;
+  currentMapId: string;
+  /** Called after an encounter was started on a map; the caller reloads the tracker and shows it. */
+  onStarted: (mapId: string) => void;
+}) {
   const [groups, setGroups] = useState<AdventureEncounterGroup[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [status, setStatus] = useState<{ id: string; tone: 'warn' | 'error' | 'ok'; text: string } | null>(null);
+
+  async function start(item: AdventureEncounterItem) {
+    if (busyId) return;
+    setBusyId(item.id);
+    setStatus(null);
+    const { data, error } = await supabase.rpc('start_adventure_encounter', { p_adventure_encounter_id: item.id });
+    setBusyId(null);
+    const result = error ? null : parseStartResult(data);
+    if (!result) {
+      setStatus({ id: item.id, tone: 'error', text: startErrorMessage(error) });
+      return;
+    }
+    const warning = skippedWarning(result.skipped);
+    if (item.mapId !== currentMapId) {
+      setStatus({ id: item.id, tone: 'ok', text: `Started on ${item.mapName ?? 'another map'}. Open that map to see the tracker. ${warning}`.trim() });
+    } else if (warning) {
+      setStatus({ id: item.id, tone: 'warn', text: warning });
+    }
+    onStarted(item.mapId);
+  }
 
   useEffect(() => {
     let cancelled = false;
     async function load() {
-      // adventure_* tables are not in the generated types yet: read them through a loose client.
-      const loose = supabase as unknown as SupabaseClient;
       const [enc, inst, maps] = await Promise.all([
-        loose
+        supabase
           .from('adventure_encounters')
           .select('id, install_id, map_id, key, name, difficulty, notes_md, token_keys')
           .eq('campaign_id', campaignId),
-        loose.from('adventure_installs').select('id, title').eq('campaign_id', campaignId),
+        supabase.from('adventure_installs').select('id, title').eq('campaign_id', campaignId),
         supabase.from('maps').select('id, name').eq('campaign_id', campaignId),
       ]);
       if (cancelled) return;
@@ -60,8 +93,7 @@ export function PreparedEncountersPanel({ supabase, campaignId }: { supabase: Su
       }
       const mapNames: Record<string, string> = {};
       for (const m of maps.data ?? []) mapNames[m.id] = m.name;
-      setGroups(groupAdventureEncounters((enc.data ?? []) as AdventureEncounterRow[], (inst.data ?? []) as AdventureInstallRow[], mapNames));
-    }
+      setGroups(groupAdventureEncounters((enc.data ?? []) as AdventureEncounterRow[], (inst.data ?? []) as AdventureInstallRow[], mapNames));    }
     void load();
     return () => {
       cancelled = true;
@@ -88,6 +120,19 @@ export function PreparedEncountersPanel({ supabase, campaignId }: { supabase: Su
                   {e.difficulty ?? 'No difficulty'} - {e.mapName ?? 'Map not found'} - {tokenCountText(e.tokenCount)}
                 </p>
                 {e.notes && <p className="whitespace-pre-wrap text-mist">{e.notes}</p>}
+                <button
+                  type="button"
+                  className="mt-1 rounded-md border border-line px-2 py-1 text-aux font-semibold text-bone disabled:opacity-50"
+                  disabled={busyId !== null}
+                  onClick={() => void start(e)}
+                >
+                  {busyId === e.id ? 'Starting...' : 'Start'}
+                </button>
+                {status?.id === e.id && (
+                  <p role={status.tone === 'error' ? 'alert' : 'status'} className={status.tone === 'error' ? 'text-aux text-red-400' : 'text-aux text-mist'}>
+                    {status.text}
+                  </p>
+                )}
               </li>
             ))}
           </ul>
