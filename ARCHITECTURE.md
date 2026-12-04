@@ -363,6 +363,20 @@ jogador, mestre e prévia). `MapTable` calcula tudo num `useMemo` quando
   jogador: o tabuleiro esconde, o console não. Segredo forte para um monstro é
   `visible_to_players = false` até a hora de aparecer. Nada da visão dinâmica
   entra em política, função de RLS ou filtro do banco.
+- **Decisão do dono (2026-12-04):** um jogador tecnicamente hábil consegue ler
+  tokens no escuro dentro de células reveladas, porque a visão dinâmica é só do
+  cliente (D1). Aceito. O mestre usa a camada oculta (`visible_to_players =
+  false`) para o que for surpresa.
+- **Paredes livres do grid (2026-12-04):** `map_walls` já aceita coordenadas
+  fracionárias (0 a 1000, em células). A ferramenta de paredes grava o ponto
+  exatamente onde o mestre clicou (2 casas decimais, preso a 0..1000), para
+  seguir o desenho do mapa com ângulos livres e curvas aproximadas por
+  segmentos. Segurar Shift, ou o botão "Snap to grid" (`aria-pressed`), liga o
+  encaixe em cantos e meios das células. Sempre há um ímã de 10 px nas pontas de
+  outras paredes, para fechar cantos sem frestas. Segmento de comprimento menor
+  que 0,01 é descartado. Lógica pura em `lib/wallPlacement.ts`; a interseção
+  (`lib/walls.ts`), o bloqueio de movimento (`lib/moveWalls.ts`) e a visão não
+  assumem grade. Sem migração e sem mudança de RLS.
 
 ### 5.3b. Luzes, marcas do token e cegueira (fase F2)
 

@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 import type { MapWallRow } from '@/lib/types';
 import type { useMapWalls } from '@/lib/useMapWalls';
-import { nearestWall, snapToCorner, type Point, type WallKind } from '@/lib/walls';
+import { nearestWall, type Point, type WallKind } from '@/lib/walls';
+import { isDegenerateSegment, MAGNET_PX, placeWallPoint } from '@/lib/wallPlacement';
 
 export type WallsGeometry = { cellSize: number; offsetX: number; offsetY: number; width: number; height: number };
 
@@ -34,6 +35,7 @@ export function useWallsTool({ walls, enabled }: { walls: ReturnType<typeof useM
   const [kind, setKind] = useState<WallKind>('wall');
   const [pending, setPending] = useState<Point | null>(null);
   const [hover, setHover] = useState<Point | null>(null);
+  const [gridSnap, setGridSnap] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -71,12 +73,25 @@ export function useWallsTool({ walls, enabled }: { walls: ReturnType<typeof useM
     return { x: (px - g.offsetX) / g.cellSize, y: (py - g.offsetY) / g.cellSize };
   };
 
+  /** Where a click lands: free by default; the grid when the toggle is on or Shift is held; always the ends of nearby walls. */
+  const placed = (e: React.PointerEvent | React.MouseEvent, g: WallsGeometry): Point => {
+    const rect = (e.currentTarget as SVGElement).getBoundingClientRect();
+    const scale = Math.max(rect.width, 1) / Math.max(g.width, 1);
+    return placeWallPoint({
+      point: pointOf(e, g),
+      walls: walls.walls,
+      gridSnap: gridSnap || e.shiftKey,
+      magnetRadius: MAGNET_PX / Math.max(scale * g.cellSize, 1e-6),
+    });
+  };
+
   const onClick = (e: React.MouseEvent, g: WallsGeometry) => {
     const p = pointOf(e, g);
+    const snapped = placed(e, g);
     setError(null);
     if (pending) {
-      const end = snapToCorner(p);
-      if (end.x === pending.x && end.y === pending.y) {
+      const end = snapped;
+      if (isDegenerateSegment(pending, end)) {
         setPending(null);
         return;
       }
@@ -92,14 +107,14 @@ export function useWallsTool({ walls, enabled }: { walls: ReturnType<typeof useM
       return;
     }
     setSelectedId(null);
-    setPending(snapToCorner(p));
+    setPending(snapped);
   };
 
   const layer = (g: WallsGeometry): ReactNode => {
     if (!enabled) return null;
     const px = (x: number) => g.offsetX + x * g.cellSize;
     const py = (y: number) => g.offsetY + y * g.cellSize;
-    const preview = pending && hover ? snapToCorner(hover) : null;
+    const preview = pending && hover ? hover : null;
     return (
       <svg
         className={`absolute inset-0 ${active ? '' : 'pointer-events-none'}`}
@@ -109,7 +124,7 @@ export function useWallsTool({ walls, enabled }: { walls: ReturnType<typeof useM
         data-no-pan
         data-testid="walls-layer"
         onPointerDown={active ? (e) => e.stopPropagation() : undefined}
-        onPointerMove={active ? (e) => setHover(pointOf(e, g)) : undefined}
+        onPointerMove={active ? (e) => setHover(placed(e, g)) : undefined}
         onPointerLeave={active ? () => setHover(null) : undefined}
         onClick={active ? (e) => onClick(e, g) : undefined}
       >
@@ -144,7 +159,7 @@ export function useWallsTool({ walls, enabled }: { walls: ReturnType<typeof useM
           </>
         )}
         {active && preview === null && hover && !pending && (
-          <circle cx={px(snapToCorner(hover).x)} cy={py(snapToCorner(hover).y)} r={5} fill="none" stroke="#facc15" strokeWidth={2} />
+          <circle cx={px(hover.x)} cy={py(hover.y)} r={5} fill="none" stroke="#facc15" strokeWidth={2} />
         )}
       </svg>
     );
@@ -184,11 +199,14 @@ export function useWallsTool({ walls, enabled }: { walls: ReturnType<typeof useM
           </button>
         ))}
       </div>
+      <Button variant="secondary" size="sm" aria-pressed={gridSnap} onClick={() => setGridSnap((v) => !v)}>
+        Snap to grid
+      </Button>
       <p className="text-aux text-mist">
         {editing
           ? pending
-            ? 'Click the second corner. Esc cancels.'
-            : 'Click a grid corner to start a segment, then a second corner to finish it. Click a door to open or close it. Click any segment to select it, Delete removes it.'
+            ? 'Click the second point. Shift snaps to the grid. Esc cancels.'
+            : 'Click anywhere to start a segment, then click again to finish it. Points go exactly where you click and stick to nearby wall ends. Hold Shift or press Snap to grid to snap to corners and cell midpoints. Click a door to open or close it. Click any segment to select it, Delete removes it.'
           : 'Press Edit walls to draw. Walls and closed doors block sight, windows block movement only, open doors block nothing.'}
       </p>
       {selected && (
