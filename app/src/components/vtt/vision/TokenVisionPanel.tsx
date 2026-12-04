@@ -1,5 +1,6 @@
 'use client';
 
+import { FOV_PRESETS } from '@/lib/fieldOfView';
 import { useId, useState, type Dispatch, type SetStateAction } from 'react';
 import type { createClient } from '@/lib/supabase/client';
 import type { TokenRow } from '@/lib/types';
@@ -119,7 +120,7 @@ function TokenMarks({
   const canEdit = isDm || !token.locked;
   const current = presetOfToken(token.light_bright_ft, token.light_dim_ft);
 
-  const save = async (patch: Partial<Pick<TokenRow, 'light_bright_ft' | 'light_dim_ft' | 'flying' | 'invisible' | 'ethereal'>>) => {
+  const save = async (patch: Partial<Pick<TokenRow, 'light_bright_ft' | 'light_dim_ft' | 'flying' | 'invisible' | 'ethereal' | 'vision_angle'>>) => {
     setError(null);
     setPending(true);
     const before = token;
@@ -160,6 +161,30 @@ function TokenMarks({
           </select>
         )}
       </Field>
+      {isDm && (
+        <Field label="Field of view" hint="The cone points the way the token faces. Hold E and turn the wheel to rotate it.">
+          {(p) => (
+            <select
+              {...p}
+              value={FOV_PRESETS.some((x) => x.deg === token.vision_angle) ? String(token.vision_angle) : 'custom'}
+              disabled={pending}
+              onChange={(e) => void save({ vision_angle: Number(e.target.value) })}
+              className={selectClasses}
+            >
+              {FOV_PRESETS.map((x) => (
+                <option key={x.deg} value={x.deg}>
+                  {x.label}
+                </option>
+              ))}
+              {!FOV_PRESETS.some((x) => x.deg === token.vision_angle) && (
+                <option value="custom" disabled>
+                  Custom ({token.vision_angle})
+                </option>
+              )}
+            </select>
+          )}
+        </Field>
+      )}
       <label className={checkRowClasses}>
         <input
           type="checkbox"

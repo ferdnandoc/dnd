@@ -314,3 +314,33 @@ describe('ranges are circles (Euclidean)', () => {
     expect(same).toBe(144);
   });
 });
+
+describe('field of view', () => {
+  it('a 120 degree cone facing up sees a lit cell ahead but not behind', () => {
+    const g = brightGrid();
+    const o = obs('o', 10, 10, {}, { fovDeg: 120, facingDeg: 0 });
+    expect(perceptionAt(o, g, 10, 5)).toBe(3);
+    expect(perceptionAt(o, g, 10, 15)).toBe(0);
+  });
+  it('turning the token turns the cone', () => {
+    const g = brightGrid();
+    const o = obs('o', 10, 10, {}, { fovDeg: 120, facingDeg: 180 });
+    expect(perceptionAt(o, g, 10, 15)).toBe(3);
+    expect(perceptionAt(o, g, 10, 5)).toBe(0);
+  });
+  it('darkvision is limited by the cone too', () => {
+    const g = dark();
+    const o = obs('o', 10, 10, { darkvision: 60 }, { fovDeg: 90, facingDeg: 90 });
+    expect(perceptionAt(o, g, 14, 10)).toBe(1);
+    expect(perceptionAt(o, g, 6, 10)).toBe(0);
+  });
+  it('blindsight and the own cell are not limited by the cone', () => {
+    const g = dark();
+    const o = obs('o', 10, 10, { blindsight: 10 }, { fovDeg: 60, facingDeg: 0 });
+    expect(perceptionAt(o, g, 10, 12)).toBe(1);
+    expect(perceptionAt(o, g, 10, 10)).toBe(1);
+  });
+  it('no field of view sees all around as before', () => {
+    expect(perceptionAt(obs('o', 10, 10, {}), brightGrid(), 10, 15)).toBe(3);
+  });
+});

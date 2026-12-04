@@ -24,6 +24,8 @@ export type ClassRef = {
   slug: string;
   name: string;
   hit_die: 6 | 8 | 10 | 12;
+  /** The abilities the class leans on, when the record lists them (display only). */
+  primary_abilities?: AbilityKey[];
   saving_throw_proficiencies: AbilityKey[];
   skill_choices: { count: number; from: string[] };
   starting_equipment: StartingOption[];

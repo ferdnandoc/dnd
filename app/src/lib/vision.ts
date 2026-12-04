@@ -6,6 +6,7 @@
 
 import type { AmbientLight } from '@/lib/types';
 import type { Senses } from '@/lib/senses';
+import { inFieldOfView } from '@/lib/fieldOfView';
 
 export type { AmbientLight } from '@/lib/types';
 
@@ -30,7 +31,15 @@ export type SightTests = {
 
 export const PERCEPTION = { none: 0, gray: 1, dim: 2, bright: 3 } as const;
 
-export type Observer = Footprint & { id: string; senses: Senses; blinded: boolean; flying: boolean };
+export type Observer = Footprint & {
+  id: string;
+  senses: Senses;
+  blinded: boolean;
+  flying: boolean;
+  /** Field of view in degrees (missing or 360 sees all around) and the direction faced (0 up). It limits what the eyes see, not blindsight. */
+  fovDeg?: number;
+  facingDeg?: number;
+};
 export type VisionTarget = Footprint & { id: string; invisible: boolean; ethereal: boolean; flying: boolean };
 export type VisionResult = {
   cols: number;
@@ -126,7 +135,11 @@ export function perceptionAt(o: Observer, grid: LightGrid, col: number, row: num
   const y = (row + 0.5) / sub;
   const d = rangeFt(o, x, y);
   // The sight tests work on map cells.
-  const eyesOk = !sight || sight.eyes(o, Math.floor(x), Math.floor(y));
+  const centerX = o.col + o.size / 2;
+  const centerY = o.row + o.size / 2;
+  const eyesOk =
+    inFieldOfView({ x: centerX, y: centerY }, { x, y }, o.facingDeg, o.fovDeg) &&
+    (!sight || sight.eyes(o, Math.floor(x), Math.floor(y)));
   const coverOk = !sight || sight.cover(o, Math.floor(x), Math.floor(y));
   const s = o.senses;
   let p = 0;
