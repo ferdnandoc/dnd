@@ -84,8 +84,11 @@ export function computeLightGrid(a: {
   sub?: number;
   ambient: AmbientLight;
   sources: LightSource[];
-  /** F3: the cell passed is in the grid's own resolution. */
-  blocks?: (from: Footprint, col: number, row: number) => boolean;
+  /**
+   * Walls: true when the light of `from` does not reach the sample (col, row). The cell is in the
+   * grid's own resolution; `sub` is the samples per map square, to convert it back to squares.
+   */
+  blocks?: (from: Footprint, col: number, row: number, sub: number) => boolean;
 }): LightGrid {
   const sub = Math.max(1, Math.floor(a.sub ?? 1));
   const cols = Math.max(0, a.cols) * sub;
@@ -106,7 +109,7 @@ export function computeLightGrid(a: {
       for (let c = c0; c <= c1; c++) {
         const ft = rangeFt(s, (c + 0.5) / sub, y);
         if (ft > reach + EPS) continue;
-        if (a.blocks && a.blocks(s, c, r)) continue;
+        if (a.blocks && a.blocks(s, c, r, sub)) continue;
         const i = r * cols + c;
         if (s.kind === 'darkness') {
           magicalDark[i] = 1;
@@ -240,8 +243,10 @@ export function computePerceptionFine(a: {
   sources: LightSource[];
   observers: Observer[];
   sight?: SightTests;
+  /** Walls that stop light (see lightBlocksFor in walls.ts). */
+  blocks?: (from: Footprint, col: number, row: number, sub: number) => boolean;
 }): Uint8Array {
-  const grid = computeLightGrid({ cols: a.cols, rows: a.rows, sub: a.sub, ambient: a.ambient, sources: a.sources });
+  const grid = computeLightGrid({ cols: a.cols, rows: a.rows, sub: a.sub, ambient: a.ambient, sources: a.sources, blocks: a.blocks });
   const out = new Uint8Array(grid.cols * grid.rows);
   for (const o of a.observers) {
     for (let r = 0; r < grid.rows; r++) {

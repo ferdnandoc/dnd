@@ -344,3 +344,24 @@ describe('field of view', () => {
     expect(perceptionAt(obs('o', 10, 10, {}), brightGrid(), 10, 15)).toBe(3);
   });
 });
+
+describe('light with walls', () => {
+  it('keeps ambient where the callback blocks', () => {
+    const g = computeLightGrid({
+      cols: 20, rows: 20, ambient: 'dark',
+      sources: [{ col: 5, row: 5, size: 1, kind: 'light', brightFt: 40, dimFt: 0 }],
+      blocks: (_from, col) => col >= 8,
+    });
+    expect(g.light[5 * 20 + 7]).toBe(2);
+    expect(g.light[5 * 20 + 9]).toBe(0);
+  });
+  it('passes the sample resolution to the callback', () => {
+    const seen: number[] = [];
+    computeLightGrid({
+      cols: 10, rows: 10, sub: 3, ambient: 'dark',
+      sources: [{ col: 5, row: 5, size: 1, kind: 'light', brightFt: 5, dimFt: 0 }],
+      blocks: (_f, _c, _r, sub) => (seen.push(sub), false),
+    });
+    expect([...new Set(seen)]).toEqual([3]);
+  });
+});

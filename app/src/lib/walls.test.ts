@@ -4,9 +4,11 @@ import {
   blocksMovement,
   blocksSight,
   distanceToSegment,
+  lightBlocksFor,
   nearestWall,
   segmentsIntersect,
   sightTestsFor,
+  wallBlocksLight,
   snapToCorner,
   type WallSegment,
 } from './walls';
@@ -161,5 +163,44 @@ describe('snapToCorner and picking', () => {
     expect(nearestWall(P(2, 0.2), [a, b], 0.5)).toBe(a);
     expect(nearestWall(P(2, 2.9), [a, b], 0.5)).toBe(b);
     expect(nearestWall(P(2, 1.5), [a, b], 0.5)).toBeNull();
+  });
+});
+
+describe('lightBlocksFor', () => {
+  const src = { col: 5, row: 5, size: 1 };
+
+  it('is undefined when nothing stops light', () => {
+    expect(lightBlocksFor([])).toBeUndefined();
+    expect(lightBlocksFor([W(0, 0, 3, 0, 'door', true)])).toBeUndefined();
+  });
+  it('a wall and a closed door stop light, an open door does not', () => {
+    expect(lightBlocksFor([W(8, 0, 8, 12)])!(src, 10, 5, 1)).toBe(true);
+    expect(lightBlocksFor([W(8, 0, 8, 12)])!(src, 7, 5, 1)).toBe(false);
+    expect(lightBlocksFor([W(8, 0, 8, 12, 'door', false)])!(src, 10, 5, 1)).toBe(true);
+    expect(lightBlocksFor([W(8, 0, 8, 12, 'door', true), W(0, 0, 1, 0)])!(src, 10, 5, 1)).toBe(false);
+  });
+  it('a window does not let light through yet (documented decision)', () => {
+    expect(wallBlocksLight({ kind: 'window', door_open: false })).toBe(true);
+    expect(lightBlocksFor([W(8, 0, 8, 12, 'window')])!(src, 10, 5, 1)).toBe(true);
+  });
+  it('walls meeting at a corner leave no gap', () => {
+    const b = lightBlocksFor([W(8, 3, 8, 6), W(8, 6, 11, 9)])!;
+    expect(b({ col: 7, row: 5, size: 1 }, 9, 7, 1)).toBe(true);
+  });
+  it('works at a finer sample resolution', () => {
+    const b = lightBlocksFor([W(8, 0, 8, 12)])!;
+    expect(b(src, 8 * 4 + 6, 5 * 4 + 2, 4)).toBe(true);
+    expect(b(src, 7 * 4 + 2, 5 * 4 + 2, 4)).toBe(false);
+  });
+  it('matches a plain scan with many short free walls', () => {
+    const walls: WallSegment[] = [];
+    for (let i = 0; i < 400; i++) walls.push(W((i * 7) % 40, (i * 13) % 40, ((i * 7) % 40) + 1, ((i * 13) % 40) + 1));
+    const b = lightBlocksFor(walls)!;
+    for (let c = 0; c < 40; c += 3) {
+      for (let r = 0; r < 40; r += 3) {
+        const expected = blocksCover({ x: 20.5, y: 20.5 }, { x: c + 0.5, y: r + 0.5 }, walls);
+        expect(b({ col: 20, row: 20, size: 1 }, c, r, 1)).toBe(expected);
+      }
+    }
   });
 });
