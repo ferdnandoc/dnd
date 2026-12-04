@@ -742,6 +742,12 @@ export function Board({
         if (origin) revertToken(origin);
         return;
       }
+      const wallProblem = moveApproval?.wallProblem(token, col, row) ?? null;
+      if (wallProblem) {
+        if (origin) revertToken(origin);
+        setNotice(wallProblem);
+        return;
+      }
       if (moveApproval?.needsApproval(token)) {
         // The token stays where it is for everyone: the drop only asks the game master.
         if (origin) revertToken(origin);
