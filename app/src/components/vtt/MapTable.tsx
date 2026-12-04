@@ -52,6 +52,7 @@ import { setTokenVisibility } from '@/lib/tokenActions';
 import { computeLightGrid, computePerceptionFine, computeVision } from '@/lib/vision';
 import {
   lightSourcesFrom,
+  viewLookOf,
   lightsVisibleAsPlayer,
   observerOf,
   observersFor,
@@ -364,7 +365,7 @@ export function MapTable({
       const observers = [observerOf(previewToken, blindedIds.has(previewToken.id))];
       const v = computeVision({ grid: grid(sources), observers, targets: targetsFrom(tokens), sight });
       return {
-        paint: paintPreview({ vision: v, fine: fineOf(sources, observers) }),
+        paint: paintPreview({ vision: v, fine: fineOf(sources, observers), look: viewLookOf([previewToken]) }),
         tokenModes: previewTokenView({ tokens, observerId: previewToken.id, vision: v }),
         asPlayer: false,
       };
@@ -392,6 +393,7 @@ export function MapTable({
         revealed: map.fog_revealed_cells,
         vision: v,
         fine: fineOf(sources, observers),
+        look: viewLookOf(rowsOf.filter((t) => t.owner_user_id === viewer)),
       }),
       tokenModes: playerTokenView({ map, tokens, viewerUserId: viewer, vision: v, cols, rows }),
       asPlayer: isDm,

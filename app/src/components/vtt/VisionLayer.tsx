@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { runsPath, type CellBox } from '@/lib/visionRender';
 import type { VisionPaint } from '@/lib/visionPaint';
+import { blurFactor, isValidNightTint } from '@/lib/visionLook';
 
 export type { VisionPaint } from '@/lib/visionPaint';
 
@@ -64,8 +65,11 @@ export function VisionLayer({
 
   if (cols <= 0 || rows <= 0) return null;
   // Blur radius: about one sample, so a stair step of 1/sub square melts into a round edge.
-  const soft = (s: number) => Math.max(0.6, (cell.size / s) * 0.7);
-  const f = (s: number) => (s > 1 ? `url(#vl-soft-${s})` : undefined);
+  // The viewer's token sets how sharp the edges are (Crisp turns the blur off).
+  const blur = blurFactor(paint.sharpness);
+  const soft = (s: number) => Math.max(0.6, (cell.size / s) * 0.7) * blur;
+  const f = (s: number) => (s > 1 && blur > 0 ? `url(#vl-soft-${s})` : undefined);
+  const tint = isValidNightTint(paint.nightTint) ? paint.nightTint : null;
 
   return (
     <svg className="pointer-events-none absolute inset-0" width={width} height={height} data-testid="vision-layer">
@@ -85,6 +89,7 @@ export function VisionLayer({
       {dim && <path d={dim} fill="black" fillOpacity={0.35} filter={f(sub)} />}
       {gray && <path d={gray} fill="#808080" style={{ mixBlendMode: 'saturation' }} filter={f(sub)} />}
       {gray && <path d={gray} fill="black" fillOpacity={0.35} filter={f(sub)} />}
+      {gray && tint && <path d={gray} fill={tint} fillOpacity={0.35} style={{ mixBlendMode: 'color' }} filter={f(sub)} data-testid="night-tint" />}
       {memory && <path d={memory} fill="black" fillOpacity={0.8} filter={f(sub)} />}
       {unseen && <path d={unseen} fill="black" filter={f(sub)} />}
       {black && <path d={black} fill="black" />}
