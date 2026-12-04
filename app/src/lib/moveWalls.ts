@@ -1,5 +1,5 @@
 // Pure rule: does a wall stop a token move? No React, no Supabase. The geometry is in walls.ts.
-// CLIENT rule only: the database does not check walls, so a hand-made request still goes through.
+// The database repeats this rule for players (migration 20261231160000_walls_move_guard), so a hand-made request is refused too.
 
 import type { TokenRow } from '@/lib/types';
 import { blocksMovement, type WallSegment } from '@/lib/walls';
