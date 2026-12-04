@@ -12,7 +12,7 @@ export function footprintOf(t: { grid_col: number; grid_row: number; size_cells:
 }
 
 export function observerOf(t: TokenRow, blinded: boolean): Observer {
-  return { id: t.id, ...footprintOf(t), senses: parseSenses(t.senses), blinded, flying: t.flying };
+  return { id: t.id, ...footprintOf(t), senses: parseSenses(t.senses), blinded, flying: t.flying, fovDeg: t.vision_angle, facingDeg: t.rotation };
 }
 
 /** Observers of one viewer: the tokens that user owns. */

@@ -1,6 +1,8 @@
 // Encounter budget, 5.5e style: each character brings an XP budget for the difficulty
 // (Low, Moderate, High) and the monsters spend it. No multiplier by monster count.
-// The tables are the published 2024 values; conferir contra o SRD 5.2 antes de tratar como regra final.
+// Source: 2024 Dungeon Master's Guide, "XP Budget per Character" table (Plan Encounters). Checked level by level
+// against the Roll20 compendium reproduction of that table, with spot checks (levels 1, 3, 5, 10, 11, 17, 20)
+// from Blog of Holding and Tools and Taverns. The values are pinned in encounterBudget.test.ts.
 
 export type Difficulty = 'trivial' | 'low' | 'moderate' | 'high' | 'over';
 
