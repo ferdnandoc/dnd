@@ -1,5 +1,6 @@
 import type { AbilityKey } from '@/lib/dnd';
 import { damageTerms } from '@/lib/sheetRolls';
+import { cleanActionText } from '@/lib/monsterActionText';
 
 export type DamagePart = { dice: string; type: string; conditional: boolean };
 export type ParsedAction =
@@ -16,7 +17,7 @@ const ATTACK_OLD = /([+-]\d+)\s+to hit\b(?!\s+with spell attacks)/i;
 const SAVE_NEW = new RegExp(`\\b(${ABILITY_NAMES}) saving throw:\\s*dc\\s*(\\d+)`, 'i');
 const SAVE_OLD = new RegExp(`\\bdc\\s*(\\d+)\\s+(${ABILITY_NAMES}) saving throw`, 'i');
 const DAMAGE = /(?:\d+\s*\()?\s*(\d+d\d+(?:\s*[+-]\s*\d+)?)\s*\)?\s+([a-z]+)\s+damage/gi;
-const HALF = /success:\s*half damage|half as much damage/i;
+const HALF = /success:\s*half damage|half as much damage/i; // "{@actSaveSuccess} Half damage." reads "Success: Half damage." after cleaning
 
 function abilityFromName(name: string): AbilityKey | null {
   const key = name.slice(0, 3).toLowerCase();
@@ -81,7 +82,8 @@ function textDamage(desc: string): DamagePart[] {
   return parts;
 }
 
-function fromText(desc: string): ParsedAction {
+function fromText(raw: string): ParsedAction {
+  const desc = cleanActionText(raw);
   const attack = ATTACK_NEW.exec(desc) ?? ATTACK_OLD.exec(desc);
   if (attack) return { kind: 'attack', toHit: Number(attack[1]), damage: textDamage(desc), source: 'text' };
 

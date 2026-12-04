@@ -3,6 +3,7 @@
 // No I/O. See docs/superpowers/specs/2026-12-03-combate-ataque-alvo-design.md.
 import { adjustDamage, type ConditionKey, type DamageApplied, type DamageOverride, type Defenses } from '@/lib/combat';
 import type { Json } from '@/lib/database.types';
+import { cleanActionText } from '@/lib/monsterActionText';
 import type { RollMode } from '@/lib/sheetRolls';
 
 export type RangeKind = 'melee' | 'ranged';
@@ -150,7 +151,7 @@ export function statusText(c: Pick<CardLike, 'hit' | 'resolved_at'>, isDm: boole
 
 /** Range of a monster action from its text: "Ranged Attack Roll" is ranged, "Melee or Ranged" counts as melee. */
 export function monsterActionRange(desc: string): RangeKind {
-  const text = desc.toLowerCase();
+  const text = cleanActionText(desc).toLowerCase();
   if (/melee or ranged/.test(text) || /melee (weapon )?attack/.test(text)) return 'melee';
   return /ranged (weapon )?attack/.test(text) ? 'ranged' : 'melee';
 }

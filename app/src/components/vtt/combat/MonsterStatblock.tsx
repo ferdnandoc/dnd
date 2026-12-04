@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import type { CompendiumMonsterRow } from '@/lib/compendium';
 import { ABILITIES, type AbilityKey } from '@/lib/dnd';
+import { cleanActionText } from '@/lib/monsterActionText';
 import { parseMonsterActions } from '@/lib/monsterActions';
 import { abilityLine, savesText, sensesText, skillsText, speedText } from '@/lib/monsterStatblock';
 import { useSheetRoller } from '@/lib/useSheetRoller';
@@ -144,7 +145,7 @@ export function MonsterStatblock({
           <ul className="space-y-1">
             {traits.map((t, i) => (
               <li key={i} className="text-bone">
-                <strong className="font-semibold text-bone">{t.name}.</strong> {t.desc}
+                <strong className="font-semibold text-bone">{t.name}.</strong> {cleanActionText(t.desc)}
               </li>
             ))}
           </ul>
