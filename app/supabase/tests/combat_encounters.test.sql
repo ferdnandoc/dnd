@@ -5,7 +5,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(134);
+select plan(157);
 
 -- Fixtures ------------------------------------------------------------------
 -- dm  = ...d1 (GM of c1 and c2)      p1 = ...a1 (member of c1, owns s1, token tp1)
@@ -88,22 +88,55 @@ select has_function('public', 'combat_set_initiatives', array['uuid', 'jsonb'], 
 select has_function('public', 'combat_apply_damage', array['uuid', 'integer'], 'combat_apply_damage exists');
 select has_function('public', 'combat_apply_healing', array['uuid', 'integer'], 'combat_apply_healing exists');
 select has_function('public', 'combat_set_temp_hp', array['uuid', 'integer'], 'combat_set_temp_hp exists');
-select has_function('public', 'combat_health_band', array['integer', 'integer'], 'combat_health_band exists');
+select has_function('public', 'combat_health_band', array['integer', 'integer', 'boolean'], 'combat_health_band (3 args) exists');
+select is(
+  (select tgenabled::text from pg_trigger where tgrelid = 'public.encounter_combatants'::regclass and tgname = 'encounter_combatants_before_update'),
+  'O', 'encounter_combatants_before_update is enabled');
+select ok(
+  (select not prosecdef and provolatile = 'i' from pg_proc where oid = 'public.combat_health_band(integer,integer,boolean)'::regprocedure),
+  'combat_health_band (3 args) is invoker and immutable');
+select ok(not has_function_privilege('anon', 'public.combat_health_band(integer,integer,boolean)', 'execute'), 'anon cannot execute combat_health_band (3 args)');
+select ok(has_function_privilege('authenticated', 'public.combat_health_band(integer,integer,boolean)', 'execute'), 'authenticated can execute combat_health_band (3 args)');
+select is(
+  (select array_agg(proname::text order by proname) from pg_proc
+    where pronamespace = 'public'::regnamespace and prosecdef
+      and proname in ('encounter_combatants_before_insert', 'characters_sync_health_band', 'encounter_combatant_stats_sync_band')),
+  array['characters_sync_health_band', 'encounter_combatants_before_insert'], 'only the two expected band functions are security definer');
+select ok(
+  (select bool_and('search_path=public' = any(proconfig)) from pg_proc
+    where pronamespace = 'public'::regnamespace and prosecdef
+      and proname in ('encounter_combatants_before_insert', 'characters_sync_health_band')),
+  'the definer band functions pin search_path to public');
+select ok(
+  (select bool_and(not has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p
+    where p.pronamespace = 'public'::regnamespace
+      and p.proname in ('encounter_combatants_before_insert', 'characters_sync_health_band', 'encounter_combatant_stats_sync_band')),
+  'authenticated cannot execute the band trigger functions');
 
 -- 2 (postgres): same cases as combat.test.ts ---------------------------------
-select is(public.combat_health_band(10, 10), 'unhurt', 'band (10,10)');
-select is(public.combat_health_band(11, 10), 'unhurt', 'band (11,10)');
-select is(public.combat_health_band(1, 1), 'unhurt', 'band (1,1)');
-select is(public.combat_health_band(6, 10), 'wounded', 'band (6,10)');
-select is(public.combat_health_band(2, 3), 'wounded', 'band (2,3)');
-select is(public.combat_health_band(5, 10), 'badly_wounded', 'band (5,10)');
-select is(public.combat_health_band(1, 10), 'badly_wounded', 'band (1,10)');
-select is(public.combat_health_band(1, 2), 'badly_wounded', 'band (1,2)');
-select is(public.combat_health_band(0, 10), 'down', 'band (0,10)');
-select is(public.combat_health_band(-1, 10), 'down', 'band (-1,10)');
-select is(public.combat_health_band(5, 0), null, 'band (5,0) is null');
-select is(public.combat_health_band(5, null), null, 'band (5,null) is null');
-select is(public.combat_health_band(null, 10), null, 'band (null,10) is null');
+select is(public.combat_health_band(100, 100, false), 'healthy', 'band (100, 100, false)');
+select is(public.combat_health_band(110, 100, false), 'healthy', 'band (110, 100, false)');
+select is(public.combat_health_band(90, 100, false), 'healthy', 'band (90, 100, false)');
+select is(public.combat_health_band(89, 100, false), 'injured', 'band (89, 100, false)');
+select is(public.combat_health_band(50, 100, false), 'injured', 'band (50, 100, false)');
+select is(public.combat_health_band(49, 100, false), 'bloodied', 'band (49, 100, false)');
+select is(public.combat_health_band(20, 100, false), 'bloodied', 'band (20, 100, false)');
+select is(public.combat_health_band(19, 100, false), 'near_death', 'band (19, 100, false)');
+select is(public.combat_health_band(1, 100, false), 'near_death', 'band (1, 100, false)');
+select is(public.combat_health_band(1, 1, false), 'healthy', 'band (1, 1, false)');
+select is(public.combat_health_band(1, 2, false), 'injured', 'band (1, 2, false)');
+select is(public.combat_health_band(2, 10, true), 'bloodied', 'band (2, 10, true)');
+select is(public.combat_health_band(0, 100, false), 'dead', 'band (0, 100, false)');
+select is(public.combat_health_band(-5, 100, false), 'dead', 'band (-5, 100, false)');
+select is(public.combat_health_band(0, 100, true), 'unconscious', 'band (0, 100, true)');
+select is(public.combat_health_band(-5, 100, true), 'unconscious', 'band (-5, 100, true)');
+select is(public.combat_health_band(1, 100, true), 'near_death', 'band (1, 100, true)');
+select is(public.combat_health_band(5, 0, false), null, 'band (5, 0, false) is null');
+select is(public.combat_health_band(0, 0, true), null, 'band (0, 0, true) is null');
+select is(public.combat_health_band(5, null, false), null, 'band (5, null, false) is null');
+select is(public.combat_health_band(null, 10, false), null, 'band (null, 10, false) is null');
+select is(public.combat_health_band(0, 10), 'dead', 'the 2-argument form means a monster');
+select is(public.combat_health_band(9, 10), 'healthy', 'the 2-argument form uses the new thresholds');
 
 -- 3 (p1 is not the dm) ---------------------------------------------------------
 set local role authenticated;
@@ -144,10 +177,10 @@ select is(
   '00000000-0000-0000-0000-0000000000b1'::uuid, 'the player combatant copies character_id from the token');
 select is(
   (select health_band from public.encounter_combatants where token_id = '10000000-0000-0000-0000-000000000003'),
-  'unhurt', 'the player combatant band comes from the sheet');
+  'healthy', 'the player combatant band comes from the sheet');
 select is(
   (select health_band from public.encounter_combatants where token_id = '10000000-0000-0000-0000-000000000001'),
-  'unhurt', 'the monster combatant band comes from its stats');
+  'healthy', 'the monster combatant band comes from its stats');
 
 -- 6 (dm) ---------------------------------------------------------------------------
 select throws_ok(
@@ -159,6 +192,11 @@ select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-
 
 -- 7
 select is_empty($$select 1 from public.encounter_combatant_stats$$, 'a player reads no combatant stats');
+select is((select count(*) from public.encounter_combatant_stats where hp is not null), 0::bigint, 'a player cannot count monster hit points');
+select isnt_empty($$select health_band from public.encounter_combatants where monster_slug is not null and health_band is not null$$, 'a player still reads the monster band');
+select is(
+  (select count(*) from public.encounter_combatants where health_band in ('unhurt', 'wounded', 'badly_wounded', 'down')),
+  0::bigint, 'new combatants never get a legacy band');
 
 -- 8
 select is(
@@ -229,7 +267,7 @@ select is(
   17, 'the sheet lost 3 hit points');
 select is(
   (select health_band from public.encounter_combatants where token_id = '10000000-0000-0000-0000-000000000003'),
-  'wounded', 'the band follows the sheet');
+  'injured', 'the band follows the sheet');
 
 -- 15
 select throws_ok(
@@ -242,7 +280,17 @@ select lives_ok(
   'a player edits their own hit points on the sheet');
 select is(
   (select health_band from public.encounter_combatants where token_id = '10000000-0000-0000-0000-000000000003'),
-  'badly_wounded', 'the band follows a sheet edit');
+  'bloodied', 'the band follows a sheet edit');
+
+select lives_ok(
+  $$update public.characters set hit_points_current = 0 where id = '00000000-0000-0000-0000-0000000000b1'$$,
+  'a player drops to 0 hit points on the sheet');
+select is(
+  (select health_band from public.encounter_combatants where token_id = '10000000-0000-0000-0000-000000000003'),
+  'unconscious', 'a player character at 0 hit points is unconscious, not dead');
+select lives_ok(
+  $$update public.characters set hit_points_current = 5 where id = '00000000-0000-0000-0000-0000000000b1'$$,
+  'the player is back to 5 hit points');
 
 -- 26
 select lives_ok(
@@ -318,7 +366,7 @@ select is(
   '{"hp":8,"hp_max":10,"hp_temp":0}'::jsonb, 'damage spends temporary hit points first');
 select is(
   (select health_band from public.encounter_combatants where token_id = '10000000-0000-0000-0000-000000000001'),
-  'wounded', 'the monster band follows its stats');
+  'injured', 'the monster band follows its stats');
 
 -- 17
 select lives_ok(
@@ -333,7 +381,7 @@ select is(
   4, 'two damages in a row add up');
 select is(
   (select health_band from public.encounter_combatants where token_id = '10000000-0000-0000-0000-000000000001'),
-  'badly_wounded', 'the band is badly wounded at 4/10');
+  'bloodied', 'the band is bloodied at 4/10');
 
 -- 18
 select is(
@@ -341,19 +389,19 @@ select is(
   '0', 'damage stops at 0');
 select is(
   (select health_band from public.encounter_combatants where token_id = '10000000-0000-0000-0000-000000000001'),
-  'down', 'the band is down at 0');
+  'dead', 'the band is dead at 0 for a monster');
 select is(
   (public.combat_apply_healing((select id from public.encounter_combatants where token_id = '10000000-0000-0000-0000-000000000001'), 4))->>'hp',
   '4', 'healing adds hit points');
 select is(
   (select health_band from public.encounter_combatants where token_id = '10000000-0000-0000-0000-000000000001'),
-  'badly_wounded', 'the band is badly wounded again at 4/10');
+  'bloodied', 'the band is bloodied again at 4/10');
 select is(
   (public.combat_apply_healing((select id from public.encounter_combatants where token_id = '10000000-0000-0000-0000-000000000001'), 100))->>'hp',
   '10', 'healing stops at the maximum');
 select is(
   (select health_band from public.encounter_combatants where token_id = '10000000-0000-0000-0000-000000000001'),
-  'unhurt', 'the band is unhurt at full hit points');
+  'healthy', 'the band is healthy at full hit points');
 
 -- 19
 select throws_ok(
@@ -371,11 +419,11 @@ select throws_ok(
 
 -- 21
 select lives_ok(
-  $$update public.encounter_combatants set health_band = 'down' where token_id = '10000000-0000-0000-0000-000000000001'$$,
+  $$update public.encounter_combatants set health_band = 'near_death' where token_id = '10000000-0000-0000-0000-000000000001'$$,
   'the dm updates a combatant');
 select is(
   (select health_band from public.encounter_combatants where token_id = '10000000-0000-0000-0000-000000000001'),
-  'unhurt', 'a direct write to health_band is ignored');
+  'healthy', 'a direct write to health_band is ignored');
 
 -- 22
 select lives_ok(

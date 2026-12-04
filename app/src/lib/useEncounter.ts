@@ -258,7 +258,7 @@ export function useEncounter({
         turnOrder: r.turn_order,
         conditions: r.conditions,
         exhaustion: r.exhaustion,
-        healthBand: r.health_band ?? (hp ? combatHealthBand(hp.current, hp.max) : null),
+        healthBand: r.health_band ?? (hp ? combatHealthBand(hp.current, hp.max, isPc) : null),
         hp,
         ac: isDm && !r.character_id && st ? st.ac : null,
         defenses:
@@ -328,7 +328,7 @@ export function useEncounter({
       } else if (view) {
         setStatsMap((prev) => ({ ...prev, [view.id]: { ...prev[view.id], combatant_id: view.id, hp: r.hp!.hp, hp_max: r.hp!.hp_max, hp_temp: r.hp!.hp_temp } as CombatantStatsRow }));
       }
-      if (view) setRows((prev) => prev.map((x) => (x.id === view.id ? { ...x, health_band: combatHealthBand(r.hp!.hp, r.hp!.hp_max) } : x)));
+      if (view) setRows((prev) => prev.map((x) => (x.id === view.id ? { ...x, health_band: combatHealthBand(r.hp!.hp, r.hp!.hp_max, !!view.characterId) } : x)));
       return { error: null };
     },
     [attackData],

@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { CONDITIONS, HEALTH_BAND_LABEL } from '@/lib/combat';
+import { CONDITIONS } from '@/lib/combat';
+import { HealthBandBar } from './HealthBandBar';
 import type { CombatantView } from '@/lib/useEncounter';
 
 export function CombatantRow({
@@ -42,7 +43,7 @@ export function CombatantRow({
     'flex h-11 min-w-11 items-center justify-center rounded-md border px-1 text-aux border-line-strong bg-slate text-bone hover:bg-slate-hover disabled:opacity-30';
   // Exact monster HP is for the game master only: ember. Everything else is plain text.
   const monsterForGm = isDm && !c.isPc;
-  const down = c.healthBand === 'down';
+  const down = c.healthBand === 'dead' || c.healthBand === 'unconscious';
 
   return (
     <li
@@ -93,9 +94,7 @@ export function CombatantRow({
               {c.hp ? ' ' : ''}AC {c.isPc ? '-' : (c.ac ?? '-')}
             </span>
           )}
-          {c.healthBand && (!c.hp || monsterForGm) ? (
-            <span className={down ? 'ml-2 text-danger-soft' : 'ml-2'}>{HEALTH_BAND_LABEL[c.healthBand]}</span>
-          ) : null}
+          {c.healthBand && (!c.hp || monsterForGm) ? <HealthBandBar band={c.healthBand} className="ml-2" /> : null}
         </p>
         {isDm && (
           <div className="flex gap-1">
