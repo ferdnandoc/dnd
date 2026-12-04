@@ -50,7 +50,7 @@ select throws_ok($$insert into public.map_walls (map_id, x1, y1, x2, y2) values 
 select throws_ok($$update public.map_walls set map_id = '20000000-0000-0000-0000-000000000004' where id = '60000000-0000-0000-0000-000000000001'$$,
   'P0001', 'wall map and campaign cannot be changed', 'a segment cannot change map');
 select throws_ok($$insert into public.map_walls (map_id, x1, y1, x2, y2) values ('20000000-0000-0000-0000-000000000002', 0, 0, 1, 0)$$,
-  '42501', null, 'dm of another campaign map cannot write here');
+  'P0001', 'map not found', 'dm of another campaign map cannot write here');
 
 -- a player reads the walls of a readable map, not of a hidden one, and cannot write
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000a1', 'role', 'authenticated')::text, true);
