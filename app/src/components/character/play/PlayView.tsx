@@ -8,6 +8,7 @@ import type { CharacterPatch } from '@/lib/useCharacter';
 import { useCharacterInventory } from '@/lib/useCharacterInventory';
 import { useSheetRoller } from '@/lib/useSheetRoller';
 import { AbilitiesBlock } from './AbilitiesBlock';
+import { ActionsTable } from './ActionsTable';
 import { AttacksBlock } from './AttacksBlock';
 import { CombatBlock } from './CombatBlock';
 import { ConcentrationBlock } from './ConcentrationBlock';
@@ -85,6 +86,7 @@ export function PlayView({
         <AbilitiesBlock {...common} />
         <SkillsBlock {...common} />
       </div>
+      <ActionsTable {...common} weaponAttacks={weaponAttacks} inventory={inventory} />
       <AttacksBlock {...common} weaponAttacks={weaponAttacks} />
       <EquipmentBlock entries={inventory.items} strScore={character.str_score} inventory={inventory} />
       <SpellsBlock {...common} inventory={inventory} concentratingOn={character.concentrating_on} onConcentrate={(spell) => save({ concentrating_on: spell })} />
