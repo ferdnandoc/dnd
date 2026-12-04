@@ -93,7 +93,7 @@ export function TokenView({
     >
       <div
         className={`flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 bg-zinc-800 text-xs font-bold shadow-md ${hidden || mode === 'ally-unseen' ? 'border-dashed' : ''} ${overlay?.activeTurn ? 'ring-4 ring-amber-400' : selected ? 'ring-2 ring-teal ring-offset-2 ring-offset-ink' : ''}`}
-        style={{ filter, borderColor: hidden ? '#E8873A' : token.locked ? '#9AA6B2' : token.color }}
+        style={{ filter, borderColor: hidden ? '#E8873A' : token.locked ? '#9AA6B2' : token.color, transform: token.rotation ? `rotate(${token.rotation}deg)` : undefined }}
       >
         {imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -102,6 +102,17 @@ export function TokenView({
           <span style={{ color: token.color }}>{token.label.slice(0, 2).toUpperCase()}</span>
         )}
       </div>
+      {selected && (
+        // A small mark on the rim shows which way the token faces (0 is up).
+        <span
+          aria-hidden="true"
+          data-testid="token-facing"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-0 w-0"
+          style={{ transform: `rotate(${token.rotation ?? 0}deg) translateY(-${sizePx / 2 + 5}px)` }}
+        >
+          <span className="absolute -left-1 -top-1 block h-2 w-2 rotate-45 bg-teal" />
+        </span>
+      )}
       {overlay?.band && (
         <span
           className={`pointer-events-none absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border border-zinc-900 ${BAND_COLOR[overlay.band]}`}
