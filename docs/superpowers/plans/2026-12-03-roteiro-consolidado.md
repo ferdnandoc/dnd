@@ -27,6 +27,7 @@ Porta de saída da fase 1, todos estes sistemas online em produção e testados 
 - Realtime: um canal por escopo. `postgres_changes` para estado salvo, `broadcast` e `presence` para o efêmero.
 - Convite: continua só pelo admin do site, decidido pelo dono. Sem link público.
 - Sem copiar texto ou arte da Roll20 ou do D&D Beyond, só a ideia do recurso.
+- Norma de aventuras (decidida pelo dono em 2026-12-04): toda vez que uma aventura nova for instalada ou atualizada, (1) os tokens de monstro embutidos que ainda não existem no bestiário entram em `app/public/monster-tokens/<slug>.webp` e em `monsterTokenSlugs.json` (arte de 256x256 webp, nome pelo slug sem prefixo do pacote), e (2) o pacote `.dndmod` ou `.zip` é enviado à biblioteca em `/admin/adventures`, para outros mestres poderem instalar. Por enquanto é feito à mão, a cada aventura. A versão automática no instalador (copiar arte e publicar na biblioteca) é item futuro: precisa de migração, regras de armazenamento e autorização do dono.
 
 ## 3. Onde estamos
 
