@@ -12,6 +12,7 @@ import { AttacksBlock } from './AttacksBlock';
 import { CombatBlock } from './CombatBlock';
 import { ConcentrationBlock } from './ConcentrationBlock';
 import { EquipmentBlock } from './EquipmentBlock';
+import { MacrosBlock } from './MacrosBlock';
 import { LevelUpBlock } from './LevelUpBlock';
 import { RestBlock } from './RestBlock';
 import { RollToolbar } from './RollToolbar';
@@ -87,6 +88,7 @@ export function PlayView({
       <AttacksBlock {...common} weaponAttacks={weaponAttacks} />
       <EquipmentBlock entries={inventory.items} strScore={character.str_score} inventory={inventory} />
       <SpellsBlock {...common} inventory={inventory} concentratingOn={character.concentrating_on} onConcentrate={(spell) => save({ concentrating_on: spell })} />
+      <MacrosBlock characterId={character.id} sheet={sheet} roller={roller} level={character.level} />
       <TextBlock title="Spell notes" text={character.spells} />
       <TextBlock title="Features & Traits" text={character.features_traits} />
       <TextBlock title="Equipment notes" text={character.equipment} />
