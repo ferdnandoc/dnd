@@ -9,6 +9,7 @@ import { entriesToText, parseTableText, rollTable, type TableEntry } from '@/lib
 import { Button } from '@/components/ui/Button';
 import { ConfirmInline } from '@/components/ui/ConfirmInline';
 import { createCoalescer } from '@/lib/coalesce';
+import { channelHasName } from '@/lib/tokenSync';
 import { JOURNAL_CHANGED_EVENT, JOURNAL_RELOAD_WAIT_MS, journalBroadcastTopic, journalListens } from '@/lib/journalSync';
 
 type Entry = Database['public']['Tables']['campaign_journal']['Row'];
@@ -53,8 +54,14 @@ export function JournalClient({
       })();
     }, JOURNAL_RELOAD_WAIT_MS);
     const [changes, deletes] = journalListens(campaignId);
+    // One shared topic per campaign: broadcast only reaches clients on the same topic. A previous channel
+    // may still be 'leaving' (singleton client), so drop it first.
+    const topic = journalBroadcastTopic(campaignId);
+    for (const existing of supabase.getChannels()) {
+      if (channelHasName(existing.topic, topic)) void supabase.removeChannel(existing);
+    }
     const channel = supabase
-      .channel(`${journalBroadcastTopic(campaignId)}:${crypto.randomUUID()}`)
+      .channel(topic)
       .on('postgres_changes', changes, () => reload.schedule())
       .on('postgres_changes', deletes, () => reload.schedule())
       .on('broadcast', { event: JOURNAL_CHANGED_EVENT }, () => reload.schedule())

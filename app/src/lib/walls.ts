@@ -76,7 +76,7 @@ export function blocksCover(from: Point, to: Point, walls: ReadonlyArray<WallSeg
   return anyCrossing(from, to, walls, wallBlocksCover);
 }
 
-/** Alias of blocksCover: what stops a creature walking. Not wired into token movement yet. */
+/** Alias of blocksCover: what stops a creature walking. Used by lib/moveWalls.ts for player token moves. */
 export const blocksMovement = blocksCover;
 
 function centerOf(o: Footprint): Point {
