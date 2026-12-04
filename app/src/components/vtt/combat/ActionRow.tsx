@@ -3,6 +3,7 @@
 import { OutcomeDice, type Roller } from '@/components/character/play/RollButton';
 import { formatModifier } from '@/lib/dnd';
 import type { MonsterAction } from '@/lib/monsterActions';
+import { actionReachText, cleanActionText } from '@/lib/monsterActionText';
 import { monsterActionRange } from '@/lib/attackRules';
 import { AttackButton, type Targeting } from './AttackTargeting';
 import { critButtonText, critDice, damageButtonText, damageRollLabel, saveText } from '@/lib/monsterStatblock';
@@ -54,8 +55,15 @@ export function ActionRow({
   return (
     <li className="space-y-1.5 rounded border border-line p-2">
       <p className="text-aux text-bone">
-        <strong className="font-semibold text-bone">{action.name}.</strong> {action.desc}
+        <strong className="font-semibold text-bone">{action.name}.</strong> {cleanActionText(action.desc)}
       </p>
+      {parsed.kind === 'attack' && (
+        <p className="text-mist" data-testid="attack-preview">
+          {formatModifier(parsed.toHit)} to hit
+          {actionReachText(action.desc) ? `, ${actionReachText(action.desc)}` : ''}
+          {parsed.damage.length > 0 ? `. ${parsed.damage.map((d) => `${d.conditional ? '+ ' : ''}${d.dice} ${d.type}`).join(', ')}` : ''}
+        </p>
+      )}
       {aimed && parsed.kind === 'attack' && targeting && (
         <div className="space-y-1">
           <AttackButton
