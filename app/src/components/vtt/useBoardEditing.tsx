@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { MapRow, TokenRow } from '@/lib/types';
+import { ConfirmInline } from '@/components/ui/ConfirmInline';
 import { deleteTokenRow } from '@/lib/tokenActions';
 import {
   boardShortcut,
@@ -92,6 +93,7 @@ export function useBoardEditing({
   const [ids, setIds] = useState<ReadonlySet<string>>(() => selectOnly(selectedId));
   const [marquee, setMarquee] = useState<{ start: Pt; current: Pt } | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const clipboardRef = useRef<ClipboardToken[]>([]);
   const pasteCountRef = useRef(0);
   const undoRef = useRef<UndoMove | null>(null);
@@ -325,7 +327,15 @@ export function useBoardEditing({
     const picked = l.tokens.filter((t) => l.ids.has(t.id));
     if (picked.length === 0) return;
     const what = picked.length === 1 ? `"${picked[0].label}"` : `${picked.length} tokens`;
-    if (!window.confirm(`Delete ${what} from the map?`)) return;
+    setConfirmDelete(`Delete ${what} from the map?`);
+  };
+
+  const doRemove = async () => {
+    setConfirmDelete(null);
+    const l = latest.current;
+    if (!l.isDm) return;
+    const picked = l.tokens.filter((t) => l.ids.has(t.id));
+    if (picked.length === 0) return;
     const results = await Promise.all(picked.map(async (t) => ({ id: t.id, error: (await deleteTokenRow(supabase as never, t.id)).error })));
     const gone = new Set(results.filter((r) => !r.error).map((r) => r.id));
     if (gone.size > 0) {
@@ -337,6 +347,11 @@ export function useBoardEditing({
   };
 
   const actions = useRef({ undo, copy, paste, remove });
+  const confirmUi = confirmDelete ? (
+    <div className="absolute bottom-3 left-3 z-30 max-w-sm" data-testid="delete-confirm">
+      <ConfirmInline message={confirmDelete} confirmLabel="Delete" onConfirm={() => void doRemove()} onCancel={() => setConfirmDelete(null)} />
+    </div>
+  ) : null;
   actions.current = { undo, copy, paste, remove };
   const busyRef = useRef(busy);
   busyRef.current = busy;
@@ -389,6 +404,6 @@ export function useBoardEditing({
     cancelGroup,
     recordMove: record,
     overlay,
-    status,
+    status: confirmUi ?? status,
   };
 }

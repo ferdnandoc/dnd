@@ -4,15 +4,12 @@ Lista mantida pelo Claude. Cada linha é uma PR ou decisão que ficou para você
 
 ## PRs abertas, aguardando você
 
-Nenhuma foi mergeada por mim. Nada foi aberto num navegador, só tsc, vitest e o job `pgtap` do CI.
-
-| PR | O que é | O que conferir |
-|---|---|---|
-| [79](https://github.com/ferdnandoc/dnd/pull/79) | Paredes, portas e janelas que bloqueiam a visão. Migração em produção | Desenhar no modo dinâmico. Movimento ainda não é bloqueado e a luz atravessa paredes. |
-| [80](https://github.com/ferdnandoc/dnd/pull/80) | Magia com alvo: ataque e salvaguarda contra monstro, mestre confirma dano, condição com rodadas. Migração em produção | Testar de ponta a ponta com dois navegadores. Sem área, sem vários alvos, sem concentração de monstro. As cinco decisões do desenho foram adotadas como recomendado. |
+Nenhuma no momento. Handout ao vivo e confirmações em linha estão na branch `claude/journal-live-confirm`, ainda sem PR.
 
 ## Já mergeado, vale olhar em uso
 
+- PR 79: paredes, portas e janelas que bloqueiam a visão. Desenhar no modo dinâmico. Movimento ainda não é bloqueado e a luz atravessa paredes.
+- PR 80: magia com alvo (ataque e salvaguarda contra monstro, mestre confirma dano, condição com rodadas). Testar de ponta a ponta com dois navegadores. Sem área, sem vários alvos, sem concentração de monstro.
 - PR 65: mapas novos nascem no modo dinâmico. A luz ambiente continua "bright", então o raio só aparece com mapa escuro ou com luz e visão no escuro configuradas.
 - PR 66 e 75: sorteio, nomes sugeridos e cartões no criador. Não vi na tela.
 - PR 67 e 77: filtros e tabela única de ações. Não vi na tela.
@@ -23,9 +20,13 @@ Nenhuma foi mergeada por mim. Nada foi aberto num navegador, só tsc, vitest e o
 - PR 73: macros da Roll20 na ficha. Colar uma macro real. Só por personagem, sem editar.
 - PR 74: páginas de erro e job pgTAP no CI. O pgTAP já pegou erros em dois testes.
 
+## Para conferir no navegador (branch claude/journal-live-confirm)
+
+- Handout ao vivo: com mestre e jogador em dois navegadores, mostrar, esconder, criar e apagar um handout e ver a lista do jogador mudar sem recarregar. Esconder é o caso difícil, pois o banco não entrega ao jogador a linha que deixou de ser visível; por isso o mestre também avisa por broadcast.
+- Confirmações em linha: apagar handout, apagar tabela, "Clear log" do chat e apagar tokens (tecla Delete) mostram o aviso em linha, com foco em Cancel e Esc cancelando, no lugar da janela do navegador.
+
 ## Riscos apontados pelo Opus, ainda abertos
 
-- Handout escondido continua na tela dos jogadores até recarregar. Falta um broadcast de mudança do diário.
 - Migrações com data futura, até 20261231. `supabase migration new` gera versões anteriores e `db push` pode recusar.
 - A visão dinâmica não é imposta pelo banco: o jogador pode consultar tokens no escuro.
 - Falta testar no celular, em vídeo grande no iOS e após queda de rede.
