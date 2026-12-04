@@ -1,28 +1,21 @@
 'use client';
 
 import { EncounterBudgetPanel } from './EncounterBudgetPanel';
+import { MonsterSearch } from './MonsterSearch';
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '@/lib/database.types';
 import type { CompendiumMonsterRow } from '@/lib/compendium';
 import { tokenCellsForSize } from '@/lib/compendium';
-import { fetchMonstersBySlugs, searchMonsters } from '@/lib/compendiumLookup';
+import { fetchMonstersBySlugs } from '@/lib/compendiumLookup';
 import { averageHitPoints, cryptoRng, nextMonsterLabels, placeTokens, rollHitPoints } from '@/lib/combat';
 import type { TokenRow } from '@/lib/types';
-import { BUILD_HELP, HIDDEN_MONSTERS_NOTE, builderSaveError, emptySearchMessage } from '@/lib/combatFlow';
+import { BUILD_HELP, HIDDEN_MONSTERS_NOTE, builderSaveError } from '@/lib/combatFlow';
 import { Button } from '@/components/ui/Button';
 
 const MONSTER_COLOR = '#dc2626';
 const MAX_PER_MONSTER = 20;
 const MAX_TOTAL = 50;
-
-const CR_OPTIONS: { label: string; value: number | null }[] = [
-  { label: 'All', value: null },
-  { label: '1/4', value: 0.25 },
-  { label: '1/2', value: 0.5 },
-  ...Array.from({ length: 30 }, (_, i) => ({ label: String(i + 1), value: i + 1 })),
-];
 
 const field = 'h-11 rounded-md border border-line-strong bg-ink px-2 text-aux text-bone';
 
@@ -63,11 +56,6 @@ export function EncounterBuilder({
   /** Levels of the campaign characters, for the budget. */
   characterLevels?: number[];
 }) {
-  const [query, setQuery] = useState('');
-  const [maxCr, setMaxCr] = useState<number | null>(null);
-  const [results, setResults] = useState<CompendiumMonsterRow[]>([]);
-  const [searching, setSearching] = useState(false);
-  const [searchError, setSearchError] = useState<string | null>(null);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [hpMode, setHpMode] = useState<'average' | 'rolled'>('average');
   const [visible, setVisible] = useState(false);
@@ -79,30 +67,6 @@ export function EncounterBuilder({
   // Latest values for the callbacks handed to the board (clicked later).
   const latest = useRef({ entries, hpMode, tokens, gridDims });
   latest.current = { entries, hpMode, tokens, gridDims };
-
-  useEffect(() => {
-    let cancelled = false;
-    const timer = setTimeout(
-      async () => {
-        setSearching(true);
-        try {
-          const rows = await searchMonsters(supabase, { query, maxCr });
-          if (cancelled) return;
-          setResults(rows);
-          setSearchError(null);
-        } catch {
-          if (!cancelled) setSearchError('Could not search the compendium. Check your connection and change the search to try again.');
-        } finally {
-          if (!cancelled) setSearching(false);
-        }
-      },
-      query ? 250 : 0,
-    );
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [supabase, query, maxCr]);
 
   const handledRequest = useRef(0);
   useEffect(() => {
@@ -124,7 +88,6 @@ export function EncounterBuilder({
   // Leaving the builder must never leave the board stuck in placement mode.
   useEffect(() => () => setPlacement(null), [setPlacement]);
 
-  const empty = emptySearchMessage({ query, maxCr, isAdmin });
   const total = entries.reduce((n, e) => n + e.quantity, 0);
 
   function addMonster(monster: CompendiumMonsterRow) {
@@ -237,62 +200,7 @@ export function EncounterBuilder({
 
       {stage === 'pick' && (
         <>
-          <div className="flex flex-wrap items-center gap-2">
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search monsters"
-              aria-label="Search monsters"
-              className={`${field} min-w-0 flex-1`}
-            />
-            <label className="flex items-center gap-1 text-aux text-mist">
-              Max CR
-              <select
-                className={field}
-                value={maxCr === null ? '' : String(maxCr)}
-                onChange={(e) => setMaxCr(e.target.value === '' ? null : Number(e.target.value))}
-              >
-                {CR_OPTIONS.map((o) => (
-                  <option key={o.label} value={o.value === null ? '' : String(o.value)}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          <ul className="max-h-48 space-y-1 overflow-y-auto" aria-busy={searching}>
-            {results.map((m) => (
-              <li key={m.slug}>
-                <button
-                  type="button"
-                  className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md border border-line bg-ink px-3 text-left text-aux hover:bg-slate-hover"
-                  onClick={() => addMonster(m)}
-                >
-                  <span className="truncate">{m.name}</span>
-                  <span className="num shrink-0 text-mist">
-                    CR {m.challenge_rating ?? '?'} - {m.size}
-                  </span>
-                </button>
-              </li>
-            ))}
-            {!searching && results.length === 0 && !searchError && (
-              <li className="text-aux text-mist">
-                {empty.text}
-                {empty.adminLink && (
-                  <>
-                    {' '}
-                    <Link href="/admin/compendium" className="text-teal underline">
-                      Import monsters in the compendium admin
-                    </Link>
-                    .
-                  </>
-                )}
-              </li>
-            )}
-          </ul>
-          {searchError && <p role="alert" className="text-aux text-danger-soft">{searchError}</p>}
+          <MonsterSearch supabase={supabase} isAdmin={isAdmin} onPick={addMonster} />
 
           <EncounterBudgetPanel monsters={entries.map((e) => ({ cr: e.monster.challenge_rating, quantity: e.quantity }))} sheetLevels={characterLevels} />
 

@@ -1983,6 +1983,69 @@ export type Database = {
           },
         ];
       };
+      prepared_encounter_tokens: {
+        Row: {
+          prepared_encounter_id: string;
+          token_id: string;
+        };
+        Insert: {
+          prepared_encounter_id: string;
+          token_id: string;
+        };
+        Update: {
+          prepared_encounter_id?: string;
+          token_id?: string;
+        };
+        Relationships: [];
+      };
+      prepared_encounters: {
+        Row: {
+          campaign_id: string;
+          created_at: string;
+          created_by: string | null;
+          hp_mode: string;
+          id: string;
+          last_started_at: string | null;
+          map_id: string | null;
+          monsters: Json;
+          name: string;
+          notes: string;
+          sort_order: number;
+          started_encounter_id: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          campaign_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          hp_mode?: string;
+          id?: string;
+          last_started_at?: string | null;
+          map_id?: string | null;
+          monsters?: Json;
+          name: string;
+          notes?: string;
+          sort_order?: number;
+          started_encounter_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          campaign_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          hp_mode?: string;
+          id?: string;
+          last_started_at?: string | null;
+          map_id?: string | null;
+          monsters?: Json;
+          name?: string;
+          notes?: string;
+          sort_order?: number;
+          started_encounter_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           created_at: string;
@@ -2282,6 +2345,7 @@ export type Database = {
       session_state: { Args: Record<string, never>; Returns: Json };
       is_site_admin: { Args: Record<string, never>; Returns: boolean };
       open_encounter: { Args: { p_map_id: string }; Returns: string };
+      sync_prepared_encounter_tokens: { Args: { p_id: string }; Returns: string[] };
       restore_spell_slots: { Args: { p_character_id: string }; Returns: undefined };
       roll_dice: {
         Args: { p_campaign_id: string; p_label?: string; p_terms: Json; p_visibility?: string };
