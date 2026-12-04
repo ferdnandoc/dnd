@@ -9,6 +9,48 @@ export type Database = {
   };
   public: {
     Tables: {
+      adventure_encounters: {
+        Row: {
+          book_section: string | null;
+          campaign_id: string;
+          difficulty: string | null;
+          id: string;
+          install_id: string;
+          key: string;
+          map_id: string;
+          name: string;
+          notes_md: string | null;
+          reinforcements: Json;
+          token_keys: string[];
+        };
+        Insert: {
+          book_section?: string | null;
+          campaign_id: string;
+          difficulty?: string | null;
+          id?: string;
+          install_id: string;
+          key: string;
+          map_id: string;
+          name: string;
+          notes_md?: string | null;
+          reinforcements?: Json;
+          token_keys?: string[];
+        };
+        Update: {
+          book_section?: string | null;
+          campaign_id?: string;
+          difficulty?: string | null;
+          id?: string;
+          install_id?: string;
+          key?: string;
+          map_id?: string;
+          name?: string;
+          notes_md?: string | null;
+          reinforcements?: Json;
+          token_keys?: string[];
+        };
+        Relationships: [];
+      };
       adventure_installs: {
         Row: {
           adventure_slug: string;
@@ -2281,6 +2323,10 @@ export type Database = {
       is_username_available: { Args: { p_name: string }; Returns: boolean };
       session_state: { Args: Record<string, never>; Returns: Json };
       is_site_admin: { Args: Record<string, never>; Returns: boolean };
+      start_adventure_encounter: {
+        Args: { p_adventure_encounter_id: string };
+        Returns: { out_encounter_id: string; out_skipped_tokens: number }[];
+      };
       open_encounter: { Args: { p_map_id: string }; Returns: string };
       restore_spell_slots: { Args: { p_character_id: string }; Returns: undefined };
       roll_dice: {
