@@ -47,6 +47,7 @@ export function EncounterBuilder({
   onCreated,
   addRequest,
   isAdmin = false,
+  characterLevels = [],
 }: {
   supabase: SupabaseClient<Database>;
   mapId: string;
@@ -59,6 +60,8 @@ export function EncounterBuilder({
   addRequest?: { slug: string; n: number } | null;
   /** Site admins get a link to the compendium when it is empty. */
   isAdmin?: boolean;
+  /** Levels of the campaign characters, for the budget. */
+  characterLevels?: number[];
 }) {
   const [query, setQuery] = useState('');
   const [maxCr, setMaxCr] = useState<number | null>(null);
@@ -291,7 +294,7 @@ export function EncounterBuilder({
           </ul>
           {searchError && <p role="alert" className="text-aux text-danger-soft">{searchError}</p>}
 
-          <EncounterBudgetPanel monsters={entries.map((e) => ({ cr: e.monster.challenge_rating, quantity: e.quantity }))} />
+          <EncounterBudgetPanel monsters={entries.map((e) => ({ cr: e.monster.challenge_rating, quantity: e.quantity }))} sheetLevels={characterLevels} />
 
           <div className="space-y-1">
             <h3 className="text-body font-semibold">Chosen <span className="num">({total}/{MAX_TOTAL})</span></h3>

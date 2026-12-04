@@ -46,6 +46,7 @@ import type { TokenCombatOverlay } from './TokenView';
 import { InitiativeTracker } from './combat/InitiativeTracker';
 import { CombatantPanel } from './combat/CombatantPanel';
 import { EncounterBuilder } from './combat/EncounterBuilder';
+import { PreparedEncountersPanel, useCampaignCharacterLevels } from './combat/PreparedEncountersPanel';
 import { hiddenMonsterTokenIds } from '@/lib/combatFlow';
 import { setTokenVisibility } from '@/lib/tokenActions';
 import { computeLightGrid, computePerceptionFine, computeVision } from '@/lib/vision';
@@ -137,6 +138,7 @@ export function MapTable({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const draggingIdRef = useRef<string | null>(null);
   const [builderOpen, setBuilderOpen] = useState(false);
+  const characterLevels = useCampaignCharacterLevels(supabase, campaignId, isDm);
   const [placement, setPlacement] = useState<{ onCell: (col: number, row: number) => void; onCancel: () => void; message?: string } | null>(null);
   const [gridDims, setGridDims] = useState({ cols: 0, rows: 0 });
   const [addOpen, setAddOpen] = useState(false);
@@ -691,8 +693,10 @@ export function MapTable({
                 onCreated={encounter.reload}
                 addRequest={addRequest}
                 isAdmin={dmTools?.isAdmin ?? false}
+                characterLevels={characterLevels}
               />
             )}
+            {isDm && <PreparedEncountersPanel supabase={supabase} campaignId={campaignId} />}
             {isDm && selectedCombatant && encounter.encounter && (
               <CombatantPanel
                 key={selectedCombatant.id}
