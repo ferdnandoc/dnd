@@ -5,7 +5,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(150);
+select plan(157);
 
 -- Fixtures ------------------------------------------------------------------
 -- dm  = ...d1 (GM of c1 and c2)      p1 = ...a1 (member of c1, owns s1, token tp1)
@@ -89,6 +89,29 @@ select has_function('public', 'combat_apply_damage', array['uuid', 'integer'], '
 select has_function('public', 'combat_apply_healing', array['uuid', 'integer'], 'combat_apply_healing exists');
 select has_function('public', 'combat_set_temp_hp', array['uuid', 'integer'], 'combat_set_temp_hp exists');
 select has_function('public', 'combat_health_band', array['integer', 'integer', 'boolean'], 'combat_health_band (3 args) exists');
+select is(
+  (select tgenabled::text from pg_trigger where tgrelid = 'public.encounter_combatants'::regclass and tgname = 'encounter_combatants_before_update'),
+  'O', 'encounter_combatants_before_update is enabled');
+select ok(
+  (select not prosecdef and provolatile = 'i' from pg_proc where oid = 'public.combat_health_band(integer,integer,boolean)'::regprocedure),
+  'combat_health_band (3 args) is invoker and immutable');
+select ok(not has_function_privilege('anon', 'public.combat_health_band(integer,integer,boolean)', 'execute'), 'anon cannot execute combat_health_band (3 args)');
+select ok(has_function_privilege('authenticated', 'public.combat_health_band(integer,integer,boolean)', 'execute'), 'authenticated can execute combat_health_band (3 args)');
+select is(
+  (select array_agg(proname::text order by proname) from pg_proc
+    where pronamespace = 'public'::regnamespace and prosecdef
+      and proname in ('encounter_combatants_before_insert', 'characters_sync_health_band', 'encounter_combatant_stats_sync_band')),
+  array['characters_sync_health_band', 'encounter_combatants_before_insert'], 'only the two expected band functions are security definer');
+select ok(
+  (select bool_and('search_path=public' = any(proconfig)) from pg_proc
+    where pronamespace = 'public'::regnamespace and prosecdef
+      and proname in ('encounter_combatants_before_insert', 'characters_sync_health_band')),
+  'the definer band functions pin search_path to public');
+select ok(
+  (select bool_and(not has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p
+    where p.pronamespace = 'public'::regnamespace
+      and p.proname in ('encounter_combatants_before_insert', 'characters_sync_health_band', 'encounter_combatant_stats_sync_band')),
+  'authenticated cannot execute the band trigger functions');
 
 -- 2 (postgres): same cases as combat.test.ts ---------------------------------
 select is(public.combat_health_band(100, 100, false), 'healthy', 'band (100, 100, false)');
@@ -173,7 +196,7 @@ select is((select count(*) from public.encounter_combatant_stats where hp is not
 select isnt_empty($$select health_band from public.encounter_combatants where monster_slug is not null and health_band is not null$$, 'a player still reads the monster band');
 select is(
   (select count(*) from public.encounter_combatants where health_band in ('unhurt', 'wounded', 'badly_wounded', 'down')),
-  0::bigint, 'no combatant keeps a legacy band value');
+  0::bigint, 'new combatants never get a legacy band');
 
 -- 8
 select is(

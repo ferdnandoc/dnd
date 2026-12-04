@@ -24,6 +24,8 @@
 
 -- 1. CHECK constraint -----------------------------------------------------------------
 
+set local lock_timeout = '5s';
+
 alter table public.encounter_combatants
   drop constraint if exists encounter_combatants_health_band_check;
 
@@ -159,8 +161,10 @@ alter table public.encounter_combatants disable trigger encounter_combatants_bef
 
 update public.encounter_combatants ec
    set health_band = public.combat_health_band(c.hit_points_current, c.hit_points_max, true)
-  from public.characters c
+  from public.characters c, public.encounters e
  where ec.character_id = c.id
+   and e.id = ec.encounter_id
+   and e.status = 'active'
    and ec.health_band is not null
    and ec.health_band is distinct from public.combat_health_band(c.hit_points_current, c.hit_points_max, true);
 
@@ -172,4 +176,34 @@ update public.encounter_combatants ec
    and ec.health_band is not null
    and ec.health_band is distinct from public.combat_health_band(s.hp, s.hp_max, false);
 
+-- Map any remaining legacy bands (for example combatants of ended encounters).
+update public.encounter_combatants
+   set health_band = case health_band
+         when 'unhurt' then 'healthy'
+         when 'wounded' then 'injured'
+         when 'badly_wounded' then 'bloodied'
+         when 'down' then case when monster_slug is null then 'unconscious' else 'dead' end
+       end
+ where health_band in ('unhurt', 'wounded', 'badly_wounded', 'down');
+
 alter table public.encounter_combatants enable trigger encounter_combatants_before_update;
+
+-- Sanity checks: the trigger is back on and no legacy band is left.
+do $$
+begin
+  if exists (
+    select 1 from pg_trigger
+     where tgrelid = 'public.encounter_combatants'::regclass
+       and tgname = 'encounter_combatants_before_update'
+       and tgenabled <> 'O'
+  ) then
+    raise exception 'encounter_combatants_before_update is not enabled';
+  end if;
+  if exists (
+    select 1 from public.encounter_combatants
+     where health_band in ('unhurt', 'wounded', 'badly_wounded', 'down')
+  ) then
+    raise exception 'legacy health_band values remain';
+  end if;
+end
+$$;

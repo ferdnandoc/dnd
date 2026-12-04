@@ -258,7 +258,7 @@ export function useEncounter({
         turnOrder: r.turn_order,
         conditions: r.conditions,
         exhaustion: r.exhaustion,
-        healthBand: r.health_band ?? (hp ? combatHealthBand(hp.current, hp.max) : null),
+        healthBand: r.health_band ?? (hp ? combatHealthBand(hp.current, hp.max, isPc) : null),
         hp,
         ac: isDm && !r.character_id && st ? st.ac : null,
         defenses:
