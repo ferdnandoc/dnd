@@ -414,6 +414,7 @@ export function MapTable({
     isDm,
     userId,
     gridDims,
+    walls: walls.walls,
     playerPaint: !isDm && vision ? vision.paint : null,
     draggingIdRef,
     notifyTokensChanged,

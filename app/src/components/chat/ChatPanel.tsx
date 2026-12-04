@@ -7,6 +7,7 @@ import { useCampaignChat } from '@/lib/useCampaignChat';
 import { useCombatAttacks } from '@/lib/useCombatAttacks';
 import { createClient } from '@/lib/supabase/client';
 import { AttackCardView } from '@/components/vtt/combat/AttackCard';
+import { ConfirmInline } from '@/components/ui/ConfirmInline';
 import { ChatMessageRow } from './ChatMessageRow';
 
 const DICE = [4, 6, 8, 10, 12, 20, 100];
@@ -46,6 +47,7 @@ export function ChatPanel({
   const [isXl, setIsLg] = useState(true);
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
   const registerSender = bridge?.registerSender;
   const openInPanel = bridge?.open;
@@ -150,7 +152,7 @@ export function ChatPanel({
   }
 
   async function onClear() {
-    if (!window.confirm('Clear the whole log for everyone?')) return;
+    setConfirmClear(false);
     const result = await clear();
     if (!result.error) await attacks.clearCards();
     setError(result.error);
@@ -194,8 +196,8 @@ export function ChatPanel({
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {isDm && (
-              <button type="button" onClick={onClear} className="text-xs text-zinc-500 hover:text-red-400">
+            {isDm && !confirmClear && (
+              <button type="button" onClick={() => setConfirmClear(true)} className="text-xs text-zinc-500 hover:text-red-400">
                 Clear log
               </button>
             )}
@@ -209,6 +211,15 @@ export function ChatPanel({
             </button>
           </div>
         </header>
+        {isDm && confirmClear && (
+          <ConfirmInline
+            message="Clear the whole log for everyone?"
+            confirmLabel="Clear log"
+            onConfirm={() => void onClear()}
+            onCancel={() => setConfirmClear(false)}
+            className="m-2"
+          />
+        )}
 
         <ul ref={listRef} onScroll={onScroll} className="flex-1 divide-y divide-zinc-900 overflow-y-auto">
           {loadError && (
