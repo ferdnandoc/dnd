@@ -302,6 +302,7 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
             name={names.species}
             onName={(v) => changeName('species', v)}
             options={shown.lists.race}
+            refs={shown.species}
             ref_={speciesListed}
             manual={manualSpecies}
             onManual={setManualSpecies}
@@ -312,6 +313,7 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
             name={names.bg}
             onName={(v) => changeName('bg', v)}
             options={shown.lists.background}
+            refs={shown.backgrounds}
             ref_={bgListed}
             manual={manualBg}
             onManual={setManualBg}
@@ -322,6 +324,7 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
             name={names.cls}
             onName={(v) => changeName('cls', v)}
             options={shown.lists.class}
+            refs={shown.classes}
             ref_={classListed}
             manual={manualClass}
             onManual={setManualClass}
