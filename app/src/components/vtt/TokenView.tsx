@@ -14,10 +14,12 @@ export type TokenCombatOverlay = {
 };
 
 const BAND_COLOR: Record<HealthBand, string> = {
-  unhurt: 'bg-emerald-500',
-  wounded: 'bg-yellow-400',
-  badly_wounded: 'bg-red-500',
-  down: 'bg-zinc-500',
+  healthy: 'bg-teal',
+  injured: 'bg-bone',
+  bloodied: 'bg-danger-soft',
+  near_death: 'bg-danger',
+  dead: 'bg-line-strong',
+  unconscious: 'bg-line-strong',
 };
 
 export function TokenView({
@@ -117,6 +119,8 @@ export function TokenView({
         <span
           className={`pointer-events-none absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border border-zinc-900 ${BAND_COLOR[overlay.band]}`}
           title={HEALTH_BAND_LABEL[overlay.band]}
+          role="img"
+          aria-label={`Health: ${HEALTH_BAND_LABEL[overlay.band]}`}
         />
       )}
       {overlay && overlay.hpFraction !== null && (

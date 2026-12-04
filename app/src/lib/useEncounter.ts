@@ -328,7 +328,7 @@ export function useEncounter({
       } else if (view) {
         setStatsMap((prev) => ({ ...prev, [view.id]: { ...prev[view.id], combatant_id: view.id, hp: r.hp!.hp, hp_max: r.hp!.hp_max, hp_temp: r.hp!.hp_temp } as CombatantStatsRow }));
       }
-      if (view) setRows((prev) => prev.map((x) => (x.id === view.id ? { ...x, health_band: combatHealthBand(r.hp!.hp, r.hp!.hp_max) } : x)));
+      if (view) setRows((prev) => prev.map((x) => (x.id === view.id ? { ...x, health_band: combatHealthBand(r.hp!.hp, r.hp!.hp_max, !!view.characterId) } : x)));
       return { error: null };
     },
     [attackData],
