@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { SlotState } from '@/lib/useCharacterInventory';
+import { applySlotTable, formatSlotMaxes, maxSlotsFor, slotsMatch } from '@/lib/spellSlots';
 import { IntInput } from '../edit/IntInput';
 import { btn, input } from './styles';
 
@@ -15,7 +16,11 @@ export function SlotsRow({
   loadError,
   setSlotMax,
   restoreSlots,
+  className = null,
+  level = 1,
 }: {
+  className?: string | null;
+  level?: number;
   slots: SlotState;
   loaded: boolean;
   loadError: string | null;
@@ -24,6 +29,7 @@ export function SlotsRow({
 }) {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const table = maxSlotsFor(className, level);
   const levels = LEVELS.filter((l) => (slots[l]?.max ?? 0) > 0);
 
   const run = async (p: Promise<Result>) => {
@@ -50,6 +56,17 @@ export function SlotsRow({
         >
           Restore spell slots
         </button>
+        {table && (
+          <button
+            type="button"
+            disabled={!loaded || slotsMatch(slots, table)}
+            title={`${className} level ${level}: ${formatSlotMaxes(table)}`}
+            onClick={() => void run(applySlotTable(table, setSlotMax))}
+            className={btn}
+          >
+            Use class table
+          </button>
+        )}
       </div>
       {editing ? (
         <div className="flex flex-wrap gap-3">
