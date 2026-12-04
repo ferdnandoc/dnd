@@ -1,11 +1,15 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { RealtimeChannel } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
 import type { Database } from '@/lib/database.types';
 import { cryptoRng } from '@/lib/combat';
 import { entriesToText, parseTableText, rollTable, type TableEntry } from '@/lib/rollTable';
 import { Button } from '@/components/ui/Button';
+import { ConfirmInline } from '@/components/ui/ConfirmInline';
+import { createCoalescer } from '@/lib/coalesce';
+import { JOURNAL_CHANGED_EVENT, JOURNAL_RELOAD_WAIT_MS, journalBroadcastTopic, journalListens } from '@/lib/journalSync';
 
 type Entry = Database['public']['Tables']['campaign_journal']['Row'];
 type RollTable = { id: string; name: string; entries: TableEntry[] };
@@ -35,21 +39,40 @@ export function JournalClient({
   const [body, setBody] = useState('');
   const [tableName, setTableName] = useState('');
   const [tableText, setTableText] = useState('');
+  const [confirming, setConfirming] = useState<{ kind: 'entry' | 'table'; id: string } | null>(null);
   const [rolled, setRolled] = useState<Record<string, string>>({});
 
-  // Players: a handout appears or disappears when the DM shows or hides it.
+  // A handout appears or disappears when the DM adds, shows, hides or deletes it. Every signal only
+  // triggers a reload and never trusts the payload (see lib/journalSync.ts for why).
+  const channelRef = useRef<RealtimeChannel | null>(null);
   useEffect(() => {
-    const channel = supabase
-      .channel(`journal:${campaignId}:${crypto.randomUUID()}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'campaign_journal', filter: `campaign_id=eq.${campaignId}` }, async () => {
+    const reload = createCoalescer(() => {
+      void (async () => {
         const { data } = await supabase.from('campaign_journal').select('*').eq('campaign_id', campaignId).order('created_at', { ascending: false });
         if (data) setEntries(data);
-      })
-      .subscribe();
+      })();
+    }, JOURNAL_RELOAD_WAIT_MS);
+    const [changes, deletes] = journalListens(campaignId);
+    const channel = supabase
+      .channel(`${journalBroadcastTopic(campaignId)}:${crypto.randomUUID()}`)
+      .on('postgres_changes', changes, () => reload.schedule())
+      .on('postgres_changes', deletes, () => reload.schedule())
+      .on('broadcast', { event: JOURNAL_CHANGED_EVENT }, () => reload.schedule())
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') reload.schedule(); // catch up after a reconnect
+      });
+    channelRef.current = channel;
     return () => {
+      reload.cancel();
+      channelRef.current = null;
       void supabase.removeChannel(channel);
     };
   }, [supabase, campaignId]);
+
+  // The DM tells the players' browsers to reload; needed because a hide is not delivered to them by RLS.
+  const announce = () => {
+    void channelRef.current?.send({ type: 'broadcast', event: JOURNAL_CHANGED_EVENT, payload: {} });
+  };
 
   const shown = entries.filter((e) => e.kind === tab);
 
@@ -63,6 +86,7 @@ export function JournalClient({
     if (err || !data) return setError('Could not save. Check your connection and try again.');
     setError(null);
     setEntries((p) => [data, ...p]);
+    announce();
     setTitle('');
     setBody('');
   };
@@ -74,14 +98,17 @@ export function JournalClient({
     if (err) {
       setEntries((p) => p.map((x) => (x.id === e.id ? { ...x, visible_to_players: !next } : x)));
       setError('Could not change who sees it.');
+      return;
     }
+    announce();
   };
 
   const removeEntry = async (e: Entry) => {
-    if (!window.confirm(`Delete "${e.title}"?`)) return;
+    setConfirming(null);
     const { error: err } = await supabase.from('campaign_journal').delete().eq('id', e.id);
     if (err) return setError('Could not delete it.');
     setEntries((p) => p.filter((x) => x.id !== e.id));
+    announce();
   };
 
   const addTable = async () => {
@@ -100,7 +127,7 @@ export function JournalClient({
   };
 
   const removeTable = async (t: RollTable) => {
-    if (!window.confirm(`Delete the table "${t.name}"?`)) return;
+    setConfirming(null);
     const { error: err } = await supabase.from('campaign_roll_tables').delete().eq('id', t.id);
     if (err) return setError('Could not delete the table.');
     setTables((p) => p.filter((x) => x.id !== t.id));
@@ -148,9 +175,13 @@ export function JournalClient({
                           {e.visible_to_players ? 'Shown to players' : 'Hidden from players'}
                         </Button>
                       )}
-                      <Button variant="danger" size="sm" onClick={() => void removeEntry(e)}>
-                        Delete
-                      </Button>
+                      {confirming?.kind === 'entry' && confirming.id === e.id ? (
+                        <ConfirmInline message={`Delete "${e.title}"?`} confirmLabel="Delete" onConfirm={() => void removeEntry(e)} onCancel={() => setConfirming(null)} />
+                      ) : (
+                        <Button variant="danger" size="sm" onClick={() => setConfirming({ kind: 'entry', id: e.id })}>
+                          Delete
+                        </Button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -177,9 +208,13 @@ export function JournalClient({
                     <Button size="sm" onClick={() => setRolled((r) => ({ ...r, [t.id]: rollTable(t.entries, cryptoRng)?.text ?? '' }))}>
                       Roll
                     </Button>
-                    <Button variant="danger" size="sm" onClick={() => void removeTable(t)}>
-                      Delete
-                    </Button>
+                    {confirming?.kind === 'table' && confirming.id === t.id ? (
+                      <ConfirmInline message={`Delete the table "${t.name}"?`} confirmLabel="Delete" onConfirm={() => void removeTable(t)} onCancel={() => setConfirming(null)} />
+                    ) : (
+                      <Button variant="danger" size="sm" onClick={() => setConfirming({ kind: 'table', id: t.id })}>
+                        Delete
+                      </Button>
+                    )}
                   </div>
                 </div>
                 {rolled[t.id] && (
