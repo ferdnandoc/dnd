@@ -2,6 +2,8 @@
 
 import { Button } from '@/components/ui/Button';
 import { Combobox } from '@/components/ui/Combobox';
+import { CardPicker } from './CardPicker';
+import { backgroundFacts, classFacts, speciesFacts } from '@/lib/creator/cards';
 import { pickRandomOption } from '@/lib/creator/random';
 import { Notice } from '@/components/ui/Notice';
 import { checkBoxClasses, checkRowClasses, inputClasses, selectClasses } from '@/components/ui/styles';
@@ -72,6 +74,7 @@ export function SpeciesStep({
   name,
   onName,
   options,
+  refs,
   ref_,
   manual,
   onManual,
@@ -79,15 +82,21 @@ export function SpeciesStep({
   name: string;
   onName: (v: string) => void;
   options: PickOption[];
+  /** Every listed entry by name, for the cards. */
+  refs: Record<string, SpeciesRef>;
   /** The compendium entry behind the name, or null for a typed one. */
   ref_: SpeciesRef | null;
   manual: ManualSpecies;
   onManual: (m: ManualSpecies) => void;
 }) {
   return (
-    <div className="max-w-xl">
-      <Combobox label="Species" value={name} onChange={onName} options={options} hint="Search the compendium, or choose Other to type your own." />
-      <RollButton options={options} current={name} onPick={onName} what="species" />
+    <div>
+      <div className="max-w-xl">
+        <Combobox label="Species" value={name} onChange={onName} options={options} hint="Search the compendium, or choose Other to type your own." />
+        <RollButton options={options} current={name} onPick={onName} what="species" />
+      </div>
+      <CardPicker label="Species" options={options} refs={refs} facts={speciesFacts} value={name} onSelect={onName} />
+      <div className="max-w-xl">
       {name.trim() !== '' && ref_ && <Facts items={[['Speed', `${ref_.speed.walk} ft`]]} />}
       {name.trim() !== '' && !ref_ && (
         <>
@@ -110,6 +119,7 @@ export function SpeciesStep({
           </div>
         </>
       )}
+      </div>
     </div>
   );
 }
@@ -153,6 +163,7 @@ export function BackgroundStep({
   name,
   onName,
   options,
+  refs,
   ref_,
   manual,
   onManual,
@@ -160,14 +171,19 @@ export function BackgroundStep({
   name: string;
   onName: (v: string) => void;
   options: PickOption[];
+  refs: Record<string, BackgroundRef>;
   ref_: BackgroundRef | null;
   manual: ManualBackground;
   onManual: (m: ManualBackground) => void;
 }) {
   return (
-    <div className="max-w-xl">
-      <Combobox label="Background" value={name} onChange={onName} options={options} hint="Search the compendium, or choose Other to type your own." />
-      <RollButton options={options} current={name} onPick={onName} what="background" />
+    <div>
+      <div className="max-w-xl">
+        <Combobox label="Background" value={name} onChange={onName} options={options} hint="Search the compendium, or choose Other to type your own." />
+        <RollButton options={options} current={name} onPick={onName} what="background" />
+      </div>
+      <CardPicker label="Background" options={options} refs={refs} facts={backgroundFacts} value={name} onSelect={onName} />
+      <div className="max-w-xl">
       {name.trim() !== '' && ref_ && (
         <Facts
           items={[
@@ -211,6 +227,7 @@ export function BackgroundStep({
           <Problem text={manualBackgroundProblem(manual)} />
         </>
       )}
+      </div>
     </div>
   );
 }
@@ -219,6 +236,7 @@ export function ClassStep({
   name,
   onName,
   options,
+  refs,
   ref_,
   manual,
   onManual,
@@ -226,14 +244,19 @@ export function ClassStep({
   name: string;
   onName: (v: string) => void;
   options: PickOption[];
+  refs: Record<string, ClassRef>;
   ref_: ClassRef | null;
   manual: ManualClass;
   onManual: (m: ManualClass) => void;
 }) {
   return (
-    <div className="max-w-xl">
-      <Combobox label="Class" value={name} onChange={onName} options={options} hint="Search the compendium, or choose Other to type your own." />
-      <RollButton options={options} current={name} onPick={onName} what="class" />
+    <div>
+      <div className="max-w-xl">
+        <Combobox label="Class" value={name} onChange={onName} options={options} hint="Search the compendium, or choose Other to type your own." />
+        <RollButton options={options} current={name} onPick={onName} what="class" />
+      </div>
+      <CardPicker label="Class" options={options} refs={refs} facts={classFacts} value={name} onSelect={onName} />
+      <div className="max-w-xl">
       {name.trim() !== '' && ref_ && (
         <Facts
           items={[
@@ -303,6 +326,7 @@ export function ClassStep({
           <Problem text={manualClassProblem(manual)} />
         </>
       )}
+      </div>
     </div>
   );
 }

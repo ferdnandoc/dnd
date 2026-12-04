@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { difficultyOf, partyBudget, totalXp, xpForCr } from './encounterBudget';
+import { BUDGET_PER_CHARACTER, difficultyOf, partyBudget, totalXp, xpForCr } from './encounterBudget';
 
 describe('encounter budget', () => {
   it('reads XP from the challenge rating', () => {
@@ -22,5 +22,14 @@ describe('encounter budget', () => {
     expect(difficultyOf(950, b)).toBe('moderate');
     expect(difficultyOf(1600, b)).toBe('high');
     expect(difficultyOf(1700, b)).toBe('over');
+  });
+  it('pins the 2024 DMG XP Budget per Character table for levels 1 to 20', () => {
+    const low = [50, 100, 150, 250, 500, 600, 750, 1000, 1300, 1600, 1900, 2200, 2600, 2900, 3300, 3800, 4500, 5000, 5500, 6400];
+    const moderate = [75, 150, 225, 375, 750, 1000, 1300, 1700, 2000, 2300, 2900, 3700, 4200, 4900, 5400, 6100, 7200, 8700, 10700, 13200];
+    const high = [100, 200, 400, 500, 1100, 1400, 1700, 2100, 2600, 3100, 4100, 4700, 5400, 6200, 7800, 9800, 11700, 14200, 17200, 22000];
+    expect(BUDGET_PER_CHARACTER).toHaveLength(20);
+    for (let lvl = 1; lvl <= 20; lvl++) {
+      expect(BUDGET_PER_CHARACTER[lvl - 1], `level ${lvl}`).toEqual([low[lvl - 1], moderate[lvl - 1], high[lvl - 1]]);
+    }
   });
 });

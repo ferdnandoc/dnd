@@ -46,7 +46,7 @@ export function useSheetRoller(
 
   // Runs one roll; returns whether it succeeded.
   const run = useCallback(
-    async (key: string, what: string, terms: Term[] | null): Promise<boolean> => {
+    async (key: string, what: string, terms: Term[] | null, forceGm = false): Promise<boolean> => {
       if (pendingRef.current) return false;
       pendingRef.current = true;
       setPending(true);
@@ -59,7 +59,7 @@ export function useSheetRoller(
           p_campaign_id: campaignId,
           p_terms: terms as unknown as Json,
           p_label: rollLabel(characterName, what),
-          p_visibility: secret ? 'gm' : 'public',
+          p_visibility: secret || forceGm ? 'gm' : 'public',
         });
         const roll = (data as unknown as { roll?: RollPayload | null } | null)?.roll;
         if (error || !roll) {
@@ -96,5 +96,11 @@ export function useSheetRoller(
     [run],
   );
 
-  return { mode, setMode, secret, setSecret, pending, last, rollD20, rollDamage };
+  // Rolls already-parsed terms (used by saved macros); returns whether it succeeded.
+  const rollTerms = useCallback(
+    (key: string, what: string, terms: Term[], gm = false) => run(key, what, terms, gm),
+    [run],
+  );
+
+  return { mode, setMode, secret, setSecret, pending, last, rollD20, rollDamage, rollTerms };
 }

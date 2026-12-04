@@ -21,3 +21,16 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+
+  pgtap:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: supabase start -x realtime,storage-api,imgproxy,edge-runtime,studio,mailpit,logflare,vector,supavisor
+      - run: supabase test db

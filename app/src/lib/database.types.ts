@@ -359,6 +359,38 @@ export type Database = {
           },
         ];
       };
+      character_macros: {
+        Row: {
+          body: string;
+          character_id: string;
+          created_at: string;
+          id: string;
+          name: string;
+        };
+        Insert: {
+          body: string;
+          character_id: string;
+          created_at?: string;
+          id?: string;
+          name: string;
+        };
+        Update: {
+          body?: string;
+          character_id?: string;
+          created_at?: string;
+          id?: string;
+          name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'character_macros_character_id_fkey';
+            columns: ['character_id'];
+            isOneToOne: false;
+            referencedRelation: 'characters';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       character_spell_slots: {
         Row: {
           character_id: string;
@@ -1955,6 +1987,8 @@ export type Database = {
           light_bright_ft: number;
           light_dim_ft: number;
           locked: boolean;
+          rotation: number;
+          vision_angle: number;
           map_id: string;
           monster_slug: string | null;
           owner_user_id: string | null;
@@ -1983,6 +2017,8 @@ export type Database = {
           light_bright_ft?: number;
           light_dim_ft?: number;
           locked?: boolean;
+          rotation?: number;
+          vision_angle?: number;
           map_id: string;
           monster_slug?: string | null;
           owner_user_id?: string | null;
@@ -2011,6 +2047,8 @@ export type Database = {
           light_bright_ft?: number;
           light_dim_ft?: number;
           locked?: boolean;
+          rotation?: number;
+          vision_angle?: number;
           map_id?: string;
           monster_slug?: string | null;
           owner_user_id?: string | null;
