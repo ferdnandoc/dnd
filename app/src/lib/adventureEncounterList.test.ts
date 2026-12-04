@@ -18,7 +18,7 @@ describe('groupAdventureEncounters', () => {
     );
     expect(groups.map((g) => g.title)).toEqual(['Another', 'Phandelver']);
     expect(groups[1].encounters.map((e) => e.name)).toEqual(['Ambush', 'Wolves']);
-    expect(groups[1].encounters[1]).toEqual({ id: 'b', name: 'Wolves', difficulty: 'Moderate', mapName: 'Road', tokenCount: 3, notes: 'Hidden.' });
+    expect(groups[1].encounters[1]).toEqual({ id: 'b', name: 'Wolves', difficulty: 'Moderate', mapId: 'm1', mapName: 'Road', tokenCount: 3, notes: 'Hidden.' });
     expect(groups[1].encounters[0].mapName).toBeNull();
   });
   it('is empty without encounters', () => {
