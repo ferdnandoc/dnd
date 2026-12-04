@@ -14,6 +14,7 @@ import {
   type ConditionKey,
 } from '@/lib/combat';
 import { selectInitiativeTargets, type InitiativeScope } from '@/lib/initiativeSelection';
+import { canRollOwnInitiative, clampOwnInitiative } from '@/lib/ownInitiative';
 import { d20Terms } from '@/lib/sheetRolls';
 import { computeSheet, type SheetInput } from '@/lib/sheet';
 import type { Term } from '@/lib/dice';
@@ -188,6 +189,57 @@ export function createEncounterActions(ctx: ActionContext) {
       }),
     );
     return saveOrder(entries, order);
+  }
+
+  /**
+   * A player rolls the initiative of their own character through the sheet bonus. The database
+   * refuses it unless the sheet is theirs, the combat is still in setup and no value exists yet.
+   */
+  async function rollOwnInitiative(id: string): Promise<Result> {
+    const enc = ctx.getEncounter();
+    const v = ctx.getViews().find((x) => x.id === id);
+    if (!enc || !v || !canRollOwnInitiative(enc.round, v)) return FAIL;
+    return tracked(id, async () => {
+      const bonus = sheetInitiativeBonus(v.characterId ? ctx.getCharacter(v.characterId) : undefined);
+      const { data, error } = await supabase.rpc('roll_dice', {
+        p_campaign_id: ctx.campaignId,
+        p_terms: d20Terms(bonus, 'normal') as Term[] as unknown as Json,
+        p_label: `${v.label}: Initiative`,
+        p_visibility: 'public',
+      });
+      const total = (data as unknown as { roll?: { total?: number } | null } | null)?.roll?.total;
+      if (error || typeof total !== 'number') return { error: `Could not roll initiative for ${v.label}.` };
+      const r = clampOwnInitiative(total, bonus);
+      const res = await supabase.rpc('combat_set_own_initiative', {
+        p_combatant_id: id,
+        p_initiative: r.initiative,
+        p_initiative_bonus: r.bonus,
+      });
+      if (res.error) {
+        await ctx.reload();
+        return FAIL;
+      }
+      ctx.patchCombatant(id, { initiative: r.initiative, initiative_bonus: r.bonus });
+      return OK;
+    });
+  }
+
+  /** Starts round 1. Players may have rolled their own values, so the order is sorted first. */
+  async function begin(): Promise<Result> {
+    const enc = ctx.getEncounter();
+    if (enc && enc.round === 0) {
+      const views = ctx.getViews();
+      const entries = entriesOf();
+      const sorted = sortInitiative(entries.map((e) => {
+        const v = views.find((x) => x.id === e.id)!;
+        return { ...e, isPc: v.isPc, label: v.label };
+      }));
+      if (sorted.some((id, i) => id !== views[i]?.id)) {
+        const saved = await saveOrder(entries, sorted);
+        if (saved.error) return saved;
+      }
+    }
+    return setTurn(nextTurn);
   }
 
   async function setInitiative(id: string, value: number | null): Promise<Result> {
@@ -375,7 +427,8 @@ export function createEncounterActions(ctx: ActionContext) {
     rollInitiative,
     setInitiative,
     move,
-    begin: () => setTurn(nextTurn),
+    begin,
+    rollOwnInitiative,
     next: () => setTurn(nextTurn),
     previous: () => setTurn(previousTurn),
     end,
