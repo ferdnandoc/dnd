@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
 import { addPing, activePings, parsePing, presenceList, PING_TTL_MS, type Ping, type Presence } from '@/lib/boardLive';
+import { channelHasName } from '@/lib/tokenSync';
 
 /**
  * Ephemeral board channel: pings (broadcast) and who is online (presence).
@@ -26,7 +27,12 @@ export function useBoardLive({
   useEffect(() => {
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
-    const channel = supabase.channel(`board-live:${mapId}:${crypto.randomUUID()}`, { config: { presence: { key: userId } } });
+    // Same topic for everyone on the map, otherwise pings and presence never leave this browser.
+    const topic = `board-live:${mapId}`;
+    for (const existing of supabase.getChannels()) {
+      if (channelHasName(existing.topic, topic)) void supabase.removeChannel(existing);
+    }
+    const channel = supabase.channel(topic, { config: { presence: { key: userId } } });
     channelRef.current = channel;
     const expire = () => {
       timer = setTimeout(() => setPings((p) => activePings(p, Date.now())), PING_TTL_MS + 50);

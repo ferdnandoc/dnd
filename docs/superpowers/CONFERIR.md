@@ -4,11 +4,11 @@ Lista mantida pelo Claude. Cada linha é uma PR ou decisão que ficou para você
 
 ## PRs abertas, aguardando você
 
-Nenhuma no momento. Handout ao vivo e confirmações em linha estão na branch `claude/journal-live-confirm`, ainda sem PR.
+Nenhuma de funcionalidade neste momento, fora o PR de correção dos canais Realtime (ver abaixo).
 
 ## Já mergeado, vale olhar em uso
 
-- PR 79: paredes, portas e janelas que bloqueiam a visão. Desenhar no modo dinâmico. Movimento ainda não é bloqueado e a luz atravessa paredes.
+- PR 79: paredes, portas e janelas que bloqueiam a visão. Desenhar no modo dinâmico. O movimento do jogador é bloqueado desde o PR 84, só no cliente. A luz ainda atravessa paredes.
 - PR 80: magia com alvo (ataque e salvaguarda contra monstro, mestre confirma dano, condição com rodadas). Testar de ponta a ponta com dois navegadores. Sem área, sem vários alvos, sem concentração de monstro.
 - PR 65: mapas novos nascem no modo dinâmico. A luz ambiente continua "bright", então o raio só aparece com mapa escuro ou com luz e visão no escuro configuradas.
 - PR 66 e 75: sorteio, nomes sugeridos e cartões no criador. Não vi na tela.
@@ -20,9 +20,10 @@ Nenhuma no momento. Handout ao vivo e confirmações em linha estão na branch `
 - PR 73: macros da Roll20 na ficha. Colar uma macro real. Só por personagem, sem editar.
 - PR 74: páginas de erro e job pgTAP no CI. O pgTAP já pegou erros em dois testes.
 
-## Para conferir no navegador (branch claude/journal-live-confirm)
+## Para conferir no navegador (PR 85 e correção dos canais)
 
 - Handout ao vivo: com mestre e jogador em dois navegadores, mostrar, esconder, criar e apagar um handout e ver a lista do jogador mudar sem recarregar. Esconder é o caso difícil, pois o banco não entrega ao jogador a linha que deixou de ser visível; por isso o mestre também avisa por broadcast.
+- Ping e presença: com dois navegadores no mesmo mapa, dar um ping e ver o outro receber, e ver os dois na lista de presentes. Antes da correção cada navegador ficava num canal próprio.
 - Confirmações em linha: apagar handout, apagar tabela, "Clear log" do chat e apagar tokens (tecla Delete) mostram o aviso em linha, com foco em Cancel e Esc cancelando, no lugar da janela do navegador.
 
 ## Riscos apontados pelo Opus, ainda abertos
