@@ -48,7 +48,7 @@ Tudo que era "o mínimo de cada sistema" já foi entregue, menos o item 1 abaixo
 
 Em ordem de prioridade:
 1. Correção feita nesta revisão: os canais de diário (`journal-live`) e de ping e presença (`board-live`) tinham UUID aleatório no nome, então cada navegador ficava num canal próprio e o broadcast nunca chegava aos outros. Agora usam nome fixo, como o tabuleiro. Conferir com dois navegadores: esconder um handout e dar um ping.
-2. Encontros preparados entram na Fase 1, porque o dono quer uma sessão completa e o Phandelver em um clique. Desenho em `specs/2026-12-04-encontros-preparados-design.md`. Ordem sugerida: PR 1 (lógica pura do orçamento), PR 6 (lista "From adventures"), PR 7 (`start_adventure_encounter`), depois PRs 2 a 5 (rascunhos próprios). Reforços e "Duplicate as prepared" ficam na Fase 2. Antes de tudo o dono precisa responder Q1 a Q8 do spec, e as PRs 2 e 7 exigem autorização por tocarem em migração e função nova.
+2. Encontros preparados entram na Fase 1, porque o dono quer uma sessão completa e o Phandelver em um clique. Desenho em `specs/2026-12-04-encontros-preparados-design.md`. Ordem sugerida: PR 1 (lógica pura do orçamento), PR 6 (lista "From adventures"), PR 7 (`start_adventure_encounter`), depois PRs 2 a 5 (rascunhos próprios). Reforços e "Duplicate as prepared" ficam na Fase 2. As oito perguntas Q1 a Q8 foram respondidas em 2026-12-04 e estão no fim do spec. Duas mudaram o desenho: o rascunho já põe os tokens escondidos no mapa, e os jogadores rolam a própria iniciativa com seleção por monstro para o mestre. As PRs 2 e 7 ainda pedem autorização do dono por tocarem em migração e função nova.
 3. Confirmar o domínio de produção, as URLs de redirecionamento do Supabase e as variáveis na Vercel.
 4. Conferir a instalação do Phandelver: o `monster_slug` do pacote precisa bater com o bestiário e com as artes novas.
 5. Resolver os 18 tokens sem monstro.
@@ -84,10 +84,9 @@ Ordem revisada. Detalhes em `specs/2026-12-03-paridade-roll20-vtt.md`.
 
 1. Quais mods da Roll20 vocês usam de fato.
 2. Texto da wiki de macros da Roll20, que bloqueou o leitor automático com 403.
-3. As oito perguntas Q1 a Q8 do spec de encontros preparados.
-4. Mapas novos também escuros, além de dinâmicos?
-5. Ataques da ficha precisam de tipo próprio, ou "Attack" implícito basta?
-6. Confirmar as recomendações adotadas na magia com alvo.
+3. Mapas novos também escuros, além de dinâmicos?
+4. Ataques da ficha precisam de tipo próprio, ou "Attack" implícito basta?
+5. Confirmar as recomendações adotadas na magia com alvo.
 
 ## 8. Ordem de execução
 

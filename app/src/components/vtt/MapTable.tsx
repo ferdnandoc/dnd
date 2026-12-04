@@ -702,7 +702,18 @@ export function MapTable({
             {isDm && (
               <PreparedDraftsPanel supabase={supabase} campaignId={campaignId} characterLevels={characterLevels} isAdmin={dmTools?.isAdmin ?? false} />
             )}
-            {isDm && <PreparedEncountersPanel supabase={supabase} campaignId={campaignId} />}
+            {isDm && (
+              <PreparedEncountersPanel
+                supabase={supabase}
+                campaignId={campaignId}
+                currentMapId={map.id}
+                onStarted={(startedMapId) => {
+                  if (startedMapId !== map.id) return;
+                  encounter.reload();
+                  setTab('table');
+                }}
+              />
+            )}
             {isDm && selectedCombatant && encounter.encounter && (
               <CombatantPanel
                 key={selectedCombatant.id}

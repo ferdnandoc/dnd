@@ -18,6 +18,7 @@ export type AdventureEncounterItem = {
   id: string;
   name: string;
   difficulty: string | null;
+  mapId: string;
   mapName: string | null;
   tokenCount: number;
   notes: string;
@@ -39,6 +40,7 @@ export function groupAdventureEncounters(
       id: e.id,
       name: e.name,
       difficulty: e.difficulty?.trim() ? e.difficulty.trim() : null,
+      mapId: e.map_id,
       mapName: mapNames[e.map_id] ?? null,
       tokenCount: e.token_keys.length,
       notes: (e.notes_md ?? '').trim(),
