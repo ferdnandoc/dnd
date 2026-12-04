@@ -5,6 +5,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { MapRow, TokenRow } from '@/lib/types';
 import type { VisionPaint } from '@/lib/visionPaint';
 import { setMapMoveApproval } from '@/lib/moveRequestActions';
+import { wallMoveProblem } from '@/lib/moveWalls';
+import type { WallSegment } from '@/lib/walls';
 import { actionableRequests, currentRequest, destinationProblem, needsApproval } from '@/lib/moveRequests';
 import { useMoveRequests } from '@/lib/useMoveRequests';
 import { Button } from '@/components/ui/Button';
@@ -14,6 +16,8 @@ import { MoveGhosts } from './MoveGhosts';
 /** What the Board needs to turn a drag into a request (kept small so the Board change stays small). */
 export type BoardMoveApproval = {
   needsApproval: (token: TokenRow) => boolean;
+  /** Null when the walls let the token go there, otherwise a short message. Applies to direct moves and to requests. */
+  wallProblem: (token: TokenRow, col: number, row: number) => string | null;
   /** Called on drop. Returns a short message when the destination is refused, otherwise sends the request. */
   onDrop: (token: TokenRow, col: number, row: number) => string | null;
   /** Ghosts, drawn inside the board layer. */
@@ -33,6 +37,7 @@ export function useMoveApproval({
   isDm,
   userId,
   gridDims,
+  walls,
   playerPaint,
   draggingIdRef,
   notifyTokensChanged,
@@ -46,6 +51,8 @@ export function useMoveApproval({
   isDm: boolean;
   userId: string;
   gridDims: { cols: number; rows: number };
+  /** The walls of the map: a player's token cannot cross a wall, a closed door or a window. */
+  walls: ReadonlyArray<WallSegment>;
   /** The mask the player's board draws in dynamic vision, or null in manual mode. */
   playerPaint: Pick<VisionPaint, 'black' | 'memory'> | null;
   /** Id of the token being dragged on the board, if any. */
@@ -76,6 +83,7 @@ export function useMoveApproval({
 
   const board: BoardMoveApproval = {
     needsApproval: (token) => needsApproval({ isDm, map, token, userId }),
+    wallProblem: (token, col, row) => wallMoveProblem({ isDm, token, col, row, walls }),
     onDrop: (token, col, row) => {
       const problem = destinationProblem({
         col,
