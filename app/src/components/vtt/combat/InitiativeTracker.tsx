@@ -12,6 +12,7 @@ import {
   revealResultText,
   rollButtonLabel,
 } from '@/lib/combatFlow';
+import { canRollOwnInitiative } from '@/lib/ownInitiative';
 import { needsOverwriteConfirm, type InitiativeScope } from '@/lib/initiativeSelection';
 import { Button } from '@/components/ui/Button';
 import { AttackFeed, PlayerAttackPanel } from './AttackPanels';
@@ -111,10 +112,39 @@ export function InitiativeTracker({
   const phase = combatPhase({ round: enc.round, initiatives: combatants.map((c) => c.initiative) });
   const setup = phase.phase === 'setup';
   if (!isDm && setup) {
+    const own = combatants.filter((c) => c.isOwn && c.isPc);
     return (
-      <p className="text-aux text-mist" role="status">
-        {playerSetupMessage()}
-      </p>
+      <section className="space-y-2" aria-label="Combat">
+        <p className="text-aux text-mist" role="status">
+          {playerSetupMessage()}
+        </p>
+        {own.map((c) => (
+          <div key={c.id} className="flex flex-wrap items-center gap-2 rounded-md border border-line bg-ink px-2 py-1">
+            <span className="min-w-0 flex-1 font-medium text-bone">{c.label}</span>
+            {c.initiative !== null ? (
+              <span className="num text-aux text-mist">Initiative {c.initiative}</span>
+            ) : (
+              <Button
+                variant="primary"
+                disabled={busy || !canRollOwnInitiative(enc.round, c)}
+                onClick={() => void run(() => encounter.rollOwnInitiative(c.id))}
+              >
+                Roll initiative
+              </Button>
+            )}
+            {encounter.rowErrors[c.id] && (
+              <p role="alert" className="w-full text-aux text-danger-soft">
+                {encounter.rowErrors[c.id]}
+              </p>
+            )}
+          </div>
+        ))}
+        {message && (
+          <p role="alert" className="text-aux text-danger-soft">
+            {message}
+          </p>
+        )}
+      </section>
     );
   }
 
