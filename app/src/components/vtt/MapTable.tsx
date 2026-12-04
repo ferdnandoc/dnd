@@ -47,6 +47,7 @@ import { InitiativeTracker } from './combat/InitiativeTracker';
 import { CombatantPanel } from './combat/CombatantPanel';
 import { EncounterBuilder } from './combat/EncounterBuilder';
 import { PreparedDraftsPanel } from './combat/PreparedDraftsPanel';
+import { PreparedStartButton } from './combat/PreparedStartButton';
 import { PreparedEncountersPanel,useCampaignCharacterLevels } from './combat/PreparedEncountersPanel';
 import { hiddenMonsterTokenIds } from '@/lib/combatFlow';
 import { setTokenVisibility } from '@/lib/tokenActions';
@@ -700,7 +701,24 @@ export function MapTable({
               />
             )}
             {isDm && (
-              <PreparedDraftsPanel supabase={supabase} campaignId={campaignId} characterLevels={characterLevels} isAdmin={dmTools?.isAdmin ?? false} />
+              <PreparedDraftsPanel
+                supabase={supabase}
+                campaignId={campaignId}
+                characterLevels={characterLevels}
+                isAdmin={dmTools?.isAdmin ?? false}
+                renderStart={(draft) => (
+                  <PreparedStartButton
+                    supabase={supabase}
+                    draft={draft}
+                    currentMapId={map.id}
+                    onStarted={(startedMapId) => {
+                      if (startedMapId !== map.id) return;
+                      encounter.reload();
+                      setTab('table');
+                    }}
+                  />
+                )}
+              />
             )}
             {isDm && <PreparedEncountersPanel supabase={supabase} campaignId={campaignId} />}
             {isDm && selectedCombatant && encounter.encounter && (
