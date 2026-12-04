@@ -221,3 +221,16 @@ Regressão a rodar em todos: `encounterBudget.test.ts`, a suíte de combate e `a
 **Q8. Onde fica a lista na interface?**
 - A) Painel "Prepared encounters" na aba Combat, ao lado de "Build encounter".
 - B) Dentro do diário do mestre (junto de notas e tabelas roláveis), com o botão Start também na aba Combat.
+
+## Decisões do dono (2026-12-04)
+
+Respondidas uma por vez no chat. Valem no lugar da "primeira opção recomendada" quando diferem.
+
+- **Q1, mudou:** os tokens do rascunho já ficam no mapa, sempre na camada do mestre, isto é, escondidos (`visible_to_players = false`). Para os jogadores verem, o mestre os move para a camada visível pelas ferramentas atuais. Não existe camada nova no banco: "camada do mestre" é o token escondido. Consequência a desenhar: o rascunho passa a criar tokens, então apagar o rascunho precisa apagar os tokens escondidos dele, e a RLS e a névoa já os escondem. O Start passa a ser "abrir o combate com esses tokens" e não mais "criar os tokens".
+- **Q2, mudou:** os jogadores rolam a própria iniciativa. O mestre escolhe quais monstros rolar, em vez do "rolar tudo" de hoje, e pode rolar por um jogador que esteja faltando ou por conveniência. Exige seleção por monstro no rastreador.
+- **Q3, decorrente da Q1:** tokens de encontro de aventura continuam escondidos como o pacote definiu, e o mestre os revela. Sem escrita extra no Start.
+- **Q4:** função nova no banco, `start_adventure_encounter` (SECURITY INVOKER), atômica e testada em pgTAP. Migração ainda exige autorização do dono no momento de aplicar, e revisão do Opus.
+- **Q5:** nível do grupo vem das fichas da campanha, com campo editável.
+- **Q6:** encontros de aventura só leitura, com "Duplicate as prepared".
+- **Q7:** se o mapa for apagado, o rascunho fica sem mapa e o Start é desabilitado até escolher outro. Com a Q1, os tokens escondidos do rascunho somem com o mapa, e a lista de monstros e as notas ficam no rascunho.
+- **Q8:** painel "Prepared encounters" na aba Combat, ao lado de "Build encounter".
