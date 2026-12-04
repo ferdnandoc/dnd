@@ -13,6 +13,7 @@ import {
   turnSkipSet,
   type ConditionKey,
 } from '@/lib/combat';
+import { selectInitiativeTargets, type InitiativeScope } from '@/lib/initiativeSelection';
 import { d20Terms } from '@/lib/sheetRolls';
 import { computeSheet, type SheetInput } from '@/lib/sheet';
 import type { Term } from '@/lib/dice';
@@ -137,9 +138,18 @@ export function createEncounterActions(ctx: ActionContext) {
     return OK;
   }
 
-  async function rollInitiative(which: 'missing' | 'all'): Promise<Result> {
+  /**
+   * Rolls initiative for part of the fight. 'all' is the explicit "Roll all" shortcut and replaces
+   * rolled values; every other scope keeps existing values unless overwrite is set.
+   */
+  async function rollInitiative(
+    which: 'missing' | 'all' | InitiativeScope,
+    overwrite: boolean = which === 'all',
+  ): Promise<Result> {
     const views = ctx.getViews();
-    const targets = views.filter((v) => which === 'all' || v.initiative === null);
+    const scope: InitiativeScope = typeof which === 'string' ? { kind: which } : which;
+    const picked = new Set(selectInitiativeTargets(views, scope, overwrite).targets);
+    const targets = views.filter((v) => picked.has(v.id));
     const rolled = new Map<string, { initiative: number; bonus: number }>();
     ctx.setRolling({ done: 0, total: targets.length });
     for (const [i, v] of targets.entries()) {
