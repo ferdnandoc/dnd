@@ -69,7 +69,7 @@ Em ordem de prioridade:
 
 Ordem revisada. Detalhes em `specs/2026-12-03-paridade-roll20-vtt.md`.
 
-1. Luz respeitando paredes. É hoje o defeito mais visível do modo dinâmico. Inclui paredes de janela deixando a luz passar, e portas com luz.
+1. Luz respeitando paredes. FEITO (PR da branch `claude/light-walls`): parede e porta fechada bloqueiam a luz, porta aberta deixa passar, sem mudança de banco. Por decisão do dono, a janela AINDA bloqueia a luz (como bloqueia cobertura); deixar a luz passar pela janela continua no item 8, e é mudar só `wallBlocksLight` em `lib/walls.ts`.
 2. Automação de magia e combate: áreas pelos gabaritos da régua, salvaguarda de cada alvo contra a CD com metade do dano, concentração de monstros e alvos.
 3. Encontros, o restante: reforços, "Duplicate as prepared" e encontros no estilo dos drops semanais.
 4. Mods e macros da Roll20, quando o dono disser quais usa. Um mod por vez como recurso nativo, sem rodar código de terceiros: TokenMod, GroupInitiative, HealthColors, GroupCheck, TokenNameNumber. Macros com execução guiada, `?{}` como formulário e `@{target|...}` como escolha de alvo. Desenho em `specs/2026-12-03-mods-e-macros-roll20-design.md`.

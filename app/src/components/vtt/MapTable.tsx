@@ -11,7 +11,7 @@ import type { MapRow, TokenRow } from '@/lib/types';
 import { useBoardSync } from '@/lib/useBoardSync';
 import { useMapLights } from '@/lib/useMapLights';
 import { useMapWalls } from '@/lib/useMapWalls';
-import { sightTestsFor } from '@/lib/walls';
+import { lightBlocksFor, sightTestsFor } from '@/lib/walls';
 import { useWallsTool } from './vision/WallsTool';
 import { CompendiumPanel } from '@/components/compendium/CompendiumPanel';
 import { useCompendiumBridge } from '@/components/compendium/CompendiumBridge';
@@ -347,12 +347,14 @@ export function MapTable({
     const { cols, rows } = gridDims;
     if (cols <= 0 || rows <= 0) return null;
     const grid = (sources: ReturnType<typeof lightSourcesFrom>, sub = 1) =>
-      computeLightGrid({ cols, rows, sub, ambient: map.ambient_light, sources });
+      computeLightGrid({ cols, rows, sub, ambient: map.ambient_light, sources, blocks });
     const sight = sightTestsFor(walls.walls);
+    // Light stops at walls and closed doors (and windows, for now), like sight.
+    const blocks = lightBlocksFor(walls.walls);
     // The rules run on the map grid; the painter samples SUB times finer so the edges are circles.
     const fineOf = (sources: ReturnType<typeof lightSourcesFrom>, observers: ReturnType<typeof observersFor>) => ({
       sub: PAINT_SUB,
-      perception: computePerceptionFine({ cols, rows, sub: PAINT_SUB, ambient: map.ambient_light, sources, observers, sight }),
+      perception: computePerceptionFine({ cols, rows, sub: PAINT_SUB, ambient: map.ambient_light, sources, observers, sight, blocks }),
     });
     if (isDm && previewToken) {
       // The preview is the creature's own view in the world: every token and every light counts.
