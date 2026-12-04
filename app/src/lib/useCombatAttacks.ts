@@ -9,6 +9,7 @@ import { damageTerms, type RollMode } from '@/lib/sheetRolls';
 type Tables = Database['public']['Tables'];
 export type AttackCardRow = Tables['combat_attacks']['Row'];
 export type ResolutionRow = Tables['combat_attack_resolutions']['Row'];
+export type SaveRollRow = Tables['combat_attack_save_rolls']['Row'];
 
 export const CARDS_LIMIT = 40;
 const ERR_ATTACK = 'Could not roll the attack. Try again.';
@@ -35,6 +36,32 @@ export type ResolveInput = {
   breakdown: { type: string; raw: number; applied: string; amount: number }[];
   show: 'none' | 'hit' | 'damage';
 };
+
+export type DeclareSpellInput = {
+  casterId: string;
+  targetId: string;
+  label: string;
+  kind: 'attack' | 'save';
+  toHit: number;
+  mode: RollMode;
+  autoMode: RollMode;
+  reasons: string[];
+  saveAbility: string | null;
+  saveDc: number | null;
+  halfOnSave: boolean;
+  damage: { type: string; dice: string; bonus: number }[];
+  slotLevel: number | null;
+  condition: string | null;
+  conditionRounds: number | null;
+  secret: boolean;
+  targetAc: number | null;
+};
+
+export type SaveRollResult = { success: boolean; natural: number | null; total: number | null; bonus: number; auto_fail: boolean };
+
+export function spellErrorText(message: string | undefined): string {
+  return (message ?? '').toLowerCase().includes('invalid spell') ? 'That spell is not possible right now.' : 'Could not cast the spell. Try again.';
+}
 
 export function declareErrorText(message: string | undefined): string {
   const m = (message ?? '').toLowerCase();
@@ -64,6 +91,7 @@ export function useCombatAttacks({
 }) {
   const [cards, setCards] = useState<AttackCardRow[]>([]);
   const [resolutions, setResolutions] = useState<Record<string, ResolutionRow>>({});
+  const [saveRolls, setSaveRolls] = useState<Record<string, SaveRollRow>>({});
   const cardsRef = useRef(cards);
   useEffect(() => {
     cardsRef.current = cards;
@@ -73,6 +101,7 @@ export function useCombatAttacks({
     let cancelled = false;
     setCards([]);
     setResolutions({});
+    setSaveRolls({});
     async function load() {
       const c = await supabase
         .from('combat_attacks')
@@ -93,6 +122,16 @@ export function useCombatAttacks({
           for (const row of r.data as ResolutionRow[]) next[row.attack_id] = row;
           return next;
         });
+        const sr = await supabase
+          .from('combat_attack_save_rolls')
+          .select('*')
+          .in('attack_id', (c.data as AttackCardRow[]).filter((x) => x.kind === 'save').map((x) => x.id));
+        if (cancelled || sr.error || !sr.data) return;
+        setSaveRolls((prev) => {
+          const next = { ...prev };
+          for (const row of sr.data as SaveRollRow[]) next[row.attack_id] = row;
+          return next;
+        });
       }
     }
     void load();
@@ -111,6 +150,16 @@ export function useCombatAttacks({
           const row = payload.new as AttackCardRow;
           setCards((prev) => mergeCard(prev, row));
           // The resolutions table is not published: the GM refetches it when its card changes.
+          if (withResolutions && row.kind === 'save' && row.save_success !== null) {
+            void supabase
+              .from('combat_attack_save_rolls')
+              .select('*')
+              .eq('attack_id', row.id)
+              .maybeSingle()
+              .then((r) => {
+                if (r.data) setSaveRolls((prev) => ({ ...prev, [row.id]: r.data as SaveRollRow }));
+              });
+          }
           if (withResolutions && row.resolved_at) {
             void supabase
               .from('combat_attack_resolutions')
@@ -155,6 +204,69 @@ export function useCombatAttacks({
       const card = data as unknown as AttackCardRow;
       setCards((prev) => mergeCard(prev, card));
       return { error: null, card };
+    },
+    [supabase],
+  );
+
+  const declareSpell = useCallback(
+    async (input: DeclareSpellInput): Promise<{ error: string | null; card: AttackCardRow | null }> => {
+      const parts = input.damage.flatMap((d) => {
+        const terms = damageTerms(d.dice, d.bonus);
+        return terms ? [{ type: d.type, terms }] : [];
+      });
+      const { data, error } = await supabase.rpc('combat_declare_spell', {
+        p_caster: input.casterId,
+        p_target: input.targetId,
+        p_label: input.label,
+        p_kind: input.kind,
+        p_range: 'ranged',
+        p_to_hit: Math.trunc(input.toHit),
+        p_mode: input.mode,
+        p_auto_mode: input.autoMode,
+        p_reasons: input.reasons.slice(0, 8).map((r) => r.slice(0, 80)),
+        p_half_on_save: input.halfOnSave,
+        p_damage: parts as unknown as Json,
+        p_secret: input.secret,
+        ...(input.saveAbility ? { p_save_ability: input.saveAbility } : {}),
+        ...(input.saveDc !== null ? { p_save_dc: Math.trunc(input.saveDc) } : {}),
+        ...(input.slotLevel !== null ? { p_slot_level: input.slotLevel } : {}),
+        ...(input.condition ? { p_condition: input.condition, p_condition_rounds: input.conditionRounds ?? 10 } : {}),
+        ...(input.targetAc !== null ? { p_target_ac: input.targetAc } : {}),
+      });
+      if (error || !data) return { error: spellErrorText(error?.message), card: null };
+      const card = data as unknown as AttackCardRow;
+      setCards((prev) => mergeCard(prev, card));
+      return { error: null, card };
+    },
+    [supabase],
+  );
+
+  // The GM rolls the target's saving throw. The total stays in the GM-only table.
+  const rollSave = useCallback(
+    async (attackId: string, bonus: number | null, mode: RollMode): Promise<{ error: string | null }> => {
+      const { data, error } = await supabase.rpc('combat_roll_save', {
+        p_attack_id: attackId,
+        p_mode: mode,
+        ...(bonus !== null ? { p_bonus: Math.trunc(bonus) } : {}),
+      });
+      if (error || !data) return { error: 'Could not roll the save. Try again.' };
+      const r = data as unknown as SaveRollResult;
+      setCards((prev) => prev.map((c) => (c.id === attackId ? { ...c, save_success: r.success, save_natural: r.natural } : c)));
+      setSaveRolls((prev) => ({
+        ...prev,
+        [attackId]: { attack_id: attackId, campaign_id: campaignId, bonus: r.bonus, total: r.total, auto_fail: r.auto_fail, mode, created_at: new Date().toISOString() },
+      }));
+      return { error: null };
+    },
+    [supabase, campaignId],
+  );
+
+  const applyCondition = useCallback(
+    async (attackId: string): Promise<{ error: string | null }> => {
+      const { error } = await supabase.rpc('combat_apply_spell_condition', { p_attack_id: attackId });
+      if (error) return { error: ERR_RESOLVE };
+      setCards((prev) => prev.map((c) => (c.id === attackId ? { ...c, condition_applied_at: new Date().toISOString() } : c)));
+      return { error: null };
     },
     [supabase],
   );
@@ -232,8 +344,9 @@ export function useCombatAttacks({
     if (!error) {
       setCards([]);
       setResolutions({});
+      setSaveRolls({});
     }
   }, [supabase, campaignId]);
 
-  return { cards, resolutions, declare, resolve, showResult, clearCards, isDm };
+  return { cards, resolutions, saveRolls, declare, declareSpell, rollSave, applyCondition, resolve, showResult, clearCards, isDm };
 }

@@ -389,7 +389,17 @@ export function useEncounter({
     rowErrors,
     handleRealtime,
     reload,
-    attacks: { cards: attackCards, resolutions: attackData.resolutions, declare: declareAttack, resolve: resolveAttack, showResult: attackData.showResult },
+    attacks: {
+      cards: attackCards,
+      resolutions: attackData.resolutions,
+      saveRolls: attackData.saveRolls,
+      declare: declareAttack,
+      declareSpell: attackData.declareSpell,
+      rollSave: attackData.rollSave,
+      applyCondition: attackData.applyCondition,
+      resolve: resolveAttack,
+      showResult: attackData.showResult,
+    },
     ...actions,
   };
 }
