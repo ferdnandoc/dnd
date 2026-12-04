@@ -4,18 +4,16 @@ Lista mantida pelo Claude. Cada linha é uma PR ou decisão que ficou para você
 
 ## PRs abertas, aguardando você
 
-Nenhuma foi mergeada por mim. Nada foi aberto num navegador, só tsc, vitest e o job `pgtap` do CI.
+Nenhuma de funcionalidade. Só este PR de documentação.
 
-| PR | O que é | O que conferir |
-|---|---|---|
-| [79](https://github.com/ferdnandoc/dnd/pull/79) | Paredes, portas e janelas que bloqueiam a visão. Migração em produção | Desenhar no modo dinâmico. Movimento ainda não é bloqueado e a luz atravessa paredes. |
-| [80](https://github.com/ferdnandoc/dnd/pull/80) | Magia com alvo: ataque e salvaguarda contra monstro, mestre confirma dano, condição com rodadas. Migração em produção | Testar de ponta a ponta com dois navegadores. Sem área, sem vários alvos, sem concentração de monstro. As cinco decisões do desenho foram adotadas como recomendado. |
 
 ## Já mergeado, vale olhar em uso
 
 - PR 65: mapas novos nascem no modo dinâmico. A luz ambiente continua "bright", então o raio só aparece com mapa escuro ou com luz e visão no escuro configuradas.
 - PR 66 e 75: sorteio, nomes sugeridos e cartões no criador. Não vi na tela.
 - PR 67 e 77: filtros e tabela única de ações. Não vi na tela.
+- PR 79: paredes, portas e janelas. Desenhar no modo dinâmico. Movimento ainda não é bloqueado e a luz atravessa paredes.
+- PR 80: magia com alvo. Testar de ponta a ponta com dois navegadores. Sem área, sem vários alvos, sem concentração de monstro. As cinco decisões do desenho foram adotadas como recomendado.
 - PR 76: topo da ficha e espaços de magia por classe. Testar o botão "Use class table" e o botão após subir de nível. Cavaleiro Místico e Trapaceiro Arcano só pelo nome exato da classe.
 - PR 78: seleção múltipla, copiar, colar, desfazer e apagar tokens. Tempo real pode sobrescrever tokens do grupo durante o arrasto.
 - PR 71: rotação do token e cone de visão. Testar E com a roda e campo de visão 120 em mapa escuro.
