@@ -1,0 +1,84 @@
+// Pure geometry for area spells: which combatants stand inside the template of a spell.
+// Reuses the ruler templates of lib/measure.ts, so the cells match what the table sees when the
+// GM drags a gabarito. Everything is in CELL units (1 cell = 5 ft). No I/O, no authority.
+import { templateCells, type CellRef, type Pt, type Template, type TemplateShape } from '@/lib/measure';
+
+export const FEET_PER_CELL = 5;
+
+export type SpellArea = { shape: string; size_ft: number };
+export type AreaShape = 'cone' | 'cube' | 'cylinder' | 'emanation' | 'line' | 'sphere';
+export type Footprint = { col: number; row: number; sizeCells: number };
+
+const SHAPES: readonly string[] = ['cone', 'cube', 'cylinder', 'emanation', 'line', 'sphere'];
+
+/** The area of a compendium spell (`data.area`), or null when absent or malformed. */
+export function parseSpellArea(data: unknown): SpellArea | null {
+  if (typeof data !== 'object' || data === null) return null;
+  const area = (data as { area?: unknown }).area;
+  if (typeof area !== 'object' || area === null) return null;
+  const { shape, size_ft } = area as { shape?: unknown; size_ft?: unknown };
+  if (typeof shape !== 'string' || !SHAPES.includes(shape)) return null;
+  if (typeof size_ft !== 'number' || !Number.isFinite(size_ft) || size_ft <= 0) return null;
+  return { shape, size_ft };
+}
+
+/** The ruler template of a spell area, or null for an unknown shape. Cylinders and emanations are circles seen from above. */
+export function areaTemplate(area: SpellArea, origin: Pt, aim: Pt): Template | null {
+  const size = area.size_ft / FEET_PER_CELL;
+  const circle = area.shape === 'sphere' || area.shape === 'cylinder' || area.shape === 'emanation';
+  const shape: TemplateShape | null = circle ? 'sphere' : area.shape === 'cone' || area.shape === 'cube' || area.shape === 'line' ? area.shape : null;
+  if (!shape) return null;
+  return { shape, origin, aim, size, width: shape === 'line' ? 1 : undefined };
+}
+
+/** Centre of the cell of a footprint, in fractional cells (a large token's centre is its middle). */
+export function footprintCentre(f: Footprint): Pt {
+  const side = Math.max(1, Math.ceil(f.sizeCells));
+  return { x: f.col + side / 2, y: f.row + side / 2 };
+}
+
+/** The grid cells a footprint covers. A tiny token (half a cell) still covers its own cell. */
+export function footprintCells(f: Footprint): CellRef[] {
+  const side = Math.max(1, Math.ceil(f.sizeCells));
+  const out: CellRef[] = [];
+  for (let r = 0; r < side; r++) for (let c = 0; c < side; c++) out.push({ col: f.col + c, row: f.row + r });
+  return out;
+}
+
+/** True when at least one cell of the token lies inside the area (the 5e rule: any space touched counts). */
+export function tokenInArea(cells: CellRef[], f: Footprint): boolean {
+  const set = new Set(cells.map((c) => `${c.col},${c.row}`));
+  return footprintCells(f).some((c) => set.has(`${c.col},${c.row}`));
+}
+
+/**
+ * Ids of the candidates that stand inside the spell area. `caster` is the origin of cones, cubes, lines
+ * and emanations; `aimAt` is the point the spell is aimed at (the centre of a sphere or cylinder, the
+ * direction of the others). The caster is never in the result: the caller may add them back by hand.
+ */
+export function areaTargetIds(args: {
+  area: SpellArea;
+  caster: Footprint;
+  aimAt: Footprint;
+  candidates: { id: string; at: Footprint }[];
+  cols: number;
+  rows: number;
+}): string[] {
+  const { area, caster, aimAt, candidates, cols, rows } = args;
+  const casterCentre = footprintCentre(caster);
+  const aim = footprintCentre(aimAt);
+  const pointArea = area.shape === 'sphere' || area.shape === 'cylinder';
+  const tpl = areaTemplate(area, pointArea ? aim : casterCentre, aim);
+  if (!tpl) return [];
+  const cells = templateCells(tpl, cols, rows);
+  const casterCells = new Set(footprintCells(caster).map((c) => `${c.col},${c.row}`));
+  return candidates
+    .filter((c) => !footprintCells(c.at).every((x) => casterCells.has(`${x.col},${x.row}`)))
+    .filter((c) => tokenInArea(cells, c.at))
+    .map((c) => c.id);
+}
+
+/** "20 ft sphere" */
+export function areaLabel(area: SpellArea): string {
+  return `${area.size_ft} ft ${area.shape}`;
+}

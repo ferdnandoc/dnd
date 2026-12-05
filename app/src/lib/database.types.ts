@@ -1549,6 +1549,7 @@ export type Database = {
         Row: {
           campaign_id: string;
           character_id: string | null;
+          concentrating_on: string | null;
           condition_expires: Json;
           conditions: string[];
           created_at: string;
@@ -1566,6 +1567,7 @@ export type Database = {
         Insert: {
           campaign_id: string;
           character_id?: string | null;
+          concentrating_on?: string | null;
           condition_expires?: Json;
           conditions?: string[];
           created_at?: string;
@@ -1583,6 +1585,7 @@ export type Database = {
         Update: {
           campaign_id?: string;
           character_id?: string | null;
+          concentrating_on?: string | null;
           condition_expires?: Json;
           conditions?: string[];
           created_at?: string;

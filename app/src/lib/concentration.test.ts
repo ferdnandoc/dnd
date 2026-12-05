@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { cleanSpellName, concentrationDc, concentrationEnds, replacesConcentration } from './concentration';
+import { cleanSpellName, concentrationDc, concentrationEnds, concentrationHeld, monsterConSaveBonus, replacesConcentration } from './concentration';
+
+describe('monster concentration', () => {
+  it('uses the listed Constitution save, else the modifier', () => {
+    expect(monsterConSaveBonus({ con: 6 }, 14)).toBe(6);
+    expect(monsterConSaveBonus({}, 14)).toBe(2);
+    expect(monsterConSaveBonus(null, 8)).toBe(-1);
+    expect(monsterConSaveBonus(null, null)).toBe(0);
+  });
+  it('holds when the total meets the DC', () => {
+    expect(concentrationHeld(8, 2, 10)).toBe(true);
+    expect(concentrationHeld(7, 2, 10)).toBe(false);
+  });
+});
 
 describe('concentration', () => {
   it('DC is 10 for small hits, half the damage above 20, capped at 30', () => {

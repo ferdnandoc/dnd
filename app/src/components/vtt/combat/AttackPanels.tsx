@@ -5,13 +5,24 @@ import { loadCharacterCombat, type AttackOption } from '@/lib/characterCombat';
 import { createClient } from '@/lib/supabase/client';
 import type { CombatantView } from '@/lib/encounterActions';
 import type { useEncounter } from '@/lib/useEncounter';
+import type { AttackCardRow } from '@/lib/useCombatAttacks';
 import { AttackCardView, ResolvePanel } from './AttackCard';
+import { ConcentrationCheck } from './ConcentrationCheck';
 import { ApplyConditionButton, pcSaveBonus, SaveRollPanel, SpellCastSection } from './SpellCards';
 import { AttackButton, ModePicker, TargetPicker, useAttackTargeting } from './AttackTargeting';
 
-const FEED_LIMIT = 6;
+// An area spell makes one card per target, so the feed holds more than a single attack needs.
+const FEED_LIMIT = 12;
 const rollBtn =
   'inline-flex min-h-11 items-center rounded-md border border-line-strong bg-slate px-3 py-1 text-left text-aux hover:bg-slate-hover disabled:opacity-50';
+
+/** After the GM applied damage to a target that concentrates: the Constitution save. */
+function CardConcentration({ encounter, card }: { encounter: ReturnType<typeof useEncounter>; card: AttackCardRow }) {
+  const resolution = encounter.attacks.resolutions[card.id];
+  const target = encounter.combatants.find((c) => c.id === card.target_combatant_id);
+  if (!resolution || !target) return null;
+  return <ConcentrationCheck encounter={encounter} target={target} damage={resolution.amount_applied} hpAfter={resolution.hp_after} />;
+}
 
 /** The latest attacks of this fight. Everyone reads the public card; only the GM gets the confirmation. */
 export function AttackFeed({
@@ -56,6 +67,7 @@ export function AttackFeed({
               {isDm && card.hit !== false && (card.kind !== 'save' || card.save_success !== null) && (
                 <ApplyConditionButton card={card} onApply={() => encounter.attacks.applyCondition(card.id)} />
               )}
+              {isDm && <CardConcentration encounter={encounter} card={card} />}
             </AttackCardView>
           </li>
         ))}

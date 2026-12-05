@@ -24,6 +24,20 @@ export function cleanSpellName(raw: string): string | null {
   return t === '' ? null : t;
 }
 
+/** Constitution save bonus of a monster: its listed save when it has one, else the ability modifier (0 when unknown). */
+export function monsterConSaveBonus(savingThrows: unknown, conScore: number | null): number {
+  if (typeof savingThrows === 'object' && savingThrows !== null && !Array.isArray(savingThrows)) {
+    const v = (savingThrows as Record<string, unknown>).con;
+    if (typeof v === 'number' && Number.isFinite(v)) return Math.trunc(v);
+  }
+  return conScore === null ? 0 : Math.floor((conScore - 10) / 2);
+}
+
+/** The save holds concentration when the total meets the DC. */
+export function concentrationHeld(d20: number, bonus: number, dc: number): boolean {
+  return d20 + bonus >= dc;
+}
+
 /** What a hit does to concentration: drops to 0 HP ends it, otherwise a save at the returned DC. */
 export function concentrationAfterDamage(hpAfter: number, damage: number): { ends: boolean; dc: number | null } {
   if (concentrationEnds(hpAfter)) return { ends: true, dc: null };
