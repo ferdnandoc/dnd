@@ -1,0 +1,40 @@
+# Andamento: fluxos R0 a R8 (automação de ataques e magias)
+
+Arquivo de retomada. Quem assumir a sessão (outro bot ou o Claude depois de um limite) lê este arquivo, o plano `2026-12-05-revisao-automacao-ataques-magias.md` e `docs/superpowers/CONFERIR.md`, e continua daqui. Atualizado a cada marco.
+
+## Regras fixas
+
+- Um agente por fluxo, worktree própria, uma PR, branch `claude/auto-rN`. Agente não faz merge e não aplica migração.
+- Eu (sessão principal) aplico a migração em produção (projeto Supabase `xmmuneqqylatynfogids`) só depois do pgTAP verde e antes de mergear o código que a usa. Merge só quando o dono pedir.
+- Prefixos de migração reservados: R2 `20261231270000`, R4 `20261231280000`, R5 `20261231290000`, R7 `20261231300000`. A Onda 1 do plano de ondas usa `...230000` a `...260000`.
+- Falha de CI por limite de requisições ou porta do Docker é infraestrutura: uma nova execução com `rerun-failed-jobs`, nunca commit vazio.
+- PR por `gh api repos/ferdnandoc/dnd/pulls -f title=... -f head=... -f base=main -f body=...` (`gh pr create` falha). Depois `subscribe_pr_activity`.
+
+## Estado dos fluxos
+
+| Fluxo | Branch | PR | Estado | Migração aplicada em produção |
+|---|---|---|---|---|
+| R0 auditoria | claude/auto-r0 | - | lançado | não se aplica |
+| R1 Multiattack | claude/auto-r1 | - | lançado | não se aplica |
+| R2 vários dardos e raios | claude/auto-r2 | - | lançado | não |
+| R3 cantrip por nível | claude/auto-r3 | - | lançado | não se aplica |
+| R4 cura e PV temporário | claude/auto-r4 | - | lançado | não |
+| R5 dano recorrente | claude/auto-r5 | - | lançado | não |
+| R6 ataque de arma da ficha | claude/auto-r6 | - | lançado | não se aplica |
+| R7 revisão dos parsers | claude/auto-r7 | - | lançado | não |
+| R8 resistências compostas | claude/auto-r8 | - | lançado | não se aplica |
+
+## Ordem de merge sugerida
+
+R0, R7, R3, R6, R8, R1, R2, R4, R5. Conflitos esperados: R2, R3, R4 em `lib/spells.ts`, `lib/castPlan.ts` e `SpellCards.tsx`; R1 e R7 em `lib/monsterActions.ts`; todos em `database.types.ts`. Resolver sempre mesclando a `main` na branch, nunca com rebase.
+
+## Já em produção nesta rodada
+
+Migrações 160000 a 220000 (ver `CONFERIR.md`). PRs 94 a 104 mergeadas. PR 105 (plano) aberta.
+
+## Como retomar
+
+1. `git fetch` e listar PRs abertas: `gh api 'repos/ferdnandoc/dnd/pulls?state=open'`.
+2. Para cada PR de fluxo, ler o relatório do agente na descrição, ver o CI e atualizar a tabela acima.
+3. Aplicar migração só com pgTAP verde. Registrar aqui.
+4. Atualizar `CONFERIR.md` com o que o dono precisa testar no navegador.
