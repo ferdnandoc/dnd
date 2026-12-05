@@ -9,6 +9,7 @@ import { abilityLine, savesText, sensesText, skillsText, speedText } from '@/lib
 import { useSheetRoller } from '@/lib/useSheetRoller';
 import type { RollMode } from '@/lib/sheetRolls';
 import { ActionRow } from './ActionRow';
+import type { MonsterHealContext } from './HealCards';
 import { ModePicker, TargetPicker, type Targeting } from './AttackTargeting';
 
 const MODES: { mode: RollMode; label: string }[] = [
@@ -37,6 +38,7 @@ export function MonsterStatblock({
   onClose,
   embedded = false,
   targeting,
+  heal,
 }: {
   monster: CompendiumMonsterRow;
   tokenLabel: string;
@@ -46,6 +48,8 @@ export function MonsterStatblock({
   embedded?: boolean;
   /** In combat: lets an attack aim at another combatant. */
   targeting?: Targeting;
+  /** In combat: lets healing and temporary hit points actions be applied. */
+  heal?: MonsterHealContext;
 }) {
   const roller = useSheetRoller(campaignId, tokenLabel, { initialSecret: true });
   const traits = useMemo(() => parseMonsterActions(monster.traits), [monster.traits]);
@@ -158,7 +162,7 @@ export function MonsterStatblock({
               <h5 className="font-semibold text-bone">{s.title}</h5>
               <ul className="space-y-1.5">
                 {s.items.map((a, i) => (
-                  <ActionRow key={i} action={a} index={i} targeting={targeting} secret={roller.secret} slug={`${monster.slug}.${s.title.toLowerCase().replace(/\s+/g, '_')}`} roller={roller} />
+                  <ActionRow key={i} action={a} index={i} targeting={targeting} heal={heal} secret={roller.secret} slug={`${monster.slug}.${s.title.toLowerCase().replace(/\s+/g, '_')}`} roller={roller} />
                 ))}
               </ul>
             </div>

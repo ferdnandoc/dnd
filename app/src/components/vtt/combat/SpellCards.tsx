@@ -14,6 +14,7 @@ import { areaLabel, areaTargetIds, parseSpellArea } from '@/lib/spellArea';
 import { clampConditionRounds, DEFAULT_CONDITION_ROUNDS, spellCardKind, spellDamageParts } from '@/lib/spellTargeting';
 import { Button } from '@/components/ui/Button';
 import type { Targeting } from './AttackTargeting';
+import { HealSpellRow, healEntries } from './HealCards';
 
 type Encounter = ReturnType<typeof useEncounter>;
 
@@ -315,11 +316,15 @@ function SpellCastList({ encounter, c, targeting, character }: { encounter: Enco
   });
   const sheet = useMemo(() => computeSheet(character as unknown as SheetInput), [character]);
   const castable = inventory.spells.filter((e) => e.spell && (e.spell.level === 0 || e.prepared) && spellCardKind(e.roll_config, !!sheet.spellcasting) !== null);
-  if (castable.length === 0) return null;
+  const healing = healEntries(inventory.spells, !!sheet.spellcasting);
+  if (castable.length === 0 && healing.length === 0) return null;
   return (
     <div className="space-y-1.5" aria-label={`Cast a spell with ${c.label}`}>
       <h4 className="font-semibold text-bone">Cast a spell</h4>
       <ul className="space-y-1.5">
+        {healing.map(({ entry, cfg }) => (
+          <HealSpellRow key={`heal-${entry.id}`} entry={entry} encounter={encounter} c={c} inventory={inventory} sheet={sheet} cfg={cfg} />
+        ))}
         {castable.map((e) => (
           <SpellRow key={e.id} entry={e} encounter={encounter} c={c} targeting={targeting} inventory={inventory} sheet={sheet} />
         ))}

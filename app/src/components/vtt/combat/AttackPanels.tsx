@@ -108,7 +108,7 @@ function OwnAttacker({ encounter, c }: { encounter: ReturnType<typeof useEncount
           {targeting.target && <ModePicker targeting={targeting} />}
         </>
       )}
-      {targeting.target && <SpellCastSection encounter={encounter} c={c} targeting={targeting} />}
+      <SpellCastSection encounter={encounter} c={c} targeting={targeting} />
       {failed && (
         <p role="alert" className="text-danger-soft">
           Could not load your attacks. Reload the page.
