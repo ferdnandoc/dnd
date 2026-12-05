@@ -14,7 +14,7 @@ Arquivo de retomada. Quem assumir a sessão (outro bot ou o Claude depois de um 
 
 | Fluxo | Branch | PR | Estado | Migração aplicada em produção |
 |---|---|---|---|---|
-| R0 auditoria | claude/auto-r0 | - | lançado | não se aplica |
+| R0 auditoria | claude/auto-r0 | 106 | entregue, CI a conferir. Piso gravado: SRD monstros 528, SRD magias 91, books monstros 2048, books magias 196. Relatório em `docs/superpowers/auditoria-automacao.md`. Banco de produção (650 magias) não auditado | não se aplica |
 | R1 Multiattack | claude/auto-r1 | - | lançado | não se aplica |
 | R2 vários dardos e raios | claude/auto-r2 | - | lançado | não |
 | R3 cantrip por nível | claude/auto-r3 | - | lançado | não se aplica |
