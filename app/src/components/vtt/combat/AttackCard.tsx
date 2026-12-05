@@ -93,6 +93,7 @@ export function AttackCardView({
   const shown = shownResultText({ shown_kind: card.shown_kind, shown_amount: card.shown_amount, target_label: card.target_label });
   const status = statusText({ hit: card.hit, resolved_at: card.resolved_at }, isDm);
   const isSave = card.kind === 'save';
+  const isRecurring = card.kind === 'recurring' || card.recurring_effect_id !== null;
   const condition = conditionLine(card);
   const outcomeTone = card.hit === false ? 'text-mist' : card.crit ? 'text-teal font-semibold' : 'text-teal';
   const showOn = (id: string | null) => {
@@ -101,17 +102,25 @@ export function AttackCardView({
   };
   return (
     <article
-      aria-label={`${card.attacker_label} ${isSave ? 'casts at' : 'attacks'} ${card.target_label}`}
+      aria-label={isRecurring ? `${card.label} on ${card.target_label}` : `${card.attacker_label} ${isSave ? 'casts at' : 'attacks'} ${card.target_label}`}
       data-testid="attack-card"
       className="space-y-1 rounded-md border border-line bg-ink p-2 text-aux"
     >
       {card.visibility === 'gm' && <p className="text-ember">{GM_ROLL_TAG}</p>}
-      <p className="text-bone">
-        <Who label={card.attacker_label} characterId={card.attacker_character_id} campaignId={campaignId} onShow={showOn(card.attacker_combatant_id)} />
-        <span className="text-mist">{isSave ? ` casts ${card.label} at ` : ' attacks '}</span>
-        <Who label={card.target_label} characterId={card.target_character_id} campaignId={campaignId} onShow={showOn(card.target_combatant_id)} />
-      </p>
-      {isSave ? (
+      {isRecurring ? (
+        <p className="text-bone" data-testid="recurring-line">
+          <strong className="font-semibold">{card.label}</strong>
+          <span className="text-mist"> recurring damage on </span>
+          <Who label={card.target_label} characterId={card.target_character_id} campaignId={campaignId} onShow={showOn(card.target_combatant_id)} />
+        </p>
+      ) : (
+        <p className="text-bone">
+          <Who label={card.attacker_label} characterId={card.attacker_character_id} campaignId={campaignId} onShow={showOn(card.attacker_combatant_id)} />
+          <span className="text-mist">{isSave ? ` casts ${card.label} at ` : ' attacks '}</span>
+          <Who label={card.target_label} characterId={card.target_character_id} campaignId={campaignId} onShow={showOn(card.target_combatant_id)} />
+        </p>
+      )}
+      {card.kind === 'recurring' ? null : isSave ? (
         <p className="num text-bone" data-testid="save-line">
           {saveHeadline(card)}: <span className="text-teal" data-testid="save-outcome">{saveOutcomeText(card, isDm)}</span>
         </p>

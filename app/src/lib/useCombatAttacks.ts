@@ -348,5 +348,8 @@ export function useCombatAttacks({
     }
   }, [supabase, campaignId]);
 
-  return { cards, resolutions, saveRolls, declare, declareSpell, rollSave, applyCondition, resolve, showResult, clearCards, isDm };
+  // A card made by a database function the client called (recurring damage): show it at once.
+  const pushCard = useCallback((card: AttackCardRow) => setCards((prev) => mergeCard(prev, card)), []);
+
+  return { cards, pushCard, resolutions, saveRolls, declare, declareSpell, rollSave, applyCondition, resolve, showResult, clearCards, isDm };
 }
