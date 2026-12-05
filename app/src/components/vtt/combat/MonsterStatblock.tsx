@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import type { CompendiumMonsterRow } from '@/lib/compendium';
 import { ABILITIES, type AbilityKey } from '@/lib/dnd';
 import { cleanActionText } from '@/lib/monsterActionText';
@@ -8,7 +8,9 @@ import { parseMonsterActions } from '@/lib/monsterActions';
 import { abilityLine, savesText, sensesText, skillsText, speedText } from '@/lib/monsterStatblock';
 import { useSheetRoller } from '@/lib/useSheetRoller';
 import type { RollMode } from '@/lib/sheetRolls';
+import { isMultiattackName } from '@/lib/multiattack';
 import { ActionRow } from './ActionRow';
+import { MultiattackControl } from './MultiattackControl';
 import { ModePicker, TargetPicker, type Targeting } from './AttackTargeting';
 
 const MODES: { mode: RollMode; label: string }[] = [
@@ -158,7 +160,12 @@ export function MonsterStatblock({
               <h5 className="font-semibold text-bone">{s.title}</h5>
               <ul className="space-y-1.5">
                 {s.items.map((a, i) => (
-                  <ActionRow key={i} action={a} index={i} targeting={targeting} secret={roller.secret} slug={`${monster.slug}.${s.title.toLowerCase().replace(/\s+/g, '_')}`} roller={roller} />
+                  <Fragment key={i}>
+                    <ActionRow action={a} index={i} targeting={targeting} secret={roller.secret} slug={`${monster.slug}.${s.title.toLowerCase().replace(/\s+/g, '_')}`} roller={roller} />
+                    {targeting && s.title === 'Actions' && isMultiattackName(a.name) && (
+                      <MultiattackControl multiattack={a} actions={s.items} targeting={targeting} secret={roller.secret} />
+                    )}
+                  </Fragment>
                 ))}
               </ul>
             </div>
