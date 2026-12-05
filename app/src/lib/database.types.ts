@@ -2395,6 +2395,10 @@ export type Database = {
         Returns: { out_encounter_id: string; out_skipped_tokens: number }[];
       };
       open_encounter: { Args: { p_map_id: string }; Returns: string };
+      start_prepared_encounter: {
+        Args: { p_prepared_encounter_id: string };
+        Returns: { out_encounter_id: string }[];
+      };
       sync_prepared_encounter_tokens: { Args: { p_id: string }; Returns: string[] };
       restore_spell_slots: { Args: { p_character_id: string }; Returns: undefined };
       roll_dice: {
