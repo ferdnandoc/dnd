@@ -46,3 +46,13 @@ describe('planCast', () => {
     expect(p.damageDice).toBeNull();
   });
 });
+
+describe('planCast cantrip scaling', () => {
+  const base = { spell: { name: 'Fire Bolt', level: 0, concentration: false }, slotLevel: 0, hasSpellAttack: true, saveDc: null, currentConcentration: null };
+  const cfg = { attack: true, damage_dice: '1d10', damage_type: 'fire', cantrip_scale: true };
+  it('scales by character level and stays base without it', () => {
+    expect(planCast({ ...base, cfg, characterLevel: 5 }).damageDice).toBe('2d10');
+    expect(planCast({ ...base, cfg, characterLevel: 17 }).damageDice).toBe('4d10');
+    expect(planCast({ ...base, cfg }).damageDice).toBe('1d10');
+  });
+});

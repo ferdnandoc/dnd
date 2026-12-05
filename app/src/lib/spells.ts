@@ -9,6 +9,8 @@ export type RollConfig = {
   damage_dice?: string;
   damage_type?: string;
   per_slot_dice?: string;
+  /** Cantrip whose damage dice grow with the character level (5th, 11th, 17th). */
+  cantrip_scale?: boolean;
   confirmed?: boolean;
   /** Darts, rays or beams: one card per projectile (see projectiles.ts). */
   projectiles?: ProjectileConfig;
@@ -32,6 +34,9 @@ const DAMAGE_TYPES = [
 
 const SAVE_PATTERN = /\b(strength|dexterity|constitution|intelligence|wisdom|charisma)\s+saving throw/i;
 const DAMAGE_PATTERN = /\b(\d+d\d+(?:\s*[+-]\s*\d+)?)\s+([a-z]+)\s+damage\b/i;
+// Old text: "damage increases by 1d10 when you reach 5th level"; new text: a "Cantrip Upgrade" entry.
+const CANTRIP_GROWTH_PATTERN = /\bdamage\b[^.]*\bincreases by\b[^.]*\bwhen you reach\b[^.]*\b5(?:th)?\b/i;
+const CANTRIP_UPGRADE_PATTERN = /\bCantrip Upgrade\b[\s\S]{0,200}?\bdamage\b/i;
 // Fallbacks, tried only when DAMAGE_PATTERN finds nothing. "Force damage equal to 4d12 plus your
 // spellcasting ability modifier" (the modifier is not suggested, the player adds it when confirming).
 const DAMAGE_EQUAL_PATTERN = new RegExp(
@@ -72,6 +77,7 @@ export function parseRollConfig(raw: unknown): RollConfig {
   if (typeof input.damage_dice === 'string') cfg.damage_dice = input.damage_dice;
   if (typeof input.damage_type === 'string') cfg.damage_type = input.damage_type;
   if (typeof input.per_slot_dice === 'string') cfg.per_slot_dice = input.per_slot_dice;
+  if (typeof input.cantrip_scale === 'boolean') cfg.cantrip_scale = input.cantrip_scale;
   if (typeof input.confirmed === 'boolean') cfg.confirmed = input.confirmed;
   Object.assign(cfg, parseHealFields(input));
   const projectiles = parseProjectileConfig(input.projectiles);
@@ -98,7 +104,29 @@ export function validateRollConfig(cfg: RollConfig): string | null {
   return validateHealFields(cfg);
 }
 
-export function suggestSpellRolls(spell: { description: string | null; higher_levels: string | null }): RollConfig {
+/** True when a cantrip's damage dice grow with the character level (not beams, targets or die changes). */
+export function cantripScales(spell: { level?: number; description: string | null; higher_levels: string | null }): boolean {
+  if (spell.level !== 0) return false;
+  const text = `${spell.description ?? ''}\n${spell.higher_levels ?? ''}`;
+  return CANTRIP_GROWTH_PATTERN.test(text) || CANTRIP_UPGRADE_PATTERN.test(text);
+}
+
+/** The stored config, with the cantrip flag filled in from the spell text when it was never set. */
+export function withCantripScale(
+  cfg: RollConfig,
+  spell: { level: number; description: string | null; higher_levels: string | null },
+): RollConfig {
+  if (spell.level !== 0 || cfg.cantrip_scale !== undefined || !cfg.damage_dice) return cfg;
+  return cantripScales(spell) ? { ...cfg, cantrip_scale: true } : cfg;
+}
+
+/** Cantrip damage multiplier by total character level: x1 to 4, x2 to 10, x3 to 16, x4 from 17. */
+export function cantripTier(characterLevel: number): number {
+  const n = Number.isFinite(characterLevel) ? Math.trunc(characterLevel) : 1;
+  return n >= 17 ? 4 : n >= 11 ? 3 : n >= 5 ? 2 : 1;
+}
+
+export function suggestSpellRolls(spell: { level?: number; description: string | null; higher_levels: string | null }): RollConfig {
   const cfg: RollConfig = {};
   const description = spell.description ?? '';
   const higher = spell.higher_levels ?? '';
@@ -124,6 +152,7 @@ export function suggestSpellRolls(spell: { description: string | null; higher_le
     if (found.type) cfg.damage_type = found.type;
     const perSlot = PER_SLOT_PATTERN.exec(higher);
     if (perSlot) cfg.per_slot_dice = perSlot[1];
+    if (cantripScales(spell)) cfg.cantrip_scale = true;
     const projectiles = suggestProjectiles(description, higher);
     if (projectiles) {
       // Slots add projectiles, not dice: per_slot_dice would scale every one of them.
@@ -140,10 +169,17 @@ export function castHealing(cfg: RollConfig, spellLevel: number, slotLevel: numb
   return castHealDice(cfg, spellLevel, slotLevel, modifier);
 }
 
-export function castDamageDice(cfg: RollConfig, spellLevel: number, slotLevel: number): string | null {
+/** characterLevel is optional: without it a cantrip stays at its base dice. */
+export function castDamageDice(cfg: RollConfig, spellLevel: number, slotLevel: number, characterLevel?: number): string | null {
   if (!cfg.damage_dice) return null;
-  const base = parseDamage(cfg.damage_dice);
+  let base = parseDamage(cfg.damage_dice);
   if (!base) return null;
+  if (spellLevel === 0 && cfg.cantrip_scale && characterLevel !== undefined) {
+    const tier = cantripTier(characterLevel);
+    const scaled: Term[] = base.map((t) => (t.type === 'dice' ? { ...t, count: t.count * tier } : t));
+    // Over the dice limits the base roll is the safe answer, as for slot scaling below.
+    if (!scaled.some((t) => t.type === 'dice' && t.count > DICE_LIMITS.maxDicePerTerm)) base = scaled;
+  }
   const extra = Math.max(0, slotLevel - spellLevel);
   const perSlot = cfg.per_slot_dice ? parsePerSlot(cfg.per_slot_dice) : null;
   if (!perSlot || extra === 0) return formatTerms(base);

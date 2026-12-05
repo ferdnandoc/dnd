@@ -104,7 +104,7 @@ export function SpellsBlock({
           </h3>
           <ul className="divide-y divide-line">
             {groups.get(k)!.map((e) => (
-              <SpellRow key={e.id} entry={e} sheet={sheet} roller={roller} slots={inventory.slots} inventory={inventory} concentratingOn={concentratingOn} onConcentrate={onConcentrate} />
+              <SpellRow key={e.id} entry={e} sheet={sheet} roller={roller} slots={inventory.slots} inventory={inventory} concentratingOn={concentratingOn} onConcentrate={onConcentrate} characterLevel={level} />
             ))}
           </ul>
         </div>

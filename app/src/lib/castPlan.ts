@@ -23,14 +23,17 @@ export function planCast(args: {
   hasSpellAttack: boolean;
   saveDc: number | null;
   currentConcentration: string | null;
-  /** Level of the caster, for beams that come with character level. Optional; the caller owns it. */
+  /** Level of the caster, for beams and cantrips that grow with character level. Optional; the caller owns it. */
   casterLevel?: number | null;
+  /** Same thing, kept for callers that already pass it. casterLevel wins when both are given. */
+  characterLevel?: number;
   /** Spellcasting ability modifier, added to healing that says so. */
   spellModifier?: number;
 }): CastPlan {
   const { spell, cfg, slotLevel } = args;
-  const projectiles = planProjectiles(cfg, spell.level, slotLevel, args.casterLevel);
-  const damageDice = validateRollConfig(cfg) ? null : projectiles ? projectileDice(cfg) : castDamageDice(cfg, spell.level, slotLevel);
+  const level = args.casterLevel ?? args.characterLevel ?? undefined;
+  const projectiles = planProjectiles(cfg, spell.level, slotLevel, level ?? null);
+  const damageDice = validateRollConfig(cfg) ? null : projectiles ? projectileDice(cfg) : castDamageDice(cfg, spell.level, slotLevel, level);
   const healDice = validateRollConfig(cfg) ? null : castHealing(cfg, spell.level, slotLevel, args.spellModifier ?? 0);
   const heal = healDice ? { dice: healDice, temp: cfg.heal_temp === true, targets: cfg.heal_targets ?? 1 } : null;
   const steps: CastStep[] = [];
