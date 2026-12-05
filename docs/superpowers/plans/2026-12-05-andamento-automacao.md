@@ -22,7 +22,7 @@ Arquivo de retomada. Quem assumir a sessão (outro bot ou o Claude depois de um 
 | R5 dano recorrente | claude/auto-r5 | - | lançado | não |
 | R6 ataque de arma da ficha | claude/auto-r6 | 107 | entregue, CI a conferir. Novo: botões "(two hands)" e "(thrown)" por arma, desvantagem à distância com inimigo adjacente (`hostileAdjacent`, ainda sem ligação na tela). Lacunas que pedem decisão do dono: crítico em 19 (precisa campo `crit_min` na ficha e migração em `combat_declare_attack`), dano extra por característica (Sneak Attack, Smite, Hunter's Mark, Rage) sem campo estruturado, ataque manual da ficha sempre corpo a corpo, `ModePicker` com texto errado para arma à distância contra alvo caído | não se aplica |
 | R7 revisão dos parsers | claude/auto-r7 | - | lançado | não |
-| R8 resistências compostas | claude/auto-r8 | - | lançado | não se aplica |
+| R8 resistências compostas | claude/auto-r8 | 110 | entregue, CI a conferir. `lib/damageDefenses.ts`, `adjustDamage` com `source` (mágico, prata, adamantina), seletor "Attack source" só para o mestre. Mudança de comportamento: resistência a "não mágico" sem origem conhecida não é mais aplicada em silêncio, o mestre vê uma nota. Decisão do dono: resistência mais vulnerabilidade ao mesmo tipo hoje faz metade e depois dobra, arredondando para baixo (7 vira 6), como na 5.5e; se for cancelamento literal, é uma linha. Sem coluna no banco, a origem do ataque é inferida pelo nome da arma no cartão | não se aplica |
 
 ## Ordem de merge sugerida
 
