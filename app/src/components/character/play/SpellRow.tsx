@@ -103,6 +103,7 @@ export function SpellRow({
       hasSpellAttack: !!sc,
       saveDc: sc ? sc.saveDc.total : null,
       currentConcentration: concentratingOn,
+      spellModifier: sc ? sheet.abilities[sc.ability].modifier : 0,
       characterLevel,
     });
     if (plan.concentration && onConcentrate) {
@@ -114,6 +115,7 @@ export function SpellRow({
     for (const step of plan.steps) {
       if (step === 'attack' && sc) await roller.rollD20(`spell.${id}.hit`, `${spell.name} attack`, sc.attack.total);
       if (step === 'damage' && plan.damageDice) await roller.rollDamage(`spell.${id}.damage`, dmgLabel, plan.damageDice, 0);
+      if (step === 'heal' && plan.heal) await roller.rollDamage(`spell.${id}.heal`, `${spell.name} ${plan.heal.temp ? 'temporary hit points' : 'healing'}`, plan.heal.dice, 0);
     }
     setBusy(false);
   };

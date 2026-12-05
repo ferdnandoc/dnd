@@ -28,7 +28,7 @@ describe('suggestSpellRolls on real spells', () => {
     ['fireball', { save: 'dex', damage_dice: '8d6', damage_type: 'fire', per_slot_dice: '1d6' }],
     ['fire-bolt', { attack: true, damage_dice: '1d10', damage_type: 'fire', cantrip_scale: true }],
     ['burning-hands', { save: 'dex', damage_dice: '3d6', damage_type: 'fire', per_slot_dice: '1d6' }],
-    ['cure-wounds', {}],
+    ['cure-wounds', { heal_dice: '2d8', heal_add_modifier: true, heal_per_slot: '2d8' }],
     ['magic-missile', { damage_dice: '1d4+1', damage_type: 'force', projectiles: { count: 3, hit: 'auto', per_slot: 1 } }],
     ['scorching-ray', { attack: true, damage_dice: '2d6', damage_type: 'fire', projectiles: { count: 3, hit: 'attack', per_slot: 1 } }],
     ['eldritch-blast', { attack: true, damage_dice: '1d10', damage_type: 'force', projectiles: { count: 1, hit: 'attack', char_levels: [5, 11, 17] } }],

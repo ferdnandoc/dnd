@@ -25,6 +25,22 @@ describe('planCast', () => {
     const same = planCast({ ...base, currentConcentration: 'haste', spell: { name: 'Haste', level: 3, concentration: true }, cfg: {} });
     expect(same.concentration?.replaces).toBeNull();
   });
+  it('rolls healing with the modifier and the slot scale', () => {
+    const p = planCast({
+      ...base, slotLevel: 2, spellModifier: 3,
+      spell: { name: 'Cure Wounds', level: 1, concentration: false },
+      cfg: { heal_dice: '2d8', heal_add_modifier: true, heal_per_slot: '2d8' },
+    });
+    expect(p.steps).toEqual(['heal']);
+    expect(p.heal).toEqual({ dice: '4d8+3', temp: false, targets: 1 });
+  });
+  it('marks temporary hit points and ignores a broken heal config', () => {
+    const t = planCast({ ...base, slotLevel: 1, spell: { name: 'False Life', level: 1, concentration: false }, cfg: { heal_dice: '2d4+4', heal_temp: true } });
+    expect(t.heal?.temp).toBe(true);
+    const bad = planCast({ ...base, spell: { name: 'X', level: 1, concentration: false }, cfg: { heal_dice: 'oops' } });
+    expect(bad.heal).toBeNull();
+    expect(bad.steps).toEqual([]);
+  });
   it('ignores a broken roll config', () => {
     const p = planCast({ ...base, spell: { name: 'X', level: 1, concentration: false }, cfg: { damage_dice: 'banana' } });
     expect(p.damageDice).toBeNull();

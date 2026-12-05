@@ -381,6 +381,37 @@ export function createEncounterActions(ctx: ActionContext) {
     });
   }
 
+  /** Heals or gives temporary hit points through combat_heal_combatant (the server enforces the rules). */
+  async function healCombatant(
+    id: string,
+    amount: number,
+    opts: { temp?: boolean; revive?: boolean } = {},
+  ): Promise<Result & { healed: number; tempGained: number; reason: 'dead' | null }> {
+    const none = { healed: 0, tempGained: 0, reason: null } as const;
+    const view = ctx.getViews().find((v) => v.id === id);
+    if (!view || !Number.isInteger(amount) || amount < 0) return { ...FAIL, ...none };
+    let healResult: { healed: number; tempGained: number; reason: 'dead' | null } = { ...none };
+    const outcome = await tracked(id, async () => {
+      const { data, error } = await supabase.rpc('combat_heal_combatant', {
+        p_combatant_id: id,
+        p_amount: amount,
+        p_temp: opts.temp === true,
+        p_revive: opts.revive === true,
+      });
+      const r = data as unknown as (Hp & { healed?: number; temp_gained?: number; reason?: string | null }) | null;
+      if (error || !r || typeof r.hp !== 'number') return FAIL;
+      if (view.characterId) {
+        ctx.patchCharacter(view.characterId, { hit_points_current: r.hp, hit_points_max: r.hp_max, hit_points_temp: r.hp_temp });
+      } else {
+        ctx.setStats(id, { combatant_id: id, hp: r.hp, hp_max: r.hp_max, hp_temp: r.hp_temp } as unknown as CombatantStatsRow);
+      }
+      ctx.patchCombatant(id, { health_band: combatHealthBand(r.hp, r.hp_max) });
+      healResult = { healed: r.healed ?? 0, tempGained: r.temp_gained ?? 0, reason: r.reason === 'dead' ? 'dead' : null };
+      return OK;
+    });
+    return { ...outcome, ...healResult };
+  }
+
   async function setStats(id: string, s: { hpMax: number; hp: number; ac: number | null }): Promise<Result> {
     const enc = ctx.getEncounter();
     const view = ctx.getViews().find((v) => v.id === id);
@@ -440,6 +471,7 @@ export function createEncounterActions(ctx: ActionContext) {
     remove,
     damage: (id: string, amount: number) => hpCall(id, 'combat_apply_damage', amount),
     heal: (id: string, amount: number) => hpCall(id, 'combat_apply_healing', amount),
+    healCombatant,
     setTempHp: (id: string, value: number) => hpCall(id, 'combat_set_temp_hp', value),
     setStats,
     toggleCondition: (id: string, key: ConditionKey) => {

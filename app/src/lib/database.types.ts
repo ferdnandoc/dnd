@@ -2436,6 +2436,10 @@ export type Database = {
       };
       combat_set_initiatives: { Args: { p_encounter_id: string; p_entries: Json }; Returns: undefined };
       combat_set_temp_hp: { Args: { p_combatant_id: string; p_value: number }; Returns: Json };
+      combat_heal_combatant: {
+        Args: { p_amount: number; p_combatant_id: string; p_revive?: boolean; p_temp?: boolean };
+        Returns: Json;
+      };
       is_campaign_dm: { Args: { p_campaign_id: string }; Returns: boolean };
       is_campaign_member: { Args: { p_campaign_id: string }; Returns: boolean };
       admin_list_profiles: {

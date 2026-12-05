@@ -1,4 +1,5 @@
 import { ABILITIES, type AbilityKey } from '@/lib/dnd';
+import { castHealDice, parseHealFields, suggestHealing, validateHealFields, type HealFields } from '@/lib/healing';
 import { parseProjectileConfig, suggestProjectiles, validateProjectileConfig, type ProjectileConfig } from '@/lib/projectileConfig';
 import { DICE_LIMITS, formatTerms, parseDiceExpression, type DiceTerm, type Term } from '@/lib/dice';
 
@@ -13,7 +14,7 @@ export type RollConfig = {
   confirmed?: boolean;
   /** Darts, rays or beams: one card per projectile (see projectiles.ts). */
   projectiles?: ProjectileConfig;
-};
+} & HealFields;
 
 const MAX_DAMAGE_TYPE = 30;
 
@@ -78,6 +79,7 @@ export function parseRollConfig(raw: unknown): RollConfig {
   if (typeof input.per_slot_dice === 'string') cfg.per_slot_dice = input.per_slot_dice;
   if (typeof input.cantrip_scale === 'boolean') cfg.cantrip_scale = input.cantrip_scale;
   if (typeof input.confirmed === 'boolean') cfg.confirmed = input.confirmed;
+  Object.assign(cfg, parseHealFields(input));
   const projectiles = parseProjectileConfig(input.projectiles);
   if (projectiles) cfg.projectiles = projectiles;
   return cfg;
@@ -99,7 +101,7 @@ export function validateRollConfig(cfg: RollConfig): string | null {
     if (cfg.save) return 'A spell with projectiles cannot also be a saving throw spell.';
     if (!(cfg.projectiles.dice ?? cfg.damage_dice)) return 'Projectiles need damage dice.';
   }
-  return null;
+  return validateHealFields(cfg);
 }
 
 /** True when a cantrip's damage dice grow with the character level (not beams, targets or die changes). */
@@ -158,7 +160,13 @@ export function suggestSpellRolls(spell: { level?: number; description: string |
       delete cfg.per_slot_dice;
     }
   }
+  Object.assign(cfg, suggestHealing(spell));
   return cfg;
+}
+
+/** Dice to roll for the healing of one casting (casting modifier included), null when none. */
+export function castHealing(cfg: RollConfig, spellLevel: number, slotLevel: number, modifier: number): string | null {
+  return castHealDice(cfg, spellLevel, slotLevel, modifier);
 }
 
 /** characterLevel is optional: without it a cantrip stays at its base dice. */
