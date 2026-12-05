@@ -3,6 +3,7 @@
 // docs/superpowers/specs/2026-11-30-combate-design.md, section 5.
 import { parseDiceExpression } from '@/lib/dice';
 import { abilityModifier } from '@/lib/dnd';
+import { listApplies, type AttackSource } from '@/lib/damageDefenses';
 export { applyDamage as previewDamage, applyHealing as previewHealing } from '@/lib/sheet';
 
 // Conditions ------------------------------------------------------------------
@@ -174,39 +175,49 @@ export type Defenses = { resistances: string[]; immunities: string[]; vulnerabil
 export type DamageOverride = 'auto' | 'normal' | 'resist' | 'vulnerable' | 'immune';
 export type DamageApplied = 'normal' | 'resisted' | 'vulnerable' | 'resisted_vulnerable' | 'immune';
 
-function entryMatches(entry: string, type: string): boolean {
-  const e = entry.toLowerCase();
-  return e === type || e.split(/[^a-z]+/).includes(type);
-}
+export type AdjustResult = { amount: number; applied: DamageApplied; notes?: string[] };
 
-// The "nonmagical" qualifier of an entry is not evaluated: use the manual override.
+/**
+ * Suggested amount for one damage part. Entries with a condition ("from nonmagical attacks that aren't
+ * silvered") are evaluated against `source`; when the source is not known the entry is not applied and
+ * a note tells the GM it might. Immunity wins; resistance and vulnerability to one type both apply
+ * (halve, then double, rounded down).
+ */
 export function adjustDamage(
   amount: number,
   type: string | null,
   defenses: Defenses | null,
   override: DamageOverride,
-): { amount: number; applied: DamageApplied } {
+  source?: AttackSource,
+): AdjustResult {
   const base = Number.isInteger(amount) && amount > 0 ? amount : 0;
   let immune = false;
   let resist = false;
   let vulnerable = false;
+  const notes: string[] = [];
   if (override === 'auto') {
     const t = type?.toLowerCase().trim() ?? '';
     if (t && defenses) {
-      immune = defenses.immunities.some((e) => entryMatches(e, t));
-      resist = defenses.resistances.some((e) => entryMatches(e, t));
-      vulnerable = defenses.vulnerabilities.some((e) => entryMatches(e, t));
+      const check = (list: string[], label: string): boolean => {
+        const r = listApplies(list, t, source);
+        if (r === 'unknown') notes.push(`${label} may apply: it depends on whether the attack is magical or silvered`);
+        return r === 'yes';
+      };
+      immune = check(defenses.immunities, 'Immunity');
+      resist = check(defenses.resistances, 'Resistance');
+      vulnerable = check(defenses.vulnerabilities, 'Vulnerability');
     }
   } else {
     immune = override === 'immune';
     resist = override === 'resist';
     vulnerable = override === 'vulnerable';
   }
+  const withNotes = (r: { amount: number; applied: DamageApplied }): AdjustResult => (notes.length > 0 ? { ...r, notes } : r);
   if (immune) return { amount: 0, applied: 'immune' };
-  if (resist && vulnerable) return { amount: Math.floor(base / 2) * 2, applied: 'resisted_vulnerable' };
-  if (resist) return { amount: Math.floor(base / 2), applied: 'resisted' };
-  if (vulnerable) return { amount: base * 2, applied: 'vulnerable' };
-  return { amount: base, applied: 'normal' };
+  if (resist && vulnerable) return withNotes({ amount: Math.floor(base / 2) * 2, applied: 'resisted_vulnerable' });
+  if (resist) return withNotes({ amount: Math.floor(base / 2), applied: 'resisted' });
+  if (vulnerable) return withNotes({ amount: base * 2, applied: 'vulnerable' });
+  return withNotes({ amount: base, applied: 'normal' });
 }
 
 // Monster hit points, placement and labels (encounter builder) --------------------

@@ -1,4 +1,5 @@
 // What casting a spell sets in motion, decided in one place so the sheet can run it in one click.
+import { planProjectiles, projectileDice } from './projectiles';
 import { castDamageDice, castHealing, validateRollConfig, type RollConfig } from './spells';
 
 export type CastStep = 'attack' | 'damage' | 'heal';
@@ -22,17 +23,28 @@ export function planCast(args: {
   hasSpellAttack: boolean;
   saveDc: number | null;
   currentConcentration: string | null;
+  /** Level of the caster, for beams that come with character level. Optional; the caller owns it. */
+  casterLevel?: number | null;
   /** Spellcasting ability modifier, added to healing that says so. */
   spellModifier?: number;
 }): CastPlan {
   const { spell, cfg, slotLevel } = args;
-  const damageDice = validateRollConfig(cfg) ? null : castDamageDice(cfg, spell.level, slotLevel);
+  const projectiles = planProjectiles(cfg, spell.level, slotLevel, args.casterLevel);
+  const damageDice = validateRollConfig(cfg) ? null : projectiles ? projectileDice(cfg) : castDamageDice(cfg, spell.level, slotLevel);
   const healDice = validateRollConfig(cfg) ? null : castHealing(cfg, spell.level, slotLevel, args.spellModifier ?? 0);
   const heal = healDice ? { dice: healDice, temp: cfg.heal_temp === true, targets: cfg.heal_targets ?? 1 } : null;
   const steps: CastStep[] = [];
-  if (cfg.attack && args.hasSpellAttack) steps.push('attack');
-  // A save spell still rolls its damage: the targets save against it.
-  if (damageDice) steps.push('damage');
+  if (projectiles) {
+    // One attack (when each projectile has its own) and one damage roll per projectile.
+    for (let i = 0; i < projectiles.count; i += 1) {
+      if (projectiles.hit === 'attack' && args.hasSpellAttack) steps.push('attack');
+      steps.push('damage');
+    }
+  } else {
+    if (cfg.attack && args.hasSpellAttack) steps.push('attack');
+    // A save spell still rolls its damage: the targets save against it.
+    if (damageDice) steps.push('damage');
+  }
   if (heal) steps.push('heal');
   const current = args.currentConcentration?.trim() || null;
   const concentration = spell.concentration
