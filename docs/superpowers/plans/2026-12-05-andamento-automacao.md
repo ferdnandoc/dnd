@@ -15,7 +15,7 @@ Arquivo de retomada. Quem assumir a sessão (outro bot ou o Claude depois de um 
 | Fluxo | Branch | PR | Estado | Migração aplicada em produção |
 |---|---|---|---|---|
 | R0 auditoria | claude/auto-r0 | 106 | entregue, CI a conferir. Piso gravado: SRD monstros 528, SRD magias 91, books monstros 2048, books magias 196. Relatório em `docs/superpowers/auditoria-automacao.md`. Banco de produção (650 magias) não auditado | não se aplica |
-| R1 Multiattack | claude/auto-r1 | - | lançado | não se aplica |
+| R1 Multiattack | claude/auto-r1 | 109 | entregue, CI a conferir. `lib/multiattack.ts` e `MultiattackControl.tsx` no statblock do mestre. 173 de 178 Multiattack do SRD viram sequência. Ficam sem sequência: hydra, kraken, planetar e talvez bandit e scout (corpus não rodado de novo depois do ajuste). Sem automação para lendárias, para o lado do jogador, nem para "troque um ataque por conjuração" | não se aplica |
 | R2 vários dardos e raios | claude/auto-r2 | - | lançado | não |
 | R3 cantrip por nível | claude/auto-r3 | 108 | entregue, CI a conferir. Flag `cantrip_scale` no RollConfig, `castDamageDice(..., characterLevel?)`, `withCantripScale` para linhas antigas. Pendência de uma linha: `actionRows.ts` ainda chama `castDamageDice` sem nível, então a lista de ações mostra o dado base. Sem toggle no editor. Conflito pequeno esperado com R2 e R4 nas mesmas assinaturas | não se aplica |
 | R4 cura e PV temporário | claude/auto-r4 | - | lançado | não |
