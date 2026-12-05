@@ -865,6 +865,8 @@ export type Database = {
           natural_roll: number | null;
           range_kind: string;
           reasons: string[];
+          recurring_effect_id: string | null;
+          recurring_round: number | null;
           resolved_at: string | null;
           save_ability: string | null;
           save_dc: number | null;
@@ -883,6 +885,45 @@ export type Database = {
           resolved_at?: string | null;
           shown_amount?: number | null;
           shown_kind?: string | null;
+        };
+        Relationships: [];
+      };
+      combat_recurring_effects: {
+        Row: {
+          campaign_id: string;
+          created_at: string;
+          damage: Json;
+          encounter_id: string;
+          ends_round: number;
+          half_on_save: boolean;
+          id: string;
+          label: string;
+          save_ability: string | null;
+          save_dc: number | null;
+          save_ends: boolean;
+          source_combatant_id: string | null;
+          target_combatant_id: string;
+          trigger: string;
+          turn_owner: string;
+          uses_left: number | null;
+        };
+        Insert: {
+          damage: Json;
+          ends_round: number;
+          half_on_save?: boolean;
+          label: string;
+          save_ability?: string | null;
+          save_dc?: number | null;
+          save_ends?: boolean;
+          source_combatant_id?: string | null;
+          target_combatant_id: string;
+          trigger: string;
+          turn_owner?: string;
+          uses_left?: number | null;
+        };
+        Update: {
+          ends_round?: number;
+          uses_left?: number | null;
         };
         Relationships: [];
       };
@@ -2372,6 +2413,10 @@ export type Database = {
           p_target_ac?: number;
           p_to_hit?: number;
         };
+        Returns: Database['public']['Tables']['combat_attacks']['Row'];
+      };
+      combat_roll_recurring: {
+        Args: { p_effect_id: string };
         Returns: Database['public']['Tables']['combat_attacks']['Row'];
       };
       combat_roll_save: { Args: { p_attack_id: string; p_bonus?: number; p_mode?: string }; Returns: Json };

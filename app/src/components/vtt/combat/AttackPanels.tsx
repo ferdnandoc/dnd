@@ -7,6 +7,7 @@ import type { AttackSource } from '@/lib/damageDefenses';
 import type { CombatantView } from '@/lib/encounterActions';
 import type { useEncounter } from '@/lib/useEncounter';
 import type { AttackCardRow } from '@/lib/useCombatAttacks';
+import { Button } from '@/components/ui/Button';
 import { AttackCardView, ResolvePanel } from './AttackCard';
 import { ConcentrationCheck } from './ConcentrationCheck';
 import { ApplyConditionButton, pcSaveBonus, SaveRollPanel, SpellCastSection } from './SpellCards';
@@ -99,6 +100,11 @@ export function AttackFeed({
               )}
               {isDm && card.hit !== false && (card.kind !== 'save' || card.save_success !== null) && (
                 <ApplyConditionButton card={card} onApply={() => encounter.attacks.applyCondition(card.id)} />
+              )}
+              {isDm && card.save_success === true && card.recurring_effect_id && encounter.recurring.effects.some((e) => e.id === card.recurring_effect_id && e.save_ends) && (
+                <Button variant="secondary" onClick={() => void encounter.recurring.end(card.recurring_effect_id!)}>
+                  Save succeeded: end {card.label}
+                </Button>
               )}
               {isDm && <CardConcentration encounter={encounter} card={card} />}
             </AttackCardView>
