@@ -14,6 +14,7 @@ import {
   type ApplyMode,
 } from '@/lib/attackRules';
 import type { DamageOverride } from '@/lib/combat';
+import { presetKeyOf, SOURCE_PRESETS, type AttackSource } from '@/lib/damageDefenses';
 import { previewDamage } from '@/lib/combat';
 import { GM_ROLL_TAG } from '@/lib/combatFlow';
 import { conditionLine, saveHeadline, saveOutcomeText, suggestSaveOutcome } from '@/lib/spellTargeting';
@@ -158,8 +159,10 @@ export function ResolvePanel({
   resolution,
   onResolve,
   onShow,
+  sourceHint,
 }: {
   card: AttackCardRow;
+  sourceHint?: AttackSource;
   target: CombatantView | undefined;
   resolution: ResolutionRow | undefined;
   onResolve: (input: ResolveInput) => Promise<{ error: string | null }>;
@@ -172,7 +175,14 @@ export function ResolvePanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const suggestion = useMemo(() => suggestDamage(parts, target?.defenses ?? null, overrides), [parts, target?.defenses, overrides]);
+  // A spell is magical; a weapon from a sheet brings its own flags; anything else the GM picks.
+  const [sourceKey, setSourceKey] = useState<string>(presetKeyOf(sourceHint ?? (card.kind === 'save' ? { magical: true } : undefined)));
+  const source = SOURCE_PRESETS.find((p) => p.key === sourceKey)?.source;
+  const suggestion = useMemo(
+    () => suggestDamage(parts, target?.defenses ?? null, overrides, source),
+    [parts, target?.defenses, overrides, source],
+  );
+  const notes = [...new Set(suggestion.parts.flatMap((p) => p.notes))];
   const amount = amountFor(mode, suggestion.sum);
   const hp = target?.hp ?? null;
   const preview = hp ? previewDamage({ current: hp.current, temp: hp.temp }, amount) : null;
@@ -236,6 +246,25 @@ export function ResolvePanel({
   return (
     <div className="space-y-2 border-t border-ember/40 pt-2" aria-label="GM confirmation" data-testid="resolve-panel">
       <p className="text-ember">Only you see this panel. The table sees the result of the roll and nothing else until you choose.</p>
+      {parts.length > 0 && (
+        <label className="flex flex-wrap items-center gap-2 text-bone">
+          <span>Attack source</span>
+          <select aria-label="Attack source" className={select} value={sourceKey} onChange={(e) => setSourceKey(e.target.value)}>
+            {SOURCE_PRESETS.map((o) => (
+              <option key={o.key} value={o.key}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {notes.length > 0 && (
+        <ul className="text-ember" data-testid="defense-notes">
+          {notes.map((n) => (
+            <li key={n}>{n}. Pick the attack source, or adjust the part by hand.</li>
+          ))}
+        </ul>
+      )}
       {parts.length === 0 ? (
         <p className="text-mist">No damage was rolled.</p>
       ) : (
