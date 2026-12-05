@@ -4,8 +4,9 @@ import type { CharacterRow } from '@/lib/types';
 import type { RangeKind } from '@/lib/attackRules';
 import type { AttackSource } from '@/lib/damageDefenses';
 import { fetchItemsBySlugs } from '@/lib/compendiumLookup';
-import { computeArmorClass, toInventoryEntry, weaponAttack, type InventoryEntry } from '@/lib/inventory';
+import { computeArmorClass, toInventoryEntry, type InventoryEntry } from '@/lib/inventory';
 import { computeSheet, type SheetInput } from '@/lib/sheet';
+import { weaponVariants } from '@/lib/weaponVariants';
 
 /** One thing a character can attack with, ready to hand to the attack declaration. */
 export type AttackOption = {
@@ -56,22 +57,23 @@ export function combatFromEntries(character: CharacterRow, entries: InventoryEnt
     range: 'melee',
   }));
   for (const entry of entries) {
-    const w = weaponAttack(entry, {
+    const ctx = {
       strModifier: sheet.abilities.str.modifier,
       dexModifier: sheet.abilities.dex.modifier,
       proficiencyBonus: sheet.proficiencyBonus.total,
-    });
-    if (!w) continue;
-    attacks.push({
-      key: `weapon.${entry.id}`,
-      name: w.name,
-      toHit: w.toHit.total,
-      damageDice: w.damageDice,
-      damageBonus: w.damageBonus.total,
-      damageType: w.damageType,
-      range: weaponRange(entry.weapon?.properties),
-      source: weaponSource(entry),
-    });
+    };
+    for (const v of weaponVariants(entry, ctx, weaponRange(entry.weapon?.properties))) {
+      attacks.push({
+        key: v.kind === 'one-hand' ? `weapon.${entry.id}` : `weapon.${entry.id}.${v.kind}`,
+        name: `${v.attack.name}${v.suffix}`,
+        toHit: v.attack.toHit.total,
+        damageDice: v.damageDice,
+        damageBonus: v.attack.damageBonus.total,
+        damageType: v.attack.damageType,
+        range: v.range,
+        source: weaponSource(entry),
+      });
+    }
   }
   return { armorClass, attacks };
 }

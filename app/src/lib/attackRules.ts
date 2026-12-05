@@ -37,6 +37,8 @@ export function suggestAttackMode(args: {
   attacker: readonly ConditionKey[];
   target: readonly ConditionKey[];
   range: RangeKind;
+  /** A hostile creature that can act is within 5 ft of the attacker: a ranged attack has Disadvantage. */
+  hostileAdjacent?: boolean;
 }): ModeSuggestion {
   const adv: string[] = [];
   const dis: string[] = [];
@@ -45,6 +47,7 @@ export function suggestAttackMode(args: {
     if (args.range === 'melee') adv.push('Target is Prone (melee within 5 ft)');
     else dis.push('Target is Prone (ranged)');
   }
+  if (args.range === 'ranged' && args.hostileAdjacent) dis.push('Hostile creature within 5 ft (ranged attack)');
   if (args.target.includes('invisible')) dis.push('Target is Invisible');
   if (args.attacker.includes('invisible')) adv.push('Attacker is Invisible');
   for (const c of DIS_OWN) {
