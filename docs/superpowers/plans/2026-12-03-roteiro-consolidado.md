@@ -36,7 +36,7 @@ Em produção e mergeado:
 - Compêndio único com SRD, 5e e 5.5e, 4501 registros de livros, tokens de monstro vinculados. Os 18 tokens sem monstro continuam em `app/supabase/seed-data/books/CORRECOES.md`. Os 22 tokens novos de Phandelver (PR 86) não resolvem esses 18.
 - Acesso por convite com login Google e admin do site. Criador de personagem em `/characters/new`. Hospedagem na Vercel.
 - Mesa: régua, gabaritos, ping, presença, vídeo, Circle, rotação, seleção múltipla, copiar e colar, desfazer.
-- Paredes, portas e janelas: desenho (79), bloqueio de movimento do jogador (84, `lib/moveWalls.ts`) e colocação livre fora da grade com ímã (88, `lib/wallPlacement.ts`). Só no cliente, e a luz ainda atravessa paredes.
+- Paredes, portas e janelas: desenho (79), bloqueio de movimento do jogador (84, `lib/moveWalls.ts`) e colocação livre fora da grade com ímã (88, `lib/wallPlacement.ts`). O banco também recusa o movimento do jogador contra parede (97), e a luz é bloqueada por parede e porta fechada (95).
 - Combate: magia com alvo e condições com rodadas (80), ações de monstro no formato compacto do livro e prévia do ataque (91).
 - Ficha: filtros e tabela de ações, topo com defesas e condições, espaços de magia por classe, macros Roll20 coladas por personagem (73).
 - Mestre: diário com handouts e tabelas, mais handout ao vivo e confirmações em linha (85).
@@ -62,7 +62,7 @@ Em ordem de prioridade:
 ## 5. Riscos novos apontados na revisão
 
 - O ouvinte de DELETE em `campaign_journal` não tem filtro, porque o Realtime não filtra DELETE. Todo cliente recebe os DELETE de todas as campanhas, só com o id, e recarrega a lista. É carga extra, sem vazar conteúdo.
-- O bloqueio por paredes está só no cliente e `approve_token_move` não confere paredes. O teste é uma reta entre centros: um arrasto longo que contorna um canto é recusado, e um token grande passa por fresta menor que ele.
+- O bloqueio por paredes vale no cliente e no banco (97), mas `approve_token_move` não reconfere paredes. O teste é uma reta entre centros: um arrasto longo que contorna um canto é recusado, e um token grande passa por fresta menor que ele.
 - Com paredes livres a visão é testada no centro da célula, então uma parede que corta a célula dá resultado grosseiro. Sem o ímã de pontas, frestas deixam a visão vazar. Muitos segmentos curtos pesam no cálculo.
 - Só o mestre abre portas. Um jogador atrás de porta fechada depende dele.
 - Os 22 tokens novos estão em `public/` e qualquer pessoa os baixa pela Vercel, apesar do repositório privado. Conferir a origem e os direitos da arte.

@@ -8,7 +8,7 @@ Nenhuma. Tudo o que foi aberto até agora está mergeado.
 
 ## Já mergeado, vale olhar em uso
 
-- PR 79: paredes, portas e janelas que bloqueiam a visão. Desenhar no modo dinâmico. O movimento do jogador é bloqueado desde o PR 84, só no cliente. A luz ainda atravessa paredes.
+- PR 79: paredes, portas e janelas que bloqueiam a visão. Desenhar no modo dinâmico. O movimento do jogador é bloqueado no cliente desde o PR 84 e no banco desde o PR 97. Parede e porta fechada bloqueiam a luz desde o PR 95, e a janela ainda bloqueia a luz por decisão do dono.
 - PR 80: magia com alvo (ataque e salvaguarda contra monstro, mestre confirma dano, condição com rodadas). Testar de ponta a ponta com dois navegadores. Sem área, sem vários alvos, sem concentração de monstro.
 - PR 65: mapas novos nascem no modo dinâmico. A luz ambiente continua "bright", então o raio só aparece com mapa escuro ou com luz e visão no escuro configuradas.
 - PR 66 e 75: sorteio, nomes sugeridos e cartões no criador. Não vi na tela.
