@@ -29,6 +29,21 @@ Migrações já aplicadas em produção: 160000 paredes bloqueiam movimento, 170
 - PR 102: cone de luz, tom da visão noturna e nitidez da borda, três seletores no painel de visão do token. O cone segue a rotação do token. Não vi o visual: conferir o `mix-blend-mode` do tom e o desempenho em mapa grande.
 - PR 103: área de magia lista os alvos com caixas marcadas, uma conjuração por alvo, e teste de Constituição de concentração depois do dano. Pendências: o dano é rolado por alvo, e a regra pede uma rolagem por conjuração, o que exige uma função nova no banco. Monstro conjurando área não está coberto. Sem cobertura nem linha de visão na área. O teste do monstro usa `Math.random` no cliente do mestre.
 
+## Automação de ataques e magias (PRs 106 a 114), nada visto na tela
+
+Migrações já aplicadas em produção: 270000 carta que acerta sozinha, 280000 cura e PV temporário, 290000 dano recorrente.
+
+- PR 106 (R0): auditoria de cobertura. Rodar `cd app && npx tsx scripts/audit-automation.ts` e ler `docs/superpowers/auditoria-automacao.md`. O banco de produção com 650 magias não foi auditado.
+- PR 107 (R6): botões "(two hands)" e "(thrown)" nos ataques de arma da ficha. Decisões abertas: crítico no 19, dano extra por característica como Sneak Attack, ataques manuais da ficha sempre corpo a corpo.
+- PR 108 (R3): truques crescem por nível do personagem (5, 11 e 17). Conferir a lista de ações, que ainda mostra o dado base.
+- PR 109 (R1): botão de Multiattack no statblock do monstro. Hidra, kraken e planetar não geram sequência.
+- PR 110 (R8): seletor "Attack source" no painel de resolução, só para o mestre. Resistência a "nonmagical" com origem desconhecida deixou de ser aplicada em silêncio. Decisão aberta: resistência mais vulnerabilidade hoje divide e depois dobra arredondando para baixo (7 vira 6), e a regra literal é cancelar.
+- PR 111 (R2): Mísseis Mágicos, Raios Ardentes e Rajada Mística com uma carta por projétil. Testar com dois navegadores.
+- PR 112 (R7): ajustes nos leitores de texto de magia e de ação de monstro, com correções por magia. Ficaram de fora 16 ataques de dano fixo e a escolha do tipo de dano.
+- PR 113 (R4): magia de cura e PV temporário, e ações de monstro que curam. Um jogador só aplica cura em si mesmo, para curar outro o mestre aplica pelo painel. Testar o fluxo de rolar e aplicar.
+- PR 114 (R5): dano recorrente. Testar o painel "Recurring damage due" no tracker, o formulário de efeito, a carta `recurring` e a lista do jogador. Fim do efeito por salvaguarda e entrada em área são manuais.
+- Decisão aberta: tabela `automation_overrides` no banco, no lugar das correções em código.
+
 ## Para conferir no navegador (PR 85 e correção dos canais)
 
 - Handout ao vivo: com mestre e jogador em dois navegadores, mostrar, esconder, criar e apagar um handout e ver a lista do jogador mudar sem recarregar. Esconder é o caso difícil, pois o banco não entrega ao jogador a linha que deixou de ser visível; por isso o mestre também avisa por broadcast.
