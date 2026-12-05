@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/database.types';
 import type { CharacterRow } from '@/lib/types';
 import type { RangeKind } from '@/lib/attackRules';
+import type { AttackSource } from '@/lib/damageDefenses';
 import { fetchItemsBySlugs } from '@/lib/compendiumLookup';
 import { computeArmorClass, toInventoryEntry, type InventoryEntry } from '@/lib/inventory';
 import { computeSheet, type SheetInput } from '@/lib/sheet';
@@ -17,11 +18,21 @@ export type AttackOption = {
   damageBonus: number;
   damageType: string;
   range: RangeKind;
+  /** What the weapon is made of, when the sheet says so. Unset on a hand-written attack. */
+  source?: AttackSource;
 };
 
 export type CharacterCombat = { armorClass: number; attacks: AttackOption[] };
 
 type Client = SupabaseClient<Database>;
+
+/** Magic, silvered or adamantine, read from the sheet entry. A magic bonus or a rarity means magical. */
+export function weaponSource(entry: InventoryEntry): AttackSource {
+  const rarity = (entry.rarity ?? '').trim().toLowerCase();
+  const magical = entry.bonus > 0 || (rarity !== '' && rarity !== 'none' && rarity !== 'mundane') || /\+\d/.test(entry.name);
+  const name = `${entry.name} ${entry.notes ?? ''}`.toLowerCase();
+  return { magical, silvered: /silver/.test(name), adamantine: /adamantine/.test(name) };
+}
 
 /** Ranged when the weapon needs ammunition; the player can still be told apart from melee by the name. */
 export function weaponRange(properties: string[] | null | undefined): RangeKind {
@@ -60,6 +71,7 @@ export function combatFromEntries(character: CharacterRow, entries: InventoryEnt
         damageBonus: v.attack.damageBonus.total,
         damageType: v.attack.damageType,
         range: v.range,
+        source: weaponSource(entry),
       });
     }
   }

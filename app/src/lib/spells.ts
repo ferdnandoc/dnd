@@ -1,4 +1,5 @@
 import { ABILITIES, type AbilityKey } from '@/lib/dnd';
+import { parseProjectileConfig, suggestProjectiles, validateProjectileConfig, type ProjectileConfig } from '@/lib/projectileConfig';
 import { DICE_LIMITS, formatTerms, parseDiceExpression, type DiceTerm, type Term } from '@/lib/dice';
 
 export type RollConfig = {
@@ -8,6 +9,8 @@ export type RollConfig = {
   damage_type?: string;
   per_slot_dice?: string;
   confirmed?: boolean;
+  /** Darts, rays or beams: one card per projectile (see projectiles.ts). */
+  projectiles?: ProjectileConfig;
 };
 
 const MAX_DAMAGE_TYPE = 30;
@@ -28,7 +31,16 @@ const DAMAGE_TYPES = [
 
 const SAVE_PATTERN = /\b(strength|dexterity|constitution|intelligence|wisdom|charisma)\s+saving throw/i;
 const DAMAGE_PATTERN = /\b(\d+d\d+(?:\s*[+-]\s*\d+)?)\s+([a-z]+)\s+damage\b/i;
-const PER_SLOT_PATTERN = /increases by (\d+d\d+) for each (?:spell )?slot level above/i;
+// Fallbacks, tried only when DAMAGE_PATTERN finds nothing. "Force damage equal to 4d12 plus your
+// spellcasting ability modifier" (the modifier is not suggested, the player adds it when confirming).
+const DAMAGE_EQUAL_PATTERN = new RegExp(
+  `\\b(${DAMAGE_TYPES.join('|')})\\s+damage equal to (\\d+d\\d+(?:\\s*[+-]\\s*\\d+)?)`,
+  'i',
+);
+// "3d8 damage of the chosen type": the dice are certain, the type is the caster's choice, so it stays empty.
+const DAMAGE_CHOSEN_PATTERN =
+  /\b(\d+d\d+(?:\s*[+-]\s*\d+)?)\s+damage of (?:the chosen type|the spirit's type|a type you choose)/i;
+const PER_SLOT_PATTERN = /increases by (\d+d\d+) for (?:each|every) (?:spell )?slot level above/i;
 
 // Same criterion as damageTerms in sheetRolls: parses, no label, at least one dice term.
 function parseDamage(expression: string): Term[] | null {
@@ -60,6 +72,8 @@ export function parseRollConfig(raw: unknown): RollConfig {
   if (typeof input.damage_type === 'string') cfg.damage_type = input.damage_type;
   if (typeof input.per_slot_dice === 'string') cfg.per_slot_dice = input.per_slot_dice;
   if (typeof input.confirmed === 'boolean') cfg.confirmed = input.confirmed;
+  const projectiles = parseProjectileConfig(input.projectiles);
+  if (projectiles) cfg.projectiles = projectiles;
   return cfg;
 }
 
@@ -72,6 +86,12 @@ export function validateRollConfig(cfg: RollConfig): string | null {
   }
   if (cfg.damage_type && cfg.damage_type.length > MAX_DAMAGE_TYPE) {
     return `Damage type is too long (max ${MAX_DAMAGE_TYPE} characters).`;
+  }
+  if (cfg.projectiles) {
+    const bad = validateProjectileConfig(cfg.projectiles);
+    if (bad) return bad;
+    if (cfg.save) return 'A spell with projectiles cannot also be a saving throw spell.';
+    if (!(cfg.projectiles.dice ?? cfg.damage_dice)) return 'Projectiles need damage dice.';
   }
   return null;
 }
@@ -87,11 +107,27 @@ export function suggestSpellRolls(spell: { description: string | null; higher_le
   if (save) cfg.save = ABILITY_BY_NAME[save[1].toLowerCase()];
 
   const damage = DAMAGE_PATTERN.exec(description);
+  let found: { dice: string; type?: string } | null = null;
   if (damage && DAMAGE_TYPES.includes(damage[2].toLowerCase())) {
-    cfg.damage_dice = damage[1].replace(/\s+/g, '');
-    cfg.damage_type = damage[2].toLowerCase();
+    found = { dice: damage[1], type: damage[2].toLowerCase() };
+  } else {
+    const equal = DAMAGE_EQUAL_PATTERN.exec(description);
+    // The chosen-type form also describes riders (Elemental Weapon), so it needs an attack or a save to hang on.
+    const chosen = equal || !(cfg.attack || cfg.save) ? null : DAMAGE_CHOSEN_PATTERN.exec(description);
+    if (equal) found = { dice: equal[2], type: equal[1].toLowerCase() };
+    else if (chosen) found = { dice: chosen[1] };
+  }
+  if (found) {
+    cfg.damage_dice = found.dice.replace(/\s+/g, '');
+    if (found.type) cfg.damage_type = found.type;
     const perSlot = PER_SLOT_PATTERN.exec(higher);
     if (perSlot) cfg.per_slot_dice = perSlot[1];
+    const projectiles = suggestProjectiles(description, higher);
+    if (projectiles) {
+      // Slots add projectiles, not dice: per_slot_dice would scale every one of them.
+      cfg.projectiles = projectiles;
+      delete cfg.per_slot_dice;
+    }
   }
   return cfg;
 }
