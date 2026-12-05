@@ -5,6 +5,7 @@ import type { CompendiumMonsterRow } from '@/lib/compendium';
 import { ABILITIES, type AbilityKey } from '@/lib/dnd';
 import { cleanActionText } from '@/lib/monsterActionText';
 import { parseMonsterActions } from '@/lib/monsterActions';
+import { applyMonsterOverrides } from '@/lib/automationOverrides';
 import { abilityLine, savesText, sensesText, skillsText, speedText } from '@/lib/monsterStatblock';
 import { useSheetRoller } from '@/lib/useSheetRoller';
 import type { RollMode } from '@/lib/sheetRolls';
@@ -51,10 +52,10 @@ export function MonsterStatblock({
   const traits = useMemo(() => parseMonsterActions(monster.traits), [monster.traits]);
   const sections = useMemo(
     () => [
-      { title: 'Actions', items: parseMonsterActions(monster.actions) },
-      { title: 'Bonus Actions', items: parseMonsterActions(monster.bonus_actions) },
-      { title: 'Reactions', items: parseMonsterActions(monster.reactions) },
-      { title: 'Legendary Actions', items: parseMonsterActions(monster.legendary_actions) },
+      { title: 'Actions', items: applyMonsterOverrides(monster.slug, parseMonsterActions(monster.actions)) },
+      { title: 'Bonus Actions', items: applyMonsterOverrides(monster.slug, parseMonsterActions(monster.bonus_actions)) },
+      { title: 'Reactions', items: applyMonsterOverrides(monster.slug, parseMonsterActions(monster.reactions)) },
+      { title: 'Legendary Actions', items: applyMonsterOverrides(monster.slug, parseMonsterActions(monster.legendary_actions)) },
     ],
     [monster.actions, monster.bonus_actions, monster.reactions, monster.legendary_actions],
   );
