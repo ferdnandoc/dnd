@@ -2,6 +2,7 @@
 
 import { parseSenses } from '@/lib/senses';
 import type { MapRow, TokenRow } from '@/lib/types';
+import { DEFAULT_SHARPNESS } from '@/lib/visionLook';
 import type { Footprint, LightSource, Observer, VisionResult, VisionTarget } from '@/lib/vision';
 
 export type MapLightLike = { col: number; row: number; kind: 'light' | 'darkness'; bright_ft: number; dim_ft: number };
@@ -52,7 +53,15 @@ export function lightSourcesFrom(
   for (const t of tokens) {
     if (t.light_bright_ft + t.light_dim_ft <= 0) continue;
     if (opts.forPlayer && !t.visible_to_players && t.owner_user_id !== opts.viewerUserId) continue;
-    out.push({ ...footprintOf(t), kind: 'light', brightFt: t.light_bright_ft, dimFt: t.light_dim_ft });
+    out.push({
+      ...footprintOf(t),
+      kind: 'light',
+      brightFt: t.light_bright_ft,
+      dimFt: t.light_dim_ft,
+      // The beam points the way the token faces.
+      angleDeg: t.light_angle,
+      dirDeg: t.rotation,
+    });
   }
   return out;
 }
@@ -144,4 +153,14 @@ export function viewAsOptions(tokens: TokenRow[], names: Record<string, string>)
   return Array.from(first, ([userId, label]) => ({ userId, label: names[userId] ?? label })).sort((a, b) =>
     a.label.localeCompare(b.label),
   );
+}
+
+/** Paint options of the viewer's observer tokens: the first night tint set and the sharpness of the first token. */
+export function viewLookOf(observerTokens: ReadonlyArray<Pick<TokenRow, 'night_tint' | 'vision_sharpness'>>): {
+  nightTint: string | null;
+  sharpness: number;
+} {
+  const tinted = observerTokens.find((t) => t.night_tint);
+  const first = observerTokens[0];
+  return { nightTint: tinted?.night_tint ?? null, sharpness: first ? first.vision_sharpness : DEFAULT_SHARPNESS };
 }

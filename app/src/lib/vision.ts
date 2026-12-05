@@ -11,7 +11,14 @@ import { inFieldOfView } from '@/lib/fieldOfView';
 export type { AmbientLight } from '@/lib/types';
 
 export type Footprint = { col: number; row: number; size: number };
-export type LightSource = Footprint & { kind: 'light' | 'darkness'; brightFt: number; dimFt: number };
+export type LightSource = Footprint & {
+  kind: 'light' | 'darkness';
+  brightFt: number;
+  dimFt: number;
+  /** Cone of the light in degrees (missing or 360 is a full circle) and the direction it points (0 up, clockwise). */
+  angleDeg?: number;
+  dirDeg?: number;
+};
 /** light: 0 dark, 1 dim, 2 bright. magicalDark: 1 inside a magical darkness. */
 export type LightGrid = {
   /** Dimensions of this grid in its own cells (map cells times `sub`). */
@@ -109,6 +116,14 @@ export function computeLightGrid(a: {
       for (let c = c0; c <= c1; c++) {
         const ft = rangeFt(s, (c + 0.5) / sub, y);
         if (ft > reach + EPS) continue;
+        // A directional light (lantern, beam) only reaches inside its cone; the bearer's own square is always lit.
+        if (
+          s.angleDeg !== undefined &&
+          ft > 0 &&
+          !inFieldOfView({ x: s.col + s.size / 2, y: s.row + s.size / 2 }, { x: (c + 0.5) / sub, y }, s.dirDeg, s.angleDeg)
+        ) {
+          continue;
+        }
         if (a.blocks && a.blocks(s, c, r, sub)) continue;
         const i = r * cols + c;
         if (s.kind === 'darkness') {

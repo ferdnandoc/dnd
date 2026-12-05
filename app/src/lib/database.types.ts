@@ -2187,6 +2187,9 @@ export type Database = {
           locked: boolean;
           rotation: number;
           vision_angle: number;
+          light_angle: number;
+          night_tint: string | null;
+          vision_sharpness: number;
           map_id: string;
           monster_slug: string | null;
           owner_user_id: string | null;
@@ -2217,6 +2220,9 @@ export type Database = {
           locked?: boolean;
           rotation?: number;
           vision_angle?: number;
+          light_angle?: number;
+          night_tint?: string | null;
+          vision_sharpness?: number;
           map_id: string;
           monster_slug?: string | null;
           owner_user_id?: string | null;
@@ -2247,6 +2253,9 @@ export type Database = {
           locked?: boolean;
           rotation?: number;
           vision_angle?: number;
+          light_angle?: number;
+          night_tint?: string | null;
+          vision_sharpness?: number;
           map_id?: string;
           monster_slug?: string | null;
           owner_user_id?: string | null;
