@@ -42,6 +42,7 @@ select throws_ok($$update public.encounter_combatants set concentrating_on = '' 
 
 select public.test_as('00000000-0000-0000-0000-0000000000a1');
 update public.encounter_combatants set concentrating_on = 'Fly' where id = '40000000-0000-0000-0000-000000000001';
+select public.test_as('00000000-0000-0000-0000-0000000000d1');
 select is((select concentrating_on from public.encounter_combatants where id = '40000000-0000-0000-0000-000000000001'),
   'Hold Person', 'a player cannot change it');
 
