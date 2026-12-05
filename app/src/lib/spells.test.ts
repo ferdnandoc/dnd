@@ -2,10 +2,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  cantripScales,
   castDamageDice,
   parseRollConfig,
   suggestSpellRolls,
   validateRollConfig,
+  withCantripScale,
   type RollConfig,
 } from './spells';
 
@@ -24,7 +26,7 @@ function seed(slug: string): SeedSpell {
 describe('suggestSpellRolls on real spells', () => {
   const cases: [string, RollConfig][] = [
     ['fireball', { save: 'dex', damage_dice: '8d6', damage_type: 'fire', per_slot_dice: '1d6' }],
-    ['fire-bolt', { attack: true, damage_dice: '1d10', damage_type: 'fire' }],
+    ['fire-bolt', { attack: true, damage_dice: '1d10', damage_type: 'fire', cantrip_scale: true }],
     ['burning-hands', { save: 'dex', damage_dice: '3d6', damage_type: 'fire', per_slot_dice: '1d6' }],
     ['cure-wounds', {}],
     ['magic-missile', { damage_dice: '1d4+1', damage_type: 'force', projectiles: { count: 3, hit: 'auto', per_slot: 1 } }],
@@ -182,5 +184,63 @@ describe('castDamageDice', () => {
   it('returns null without usable damage_dice', () => {
     expect(castDamageDice({ damage_dice: 'abc' }, 1, 3)).toBeNull();
     expect(castDamageDice({}, 1, 3)).toBeNull();
+  });
+});
+
+describe('cantrip scaling by character level', () => {
+  const fireBolt: RollConfig = { attack: true, damage_dice: '1d10', damage_type: 'fire', cantrip_scale: true };
+
+  it.each([
+    [1, '1d10'], [4, '1d10'], [5, '2d10'], [10, '2d10'], [11, '3d10'], [16, '3d10'], [17, '4d10'], [20, '4d10'],
+  ])('fire bolt at character level %i rolls %s', (lvl, dice) => {
+    expect(castDamageDice(fireBolt, 0, 0, lvl)).toBe(dice);
+  });
+
+  it('keeps the base dice when no character level is given', () => {
+    expect(castDamageDice(fireBolt, 0, 0)).toBe('1d10');
+  });
+
+  it('does not scale a cantrip without the flag', () => {
+    expect(castDamageDice({ ...fireBolt, cantrip_scale: undefined }, 0, 0, 17)).toBe('1d10');
+  });
+
+  it('does not scale a leveled spell by character level', () => {
+    expect(castDamageDice({ save: 'dex', damage_dice: '8d6', cantrip_scale: true }, 3, 3, 17)).toBe('8d6');
+  });
+
+  it('combines with spell slot scaling', () => {
+    const cfg: RollConfig = { damage_dice: '1d8', per_slot_dice: '1d8', cantrip_scale: true };
+    expect(castDamageDice(cfg, 0, 2, 11)).toBe('5d8');
+  });
+
+  it('leaves flat bonuses unmultiplied', () => {
+    expect(castDamageDice({ damage_dice: '1d6+2', cantrip_scale: true }, 0, 0, 5)).toBe('2d6+2');
+  });
+});
+
+describe('cantripScales and suggestSpellRolls on real cantrips', () => {
+  const grows = ['fire-bolt', 'sacred-flame', 'vicious-mockery', 'ray-of-frost', 'acid-splash', 'chill-touch', 'poison-spray', 'produce-flame', 'shocking-grasp'];
+  it.each(grows)('%s grows with level', (slug) => {
+    const s = seed(slug);
+    expect(cantripScales({ ...s, level: 0 })).toBe(true);
+    expect(suggestSpellRolls({ ...s, level: 0 }).cantrip_scale).toBe(true);
+  });
+  it.each(['eldritch-blast', 'shillelagh', 'true-strike', 'spare-the-dying', 'guidance', 'mage-hand'])('%s is not scaled', (slug) => {
+    expect(cantripScales({ ...seed(slug), level: 0 })).toBe(false);
+  });
+  it('never flags a leveled spell or a missing level', () => {
+    expect(cantripScales({ ...seed('fireball'), level: 3 })).toBe(false);
+    expect(suggestSpellRolls({ description: seed('fire-bolt').description, higher_levels: seed('fire-bolt').higher_levels }).cantrip_scale).toBeUndefined();
+  });
+  it('recognizes the Cantrip Upgrade wording', () => {
+    expect(cantripScales({ level: 0, description: 'Cantrip Upgrade. The damage increases by 1d8 at level 5.', higher_levels: null })).toBe(true);
+  });
+  it('fills the flag on stored configs that lack it', () => {
+    const s = { ...seed('fire-bolt'), level: 0 };
+    expect(withCantripScale({ attack: true, damage_dice: '1d10' }, s).cantrip_scale).toBe(true);
+    expect(withCantripScale({ damage_dice: '1d10', cantrip_scale: false }, s).cantrip_scale).toBe(false);
+  });
+  it('parseRollConfig keeps the flag', () => {
+    expect(parseRollConfig({ cantrip_scale: true }).cantrip_scale).toBe(true);
   });
 });

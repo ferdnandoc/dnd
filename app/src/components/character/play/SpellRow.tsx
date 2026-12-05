@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ABILITIES, formatModifier } from '@/lib/dnd';
 import type { ComputedSheet } from '@/lib/sheet';
 import { planCast } from '@/lib/castPlan';
-import { castDamageDice, validateRollConfig } from '@/lib/spells';
+import { castDamageDice, validateRollConfig, withCantripScale } from '@/lib/spells';
 import type { SlotState, SpellEntry, useCharacterInventory } from '@/lib/useCharacterInventory';
 import { mathText, RollButton, type Roller } from './RollButton';
 import { RollConfigEditor } from './RollConfigEditor';
@@ -22,6 +22,7 @@ export function SpellRow({
   inventory,
   concentratingOn = null,
   onConcentrate,
+  characterLevel,
 }: {
   entry: SpellEntry;
   sheet: ComputedSheet;
@@ -31,6 +32,8 @@ export function SpellRow({
   /** Spell the character is concentrating on now, and how to start tracking a new one. */
   concentratingOn?: string | null;
   onConcentrate?: (spell: string) => Promise<{ error: string | null }>;
+  /** Total character level, so cantrips grow at 5th, 11th and 17th. */
+  characterLevel?: number;
 }) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -40,7 +43,8 @@ export function SpellRow({
   const [removing, setRemoving] = useState<'ask' | 'busy' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const { spell, roll_config: cfg, id } = entry;
+  const { spell, roll_config: stored, id } = entry;
+  const cfg = spell ? withCantripScale(stored, spell) : stored;
 
   const fail = (r: { error: string | null }) => {
     setError(r.error);
@@ -75,7 +79,7 @@ export function SpellRow({
     .sort((a, b) => a - b);
   const sc = sheet.spellcasting;
   const level = castLevel ?? spell.level;
-  const dice = validateRollConfig(cfg) ? null : castDamageDice(cfg, spell.level, level);
+  const dice = validateRollConfig(cfg) ? null : castDamageDice(cfg, spell.level, level, characterLevel);
   const dmgLabel = `${spell.name} damage${cfg.damage_type ? ` (${cfg.damage_type})` : ''}`;
   const suggested = cfg.confirmed !== true && Object.keys(cfg).some((k) => k !== 'confirmed');
   const saveName = cfg.save ? ABILITIES.find((a) => a.key === cfg.save)?.label : null;
@@ -99,6 +103,7 @@ export function SpellRow({
       hasSpellAttack: !!sc,
       saveDc: sc ? sc.saveDc.total : null,
       currentConcentration: concentratingOn,
+      characterLevel,
     });
     if (plan.concentration && onConcentrate) {
       const r = await onConcentrate(plan.concentration.spell);

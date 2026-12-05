@@ -21,12 +21,15 @@ export function planCast(args: {
   hasSpellAttack: boolean;
   saveDc: number | null;
   currentConcentration: string | null;
-  /** Level of the caster, for beams that come with character level. Optional; the caller owns it. */
+  /** Level of the caster, for beams and cantrips that grow with character level. Optional; the caller owns it. */
   casterLevel?: number | null;
+  /** Same thing, kept for callers that already pass it. casterLevel wins when both are given. */
+  characterLevel?: number;
 }): CastPlan {
   const { spell, cfg, slotLevel } = args;
-  const projectiles = planProjectiles(cfg, spell.level, slotLevel, args.casterLevel);
-  const damageDice = validateRollConfig(cfg) ? null : projectiles ? projectileDice(cfg) : castDamageDice(cfg, spell.level, slotLevel);
+  const level = args.casterLevel ?? args.characterLevel ?? undefined;
+  const projectiles = planProjectiles(cfg, spell.level, slotLevel, level ?? null);
+  const damageDice = validateRollConfig(cfg) ? null : projectiles ? projectileDice(cfg) : castDamageDice(cfg, spell.level, slotLevel, level);
   const steps: CastStep[] = [];
   if (projectiles) {
     // One attack (when each projectile has its own) and one damage roll per projectile.
