@@ -20,7 +20,7 @@ Arquivo de retomada. Quem assumir a sessão (outro bot ou o Claude depois de um 
 | R3 cantrip por nível | claude/auto-r3 | - | lançado | não se aplica |
 | R4 cura e PV temporário | claude/auto-r4 | - | lançado | não |
 | R5 dano recorrente | claude/auto-r5 | - | lançado | não |
-| R6 ataque de arma da ficha | claude/auto-r6 | - | lançado | não se aplica |
+| R6 ataque de arma da ficha | claude/auto-r6 | 107 | entregue, CI a conferir. Novo: botões "(two hands)" e "(thrown)" por arma, desvantagem à distância com inimigo adjacente (`hostileAdjacent`, ainda sem ligação na tela). Lacunas que pedem decisão do dono: crítico em 19 (precisa campo `crit_min` na ficha e migração em `combat_declare_attack`), dano extra por característica (Sneak Attack, Smite, Hunter's Mark, Rage) sem campo estruturado, ataque manual da ficha sempre corpo a corpo, `ModePicker` com texto errado para arma à distância contra alvo caído | não se aplica |
 | R7 revisão dos parsers | claude/auto-r7 | - | lançado | não |
 | R8 resistências compostas | claude/auto-r8 | - | lançado | não se aplica |
 
