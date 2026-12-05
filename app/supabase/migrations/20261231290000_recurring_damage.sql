@@ -172,12 +172,14 @@ create unique index combat_attacks_recurring_once
   where recurring_effect_id is not null;
 
 alter table public.combat_attacks drop constraint combat_attacks_kind_check;
-alter table public.combat_attacks add constraint combat_attacks_kind_check check (kind in ('attack', 'save', 'recurring'));
+alter table public.combat_attacks add constraint combat_attacks_kind_check check (kind in ('attack', 'save', 'auto', 'recurring'));
 alter table public.combat_attacks drop constraint combat_attacks_kind_shape;
 alter table public.combat_attacks add constraint combat_attacks_kind_shape check (
   (kind = 'attack' and attack_total is not null and natural_roll is not null and save_ability is null)
   or (kind = 'save' and attack_total is null and natural_roll is null and hit is null
       and save_ability is not null and save_dc is not null)
+  or (kind = 'auto' and attack_total is null and natural_roll is null and hit is true
+      and save_ability is null and save_dc is null)
   or (kind = 'recurring' and attack_total is null and natural_roll is null and hit is null
       and save_ability is null and recurring_effect_id is not null));
 

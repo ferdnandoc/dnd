@@ -14,6 +14,7 @@ import {
   type InventoryEntry,
 } from "@/lib/inventory";
 import { suggestSpellRolls, type RollConfig } from "@/lib/spells";
+import { applySpellOverride } from "@/lib/automationOverrides";
 import type { Result, SlotState } from "@/lib/useCharacterInventory";
 
 type Tables = Database["public"]["Tables"];
@@ -140,7 +141,7 @@ export function useInventoryActions(d: InventoryActionDeps) {
   const addSpell = useCallback(
     async (spell: CompendiumSpellRow): Promise<Result> => {
       const roll_config = {
-        ...suggestSpellRolls(spell),
+        ...applySpellOverride(spell.slug, suggestSpellRolls(spell)),
         confirmed: false,
       } as Json;
       const gen = genRef.current;

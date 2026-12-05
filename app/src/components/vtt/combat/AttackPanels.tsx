@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { loadCharacterCombat, type AttackOption } from '@/lib/characterCombat';
 import { createClient } from '@/lib/supabase/client';
+import type { AttackSource } from '@/lib/damageDefenses';
 import type { CombatantView } from '@/lib/encounterActions';
 import type { useEncounter } from '@/lib/useEncounter';
 import type { AttackCardRow } from '@/lib/useCombatAttacks';
@@ -25,6 +26,36 @@ function CardConcentration({ encounter, card }: { encounter: ReturnType<typeof u
   return <ConcentrationCheck encounter={encounter} target={target} damage={resolution.amount_applied} hpAfter={resolution.hp_after} />;
 }
 
+/** GM only: the flags of the weapon behind each player attack, read from the attacker's sheet (never stored on the card). */
+function useWeaponSources(encounter: ReturnType<typeof useEncounter>, isDm: boolean, cards: AttackCardRow[]): Record<string, AttackSource | undefined> {
+  const supabase = useMemo(() => createClient(), []);
+  const [byCharacter, setByCharacter] = useState<Record<string, AttackOption[]>>({});
+  const wanted = isDm ? [...new Set(cards.flatMap((c) => (c.kind !== 'save' && c.attacker_character_id ? [c.attacker_character_id] : [])))] : [];
+  const missing = wanted.filter((id) => !byCharacter[id] && encounter.characters[id]);
+  const key = missing.join(',');
+  useEffect(() => {
+    if (!key) return;
+    let cancelled = false;
+    for (const id of key.split(',')) {
+      const ch = encounter.characters[id];
+      if (!ch) continue;
+      loadCharacterCombat(supabase, ch)
+        .then((r) => !cancelled && setByCharacter((prev) => ({ ...prev, [id]: r.attacks })))
+        .catch(() => !cancelled && setByCharacter((prev) => ({ ...prev, [id]: [] })));
+    }
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supabase, key]);
+  const out: Record<string, AttackSource | undefined> = {};
+  for (const c of cards) {
+    if (!c.attacker_character_id) continue;
+    out[c.id] = byCharacter[c.attacker_character_id]?.find((a) => a.name === c.label)?.source;
+  }
+  return out;
+}
+
 /** The latest attacks of this fight. Everyone reads the public card; only the GM gets the confirmation. */
 export function AttackFeed({
   encounter,
@@ -38,6 +69,7 @@ export function AttackFeed({
   onSelectToken: (tokenId: string) => void;
 }) {
   const cards = encounter.attacks.cards.slice(0, FEED_LIMIT);
+  const sources = useWeaponSources(encounter, isDm, cards);
   if (cards.length === 0) return null;
   const tokenOf = (id: string | null) => encounter.combatants.find((c) => c.id === id)?.tokenId ?? null;
   return (
@@ -59,6 +91,7 @@ export function AttackFeed({
               {isDm && card.hit !== false && (card.kind !== 'save' || card.save_success !== null) && (
                 <ResolvePanel
                   card={card}
+                  sourceHint={sources[card.id]}
                   target={encounter.combatants.find((c) => c.id === card.target_combatant_id)}
                   resolution={encounter.attacks.resolutions[card.id]}
                   onResolve={(input) => encounter.attacks.resolve(card.id, input)}
