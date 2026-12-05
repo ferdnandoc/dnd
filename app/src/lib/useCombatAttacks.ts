@@ -41,7 +41,7 @@ export type DeclareSpellInput = {
   casterId: string;
   targetId: string;
   label: string;
-  kind: 'attack' | 'save';
+  kind: 'attack' | 'save' | 'auto';
   toHit: number;
   mode: RollMode;
   autoMode: RollMode;

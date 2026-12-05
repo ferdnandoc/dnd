@@ -1,4 +1,5 @@
 import { ABILITIES, type AbilityKey } from '@/lib/dnd';
+import { parseProjectileConfig, suggestProjectiles, validateProjectileConfig, type ProjectileConfig } from '@/lib/projectileConfig';
 import { DICE_LIMITS, formatTerms, parseDiceExpression, type DiceTerm, type Term } from '@/lib/dice';
 
 export type RollConfig = {
@@ -8,6 +9,8 @@ export type RollConfig = {
   damage_type?: string;
   per_slot_dice?: string;
   confirmed?: boolean;
+  /** Darts, rays or beams: one card per projectile (see projectiles.ts). */
+  projectiles?: ProjectileConfig;
 };
 
 const MAX_DAMAGE_TYPE = 30;
@@ -60,6 +63,8 @@ export function parseRollConfig(raw: unknown): RollConfig {
   if (typeof input.damage_type === 'string') cfg.damage_type = input.damage_type;
   if (typeof input.per_slot_dice === 'string') cfg.per_slot_dice = input.per_slot_dice;
   if (typeof input.confirmed === 'boolean') cfg.confirmed = input.confirmed;
+  const projectiles = parseProjectileConfig(input.projectiles);
+  if (projectiles) cfg.projectiles = projectiles;
   return cfg;
 }
 
@@ -72,6 +77,12 @@ export function validateRollConfig(cfg: RollConfig): string | null {
   }
   if (cfg.damage_type && cfg.damage_type.length > MAX_DAMAGE_TYPE) {
     return `Damage type is too long (max ${MAX_DAMAGE_TYPE} characters).`;
+  }
+  if (cfg.projectiles) {
+    const bad = validateProjectileConfig(cfg.projectiles);
+    if (bad) return bad;
+    if (cfg.save) return 'A spell with projectiles cannot also be a saving throw spell.';
+    if (!(cfg.projectiles.dice ?? cfg.damage_dice)) return 'Projectiles need damage dice.';
   }
   return null;
 }
@@ -92,6 +103,12 @@ export function suggestSpellRolls(spell: { description: string | null; higher_le
     cfg.damage_type = damage[2].toLowerCase();
     const perSlot = PER_SLOT_PATTERN.exec(higher);
     if (perSlot) cfg.per_slot_dice = perSlot[1];
+    const projectiles = suggestProjectiles(description, higher);
+    if (projectiles) {
+      // Slots add projectiles, not dice: per_slot_dice would scale every one of them.
+      cfg.projectiles = projectiles;
+      delete cfg.per_slot_dice;
+    }
   }
   return cfg;
 }
