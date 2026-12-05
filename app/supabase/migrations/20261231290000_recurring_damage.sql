@@ -180,8 +180,9 @@ alter table public.combat_attacks add constraint combat_attacks_kind_shape check
       and save_ability is not null and save_dc is not null)
   or (kind = 'auto' and attack_total is null and natural_roll is null and hit is true
       and save_ability is null and save_dc is null)
+  -- recurring_effect_id is set null when its effect is deleted (a spent one-shot), so it is not required here.
   or (kind = 'recurring' and attack_total is null and natural_roll is null and hit is null
-      and save_ability is null and recurring_effect_id is not null));
+      and save_ability is null));
 
 -- 5. Roll one trigger (GM only, on the GM's button) ----------------------------------------------------
 -- SECURITY DEFINER only to insert the card (no client insert grant exists) and to keep the dice in one
