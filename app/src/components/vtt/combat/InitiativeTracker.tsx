@@ -17,6 +17,7 @@ import { needsOverwriteConfirm, type InitiativeScope } from '@/lib/initiativeSel
 import { Button } from '@/components/ui/Button';
 import { AttackFeed, PlayerAttackPanel } from './AttackPanels';
 import { CombatantRow } from './CombatantRow';
+import { PlayerEffects, RecurringDuePanel, RecurringEffectsPanel } from './RecurringDamage';
 
 export function InitiativeTracker({
   encounter,
@@ -228,8 +229,11 @@ export function InitiativeTracker({
       )}
       {encounter.hiddenTurn && <p className="text-aux text-mist">Hidden combatant&apos;s turn</p>}
 
+      {isDm && !setup && <RecurringDuePanel encounter={encounter} />}
       {!isDm && <PlayerAttackPanel encounter={encounter} />}
       <AttackFeed encounter={encounter} isDm={isDm} campaignId={campaignId} onSelectToken={onSelectToken} />
+      {isDm && !setup && <RecurringEffectsPanel encounter={encounter} />}
+      {!isDm && <PlayerEffects encounter={encounter} />}
 
       {isDm && hiddenMonsters > 0 && (
         <div className="space-y-2 rounded-md border border-ember/50 p-2">

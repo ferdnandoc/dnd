@@ -6,6 +6,8 @@ import type { MonsterAction } from '@/lib/monsterActions';
 import { actionReachText, cleanActionText } from '@/lib/monsterActionText';
 import { monsterActionRange } from '@/lib/attackRules';
 import { AttackButton, type Targeting } from './AttackTargeting';
+import { MonsterHealAction, type MonsterHealContext } from './HealCards';
+import { parseMonsterHealing } from '@/lib/healing';
 import { critButtonText, critDice, damageButtonText, damageRollLabel, saveText } from '@/lib/monsterStatblock';
 
 const rollBtn =
@@ -38,6 +40,7 @@ export function ActionRow({
   roller,
   targeting,
   secret = false,
+  heal,
 }: {
   action: MonsterAction;
   index: number;
@@ -46,10 +49,13 @@ export function ActionRow({
   /** With a target chosen, the attack rolls against it and the damage rolls with it. */
   targeting?: Targeting;
   secret?: boolean;
+  /** In combat: lets a healing or temporary hit points action be applied to a combatant. */
+  heal?: MonsterHealContext;
 }) {
   const { parsed } = action;
   const base = `monster.${slug}.${index}`;
   const damage = parsed.kind === 'other' ? [] : parsed.damage;
+  const healing = heal ? parseMonsterHealing(cleanActionText(action.desc)) : null;
   const aimed = !!targeting?.target && parsed.kind === 'attack';
 
   return (
@@ -83,6 +89,7 @@ export function ActionRow({
           </p>
         </div>
       )}
+      {heal && healing && <MonsterHealAction action={action.name} effect={healing} roller={roller} context={heal} rollKey={`${base}.heal`} />}
       {!aimed && parsed.kind !== 'other' && (
         <div className="flex flex-wrap items-center gap-2">
           {parsed.kind === 'attack' ? (

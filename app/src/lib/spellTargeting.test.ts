@@ -66,3 +66,11 @@ describe('card texts', () => {
     expect(conditionLine({ condition: 'poisoned', condition_rounds: 10, condition_applied_at: 'x' })).toBe('poisoned applied for 10 rounds');
   });
 });
+
+describe('spellDamageParts cantrip scaling', () => {
+  it('passes the character level through', () => {
+    const cfg = { attack: true, damage_dice: '1d10', damage_type: 'fire', cantrip_scale: true };
+    expect(spellDamageParts(cfg, 0, 0, 11)[0].dice).toBe('3d10');
+    expect(spellDamageParts(cfg, 0, 0)[0].dice).toBe('1d10');
+  });
+});

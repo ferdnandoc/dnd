@@ -260,7 +260,7 @@ export function CombatantPanel({
           </div>
           {statblockOpen && (
             <div id={`statblock-${c.id}`}>
-              <MonsterStatblock embedded monster={monster} tokenLabel={c.label} campaignId={campaignId} targeting={targeting} onClose={() => setStatblockOpen(false)} />
+              <MonsterStatblock embedded monster={monster} tokenLabel={c.label} campaignId={campaignId} targeting={targeting} heal={{ self: c, options: encounter.combatants, encounter }} onClose={() => setStatblockOpen(false)} />
             </div>
           )}
         </div>
