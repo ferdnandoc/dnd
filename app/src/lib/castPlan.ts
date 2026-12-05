@@ -1,4 +1,5 @@
 // What casting a spell sets in motion, decided in one place so the sheet can run it in one click.
+import { planProjectiles, projectileDice } from './projectiles';
 import { castDamageDice, validateRollConfig, type RollConfig } from './spells';
 
 export type CastStep = 'attack' | 'damage';
@@ -20,15 +21,27 @@ export function planCast(args: {
   hasSpellAttack: boolean;
   saveDc: number | null;
   currentConcentration: string | null;
-  /** Total character level, for cantrips that grow at 5th, 11th and 17th. */
+  /** Level of the caster, for beams and cantrips that grow with character level. Optional; the caller owns it. */
+  casterLevel?: number | null;
+  /** Same thing, kept for callers that already pass it. casterLevel wins when both are given. */
   characterLevel?: number;
 }): CastPlan {
   const { spell, cfg, slotLevel } = args;
-  const damageDice = validateRollConfig(cfg) ? null : castDamageDice(cfg, spell.level, slotLevel, args.characterLevel);
+  const level = args.casterLevel ?? args.characterLevel ?? undefined;
+  const projectiles = planProjectiles(cfg, spell.level, slotLevel, level ?? null);
+  const damageDice = validateRollConfig(cfg) ? null : projectiles ? projectileDice(cfg) : castDamageDice(cfg, spell.level, slotLevel, level);
   const steps: CastStep[] = [];
-  if (cfg.attack && args.hasSpellAttack) steps.push('attack');
-  // A save spell still rolls its damage: the targets save against it.
-  if (damageDice) steps.push('damage');
+  if (projectiles) {
+    // One attack (when each projectile has its own) and one damage roll per projectile.
+    for (let i = 0; i < projectiles.count; i += 1) {
+      if (projectiles.hit === 'attack' && args.hasSpellAttack) steps.push('attack');
+      steps.push('damage');
+    }
+  } else {
+    if (cfg.attack && args.hasSpellAttack) steps.push('attack');
+    // A save spell still rolls its damage: the targets save against it.
+    if (damageDice) steps.push('damage');
+  }
   const current = args.currentConcentration?.trim() || null;
   const concentration = spell.concentration
     ? { spell: spell.name, replaces: current && current.toLowerCase() !== spell.name.toLowerCase() ? current : null }

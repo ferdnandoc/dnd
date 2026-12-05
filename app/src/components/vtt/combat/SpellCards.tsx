@@ -13,6 +13,7 @@ import { useCharacterInventory, type SpellEntry } from '@/lib/useCharacterInvent
 import { areaLabel, areaTargetIds, parseSpellArea } from '@/lib/spellArea';
 import { withCantripScale } from '@/lib/spells';
 import { clampConditionRounds, DEFAULT_CONDITION_ROUNDS, spellCardKind, spellDamageParts } from '@/lib/spellTargeting';
+import { assignProjectileTargets, planProjectiles } from '@/lib/projectiles';
 import { Button } from '@/components/ui/Button';
 import type { Targeting } from './AttackTargeting';
 
@@ -128,14 +129,15 @@ export function pcSaveBonus(encounter: Encounter, card: AttackCardRow): number |
   return computeSheet(ch as unknown as SheetInput).abilities[card.save_ability as AbilityKey]?.save.total ?? null;
 }
 
-function SpellRow({ entry, encounter, c, targeting, inventory, sheet, characterLevel }: {
+function SpellRow({ entry, encounter, c, targeting, inventory, sheet, casterLevel }: {
   entry: SpellEntry;
   encounter: Encounter;
   c: CombatantView;
   targeting: Targeting;
   inventory: ReturnType<typeof useCharacterInventory>;
   sheet: ReturnType<typeof computeSheet>;
-  characterLevel: number;
+  /** Level of the caster, for beams and cantrips that grow with character level. */
+  casterLevel: number | null;
 }) {
   const { spell, roll_config: stored } = entry;
   const cfg = spell ? withCantripScale(stored, spell) : stored;
@@ -155,6 +157,8 @@ function SpellRow({ entry, encounter, c, targeting, inventory, sheet, characterL
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Area spells: the list computed from the template, and the hand adjustments made on top of it.
+  // Spells with darts, rays or beams: the target chosen for each one (empty entry = the aimed target).
+  const [dartPicks, setDartPicks] = useState<(string | undefined)[]>([]);
   const [picks, setPicks] = useState<{ key: string; ids: string[] } | null>(null);
   const area = spell ? parseSpellArea(spell.data) : null;
   const aimTarget = targeting.target;
@@ -177,19 +181,25 @@ function SpellRow({ entry, encounter, c, targeting, inventory, sheet, characterL
   if (!spell || !kind || !sc) return null;
   const level = spell.level === 0 ? 0 : slot ?? eligible[0] ?? null;
   const target = targeting.target;
+  const projectilePlan = planProjectiles(cfg, spell.level, level ?? spell.level, casterLevel);
+  const optionIds = targeting.options.map((o) => o.id);
+  const dartTargets = projectilePlan ? assignProjectileTargets(projectilePlan.count, dartPicks, optionIds, target?.id ?? null) : [];
   const targets = area ? targeting.options.filter((o) => chosenIds.includes(o.id)) : target ? [target] : [];
-  const canCast = targets.length > 0 && !busy && level !== null;
+  const canCast = (projectilePlan ? dartTargets.length > 0 : targets.length > 0) && !busy && level !== null;
 
   async function cast() {
     if (targets.length === 0 || level === null || !spell || !sc) return;
     setBusy(true);
     setError(null);
     let sent = 0;
-    // One card per target: each one gets its own save and its own damage confirmation by the GM.
-    for (const t of targets) {
+    // One card per target (or per projectile): each one gets its own roll and its own damage confirmation by the GM.
+    const queue = projectilePlan
+      ? dartTargets.flatMap((id) => targeting.options.filter((o) => o.id === id))
+      : targets;
+    for (const t of queue) {
       const failure = await castAt(t, level);
       if (failure) {
-        setError(sent > 0 ? `${failure} ${sent} of ${targets.length} cards were sent.` : failure);
+        setError(sent > 0 ? `${failure} ${sent} of ${queue.length} cards were sent.` : failure);
         break;
       }
       sent += 1;
@@ -218,7 +228,7 @@ function SpellRow({ entry, encounter, c, targeting, inventory, sheet, characterL
       saveAbility: kind === 'save' ? cfg.save ?? null : null,
       saveDc: kind === 'save' ? sc.saveDc.total : null,
       halfOnSave: half,
-      damage: spellDamageParts(cfg, spell.level, level, characterLevel),
+      damage: spellDamageParts(cfg, spell.level, level, casterLevel ?? undefined),
       slotLevel: level,
       condition: condition || null,
       conditionRounds: condition ? clampConditionRounds(Number(rounds)) : null,
@@ -232,7 +242,7 @@ function SpellRow({ entry, encounter, c, targeting, inventory, sheet, characterL
     <li className="flex flex-wrap items-center gap-2">
       <span className="w-32 text-aux text-bone">
         {spell.name}
-        <span className="block text-mist">{kind === 'attack' ? `Attack ${formatModifier(sc.attack.total)}` : `DC ${sc.saveDc.total} ${(cfg.save ?? '').toUpperCase()} save`}</span>
+        <span className="block text-mist">{kind === 'auto' ? 'Hits on its own' : kind === 'attack' ? `Attack ${formatModifier(sc.attack.total)}` : `DC ${sc.saveDc.total} ${(cfg.save ?? '').toUpperCase()} save`}</span>
       </span>
       {spell.level >= 1 && (
         <label className="flex items-center gap-1 text-aux text-mist">
@@ -267,8 +277,32 @@ function SpellRow({ entry, encounter, c, targeting, inventory, sheet, characterL
         onClick={() => void cast()}
         className="inline-flex min-h-11 items-center rounded-md border border-line-strong bg-slate px-3 py-1 text-aux hover:bg-slate-hover disabled:opacity-50"
       >
-        {area ? `Cast at ${targets.length} ${targets.length === 1 ? 'target' : 'targets'}` : `Cast at ${target?.label ?? 'target'}`}
+        {projectilePlan ? `Cast ${projectilePlan.count} ${projectilePlan.count === 1 ? 'projectile' : 'projectiles'}` : area ? `Cast at ${targets.length} ${targets.length === 1 ? 'target' : 'targets'}` : `Cast at ${target?.label ?? 'target'}`}
       </button>
+      {projectilePlan && projectilePlan.count > 1 && (
+        <div className="w-full space-y-1" data-testid="projectile-targets">
+          <p className="text-mist">
+            {projectilePlan.count} {projectilePlan.hit === 'auto' ? 'darts hit on their own' : 'projectiles, each with its own attack'}. By default all go to the target chosen above; pick another for any of them.
+          </p>
+          <ul className="flex flex-wrap gap-x-4 gap-y-1">
+            {dartTargets.map((id, i) => (
+              <li key={i}>
+                <label className="flex min-h-11 items-center gap-1 text-bone">
+                  {i + 1}
+                  <select
+                    aria-label={`Target of projectile ${i + 1}`}
+                    className={selectClass}
+                    value={id}
+                    onChange={(e) => setDartPicks((prev) => Array.from({ length: projectilePlan.count }, (_, k) => (k === i ? e.target.value : prev[k])))}
+                  >
+                    {targeting.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+                  </select>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {area && (
         <div className="w-full space-y-1" data-testid="area-targets">
           <p className="text-mist">
@@ -317,6 +351,7 @@ function SpellCastList({ encounter, c, targeting, character }: { encounter: Enco
     characterName: character.name,
   });
   const sheet = useMemo(() => computeSheet(character as unknown as SheetInput), [character]);
+  const casterLevel = Number.isFinite(character.level) ? character.level : null;
   const castable = inventory.spells.filter((e) => e.spell && (e.spell.level === 0 || e.prepared) && spellCardKind(e.spell ? withCantripScale(e.roll_config, e.spell) : e.roll_config, !!sheet.spellcasting) !== null);
   if (castable.length === 0) return null;
   return (
@@ -324,7 +359,7 @@ function SpellCastList({ encounter, c, targeting, character }: { encounter: Enco
       <h4 className="font-semibold text-bone">Cast a spell</h4>
       <ul className="space-y-1.5">
         {castable.map((e) => (
-          <SpellRow key={e.id} entry={e} encounter={encounter} c={c} targeting={targeting} inventory={inventory} sheet={sheet} characterLevel={character.level} />
+          <SpellRow key={e.id} entry={e} encounter={encounter} c={c} targeting={targeting} inventory={inventory} sheet={sheet} casterLevel={casterLevel} />
         ))}
       </ul>
     </div>

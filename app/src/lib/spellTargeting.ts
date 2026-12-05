@@ -2,15 +2,20 @@
 // save outcome the GM is offered and the texts of the card. No I/O and no authority: the server
 // rolls and decides. See docs/superpowers/specs/2026-12-03-combate-magia-alvo-design.md.
 import { castDamageDice, validateRollConfig, type RollConfig } from '@/lib/spells';
+import { projectileDice } from '@/lib/projectiles';
 import type { ApplyMode } from '@/lib/attackRules';
 
-export type SpellCardKind = 'attack' | 'save';
+export type SpellCardKind = 'attack' | 'save' | 'auto';
 
 export const DEFAULT_CONDITION_ROUNDS = 10;
 export const MAX_CONDITION_ROUNDS = 600;
 
 /** A spell attack wins over a save when both are set (the attack roll is the first step). */
 export function spellCardKind(cfg: RollConfig, hasSpellAttack: boolean): SpellCardKind | null {
+  if (cfg.projectiles) {
+    if (cfg.projectiles.hit === 'auto') return 'auto';
+    return hasSpellAttack ? 'attack' : null;
+  }
   if (cfg.attack && hasSpellAttack) return 'attack';
   if (cfg.save) return 'save';
   return null;
@@ -19,6 +24,10 @@ export function spellCardKind(cfg: RollConfig, hasSpellAttack: boolean): SpellCa
 /** The damage part to send with the declaration, empty when the spell rolls none. */
 export function spellDamageParts(cfg: RollConfig, spellLevel: number, slotLevel: number, characterLevel?: number): { type: string; dice: string; bonus: number }[] {
   if (validateRollConfig(cfg)) return [];
+  if (cfg.projectiles) {
+    const one = projectileDice(cfg);
+    return one ? [{ type: (cfg.damage_type ?? '').trim().toLowerCase(), dice: one, bonus: 0 }] : [];
+  }
   const dice = castDamageDice(cfg, spellLevel, slotLevel, characterLevel);
   return dice ? [{ type: (cfg.damage_type ?? '').trim().toLowerCase(), dice, bonus: 0 }] : [];
 }

@@ -33,6 +33,7 @@ export type CompendiumItemInput = {
   weapon_detail: unknown;
   armor_detail: unknown;
   description?: string | null;
+  rarity?: string | null;
 };
 
 export type InventoryEntry = {
@@ -52,6 +53,7 @@ export type InventoryEntry = {
   known: boolean; // false when the slug is not in the compendium
   loading?: boolean; // true while the compendium lookup has not completed
   description?: string | null; // compendium text
+  rarity?: string | null; // compendium rarity; a magic item has one
   notes?: string; // notes on a custom item
 };
 
@@ -116,6 +118,7 @@ export function toInventoryEntry(row: ItemRowInput, compendium: CompendiumItemIn
       weapon: parseWeapon(compendium.weapon_detail),
       known: true,
       description: compendium.description ?? null,
+      rarity: compendium.rarity ?? null,
     };
   }
   if (row.item_slug !== null) {

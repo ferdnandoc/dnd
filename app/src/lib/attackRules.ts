@@ -2,6 +2,7 @@
 // conditions (5.5e / SRD 5.2), the damage suggestion the DM confirms, and the texts of the card.
 // No I/O. See docs/superpowers/specs/2026-12-03-combate-ataque-alvo-design.md.
 import { adjustDamage, type ConditionKey, type DamageApplied, type DamageOverride, type Defenses } from '@/lib/combat';
+import type { AttackSource } from '@/lib/damageDefenses';
 import type { Json } from '@/lib/database.types';
 import { cleanActionText } from '@/lib/monsterActionText';
 import type { RollMode } from '@/lib/sheetRolls';
@@ -79,7 +80,7 @@ export function parseDamageParts(raw: Json | unknown): DamagePartRolled[] {
   return out;
 }
 
-export type ResolvedPart = { type: string; raw: number; applied: DamageApplied; amount: number };
+export type ResolvedPart = { type: string; raw: number; applied: DamageApplied; amount: number; notes: string[] };
 export type Suggestion = { parts: ResolvedPart[]; sum: number };
 
 /** Per-part suggestion: the monster defenses decide unless the DM overrides a part. */
@@ -87,10 +88,11 @@ export function suggestDamage(
   parts: readonly DamagePartRolled[],
   defenses: Defenses | null,
   overrides: readonly (DamageOverride | undefined)[] = [],
+  source?: AttackSource,
 ): Suggestion {
   const resolved = parts.map((p, i) => {
-    const r = adjustDamage(p.total, p.type || null, defenses, overrides[i] ?? 'auto');
-    return { type: p.type, raw: p.total, applied: r.applied, amount: r.amount };
+    const r = adjustDamage(p.total, p.type || null, defenses, overrides[i] ?? 'auto', source);
+    return { type: p.type, raw: p.total, applied: r.applied, amount: r.amount, notes: r.notes ?? [] };
   });
   return { parts: resolved, sum: resolved.reduce((s, p) => s + p.amount, 0) };
 }
