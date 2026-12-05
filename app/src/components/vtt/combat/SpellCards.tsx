@@ -10,6 +10,7 @@ import type { RollMode } from '@/lib/sheetRolls';
 import { computeSheet, type SheetInput } from '@/lib/sheet';
 import { formatModifier, type AbilityKey } from '@/lib/dnd';
 import { useCharacterInventory, type SpellEntry } from '@/lib/useCharacterInventory';
+import { areaLabel, areaTargetIds, parseSpellArea } from '@/lib/spellArea';
 import { clampConditionRounds, DEFAULT_CONDITION_ROUNDS, spellCardKind, spellDamageParts } from '@/lib/spellTargeting';
 import { Button } from '@/components/ui/Button';
 import type { Targeting } from './AttackTargeting';
@@ -150,15 +151,56 @@ function SpellRow({ entry, encounter, c, targeting, inventory, sheet }: {
   const [half, setHalf] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Area spells: the list computed from the template, and the hand adjustments made on top of it.
+  const [picks, setPicks] = useState<{ key: string; ids: string[] } | null>(null);
+  const area = spell ? parseSpellArea(spell.data) : null;
+  const aimTarget = targeting.target;
+  const computedIds = useMemo(
+    () =>
+      area && aimTarget && c.cell && aimTarget.cell
+        ? areaTargetIds({
+            area,
+            caster: c.cell,
+            aimAt: aimTarget.cell,
+            candidates: targeting.options.flatMap((o) => (o.cell ? [{ id: o.id, at: o.cell }] : [])),
+            cols: 1000,
+            rows: 1000,
+          })
+        : [],
+    [area, aimTarget, c.cell, targeting.options],
+  );
+  const pickKey = `${aimTarget?.id ?? ''}|${computedIds.join(',')}`;
+  const chosenIds = picks && picks.key === pickKey ? picks.ids : computedIds;
   if (!spell || !kind || !sc) return null;
   const level = spell.level === 0 ? 0 : slot ?? eligible[0] ?? null;
   const target = targeting.target;
-  const canCast = !!target && !busy && level !== null;
+  const targets = area ? targeting.options.filter((o) => chosenIds.includes(o.id)) : target ? [target] : [];
+  const canCast = targets.length > 0 && !busy && level !== null;
 
   async function cast() {
-    if (!target || level === null || !spell || !sc) return;
+    if (targets.length === 0 || level === null || !spell || !sc) return;
     setBusy(true);
     setError(null);
+    let sent = 0;
+    // One card per target: each one gets its own save and its own damage confirmation by the GM.
+    for (const t of targets) {
+      const failure = await castAt(t, level);
+      if (failure) {
+        setError(sent > 0 ? `${failure} ${sent} of ${targets.length} cards were sent.` : failure);
+        break;
+      }
+      sent += 1;
+    }
+    if (sent > 0 && spell.level >= 1) {
+      const spent = await inventory.spendSlot(level);
+      if (spent.error) setError('The spell was cast, but the slot could not be spent. Update your slots on the sheet.');
+    }
+    setBusy(false);
+  }
+
+  /** Declares the spell at one target; returns the error text, or null when the card was made. */
+  async function castAt(target: CombatantView, level: number): Promise<string | null> {
+    if (!spell || !sc) return null;
     const suggestion = suggestAttackMode({ attacker: c.conditions, target: target.conditions, range: 'ranged' });
     const mode = targeting.override ?? suggestion.mode;
     const r = await encounter.attacks.declareSpell({
@@ -180,12 +222,7 @@ function SpellRow({ entry, encounter, c, targeting, inventory, sheet }: {
       secret: false,
       targetAc: null,
     });
-    if (r.error) setError(r.error);
-    else if (spell.level >= 1) {
-      const spent = await inventory.spendSlot(level);
-      if (spent.error) setError('The spell was cast, but the slot could not be spent. Update your slots on the sheet.');
-    }
-    setBusy(false);
+    return r.error;
   }
 
   return (
@@ -227,8 +264,32 @@ function SpellRow({ entry, encounter, c, targeting, inventory, sheet }: {
         onClick={() => void cast()}
         className="inline-flex min-h-11 items-center rounded-md border border-line-strong bg-slate px-3 py-1 text-aux hover:bg-slate-hover disabled:opacity-50"
       >
-        Cast at {target?.label ?? 'target'}
+        {area ? `Cast at ${targets.length} ${targets.length === 1 ? 'target' : 'targets'}` : `Cast at ${target?.label ?? 'target'}`}
       </button>
+      {area && (
+        <div className="w-full space-y-1" data-testid="area-targets">
+          <p className="text-mist">
+            {areaLabel(area)}, aimed at {aimTarget?.label ?? 'the target chosen above'}. Creatures in the area are ticked; adjust the list before you cast.
+          </p>
+          {!c.cell && <p className="text-danger-soft">Your token is not on the map, so the area cannot be placed.</p>}
+          <ul className="flex flex-wrap gap-x-4 gap-y-1">
+            {targeting.options.map((o) => (
+              <li key={o.id}>
+                <label className="flex min-h-11 items-center gap-1 text-bone">
+                  <input
+                    type="checkbox"
+                    checked={chosenIds.includes(o.id)}
+                    onChange={(e) =>
+                      setPicks({ key: pickKey, ids: e.target.checked ? [...chosenIds, o.id] : chosenIds.filter((id) => id !== o.id) })
+                    }
+                  />
+                  {o.label}
+                </label>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {error && (
         <p role="alert" className="w-full text-aux text-danger-soft">
           {error}

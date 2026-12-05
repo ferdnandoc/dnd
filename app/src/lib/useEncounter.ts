@@ -258,6 +258,8 @@ export function useEncounter({
         turnOrder: r.turn_order,
         conditions: r.conditions,
         exhaustion: r.exhaustion,
+        cell: token ? { col: token.grid_col, row: token.grid_row, sizeCells: token.size_cells } : null,
+        concentratingOn: r.character_id ? (character?.concentrating_on ?? null) : (r.concentrating_on ?? null),
         healthBand: r.health_band ?? (hp ? combatHealthBand(hp.current, hp.max) : null),
         hp,
         ac: isDm && !r.character_id && st ? st.ac : null,

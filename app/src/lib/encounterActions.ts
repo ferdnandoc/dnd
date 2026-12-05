@@ -34,6 +34,10 @@ export type CombatantView = {
   turnOrder: number;
   conditions: ConditionKey[];
   exhaustion: number;
+  /** Where the token stands (top-left cell and side in cells), null while the token is unknown. */
+  cell: { col: number; row: number; sizeCells: number } | null;
+  /** Spell being concentrated on: from the sheet for characters, from the combatant row for monsters. */
+  concentratingOn: string | null;
   healthBand: import('@/lib/combat').HealthBand | null;
   hp: { current: number; max: number; temp: number } | null;
   ac: number | null;
@@ -442,6 +446,13 @@ export function createEncounterActions(ctx: ActionContext) {
       const v = ctx.getViews().find((x) => x.id === id);
       if (!v) return Promise.resolve(FAIL);
       return patchColumn(id, { conditions: toggleConditionKey(v.conditions, key) }, { conditions: v.conditions });
+    },
+    /** GM only (RLS). Monsters and NPCs; characters keep it on the sheet. */
+    setConcentration: (id: string, spell: string | null) => {
+      const v = ctx.getViews().find((x) => x.id === id);
+      if (!v || v.characterId) return Promise.resolve(FAIL);
+      const clean = spell === null ? null : spell.trim().slice(0, 80) || null;
+      return patchColumn(id, { concentrating_on: clean }, { concentrating_on: v.concentratingOn });
     },
     setExhaustion: (id: string, level: number) => {
       const v = ctx.getViews().find((x) => x.id === id);
