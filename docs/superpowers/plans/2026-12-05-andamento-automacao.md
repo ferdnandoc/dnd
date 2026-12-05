@@ -38,3 +38,10 @@ Migrações 160000 a 220000 (ver `CONFERIR.md`). PRs 94 a 104 mergeadas. PR 105 
 2. Para cada PR de fluxo, ler o relatório do agente na descrição, ver o CI e atualizar a tabela acima.
 3. Aplicar migração só com pgTAP verde. Registrar aqui.
 4. Atualizar `CONFERIR.md` com o que o dono precisa testar no navegador.
+
+## Situação dos merges (2026-12-05, a pedido do dono: "pode ir dando merge nos PR")
+
+- Mergeados na main: 105 (planos), 106 (R0), 112 (R7), 110 (R8), 109 (R1), 111 (R2), 107 (R6).
+- Migrações aplicadas em produção nesta rodada: `20261231270000_spell_auto_hit` (R2) e `20261231280000_combat_heal` (R4). Os nomes `combat_attacks_kind_check` e `combat_attacks_kind_shape` foram conferidos em produção antes.
+- Pendentes: 108 (R3), 113 (R4) e 114 (R5), conflitos resolvidos mesclando a main na branch, aguardando CI.
+- R5 (114): o pgTAP falhou de verdade. Apagar um efeito de uso único zerava `recurring_effect_id` (on delete set null) e a carta violava `combat_attacks_kind_shape`. Corrigido tirando essa exigência do ramo `recurring`. A migração da R5 também passou a manter o tipo `auto` da R2 nos dois checks, para não derrubá-lo. A migração `20261231290000` só deve ser aplicada em produção depois do pgTAP verde.
