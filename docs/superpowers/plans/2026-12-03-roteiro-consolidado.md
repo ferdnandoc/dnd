@@ -36,11 +36,14 @@ Em produção e mergeado:
 - Compêndio único com SRD, 5e e 5.5e, 4501 registros de livros, tokens de monstro vinculados. Os 18 tokens sem monstro continuam em `app/supabase/seed-data/books/CORRECOES.md`. Os 22 tokens novos de Phandelver (PR 86) não resolvem esses 18.
 - Acesso por convite com login Google e admin do site. Criador de personagem em `/characters/new`. Hospedagem na Vercel.
 - Mesa: régua, gabaritos, ping, presença, vídeo, Circle, rotação, seleção múltipla, copiar e colar, desfazer.
-- Paredes, portas e janelas: desenho (79), bloqueio de movimento do jogador (84, `lib/moveWalls.ts`) e colocação livre fora da grade com ímã (88, `lib/wallPlacement.ts`). Só no cliente, e a luz ainda atravessa paredes.
+- Paredes, portas e janelas: desenho (79), bloqueio de movimento do jogador (84, `lib/moveWalls.ts`) e colocação livre fora da grade com ímã (88, `lib/wallPlacement.ts`). O banco também recusa o movimento do jogador contra parede (97), e a luz é bloqueada por parede e porta fechada (95).
 - Combate: magia com alvo e condições com rodadas (80), ações de monstro no formato compacto do livro e prévia do ataque (91).
 - Ficha: filtros e tabela de ações, topo com defesas e condições, espaços de magia por classe, macros Roll20 coladas por personagem (73).
 - Mestre: diário com handouts e tabelas, mais handout ao vivo e confirmações em linha (85).
-- Documentos de desenho: encontros preparados (89, só spec), norma de aventuras (87), magia com alvo, mods e macros, paridade.
+- Encontros preparados, tudo mergeado e com migração em produção: orçamento pelas fichas (94), iniciativa própria e por seleção (96 e 98), `start_adventure_encounter` (99), rascunhos próprios (100) e iniciar rascunho (101).
+- Paredes: bloqueio de movimento também no banco (97) e luz bloqueada por parede e porta fechada (95).
+- Fase 2 já entregue: visão avançada, com cone de luz, tom noturno e nitidez (102), e automação de magia com áreas, alvos e concentração de monstro (103).
+- Documentos de desenho: encontros preparados (89), norma de aventuras (87), magia com alvo, mods e macros, paridade.
 
 ## 4. Fase 1: o que falta para a porta de saída
 
@@ -48,7 +51,7 @@ Tudo que era "o mínimo de cada sistema" já foi entregue, menos o item 1 abaixo
 
 Em ordem de prioridade:
 1. Correção feita nesta revisão: os canais de diário (`journal-live`) e de ping e presença (`board-live`) tinham UUID aleatório no nome, então cada navegador ficava num canal próprio e o broadcast nunca chegava aos outros. Agora usam nome fixo, como o tabuleiro. Conferir com dois navegadores: esconder um handout e dar um ping.
-2. Encontros preparados entram na Fase 1, porque o dono quer uma sessão completa e o Phandelver em um clique. Desenho em `specs/2026-12-04-encontros-preparados-design.md`. Ordem sugerida: PR 1 (lógica pura do orçamento), PR 6 (lista "From adventures"), PR 7 (`start_adventure_encounter`), depois PRs 2 a 5 (rascunhos próprios). Reforços e "Duplicate as prepared" ficam na Fase 2. As oito perguntas Q1 a Q8 foram respondidas em 2026-12-04 e estão no fim do spec. Duas mudaram o desenho: o rascunho já põe os tokens escondidos no mapa, e os jogadores rolam a própria iniciativa com seleção por monstro para o mestre. As PRs 2 e 7 ainda pedem autorização do dono por tocarem em migração e função nova.
+2. FEITO. Encontros preparados entram na Fase 1, porque o dono quer uma sessão completa e o Phandelver em um clique. Desenho em `specs/2026-12-04-encontros-preparados-design.md`. Ordem sugerida: PR 1 (lógica pura do orçamento), PR 6 (lista "From adventures"), PR 7 (`start_adventure_encounter`), depois PRs 2 a 5 (rascunhos próprios). Reforços e "Duplicate as prepared" ficam na Fase 2. As oito perguntas Q1 a Q8 foram respondidas em 2026-12-04 e estão no fim do spec. Duas mudaram o desenho: o rascunho já põe os tokens escondidos no mapa, e os jogadores rolam a própria iniciativa com seleção por monstro para o mestre. As PRs 2 e 7 ainda pedem autorização do dono por tocarem em migração e função nova.
 3. Confirmar o domínio de produção, as URLs de redirecionamento do Supabase e as variáveis na Vercel.
 4. Conferir a instalação do Phandelver: o `monster_slug` do pacote precisa bater com o bestiário e com as artes novas.
 5. Resolver os 18 tokens sem monstro.
@@ -59,7 +62,7 @@ Em ordem de prioridade:
 ## 5. Riscos novos apontados na revisão
 
 - O ouvinte de DELETE em `campaign_journal` não tem filtro, porque o Realtime não filtra DELETE. Todo cliente recebe os DELETE de todas as campanhas, só com o id, e recarrega a lista. É carga extra, sem vazar conteúdo.
-- O bloqueio por paredes está só no cliente e `approve_token_move` não confere paredes. O teste é uma reta entre centros: um arrasto longo que contorna um canto é recusado, e um token grande passa por fresta menor que ele.
+- O bloqueio por paredes vale no cliente e no banco (97), mas `approve_token_move` não reconfere paredes. O teste é uma reta entre centros: um arrasto longo que contorna um canto é recusado, e um token grande passa por fresta menor que ele.
 - Com paredes livres a visão é testada no centro da célula, então uma parede que corta a célula dá resultado grosseiro. Sem o ímã de pontas, frestas deixam a visão vazar. Muitos segmentos curtos pesam no cálculo.
 - Só o mestre abre portas. Um jogador atrás de porta fechada depende dele.
 - Os 22 tokens novos estão em `public/` e qualquer pessoa os baixa pela Vercel, apesar do repositório privado. Conferir a origem e os direitos da arte.
@@ -70,12 +73,12 @@ Em ordem de prioridade:
 Ordem revisada. Detalhes em `specs/2026-12-03-paridade-roll20-vtt.md`.
 
 1. Luz respeitando paredes. FEITO (PR da branch `claude/light-walls`): parede e porta fechada bloqueiam a luz, porta aberta deixa passar, sem mudança de banco. Por decisão do dono, a janela AINDA bloqueia a luz (como bloqueia cobertura); deixar a luz passar pela janela continua no item 8, e é mudar só `wallBlocksLight` em `lib/walls.ts`.
-2. Automação de magia e combate: áreas pelos gabaritos da régua, salvaguarda de cada alvo contra a CD com metade do dano, concentração de monstros e alvos.
-3. Encontros, o restante: reforços, "Duplicate as prepared" e encontros no estilo dos drops semanais.
+2. Automação de magia e combate. FEITO em parte (PR 103): áreas pelos gabaritos, salvaguarda por alvo e concentração de monstro. Falta rolar o dano uma vez por conjuração (função `combat_declare_cast` no banco), monstro conjurando área, cobertura e linha de visão na área.
+3. Encontros, o restante (os rascunhos já existem): reforços, "Duplicate as prepared" e encontros no estilo dos drops semanais.
 4. Mods e macros da Roll20, quando o dono disser quais usa. Um mod por vez como recurso nativo, sem rodar código de terceiros: TokenMod, GroupInitiative, HealthColors, GroupCheck, TokenNameNumber. Macros com execução guiada, `?{}` como formulário e `@{target|...}` como escolha de alvo. Desenho em `specs/2026-12-03-mods-e-macros-roll20-design.md`.
 5. Criador e ficha melhores: QuickBuilder com padrões por classe, criação sem conta para salvar depois, copiar personagem entre campanhas, ilustrações.
 6. Mapas e efeitos: pastas, faixa de mapa ativo, primeiro plano, efeitos, névoa em polígono, desenho livre, trilha sonora, kit de segurança. Vídeo grande: avaliar bucket próprio ou R2.
-7. Visão avançada que resta: luz direcional, tom da visão noturna e nitidez. O campo de visão em graus e a direção já existem (`vision_angle`, PR 71).
+7. Visão avançada. FEITO (PR 102): luz direcional, tom noturno e nitidez. Resta a luz direcional em luzes de mapa (`map_lights`), nitidez por luz e seletor de cor livre.
 8. Por último, por decisão do dono em 2026-12-04, depois que tudo estiver funcionando:
    - Luz através de janela: a janela já bloqueia movimento e Blindsight, mas ainda não deixa a luz passar.
    - Diferença de altura: quem está em cima enxerga quem está embaixo, mas não o contrário. Desenho a decidir: altura por token e por região do mapa, regra assimétrica no cálculo do cliente (`vision.ts`), névoa manual como única fonte da RLS (decisão D1). Perguntas abertas: altura em níveis inteiros ou em pés, se o token voador conta como em cima, se quem está embaixo ainda enxerga a borda da região.
