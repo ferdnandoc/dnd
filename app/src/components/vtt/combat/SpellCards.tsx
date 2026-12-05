@@ -11,6 +11,7 @@ import { computeSheet, type SheetInput } from '@/lib/sheet';
 import { formatModifier, type AbilityKey } from '@/lib/dnd';
 import { useCharacterInventory, type SpellEntry } from '@/lib/useCharacterInventory';
 import { areaLabel, areaTargetIds, parseSpellArea } from '@/lib/spellArea';
+import { withCantripScale } from '@/lib/spells';
 import { clampConditionRounds, DEFAULT_CONDITION_ROUNDS, spellCardKind, spellDamageParts } from '@/lib/spellTargeting';
 import { Button } from '@/components/ui/Button';
 import type { Targeting } from './AttackTargeting';
@@ -127,15 +128,17 @@ export function pcSaveBonus(encounter: Encounter, card: AttackCardRow): number |
   return computeSheet(ch as unknown as SheetInput).abilities[card.save_ability as AbilityKey]?.save.total ?? null;
 }
 
-function SpellRow({ entry, encounter, c, targeting, inventory, sheet }: {
+function SpellRow({ entry, encounter, c, targeting, inventory, sheet, characterLevel }: {
   entry: SpellEntry;
   encounter: Encounter;
   c: CombatantView;
   targeting: Targeting;
   inventory: ReturnType<typeof useCharacterInventory>;
   sheet: ReturnType<typeof computeSheet>;
+  characterLevel: number;
 }) {
-  const { spell, roll_config: cfg } = entry;
+  const { spell, roll_config: stored } = entry;
+  const cfg = spell ? withCantripScale(stored, spell) : stored;
   const sc = sheet.spellcasting;
   const kind = spell ? spellCardKind(cfg, !!sc) : null;
   const eligible = useMemo(
@@ -215,7 +218,7 @@ function SpellRow({ entry, encounter, c, targeting, inventory, sheet }: {
       saveAbility: kind === 'save' ? cfg.save ?? null : null,
       saveDc: kind === 'save' ? sc.saveDc.total : null,
       halfOnSave: half,
-      damage: spellDamageParts(cfg, spell.level, level),
+      damage: spellDamageParts(cfg, spell.level, level, characterLevel),
       slotLevel: level,
       condition: condition || null,
       conditionRounds: condition ? clampConditionRounds(Number(rounds)) : null,
@@ -314,14 +317,14 @@ function SpellCastList({ encounter, c, targeting, character }: { encounter: Enco
     characterName: character.name,
   });
   const sheet = useMemo(() => computeSheet(character as unknown as SheetInput), [character]);
-  const castable = inventory.spells.filter((e) => e.spell && (e.spell.level === 0 || e.prepared) && spellCardKind(e.roll_config, !!sheet.spellcasting) !== null);
+  const castable = inventory.spells.filter((e) => e.spell && (e.spell.level === 0 || e.prepared) && spellCardKind(e.spell ? withCantripScale(e.roll_config, e.spell) : e.roll_config, !!sheet.spellcasting) !== null);
   if (castable.length === 0) return null;
   return (
     <div className="space-y-1.5" aria-label={`Cast a spell with ${c.label}`}>
       <h4 className="font-semibold text-bone">Cast a spell</h4>
       <ul className="space-y-1.5">
         {castable.map((e) => (
-          <SpellRow key={e.id} entry={e} encounter={encounter} c={c} targeting={targeting} inventory={inventory} sheet={sheet} />
+          <SpellRow key={e.id} entry={e} encounter={encounter} c={c} targeting={targeting} inventory={inventory} sheet={sheet} characterLevel={character.level} />
         ))}
       </ul>
     </div>

@@ -17,9 +17,9 @@ export function spellCardKind(cfg: RollConfig, hasSpellAttack: boolean): SpellCa
 }
 
 /** The damage part to send with the declaration, empty when the spell rolls none. */
-export function spellDamageParts(cfg: RollConfig, spellLevel: number, slotLevel: number): { type: string; dice: string; bonus: number }[] {
+export function spellDamageParts(cfg: RollConfig, spellLevel: number, slotLevel: number, characterLevel?: number): { type: string; dice: string; bonus: number }[] {
   if (validateRollConfig(cfg)) return [];
-  const dice = castDamageDice(cfg, spellLevel, slotLevel);
+  const dice = castDamageDice(cfg, spellLevel, slotLevel, characterLevel);
   return dice ? [{ type: (cfg.damage_type ?? '').trim().toLowerCase(), dice, bonus: 0 }] : [];
 }
 

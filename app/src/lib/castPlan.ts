@@ -20,9 +20,11 @@ export function planCast(args: {
   hasSpellAttack: boolean;
   saveDc: number | null;
   currentConcentration: string | null;
+  /** Total character level, for cantrips that grow at 5th, 11th and 17th. */
+  characterLevel?: number;
 }): CastPlan {
   const { spell, cfg, slotLevel } = args;
-  const damageDice = validateRollConfig(cfg) ? null : castDamageDice(cfg, spell.level, slotLevel);
+  const damageDice = validateRollConfig(cfg) ? null : castDamageDice(cfg, spell.level, slotLevel, args.characterLevel);
   const steps: CastStep[] = [];
   if (cfg.attack && args.hasSpellAttack) steps.push('attack');
   // A save spell still rolls its damage: the targets save against it.
