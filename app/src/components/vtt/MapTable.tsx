@@ -46,7 +46,8 @@ import type { TokenCombatOverlay } from './TokenView';
 import { InitiativeTracker } from './combat/InitiativeTracker';
 import { CombatantPanel } from './combat/CombatantPanel';
 import { EncounterBuilder } from './combat/EncounterBuilder';
-import { PreparedEncountersPanel, useCampaignCharacterLevels } from './combat/PreparedEncountersPanel';
+import { PreparedDraftsPanel } from './combat/PreparedDraftsPanel';
+import { PreparedEncountersPanel,useCampaignCharacterLevels } from './combat/PreparedEncountersPanel';
 import { hiddenMonsterTokenIds } from '@/lib/combatFlow';
 import { setTokenVisibility } from '@/lib/tokenActions';
 import { computeLightGrid, computePerceptionFine, computeVision } from '@/lib/vision';
@@ -697,6 +698,9 @@ export function MapTable({
                 isAdmin={dmTools?.isAdmin ?? false}
                 characterLevels={characterLevels}
               />
+            )}
+            {isDm && (
+              <PreparedDraftsPanel supabase={supabase} campaignId={campaignId} characterLevels={characterLevels} isAdmin={dmTools?.isAdmin ?? false} />
             )}
             {isDm && (
               <PreparedEncountersPanel
