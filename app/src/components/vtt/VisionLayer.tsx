@@ -67,8 +67,11 @@ export function VisionLayer({
   // Blur radius: about one sample, so a stair step of 1/sub square melts into a round edge.
   // The viewer's token sets how sharp the edges are (Crisp turns the blur off).
   const blur = blurFactor(paint.sharpness);
-  const soft = (s: number) => Math.max(0.6, (cell.size / s) * 0.7) * blur;
+  // The map lights add their own sharpness on the light layers (lighting and dim); 0 is a crisp edge.
+  const lightBlur = Math.min(2, blur * (Number.isFinite(paint.lightBlur) ? paint.lightBlur : 1));
+  const soft = (s: number, b: number) => Math.max(0.6, (cell.size / s) * 0.7) * b;
   const f = (s: number) => (s > 1 && blur > 0 ? `url(#vl-soft-${s})` : undefined);
+  const fl = (s: number) => (s > 1 && lightBlur > 0 ? `url(#vl-softl-${s})` : undefined);
   const tint = isValidNightTint(paint.nightTint) ? paint.nightTint : null;
 
   return (
@@ -78,15 +81,22 @@ export function VisionLayer({
           .filter((s) => s > 1)
           .map((s) => (
             <filter key={s} id={`vl-soft-${s}`} x="-2%" y="-2%" width="104%" height="104%">
-              <feGaussianBlur stdDeviation={soft(s)} />
+              <feGaussianBlur stdDeviation={soft(s, blur)} />
+            </filter>
+          ))}
+        {[...new Set([sub, lsub])]
+          .filter((s) => s > 1)
+          .map((s) => (
+            <filter key={`l${s}`} id={`vl-softl-${s}`} x="-2%" y="-2%" width="104%" height="104%">
+              <feGaussianBlur stdDeviation={soft(s, lightBlur)} />
             </filter>
           ))}
       </defs>
-      {lightDark && <path d={lightDark} fill="black" fillOpacity={0.5} filter={f(lsub)} />}
-      {lightDim && <path d={lightDim} fill="black" fillOpacity={0.25} filter={f(lsub)} />}
-      {magic && <path d={magic} fill="#6d28d9" fillOpacity={0.35} filter={f(lsub)} />}
+      {lightDark && <path d={lightDark} fill="black" fillOpacity={0.5} filter={fl(lsub)} />}
+      {lightDim && <path d={lightDim} fill="black" fillOpacity={0.25} filter={fl(lsub)} />}
+      {magic && <path d={magic} fill="#6d28d9" fillOpacity={0.35} filter={fl(lsub)} />}
       {dmFog && <path d={dmFog} fill="black" fillOpacity={0.55} />}
-      {dim && <path d={dim} fill="black" fillOpacity={0.35} filter={f(sub)} />}
+      {dim && <path d={dim} fill="black" fillOpacity={0.35} filter={fl(sub)} />}
       {gray && <path d={gray} fill="#808080" style={{ mixBlendMode: 'saturation' }} filter={f(sub)} />}
       {gray && <path d={gray} fill="black" fillOpacity={0.35} filter={f(sub)} />}
       {gray && tint && <path d={gray} fill={tint} fillOpacity={0.35} style={{ mixBlendMode: 'color' }} filter={f(sub)} data-testid="night-tint" />}

@@ -52,6 +52,7 @@ import { PreparedEncountersPanel,useCampaignCharacterLevels } from './combat/Pre
 import { hiddenMonsterTokenIds } from '@/lib/combatFlow';
 import { setTokenVisibility } from '@/lib/tokenActions';
 import { computeLightGrid, computePerceptionFine, computeVision } from '@/lib/vision';
+import { lightBlurFactor } from '@/lib/visionLook';
 import {
   lightSourcesFrom,
   viewLookOf,
@@ -367,7 +368,7 @@ export function MapTable({
       const observers = [observerOf(previewToken, blindedIds.has(previewToken.id))];
       const v = computeVision({ grid: grid(sources), observers, targets: targetsFrom(tokens), sight });
       return {
-        paint: paintPreview({ vision: v, fine: fineOf(sources, observers), look: viewLookOf([previewToken]) }),
+        paint: paintPreview({ vision: v, fine: fineOf(sources, observers), look: viewLookOf([previewToken], lights.lights) }),
         tokenModes: previewTokenView({ tokens, observerId: previewToken.id, vision: v }),
         asPlayer: false,
       };
@@ -375,7 +376,7 @@ export function MapTable({
     if (isDm && !viewAs) {
       const g = showLighting ? grid(lightSourcesFrom(tokens, lights.lights), PAINT_SUB) : null;
       return {
-        paint: paintDm({ cols, rows, fogEnabled: map.fog_enabled, revealed: map.fog_revealed_cells, lighting: g }),
+        paint: paintDm({ cols, rows, fogEnabled: map.fog_enabled, revealed: map.fog_revealed_cells, lighting: g, lightBlur: lightBlurFactor(lights.lights.map((l) => l.light_sharpness)) }),
         tokenModes: null,
         asPlayer: false,
       };
@@ -395,7 +396,7 @@ export function MapTable({
         revealed: map.fog_revealed_cells,
         vision: v,
         fine: fineOf(sources, observers),
-        look: viewLookOf(rowsOf.filter((t) => t.owner_user_id === viewer)),
+        look: viewLookOf(rowsOf.filter((t) => t.owner_user_id === viewer), lightsOf),
       }),
       tokenModes: playerTokenView({ map, tokens, viewerUserId: viewer, vision: v, cols, rows }),
       asPlayer: isDm,

@@ -21,10 +21,12 @@ export type VisionPaint = {
   nightTint: string | null;
   /** Edge sharpness of the viewer's token, 0 soft to 100 crisp (see blurFactor). */
   sharpness: number;
+  /** Extra blur multiplier of the light layers, from the sharpness of the map lights (1 is the default, see lightBlurFactor). */
+  lightBlur: number;
 };
 
 /** The viewer's paint options (see viewLookOf). */
-export type Look = { nightTint: string | null; sharpness: number };
+export type Look = { nightTint: string | null; sharpness: number; lightBlur?: number };
 
 export const NO_PAINT: VisionPaint = {
   sub: 1,
@@ -37,6 +39,7 @@ export const NO_PAINT: VisionPaint = {
   lighting: null,
   nightTint: null,
   sharpness: DEFAULT_SHARPNESS,
+  lightBlur: 1,
 };
 
 type Revealed = ReadonlyArray<readonly number[]>;
@@ -107,9 +110,12 @@ export function paintDm(a: {
   revealed: Revealed;
   /** The light grid, at any resolution (its `sub` says which). */
   lighting: LightGrid | null;
+  /** Edge blur multiplier of the map lights (see lightBlurFactor). */
+  lightBlur?: number;
 }): VisionPaint {
   const base = paintManual({ cols: a.cols, rows: a.rows, fogEnabled: a.fogEnabled, revealed: a.revealed, isDm: true });
-  return a.lighting ? { ...base, lighting: { light: a.lighting.light, magicalDark: a.lighting.magicalDark, sub: a.lighting.sub ?? 1 } }
+  return a.lighting
+    ? { ...base, lightBlur: a.lightBlur ?? 1, lighting: { light: a.lighting.light, magicalDark: a.lighting.magicalDark, sub: a.lighting.sub ?? 1 } }
     : base;
 }
 

@@ -1892,6 +1892,9 @@ export type Database = {
           dim_ft: number;
           id: string;
           kind: string;
+          light_angle: number;
+          light_rotation: number;
+          light_sharpness: number;
           map_id: string;
           row: number;
         };
@@ -1903,6 +1906,9 @@ export type Database = {
           dim_ft?: number;
           id?: string;
           kind?: string;
+          light_angle?: number;
+          light_rotation?: number;
+          light_sharpness?: number;
           map_id: string;
           row: number;
         };
@@ -1914,6 +1920,9 @@ export type Database = {
           dim_ft?: number;
           id?: string;
           kind?: string;
+          light_angle?: number;
+          light_rotation?: number;
+          light_sharpness?: number;
           map_id?: string;
           row?: number;
         };

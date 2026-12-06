@@ -1,7 +1,7 @@
 'use client';
 
 import { FOV_PRESETS } from '@/lib/fieldOfView';
-import { NIGHT_TINT_PRESETS, SHARPNESS_PRESETS } from '@/lib/visionLook';
+import { LIGHT_CONES, NIGHT_TINT_PRESETS, SHARPNESS_PRESETS, isValidNightTint } from '@/lib/visionLook';
 import { useId, useState, type Dispatch, type SetStateAction } from 'react';
 import type { createClient } from '@/lib/supabase/client';
 import type { TokenRow } from '@/lib/types';
@@ -26,7 +26,6 @@ import {
 const SAVE_ERROR = 'Could not save. Try again.';
 const RANGE_ERROR = 'Senses must be between 0 and 1000 ft.';
 const INPUT_MAX = 99999;
-const LIGHT_CONES = [360, 180, 120, 90, 60, 45, 30];
 
 type Source = 'sheet' | 'compendium' | 'custom';
 
@@ -211,6 +210,21 @@ function TokenMarks({
             </select>
           )}
         </Field>
+      )}
+      {isDm && (
+        <label className={checkRowClasses}>
+          <input
+            type="color"
+            aria-label="Custom night vision tint"
+            value={isValidNightTint(token.night_tint) ? token.night_tint.toLowerCase() : '#3b82f6'}
+            disabled={pending}
+            onChange={(e) => {
+              if (isValidNightTint(e.target.value)) void save({ night_tint: e.target.value });
+            }}
+            className="h-11 w-11 cursor-pointer rounded border border-line bg-transparent"
+          />
+          Pick any tint color
+        </label>
       )}
       {isDm && (
         <Field label="Edge sharpness" hint="How crisp the border of light and vision looks to this token's player.">

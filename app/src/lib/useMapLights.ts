@@ -13,6 +13,10 @@ export type NewLight = {
   kind: 'light' | 'darkness';
   bright_ft: number;
   dim_ft: number;
+  /** Cone (10 to 360), direction (0 to 359, 0 up) and edge sharpness (0 to 100); omitted means the column default. */
+  light_angle?: number;
+  light_rotation?: number;
+  light_sharpness?: number;
   /** The game master's note, stored apart (map_light_notes) so a player never receives it. */
   label: string;
 };
@@ -101,6 +105,21 @@ export function useMapLights({
     [supabase],
   );
 
+  /** Changes the cone, direction or sharpness of one light. The database checks the ranges. */
+  const setOptions = useCallback(
+    async (
+      id: string,
+      patch: Partial<Pick<MapLightRow, 'light_angle' | 'light_rotation' | 'light_sharpness'>>,
+    ): Promise<{ error: string | null }> => {
+      const { data, error } = await supabase.from('map_lights').update(patch).eq('id', id).select('*').single();
+      if (error || !data) return { error: LIGHT_SAVE_ERROR };
+      const next = data as unknown as MapLightRow;
+      setLights((prev) => prev.map((l) => (l.id === id ? next : l)));
+      return { error: null };
+    },
+    [supabase],
+  );
+
   const remove = useCallback(
     async (id: string): Promise<{ error: string | null }> => {
       const { error } = await supabase.from('map_lights').delete().eq('id', id);
@@ -115,5 +134,5 @@ export function useMapLights({
     [supabase],
   );
 
-  return { lights, labels, handleRealtime, reload, add, move, remove };
+  return { lights, labels, handleRealtime, reload, add, move, setOptions, remove };
 }
