@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { useAttackTargeting } from './AttackTargeting';
 import { ConcentrationCheck } from './ConcentrationCheck';
 import { ConditionPicker } from './ConditionPicker';
+import { MonsterSpellCast } from './MonsterSpellCast';
 import { MonsterStatblock } from './MonsterStatblock';
 
 const DAMAGE_TYPES = [
@@ -263,6 +264,12 @@ export function CombatantPanel({
               <MonsterStatblock embedded monster={monster} tokenLabel={c.label} campaignId={campaignId} targeting={targeting} heal={{ self: c, options: encounter.combatants, encounter }} onClose={() => setStatblockOpen(false)} />
             </div>
           )}
+        </div>
+      )}
+
+      {!c.characterId && !c.isPc && (
+        <div className={section}>
+          <MonsterSpellCast encounter={encounter} caster={c} monster={monster} targeting={targeting} />
         </div>
       )}
 
