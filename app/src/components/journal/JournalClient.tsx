@@ -10,7 +10,13 @@ import { Button } from '@/components/ui/Button';
 import { ConfirmInline } from '@/components/ui/ConfirmInline';
 import { createCoalescer } from '@/lib/coalesce';
 import { channelHasName } from '@/lib/tokenSync';
-import { JOURNAL_CHANGED_EVENT, JOURNAL_RELOAD_WAIT_MS, journalBroadcastTopic, journalListens } from '@/lib/journalSync';
+import {
+  JOURNAL_CHANGED_EVENT,
+  JOURNAL_RELOAD_WAIT_MS,
+  deleteConcernsKnownEntry,
+  journalBroadcastTopic,
+  journalListens,
+} from '@/lib/journalSync';
 
 type Entry = Database['public']['Tables']['campaign_journal']['Row'];
 type RollTable = { id: string; name: string; entries: TableEntry[] };
@@ -46,6 +52,11 @@ export function JournalClient({
   // A handout appears or disappears when the DM adds, shows, hides or deletes it. Every signal only
   // triggers a reload and never trusts the payload (see lib/journalSync.ts for why).
   const channelRef = useRef<RealtimeChannel | null>(null);
+  // Ids this client holds, so a DELETE of another campaign (or of an entry hidden from the player) is ignored.
+  const knownIdsRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    knownIdsRef.current = new Set(entries.map((e) => e.id));
+  }, [entries]);
   useEffect(() => {
     const reload = createCoalescer(() => {
       void (async () => {
@@ -63,7 +74,9 @@ export function JournalClient({
     const channel = supabase
       .channel(topic)
       .on('postgres_changes', changes, () => reload.schedule())
-      .on('postgres_changes', deletes, () => reload.schedule())
+      .on('postgres_changes', deletes, (payload) => {
+        if (deleteConcernsKnownEntry(payload, knownIdsRef.current)) reload.schedule();
+      })
       .on('broadcast', { event: JOURNAL_CHANGED_EVENT }, () => reload.schedule())
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') reload.schedule(); // catch up after a reconnect

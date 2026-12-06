@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(19);
+select plan(24);
 
 -- dm = ...d1 (GM of c1)  p1 = ...a1 (player of c1)
 -- m1 (c1): fog off, approval REQUIRED (default). Walls (grid squares):
@@ -87,8 +87,15 @@ insert into public.token_move_requests (campaign_id, map_id, token_id, requested
 set local role authenticated;
 select public.test_as('00000000-0000-0000-0000-0000000000d1');
 select lives_ok($$select public.approve_token_move((select id from public.token_move_requests where token_id = '10000000-0000-0000-0000-00000000000b'))$$,
-  'the GM may approve a move across a wall');
-select is((select grid_row from public.tokens where id = '10000000-0000-0000-0000-00000000000b'), 7, 'and the token moved');
+  'the GM can call approve on a request that now crosses a wall');
+select is((select status from public.token_move_requests where token_id = '10000000-0000-0000-0000-00000000000b'), 'stale',
+  'approve_token_move rechecks walls: the request turns stale');
+select is((select grid_row from public.tokens where id = '10000000-0000-0000-0000-00000000000b'), 4, 'and the token did not move');
+select is((select status from public.approve_token_move((select id from public.token_move_requests where token_id = '10000000-0000-0000-0000-00000000000a'))), 'approved',
+  'a request that crosses no wall is approved');
+select is((select grid_row from public.tokens where id = '10000000-0000-0000-0000-00000000000a'), 2, 'and the token moved');
+select is((select status from public.approve_token_move((select id from public.token_move_requests where token_id = '10000000-0000-0000-0000-00000000000c'))), 'approved',
+  'an open door does not stop an approval');
 select is(public.test_rows($$update public.tokens set grid_row = 5 where id = '10000000-0000-0000-0000-00000000000a'$$), 1,
   'the GM moves a token across a wall directly');
 
