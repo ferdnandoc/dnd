@@ -261,7 +261,7 @@ export function useEncounter({
         exhaustion: r.exhaustion,
         cell: token ? { col: token.grid_col, row: token.grid_row, sizeCells: token.size_cells } : null,
         concentratingOn: r.character_id ? (character?.concentrating_on ?? null) : (r.concentrating_on ?? null),
-        healthBand: r.health_band ?? (hp ? combatHealthBand(hp.current, hp.max) : null),
+        healthBand: r.health_band ?? (hp ? combatHealthBand(hp.current, hp.max, isPc) : null),
         hp,
         ac: isDm && !r.character_id && st ? st.ac : null,
         defenses:
@@ -337,7 +337,7 @@ export function useEncounter({
       } else if (view) {
         setStatsMap((prev) => ({ ...prev, [view.id]: { ...prev[view.id], combatant_id: view.id, hp: r.hp!.hp, hp_max: r.hp!.hp_max, hp_temp: r.hp!.hp_temp } as CombatantStatsRow }));
       }
-      if (view) setRows((prev) => prev.map((x) => (x.id === view.id ? { ...x, health_band: combatHealthBand(r.hp!.hp, r.hp!.hp_max) } : x)));
+      if (view) setRows((prev) => prev.map((x) => (x.id === view.id ? { ...x, health_band: combatHealthBand(r.hp!.hp, r.hp!.hp_max, !!view.characterId) } : x)));
       return { error: null };
     },
     [attackData],
