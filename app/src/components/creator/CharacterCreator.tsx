@@ -18,6 +18,13 @@ import {
   type StepRefs,
 } from '@/lib/creator/steps';
 import type { BackgroundRef, ClassRef, CreatorDraft, SpeciesRef } from '@/lib/creator/build';
+import {
+  suggestAbilities,
+  suggestDraft,
+  suggestEquipmentOption,
+  suggestSkills,
+  suggestSpells,
+} from '@/lib/creator/classDefaults';
 import { buildLibraryInsert, libraryToPrintSource, previewRow } from '@/lib/creator/library';
 import {
   EMPTY_MANUAL_BACKGROUND,
@@ -199,6 +206,35 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
     headingRef.current?.focus();
   }, [step]);
 
+  // ---- suggestions by class (quick build) ------------------------------------------------------
+  // Each button only fills choices; the steps still validate everything and stay editable.
+  let suggest: { label: string; apply: () => void } | null = null;
+  if (cls && bg) {
+    if (step === 'class') suggest = { label: 'Quick build: fill the next steps', apply: () => update(suggestDraft(cls, bg, data.spells)) };
+    if (step === 'abilities') {
+      const s = suggestAbilities(cls, bg);
+      if (s) suggest = { label: 'Use suggested scores', apply: () => update(s) };
+    }
+    if (step === 'skills') suggest = { label: 'Use suggested skills', apply: () => update({ skillChoices: suggestSkills(cls, bg) }) };
+    if (step === 'spells') {
+      const s = suggestSpells(cls, data.spells);
+      if (s) suggest = { label: 'Use suggested spells', apply: () => update({ cantrips: s.cantrips, spells: s.spells }) };
+    }
+    if (step === 'equipment') {
+      suggest = {
+        label: 'Use suggested equipment',
+        apply: () => {
+          const patch: Partial<CreatorDraft> = {};
+          const c = suggestEquipmentOption(cls.starting_equipment);
+          const b = suggestEquipmentOption(bg.starting_equipment);
+          if (c !== null) patch.classEquipment = c;
+          if (b !== null) patch.backgroundEquipment = b;
+          update(patch);
+        },
+      };
+    }
+  }
+
   // ---- review ---------------------------------------------------------------------------------
   const built =
     step === 'review' && cls && bg && species
@@ -329,6 +365,16 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
             manual={manualClass}
             onManual={setManualClass}
           />
+        )}
+        {suggest && (
+          <div className="mb-5 flex flex-wrap items-center gap-3 rounded-md border border-line bg-slate p-3">
+            <Button variant="secondary" size="sm" onClick={suggest.apply}>
+              {suggest.label}
+            </Button>
+            <p className="max-w-measure text-aux text-mist">
+              Suggested for a {cls?.name}. You can change every choice afterwards.
+            </p>
+          </div>
         )}
         {step === 'abilities' && bg && <AbilitiesStep draft={draft} bg={bg} onChange={update} />}
         {step === 'skills' && cls && bg && <SkillsStep cls={cls} bg={bg} chosen={draft.skillChoices} onChange={(skillChoices) => update({ skillChoices })} />}
