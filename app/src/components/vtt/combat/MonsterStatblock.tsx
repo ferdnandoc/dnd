@@ -1,13 +1,18 @@
 'use client';
 
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import type { CompendiumMonsterRow } from '@/lib/compendium';
 import { ABILITIES, type AbilityKey } from '@/lib/dnd';
+import { cleanActionText } from '@/lib/monsterActionText';
 import { parseMonsterActions } from '@/lib/monsterActions';
+import { applyMonsterOverrides } from '@/lib/automationOverrides';
 import { abilityLine, savesText, sensesText, skillsText, speedText } from '@/lib/monsterStatblock';
 import { useSheetRoller } from '@/lib/useSheetRoller';
 import type { RollMode } from '@/lib/sheetRolls';
+import { isMultiattackName } from '@/lib/multiattack';
 import { ActionRow } from './ActionRow';
+import type { MonsterHealContext } from './HealCards';
+import { MultiattackControl } from './MultiattackControl';
 import { ModePicker, TargetPicker, type Targeting } from './AttackTargeting';
 
 const MODES: { mode: RollMode; label: string }[] = [
@@ -36,6 +41,7 @@ export function MonsterStatblock({
   onClose,
   embedded = false,
   targeting,
+  heal,
 }: {
   monster: CompendiumMonsterRow;
   tokenLabel: string;
@@ -45,15 +51,17 @@ export function MonsterStatblock({
   embedded?: boolean;
   /** In combat: lets an attack aim at another combatant. */
   targeting?: Targeting;
+  /** In combat: lets healing and temporary hit points actions be applied. */
+  heal?: MonsterHealContext;
 }) {
   const roller = useSheetRoller(campaignId, tokenLabel, { initialSecret: true });
   const traits = useMemo(() => parseMonsterActions(monster.traits), [monster.traits]);
   const sections = useMemo(
     () => [
-      { title: 'Actions', items: parseMonsterActions(monster.actions) },
-      { title: 'Bonus Actions', items: parseMonsterActions(monster.bonus_actions) },
-      { title: 'Reactions', items: parseMonsterActions(monster.reactions) },
-      { title: 'Legendary Actions', items: parseMonsterActions(monster.legendary_actions) },
+      { title: 'Actions', items: applyMonsterOverrides(monster.slug, parseMonsterActions(monster.actions)) },
+      { title: 'Bonus Actions', items: applyMonsterOverrides(monster.slug, parseMonsterActions(monster.bonus_actions)) },
+      { title: 'Reactions', items: applyMonsterOverrides(monster.slug, parseMonsterActions(monster.reactions)) },
+      { title: 'Legendary Actions', items: applyMonsterOverrides(monster.slug, parseMonsterActions(monster.legendary_actions)) },
     ],
     [monster.actions, monster.bonus_actions, monster.reactions, monster.legendary_actions],
   );
@@ -144,7 +152,7 @@ export function MonsterStatblock({
           <ul className="space-y-1">
             {traits.map((t, i) => (
               <li key={i} className="text-bone">
-                <strong className="font-semibold text-bone">{t.name}.</strong> {t.desc}
+                <strong className="font-semibold text-bone">{t.name}.</strong> {cleanActionText(t.desc)}
               </li>
             ))}
           </ul>
@@ -157,7 +165,12 @@ export function MonsterStatblock({
               <h5 className="font-semibold text-bone">{s.title}</h5>
               <ul className="space-y-1.5">
                 {s.items.map((a, i) => (
-                  <ActionRow key={i} action={a} index={i} targeting={targeting} secret={roller.secret} slug={`${monster.slug}.${s.title.toLowerCase().replace(/\s+/g, '_')}`} roller={roller} />
+                  <Fragment key={i}>
+                    <ActionRow action={a} index={i} targeting={targeting} heal={heal} secret={roller.secret} slug={`${monster.slug}.${s.title.toLowerCase().replace(/\s+/g, '_')}`} roller={roller} />
+                    {targeting && s.title === 'Actions' && isMultiattackName(a.name) && (
+                      <MultiattackControl multiattack={a} actions={s.items} targeting={targeting} secret={roller.secret} />
+                    )}
+                  </Fragment>
                 ))}
               </ul>
             </div>

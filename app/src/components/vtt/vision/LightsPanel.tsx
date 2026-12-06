@@ -4,7 +4,8 @@ import { useId, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Notice } from '@/components/ui/Notice';
-import { inputClasses } from '@/components/ui/styles';
+import { inputClasses, selectClasses } from '@/components/ui/styles';
+import { DEFAULT_SHARPNESS, LIGHT_CONES, LIGHT_DIRECTIONS, SHARPNESS_PRESETS } from '@/lib/visionLook';
 import { IntInput } from '@/components/character/edit/IntInput';
 import type { useMapLights } from '@/lib/useMapLights';
 import { LIGHT_PRESETS } from './lightPresets';
@@ -43,6 +44,9 @@ export function LightsPanel({
   const [choice, setChoice] = useState<Choice>('torch');
   const [bright, setBright] = useState(20);
   const [dim, setDim] = useState(20);
+  const [angle, setAngle] = useState(360);
+  const [rotation, setRotation] = useState(0);
+  const [sharpness, setSharpness] = useState(DEFAULT_SHARPNESS);
   const [invalid, setInvalid] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [placing, setPlacing] = useState(false);
@@ -67,6 +71,9 @@ export function LightsPanel({
       kind: isDarkness ? ('darkness' as const) : ('light' as const),
       bright_ft: bright,
       dim_ft: isDarkness ? 0 : dim,
+      light_angle: angle,
+      light_rotation: rotation,
+      light_sharpness: sharpness,
       label: preset?.label ?? 'Custom',
     };
     const done = () => {
@@ -190,6 +197,17 @@ export function LightsPanel({
         )}
       </div>
 
+      <LightOptionFields
+        angle={angle}
+        rotation={rotation}
+        sharpness={sharpness}
+        onChange={(patch) => {
+          if (patch.light_angle !== undefined) setAngle(patch.light_angle);
+          if (patch.light_rotation !== undefined) setRotation(patch.light_rotation);
+          if (patch.light_sharpness !== undefined) setSharpness(patch.light_sharpness);
+        }}
+      />
+
       <Button onClick={place} disabled={invalid || placing} aria-pressed={placing}>
         Place light
       </Button>
@@ -204,7 +222,8 @@ export function LightsPanel({
       {lights.lights.length > 0 && (
         <ul className="space-y-1" aria-label="Lights on this map">
           {lights.lights.map((l) => (
-            <li key={l.id} className="flex min-h-11 items-center justify-between gap-2 text-aux">
+            <li key={l.id} className="space-y-1 text-aux">
+              <div className="flex min-h-11 items-center justify-between gap-2">
               <span className="min-w-0 truncate">
                 <span className="font-semibold">{nameOf(l)}</span>{' '}
                 <span className="num text-mist">
@@ -230,6 +249,19 @@ export function LightsPanel({
                   Remove
                 </Button>
               </span>
+              </div>
+              <details>
+                <summary className="min-h-11 cursor-pointer text-mist">
+                  Cone {l.light_angle === 360 ? 'all around' : `${l.light_angle} degrees`}
+                </summary>
+                <LightOptionFields
+                  angle={l.light_angle}
+                  rotation={l.light_rotation}
+                  sharpness={l.light_sharpness}
+                  idPrefix={l.id}
+                  onChange={(patch) => void lights.setOptions(l.id, patch).then(afterWrite(setError, onChanged))}
+                />
+              </details>
             </li>
           ))}
         </ul>
@@ -254,4 +286,81 @@ function commitValue(n: number | null, set: (v: number) => void, setInvalid: (b:
   }
   setInvalid(false);
   set(v);
+}
+
+/** Cone, direction and edge sharpness of a light. The same three selects place a new light and edit a placed one. */
+function LightOptionFields({
+  angle,
+  rotation,
+  sharpness,
+  onChange,
+  idPrefix,
+}: {
+  angle: number;
+  rotation: number;
+  sharpness: number;
+  onChange: (patch: { light_angle?: number; light_rotation?: number; light_sharpness?: number }) => void;
+  idPrefix?: string;
+}) {
+  const has = (list: number[], v: number) => list.includes(v);
+  const sharpValues = SHARPNESS_PRESETS.map((x) => x.value);
+  const dirValues = LIGHT_DIRECTIONS.map((x) => x.deg);
+  return (
+    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" data-testid={idPrefix ? undefined : 'light-options'}>
+      <Field label="Cone">
+        {(p) => (
+          <select {...p} value={angle} onChange={(e) => onChange({ light_angle: Number(e.target.value) })} className={selectClasses}>
+            {LIGHT_CONES.map((deg) => (
+              <option key={deg} value={deg}>
+                {deg === 360 ? 'All around (360)' : `${deg} degrees`}
+              </option>
+            ))}
+            {!has(LIGHT_CONES, angle) && (
+              <option value={angle} disabled>
+                Custom ({angle})
+              </option>
+            )}
+          </select>
+        )}
+      </Field>
+      <Field label="Direction">
+        {(p) => (
+          <select
+            {...p}
+            value={rotation}
+            disabled={angle >= 360}
+            onChange={(e) => onChange({ light_rotation: Number(e.target.value) })}
+            className={selectClasses}
+          >
+            {LIGHT_DIRECTIONS.map((x) => (
+              <option key={x.deg} value={x.deg}>
+                {x.label}
+              </option>
+            ))}
+            {!has(dirValues, rotation) && (
+              <option value={rotation} disabled>
+                Custom ({rotation})
+              </option>
+            )}
+          </select>
+        )}
+      </Field>
+      <Field label="Edge">
+        {(p) => (
+          <select {...p} value={sharpness} onChange={(e) => onChange({ light_sharpness: Number(e.target.value) })} className={selectClasses}>
+            {SHARPNESS_PRESETS.map((x) => (
+              <option key={x.value} value={x.value}>
+                {x.label}
+              </option>
+            ))}
+            {!has(sharpValues, sharpness) && (
+              <option value={sharpness} disabled>
+                Custom ({sharpness})
+              </option>
+            )}
+          </select>
+        )}
+      </Field>
+    </div>
+  );
 }

@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { MapPageShell } from '@/components/vtt/MapPageShell';
 import type { ChatMember } from '@/lib/chat';
 import { MapTable } from '@/components/vtt/MapTable';
+import { MapStrip } from '@/components/vtt/MapStrip';
 import type { MapRow, TokenRow } from '@/lib/types';
 import { fetchBooks } from '@/lib/adventures/bookQuery';
 import { parseSceneGm } from '@/lib/adventures/sceneGm';
@@ -130,6 +131,13 @@ export default async function MapPage({
     }
   }
 
+  // The strip of maps: RLS already hands a player only the maps that are shown and the folders that hold one.
+  const [stripMaps, stripFolders, stripCampaign] = await Promise.all([
+    supabase.from('maps').select('id, name, folder_id, visible_to_players, created_at').eq('campaign_id', campaignId).order('created_at'),
+    supabase.from('map_folders').select('id, name, sort_order, created_at').eq('campaign_id', campaignId).order('sort_order'),
+    supabase.from('campaigns').select('active_map_id').eq('id', campaignId).maybeSingle(),
+  ]);
+
   const { data: chatRows } = await supabase
     .from('campaign_members')
     .select('user_id, role, profiles(display_name)')
@@ -145,6 +153,14 @@ export default async function MapPage({
 
   return (
     <MapPageShell campaignId={campaignId} userId={user.id} isDm={isDm} members={chatMembers} title={map.name}>
+      <MapStrip
+        campaignId={campaignId}
+        isDm={isDm}
+        currentMapId={mapId}
+        initialMaps={stripMaps.data ?? []}
+        initialFolders={stripFolders.data ?? []}
+        initialActiveId={stripCampaign.data?.active_map_id ?? null}
+      />
       <MapTable
         map={map}
         tokens={tokens}

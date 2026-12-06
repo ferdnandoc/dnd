@@ -105,6 +105,7 @@ export function buildPrintSheet(src: PrintSource): PrintSheet {
     if (a) attacks.push({ name: a.name, toHit: formatModifier(a.toHit.total), damage: damageText(a.damageDice, a.damageBonus.total, a.damageType) });
   }
   for (const a of sheet.attacks) {
+    if (a.attack.extra) continue;
     attacks.push({
       name: a.attack.name,
       toHit: formatModifier(a.toHit.total),

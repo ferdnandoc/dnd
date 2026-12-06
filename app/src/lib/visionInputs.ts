@@ -2,9 +2,20 @@
 
 import { parseSenses } from '@/lib/senses';
 import type { MapRow, TokenRow } from '@/lib/types';
+import { DEFAULT_SHARPNESS, lightBlurFactor } from '@/lib/visionLook';
 import type { Footprint, LightSource, Observer, VisionResult, VisionTarget } from '@/lib/vision';
 
-export type MapLightLike = { col: number; row: number; kind: 'light' | 'darkness'; bright_ft: number; dim_ft: number };
+export type MapLightLike = {
+  col: number;
+  row: number;
+  kind: 'light' | 'darkness';
+  bright_ft: number;
+  dim_ft: number;
+  /** Cone in degrees (missing or 360 is a full circle), the direction it points (0 up, clockwise) and how crisp its edge is. */
+  light_angle?: number;
+  light_rotation?: number;
+  light_sharpness?: number;
+};
 export type TokenMode = 'normal' | 'dim' | 'gray' | 'ally-unseen' | 'tremor';
 
 export function footprintOf(t: { grid_col: number; grid_row: number; size_cells: number }): Footprint {
@@ -48,11 +59,21 @@ export function lightSourcesFrom(
     kind: l.kind,
     brightFt: l.bright_ft,
     dimFt: l.dim_ft,
+    // A full circle needs no cone test, so lights placed before the cone existed cost nothing extra.
+    ...(l.light_angle !== undefined && l.light_angle < 360 ? { angleDeg: l.light_angle, dirDeg: l.light_rotation ?? 0 } : {}),
   }));
   for (const t of tokens) {
     if (t.light_bright_ft + t.light_dim_ft <= 0) continue;
     if (opts.forPlayer && !t.visible_to_players && t.owner_user_id !== opts.viewerUserId) continue;
-    out.push({ ...footprintOf(t), kind: 'light', brightFt: t.light_bright_ft, dimFt: t.light_dim_ft });
+    out.push({
+      ...footprintOf(t),
+      kind: 'light',
+      brightFt: t.light_bright_ft,
+      dimFt: t.light_dim_ft,
+      // The beam points the way the token faces.
+      angleDeg: t.light_angle,
+      dirDeg: t.rotation,
+    });
   }
   return out;
 }
@@ -144,4 +165,22 @@ export function viewAsOptions(tokens: TokenRow[], names: Record<string, string>)
   return Array.from(first, ([userId, label]) => ({ userId, label: names[userId] ?? label })).sort((a, b) =>
     a.label.localeCompare(b.label),
   );
+}
+
+/** Paint options: the first night tint set, the sharpness of the first observer token and the edge blur factor of the map lights. */
+export function viewLookOf(
+  observerTokens: ReadonlyArray<Pick<TokenRow, 'night_tint' | 'vision_sharpness'>>,
+  lights: ReadonlyArray<Pick<MapLightLike, 'light_sharpness'>> = [],
+): {
+  nightTint: string | null;
+  sharpness: number;
+  lightBlur: number;
+} {
+  const tinted = observerTokens.find((t) => t.night_tint);
+  const first = observerTokens[0];
+  return {
+    nightTint: tinted?.night_tint ?? null,
+    sharpness: first ? first.vision_sharpness : DEFAULT_SHARPNESS,
+    lightBlur: lightBlurFactor(lights.map((l) => l.light_sharpness)),
+  };
 }

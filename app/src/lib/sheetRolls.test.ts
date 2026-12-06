@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatTerms } from '@/lib/dice';
-import { d20Terms, damageTerms, modeFromClick, rollLabel } from '@/lib/sheetRolls';
+import { attackDamageTerms, d20Terms, damageTerms, fixedDamageValue, modeFromClick, rollLabel } from '@/lib/sheetRolls';
 
 describe('d20Terms', () => {
   it('normal', () => {
@@ -51,5 +51,19 @@ describe('modeFromClick', () => {
     expect(modeFromClick({ shiftKey: false, altKey: true }, 'normal')).toBe('disadvantage');
     expect(modeFromClick({ shiftKey: true, altKey: true }, 'disadvantage')).toBe('disadvantage');
     expect(modeFromClick({ shiftKey: false, altKey: false }, 'advantage')).toBe('advantage');
+  });
+});
+
+describe('fixed damage', () => {
+  it('reads a plain positive number', () => {
+    expect(fixedDamageValue('1')).toBe(1);
+    expect(fixedDamageValue(' 12 ')).toBe(12);
+    for (const d of ['', '0', '1d4', '-2', '1000', 'x']) expect(fixedDamageValue(d)).toBeNull();
+  });
+  it('makes one constant term and no dice for the server', () => {
+    expect(attackDamageTerms('3', 0)).toEqual([{ type: 'const', sign: 1, value: 3 }]);
+    expect(formatTerms(attackDamageTerms('3', 2)!)).toBe('3+2');
+    expect(formatTerms(attackDamageTerms('1d8', 3)!)).toBe('1d8+3');
+    expect(attackDamageTerms('abc', 0)).toBeNull();
   });
 });

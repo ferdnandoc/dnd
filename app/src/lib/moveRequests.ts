@@ -5,6 +5,7 @@
 import type { Database } from '@/lib/database.types';
 import type { MapRow, TokenRow } from '@/lib/types';
 import type { VisionPaint } from '@/lib/visionPaint';
+import { WALL_MOVE_MESSAGE } from '@/lib/moveWalls';
 
 export type MoveRequestStatus = 'pending' | 'approved' | 'declined' | 'stale';
 export type MoveRequestRow = Omit<Database['public']['Tables']['token_move_requests']['Row'], 'status'> & {
@@ -115,6 +116,7 @@ type Failure = { message?: string | null; code?: string | null } | null | undefi
 export function describeMoveFailure(error: Failure, fallback: string): string {
   const m = error?.message ?? '';
   if (m.includes('move_destination_hidden')) return MOVE_MESSAGES.notVisible;
+  if (m.includes('move_wall_blocked')) return WALL_MOVE_MESSAGE;
   if (m.includes('move_out_of_range')) return MOVE_MESSAGES.outside;
   if (m.includes('move_approval_not_required')) return MOVE_MESSAGES.approvalOff;
   if (m.includes('move_request_expired')) return MOVE_MESSAGES.expired;

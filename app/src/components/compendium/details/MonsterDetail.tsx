@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { CREATURE_SIZE_LABEL, type CompendiumMonsterRow, type CreatureSize } from '@/lib/compendium';
 import { ABILITIES, abilityModifier, formatModifier } from '@/lib/dnd';
+import { cleanActionText } from '@/lib/monsterActionText';
 import { savesText, sensesText, skillsText, speedText } from '@/lib/monsterStatblock';
 import { CompendiumMarkdown } from '../CompendiumMarkdown';
 import { Line, SectionTitle, type DetailProps } from './shared';
@@ -94,7 +95,7 @@ export function MonsterDetail({ monster, onLink }: { monster: CompendiumMonsterR
                 {s.items.map((t, i) => (
                   <li key={i}>
                     {t.name && <span className="font-medium text-zinc-100">{t.name}. </span>}
-                    {t.desc}
+                    {t.desc ? cleanActionText(t.desc) : t.desc}
                   </li>
                 ))}
               </ul>

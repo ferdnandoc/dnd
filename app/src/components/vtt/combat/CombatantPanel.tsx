@@ -7,7 +7,9 @@ import type { CompendiumMonsterRow } from '@/lib/compendium';
 import type { CombatantView, useEncounter } from '@/lib/useEncounter';
 import { Button } from '@/components/ui/Button';
 import { useAttackTargeting } from './AttackTargeting';
+import { ConcentrationCheck } from './ConcentrationCheck';
 import { ConditionPicker } from './ConditionPicker';
+import { MonsterSpellCast } from './MonsterSpellCast';
 import { MonsterStatblock } from './MonsterStatblock';
 import { HealthBandBar } from './HealthBandBar';
 
@@ -59,6 +61,8 @@ export function CombatantPanel({
   const [message, setMessage] = useState<string | null>(null);
   const [statblockOpen, setStatblockOpen] = useState(true);
   const [confirmRemove, setConfirmRemove] = useState(false);
+  const [lastHit, setLastHit] = useState<{ damage: number; hpAfter: number | null } | null>(null);
+  const [spell, setSpell] = useState('');
   const rootRef = useRef<HTMLElement>(null);
   const targeting = useAttackTargeting({ encounter, attacker: c, isDm: true });
   // The panel mounts when a combatant is selected: bring it (and its statblock) into view.
@@ -119,11 +123,21 @@ export function CombatantPanel({
               <Button
                 variant="danger"
                 disabled={busy || adjusted === null}
-                onClick={() => adjusted && run(() => encounter.damage(c.id, adjusted.amount), () => setDmg(''))}
+                onClick={() =>
+                  adjusted &&
+                  run(
+                    () => encounter.damage(c.id, adjusted.amount),
+                    () => {
+                      setLastHit({ damage: adjusted.amount, hpAfter: dmgPreview?.current ?? null });
+                      setDmg('');
+                    },
+                  )
+                }
               >
                 Apply damage
               </Button>
             </div>
+            {lastHit && <ConcentrationCheck key={`${lastHit.damage}-${lastHit.hpAfter}`} encounter={encounter} target={c} damage={lastHit.damage} hpAfter={lastHit.hpAfter} />}
             {adjusted && dmgPreview && (
               <p className="num text-mist">
                 {amount} {dmgType || 'damage'} {'->'} {adjusted.amount} ({APPLIED_LABEL[adjusted.applied]}); HP {c.hp.current} {'->'} {dmgPreview.current}
@@ -247,9 +261,15 @@ export function CombatantPanel({
           </div>
           {statblockOpen && (
             <div id={`statblock-${c.id}`}>
-              <MonsterStatblock embedded monster={monster} tokenLabel={c.label} campaignId={campaignId} targeting={targeting} onClose={() => setStatblockOpen(false)} />
+              <MonsterStatblock embedded monster={monster} tokenLabel={c.label} campaignId={campaignId} targeting={targeting} heal={{ self: c, options: encounter.combatants, encounter }} onClose={() => setStatblockOpen(false)} />
             </div>
           )}
+        </div>
+      )}
+
+      {!c.characterId && !c.isPc && (
+        <div className={section}>
+          <MonsterSpellCast encounter={encounter} caster={c} monster={monster} targeting={targeting} />
         </div>
       )}
 
@@ -262,6 +282,35 @@ export function CombatantPanel({
           onExhaustion={(n) => void run(() => encounter.setExhaustion(c.id, n))}
         />
       </div>
+
+      {!c.characterId && (
+        <div className={section}>
+          <h3 className="text-body font-semibold">Concentration</h3>
+          {c.concentratingOn ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span data-testid="monster-concentrating-on">Concentrating on {c.concentratingOn}</span>
+              <Button variant="secondary" disabled={busy} onClick={() => void run(() => encounter.setConcentration(c.id, null))}>
+                End concentration
+              </Button>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                aria-label="Spell concentrated on"
+                className={`${input} w-48`}
+                maxLength={80}
+                placeholder="Spell name"
+                value={spell}
+                onChange={(e) => setSpell(e.target.value)}
+              />
+              <Button variant="secondary" disabled={busy || spell.trim() === ''} onClick={() => void run(() => encounter.setConcentration(c.id, spell), () => setSpell(''))}>
+                Start concentrating
+              </Button>
+            </div>
+          )}
+          <p className="text-mist">When it takes damage while concentrating, you get the Constitution save here and on the attack card.</p>
+        </div>
+      )}
 
       <div className={section}>
         {confirmRemove ? (

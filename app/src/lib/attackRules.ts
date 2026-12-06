@@ -2,7 +2,9 @@
 // conditions (5.5e / SRD 5.2), the damage suggestion the DM confirms, and the texts of the card.
 // No I/O. See docs/superpowers/specs/2026-12-03-combate-ataque-alvo-design.md.
 import { adjustDamage, type ConditionKey, type DamageApplied, type DamageOverride, type Defenses } from '@/lib/combat';
+import type { AttackSource } from '@/lib/damageDefenses';
 import type { Json } from '@/lib/database.types';
+import { cleanActionText } from '@/lib/monsterActionText';
 import type { RollMode } from '@/lib/sheetRolls';
 
 export type RangeKind = 'melee' | 'ranged';
@@ -35,6 +37,8 @@ export function suggestAttackMode(args: {
   attacker: readonly ConditionKey[];
   target: readonly ConditionKey[];
   range: RangeKind;
+  /** A hostile creature that can act is within 5 ft of the attacker: a ranged attack has Disadvantage. */
+  hostileAdjacent?: boolean;
 }): ModeSuggestion {
   const adv: string[] = [];
   const dis: string[] = [];
@@ -43,6 +47,7 @@ export function suggestAttackMode(args: {
     if (args.range === 'melee') adv.push('Target is Prone (melee within 5 ft)');
     else dis.push('Target is Prone (ranged)');
   }
+  if (args.range === 'ranged' && args.hostileAdjacent) dis.push('Hostile creature within 5 ft (ranged attack)');
   if (args.target.includes('invisible')) dis.push('Target is Invisible');
   if (args.attacker.includes('invisible')) adv.push('Attacker is Invisible');
   for (const c of DIS_OWN) {
@@ -78,7 +83,7 @@ export function parseDamageParts(raw: Json | unknown): DamagePartRolled[] {
   return out;
 }
 
-export type ResolvedPart = { type: string; raw: number; applied: DamageApplied; amount: number };
+export type ResolvedPart = { type: string; raw: number; applied: DamageApplied; amount: number; notes: string[] };
 export type Suggestion = { parts: ResolvedPart[]; sum: number };
 
 /** Per-part suggestion: the monster defenses decide unless the DM overrides a part. */
@@ -86,10 +91,11 @@ export function suggestDamage(
   parts: readonly DamagePartRolled[],
   defenses: Defenses | null,
   overrides: readonly (DamageOverride | undefined)[] = [],
+  source?: AttackSource,
 ): Suggestion {
   const resolved = parts.map((p, i) => {
-    const r = adjustDamage(p.total, p.type || null, defenses, overrides[i] ?? 'auto');
-    return { type: p.type, raw: p.total, applied: r.applied, amount: r.amount };
+    const r = adjustDamage(p.total, p.type || null, defenses, overrides[i] ?? 'auto', source);
+    return { type: p.type, raw: p.total, applied: r.applied, amount: r.amount, notes: r.notes ?? [] };
   });
   return { parts: resolved, sum: resolved.reduce((s, p) => s + p.amount, 0) };
 }
@@ -150,7 +156,7 @@ export function statusText(c: Pick<CardLike, 'hit' | 'resolved_at'>, isDm: boole
 
 /** Range of a monster action from its text: "Ranged Attack Roll" is ranged, "Melee or Ranged" counts as melee. */
 export function monsterActionRange(desc: string): RangeKind {
-  const text = desc.toLowerCase();
+  const text = cleanActionText(desc).toLowerCase();
   if (/melee or ranged/.test(text) || /melee (weapon )?attack/.test(text)) return 'melee';
   return /ranged (weapon )?attack/.test(text) ? 'ranged' : 'melee';
 }

@@ -264,6 +264,13 @@ describe('adjustDamage', () => {
   it('resistance and vulnerability together halve then double', () => {
     const both: Defenses = { resistances: ['Fire'], immunities: [], vulnerabilities: ['fire'] };
     expect(adjustDamage(7, 'fire', both, 'auto')).toEqual({ amount: 6, applied: 'resisted_vulnerable' });
+    expect(adjustDamage(1, 'fire', both, 'auto')).toEqual({ amount: 0, applied: 'resisted_vulnerable' });
+    expect(adjustDamage(10, 'fire', both, 'auto').amount).toBe(10);
+    expect(adjustDamage(15, 'fire', both, 'auto').amount).toBe(14);
+  });
+
+  it('a fixed damage of 1 against resistance does nothing', () => {
+    expect(adjustDamage(1, 'fire', { resistances: ['Fire'], immunities: [], vulnerabilities: [] }, 'auto')).toEqual({ amount: 0, applied: 'resisted' });
   });
 
   it('matches a type inside a long entry', () => {
@@ -272,8 +279,8 @@ describe('adjustDamage', () => {
       immunities: [],
       vulnerabilities: [],
     };
-    expect(adjustDamage(8, 'slashing', long, 'auto').applied).toBe('resisted');
-    expect(adjustDamage(8, 'fire', long, 'auto').applied).toBe('normal');
+    expect(adjustDamage(8, 'slashing', long, 'auto', { magical: false }).applied).toBe('resisted');
+    expect(adjustDamage(8, 'fire', long, 'auto', { magical: false }).applied).toBe('normal');
   });
 
   it('a manual override ignores the lists', () => {
@@ -415,5 +422,59 @@ describe('nextMonsterLabels', () => {
   it('counts a bare name as 0 and ignores non-integer suffixes', () => {
     expect(nextMonsterLabels('Orc', 1, ['Orc'])).toEqual(['Orc 1']);
     expect(nextMonsterLabels('Orc', 1, ['Orc 2x', 'Orc 1.5', 'Orc -3'])).toEqual(['Orc 1']);
+  });
+});
+
+describe('adjustDamage with compound defenses', () => {
+  const mk = (r: string[], i: string[] = [], v: string[] = []): Defenses => ({ resistances: r, immunities: i, vulnerabilities: v });
+  const non = { magical: false, silvered: false, adamantine: false };
+  const mag = { ...non, magical: true };
+  const ap = (d: Defenses, t: string, s?: Parameters<typeof adjustDamage>[4]) => adjustDamage(10, t, d, 'auto', s).applied;
+
+  it('nonmagical physical resistance', () => {
+    const d = mk(['Bludgeoning, Piercing, and Slashing from Nonmagical Attacks']);
+    expect(ap(d, 'slashing', non)).toBe('resisted');
+    expect(ap(d, 'slashing', mag)).toBe('normal');
+    expect(ap(d, 'fire', non)).toBe('normal');
+  });
+
+  it('does not guess when the source is unknown, and says so', () => {
+    const r = adjustDamage(10, 'piercing', mk(['Bludgeoning, Piercing, and Slashing from Nonmagical Attacks']), 'auto');
+    expect(r.applied).toBe('normal');
+    expect(r.notes?.[0]).toMatch(/Resistance may apply/);
+  });
+
+  it("that aren't silvered", () => {
+    const d = mk(["Bludgeoning, Piercing, and Slashing from Nonmagical Attacks That Aren't Silvered"]);
+    expect(ap(d, 'slashing', non)).toBe('resisted');
+    expect(ap(d, 'slashing', { ...non, silvered: true })).toBe('normal');
+    expect(ap(d, 'slashing', mag)).toBe('normal');
+  });
+
+  it("that aren't adamantine", () => {
+    const d = mk(["Bludgeoning, Piercing, and Slashing from Nonmagical Attacks That Aren't Adamantine"]);
+    expect(ap(d, 'bludgeoning', non)).toBe('resisted');
+    expect(ap(d, 'bludgeoning', { ...non, adamantine: true })).toBe('normal');
+  });
+
+  it('bare "nonmagical" and other 5.5e spellings', () => {
+    expect(ap(mk(['Nonmagical']), 'piercing', non)).toBe('resisted');
+    expect(ap(mk(['Nonmagical']), 'fire', non)).toBe('normal');
+    expect(ap(mk(['Bludgeoning, Piercing, Slashing (Nonmagical)']), 'slashing', mag)).toBe('normal');
+    expect(ap(mk(['Nonmagical Bludgeoning, Piercing, Slashing']), 'slashing', non)).toBe('resisted');
+    expect(ap(mk(['Cold; Bludgeoning, Piercing, and Slashing from Nonmagical Attacks']), 'cold')).toBe('resisted');
+  });
+
+  it('an unrecognized condition is never applied silently', () => {
+    const r = adjustDamage(10, 'fire', mk(['Fire (while in bright light)']), 'auto', non);
+    expect(r.applied).toBe('normal');
+    expect(r.notes).toBeDefined();
+  });
+
+  it('immunity wins and resistance with vulnerability both apply', () => {
+    expect(ap(mk(['Fire'], ['Fire'], ['Fire']), 'fire')).toBe('immune');
+    expect(ap(mk(['Fire'], [], ['Fire']), 'fire')).toBe('resisted_vulnerable');
+    expect(ap(mk([], ['Bludgeoning from Nonmagical Attacks']), 'bludgeoning', mag)).toBe('normal');
+    expect(ap(mk([], ['Bludgeoning from Nonmagical Attacks']), 'bludgeoning', non)).toBe('immune');
   });
 });

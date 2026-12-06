@@ -16,6 +16,7 @@ export function CombatantRow({
   onSelect,
   onInitiative,
   onMove,
+  pick,
 }: {
   c: CombatantView;
   isDm: boolean;
@@ -27,6 +28,8 @@ export function CombatantRow({
   onSelect: () => void;
   onInitiative: (value: number | null) => void;
   onMove: (dir: -1 | 1) => void;
+  /** GM only: tick the combatant to roll initiative for it. */
+  pick?: { checked: boolean; onChange: (checked: boolean) => void };
 }) {
   // Local draft while typing; saved when the field loses focus.
   const [draft, setDraft] = useState<string | null>(null);
@@ -56,6 +59,15 @@ export function CombatantRow({
         <span className="w-5 text-center text-teal" aria-hidden>
           {isCurrent ? '▶' : ''}
         </span>
+        {pick && (
+          <input
+            type="checkbox"
+            aria-label={`Roll initiative for ${c.label}`}
+            className="h-5 w-5"
+            checked={pick.checked}
+            onChange={(e) => pick.onChange(e.target.checked)}
+          />
+        )}
         {isDm ? (
           <input
             type="number"

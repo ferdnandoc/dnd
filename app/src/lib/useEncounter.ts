@@ -10,6 +10,7 @@ import type { EncounterRealtimeEvent } from '@/lib/useBoardSync';
 import { combatHealthBand, parseConditions, type HealthBand } from '@/lib/combat';
 import { createEncounterActions, type CombatantView } from '@/lib/encounterActions';
 import { loadCharacterCombat } from '@/lib/characterCombat';
+import { useRecurringEffects } from '@/lib/useRecurringEffects';
 import { useCombatAttacks, type DeclareInput, type ResolveInput } from '@/lib/useCombatAttacks';
 
 export type { CombatantView, Result } from '@/lib/encounterActions';
@@ -258,6 +259,8 @@ export function useEncounter({
         turnOrder: r.turn_order,
         conditions: r.conditions,
         exhaustion: r.exhaustion,
+        cell: token ? { col: token.grid_col, row: token.grid_row, sizeCells: token.size_cells } : null,
+        concentratingOn: r.character_id ? (character?.concentrating_on ?? null) : (r.concentrating_on ?? null),
         healthBand: r.health_band ?? (hp ? combatHealthBand(hp.current, hp.max, isPc) : null),
         hp,
         ac: isDm && !r.character_id && st ? st.ac : null,
@@ -287,6 +290,12 @@ export function useEncounter({
 
   // Attack cards: the public part for everyone, the confirmation data only for the GM.
   const attackData = useCombatAttacks({ supabase, campaignId, isDm });
+  const recurring = useRecurringEffects({
+    supabase,
+    campaignId,
+    encounterId: encounter?.id ?? null,
+    round: encounter?.round ?? 0,
+  });
   const attackCards = useMemo(
     () => (encounter ? attackData.cards.filter((c) => c.encounter_id === encounter.id).reverse() : []),
     [attackData.cards, encounter],
@@ -389,12 +398,21 @@ export function useEncounter({
     rowErrors,
     handleRealtime,
     reload,
+    recurring: {
+      ...recurring,
+      roll: async (id: string) => {
+        const r = await recurring.roll(id);
+        if (r.card) attackData.pushCard(r.card);
+        return r;
+      },
+    },
     attacks: {
       cards: attackCards,
       resolutions: attackData.resolutions,
       saveRolls: attackData.saveRolls,
       declare: declareAttack,
       declareSpell: attackData.declareSpell,
+      declareCast: attackData.declareCast,
       rollSave: attackData.rollSave,
       applyCondition: attackData.applyCondition,
       resolve: resolveAttack,

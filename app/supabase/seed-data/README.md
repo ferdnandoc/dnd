@@ -40,7 +40,7 @@ parents). Import them from `/admin/compendium` like the other files.
 
 ## Tokens de monstros
 
-A arte dos tokens de monstros fica em `app/public/monster-tokens/<slug>.webp` (256x256). O nome do arquivo é o `slug` do monstro no compêndio, e o token de monstro com `monster_slug` usa a imagem sozinho, sem mudar o banco. Uma imagem enviada pelo jogador ou pelo mestre sempre vence a arte embutida. O Drive é só a origem da entrega: `tools/import_monster_tokens.py` baixa a lista de um manifesto TSV (nome do arquivo e id do Drive), reduz e grava no repositório, e o app nunca lê do Drive. O lote 1 (231 monstros) está em `tools/monster_tokens_lote1.tsv`. Para um lote novo, gere outro manifesto e rode o script; ele atualiza `app/src/lib/monsterTokenSlugs.json`.
+A arte dos tokens de monstros fica em `app/private/monster-tokens/<slug>.webp` (fora de `public/`, servida pela rota autenticada `/monster-token/<slug>`, só para quem está logado e é membro de uma campanha) (256x256). O nome do arquivo é o `slug` do monstro no compêndio, e o token de monstro com `monster_slug` usa a imagem sozinho, sem mudar o banco. Uma imagem enviada pelo jogador ou pelo mestre sempre vence a arte embutida. O Drive é só a origem da entrega: `tools/import_monster_tokens.py` baixa a lista de um manifesto TSV (nome do arquivo e id do Drive), reduz e grava no repositório, e o app nunca lê do Drive. O lote 1 (231 monstros) está em `tools/monster_tokens_lote1.tsv`. Para um lote novo, gere outro manifesto e rode o script; ele atualiza `app/src/lib/monsterTokenSlugs.json`.
 
 ### Conferir quais tokens não têm monstro
 

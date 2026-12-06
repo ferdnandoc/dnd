@@ -4,11 +4,11 @@ Lista mantida pelo Claude. Cada linha é uma PR ou decisão que ficou para você
 
 ## PRs abertas, aguardando você
 
-Nenhuma no momento. Handout ao vivo e confirmações em linha estão na branch `claude/journal-live-confirm`, ainda sem PR.
+Nenhuma. Tudo o que foi aberto até agora está mergeado.
 
 ## Já mergeado, vale olhar em uso
 
-- PR 79: paredes, portas e janelas que bloqueiam a visão. Desenhar no modo dinâmico. Movimento ainda não é bloqueado e a luz atravessa paredes.
+- PR 79: paredes, portas e janelas que bloqueiam a visão. Desenhar no modo dinâmico. O movimento do jogador é bloqueado no cliente desde o PR 84 e no banco desde o PR 97. Parede e porta fechada bloqueiam a luz desde o PR 95, e a janela ainda bloqueia a luz por decisão do dono.
 - PR 80: magia com alvo (ataque e salvaguarda contra monstro, mestre confirma dano, condição com rodadas). Testar de ponta a ponta com dois navegadores. Sem área, sem vários alvos, sem concentração de monstro.
 - PR 65: mapas novos nascem no modo dinâmico. A luz ambiente continua "bright", então o raio só aparece com mapa escuro ou com luz e visão no escuro configuradas.
 - PR 66 e 75: sorteio, nomes sugeridos e cartões no criador. Não vi na tela.
@@ -20,9 +20,42 @@ Nenhuma no momento. Handout ao vivo e confirmações em linha estão na branch `
 - PR 73: macros da Roll20 na ficha. Colar uma macro real. Só por personagem, sem editar.
 - PR 74: páginas de erro e job pgTAP no CI. O pgTAP já pegou erros em dois testes.
 
-## Para conferir no navegador (branch claude/journal-live-confirm)
+## Mergeado nesta rodada, nada visto na tela
+
+Migrações já aplicadas em produção: 160000 paredes bloqueiam movimento, 170000 iniciativa própria, 180000 iniciar encontro de aventura, 190000 e 200000 encontros preparados, 210000 concentração de monstro, 220000 opções de visão.
+
+- PR 94 a 99: orçamento de encontro pelas fichas, lista "From adventures" com botão Start (esconde os tokens, o mestre revela), iniciativa em que o jogador rola a própria e o mestre escolhe quem rola, luz bloqueada por parede e porta fechada, paredes que impedem o movimento no banco. Testar com dois navegadores.
+- PR 100 e 101: rascunhos de encontro no painel da aba Table. Os tokens ficam escondidos na camada do mestre até ele revelar. Iniciar o rascunho põe só esses tokens e os jogadores no combate. Testar: criar rascunho, ver os tokens escondidos no mapa, iniciar, rolar iniciativa. Conferir também que "Build encounter" comum não puxa tokens de rascunho.
+- PR 102: cone de luz, tom da visão noturna e nitidez da borda, três seletores no painel de visão do token. O cone segue a rotação do token. Não vi o visual: conferir o `mix-blend-mode` do tom e o desempenho em mapa grande.
+- Fluxo I (luz em luzes de mapa): cone, direção e nitidez por luz no painel Lights (selects Cone, Direction e Edge ao colocar, e dentro de cada luz da lista), e seletor de cor livre para o tom da visão noturna do token. Não vi o visual. Conferir: o cone da luz de mapa com parede no caminho, o desempenho em mapa grande com várias luzes em cone, e a nitidez, que é uma média das luzes aplicada a toda a camada de luz (um só filtro de desfoque), não por luz. A luz em si não tem cor, só a visão noturna.
+- PR 103: área de magia lista os alvos com caixas marcadas, uma conjuração por alvo, e teste de Constituição de concentração depois do dano. Pendências: o dano é rolado por alvo, e a regra pede uma rolagem por conjuração, o que exige uma função nova no banco. Monstro conjurando área não está coberto. Sem cobertura nem linha de visão na área. O teste do monstro usa `Math.random` no cliente do mestre.
+
+- Fase 2, fluxo B (dano de área rolado uma vez): migração `20261231230000_combat_declare_cast.sql` (não aplicada em banco nenhum, rollback no cabeçalho). Magia de área ou com vários alvos que salva ou acerta sozinha usa `combat_declare_cast`: um rolar de dano, uma carta por alvo, cada uma com a própria salvaguarda. Alvo único, ataque com rolagem e projéteis seguem pelo caminho antigo. Conferir com dois navegadores: bola de fogo em 3 monstros mostra o mesmo dano nas 3 cartas; um monstro escondido faz a carta dele ir só para o mestre e o dado também; o teste de concentração continua aparecendo depois do dano. Não visto na tela.
+## Fluxo G, endurecimento (aberto, migração 250000 ainda não aplicada), nada visto na tela
+
+- Aprovar pedido de movimento que cruza parede agora deixa o pedido "stale" e o token parado. Conferir se é isso que você quer, pois antes o mestre podia aprovar.
+- Iniciativa própria: o banco recusa bônus diferente da ficha e total fora de d20 mais bônus. A face do d20 ainda vem do cliente.
+- Tokens de monstro: 253 arquivos em `public/` baixáveis por qualquer pessoa. Decidir origem, direitos e opção em `specs/2026-12-06-fluxo-g-endurecimento.md`.
+
+## Automação de ataques e magias (PRs 106 a 114), nada visto na tela
+
+Migrações já aplicadas em produção: 270000 carta que acerta sozinha, 280000 cura e PV temporário, 290000 dano recorrente.
+
+- PR 106 (R0): auditoria de cobertura. Rodar `cd app && npx tsx scripts/audit-automation.ts` e ler `docs/superpowers/auditoria-automacao.md`. O banco de produção com 650 magias não foi auditado.
+- PR 107 (R6): botões "(two hands)" e "(thrown)" nos ataques de arma da ficha. Decisões abertas: crítico no 19, dano extra por característica como Sneak Attack, ataques manuais da ficha sempre corpo a corpo.
+- PR 108 (R3): truques crescem por nível do personagem (5, 11 e 17). Conferir a lista de ações, que ainda mostra o dado base.
+- PR 109 (R1): botão de Multiattack no statblock do monstro. Hidra, kraken e planetar não geram sequência.
+- PR 110 (R8): seletor "Attack source" no painel de resolução, só para o mestre. Resistência a "nonmagical" com origem desconhecida deixou de ser aplicada em silêncio. Decisão aberta: resistência mais vulnerabilidade hoje divide e depois dobra arredondando para baixo (7 vira 6), e a regra literal é cancelar.
+- PR 111 (R2): Mísseis Mágicos, Raios Ardentes e Rajada Mística com uma carta por projétil. Testar com dois navegadores.
+- PR 112 (R7): ajustes nos leitores de texto de magia e de ação de monstro, com correções por magia. Ficaram de fora 16 ataques de dano fixo e a escolha do tipo de dano.
+- PR 113 (R4): magia de cura e PV temporário, e ações de monstro que curam. Um jogador só aplica cura em si mesmo, para curar outro o mestre aplica pelo painel. Testar o fluxo de rolar e aplicar.
+- PR 114 (R5): dano recorrente. Testar o painel "Recurring damage due" no tracker, o formulário de efeito, a carta `recurring` e a lista do jogador. Fim do efeito por salvaguarda e entrada em área são manuais.
+- Decisão aberta: tabela `automation_overrides` no banco, no lugar das correções em código.
+
+## Para conferir no navegador (PR 85 e correção dos canais)
 
 - Handout ao vivo: com mestre e jogador em dois navegadores, mostrar, esconder, criar e apagar um handout e ver a lista do jogador mudar sem recarregar. Esconder é o caso difícil, pois o banco não entrega ao jogador a linha que deixou de ser visível; por isso o mestre também avisa por broadcast.
+- Ping e presença: com dois navegadores no mesmo mapa, dar um ping e ver o outro receber, e ver os dois na lista de presentes. Antes da correção cada navegador ficava num canal próprio.
 - Confirmações em linha: apagar handout, apagar tabela, "Clear log" do chat e apagar tokens (tecla Delete) mostram o aviso em linha, com foco em Cancel e Esc cancelando, no lugar da janela do navegador.
 
 ## Riscos apontados pelo Opus, ainda abertos
@@ -39,3 +72,42 @@ Nenhuma no momento. Handout ao vivo e confirmações em linha estão na branch `
 3. Quais mods da Roll20 vocês usam, para virarem recursos nativos.
 4. Magia com alvo adotou as recomendações do desenho. Confirmar ou mudar.
 5. Texto da wiki de macros da Roll20, que bloqueou o leitor automático.
+
+## Fase 2, fluxo F: pastas de mapas, mapa ativo, primeiro plano e efeitos (aberto, migração 310000 não aplicada), nada visto na tela
+
+Migração `20261231310000_map_folders_overlays.sql` (não aplicada, rollback no cabeçalho) e teste `map_folders_overlays.test.sql`, que só roda no CI.
+
+- Pastas: na página da campanha, o mestre cria, renomeia e apaga pastas e move cada mapa por um seletor. Apagar a pasta não apaga mapas, eles voltam para "No folder". O jogador vê só mapas exibidos e só as pastas que tenham ao menos um deles. Conferir com dois navegadores que o nome de uma pasta só com mapas escondidos não aparece para o jogador.
+- Mapa ativo: faixa de abas acima do mapa (`MapStrip`). O mestre usa "Make active" na lista da campanha ou "Make this the active map" na faixa, e isso também exibe o mapa aos jogadores. O jogador vê um aviso "The table is on X. Go there", a tela dele nunca troca sozinha. Conferir a troca ao vivo e o ponto verde na aba ativa. Com um único mapa o jogador não vê faixa nenhuma.
+- Primeiro plano e efeitos: painel "Overlays" na aba Table, só do mestre, fechado por padrão. Camada "Foreground" fica acima dos tokens, "Effect" abaixo. Formas: círculo, caixa ou imagem PNG/JPG. Novos nascem escondidos dos jogadores (contorno laranja tracejado para o mestre). Conferir: mostrar e esconder ao vivo para o jogador, "Place on map" (clique no centro desejado), opacidade, cor, rotação e fim automático do efeito em 1 minuto. Efeito e primeiro plano ficam acima da névoa e do tom de visão, então o mestre decide o que mostrar. O primeiro plano não captura cliques, os tokens continuam arrastáveis.
+- Limites conhecidos: imagem de primeiro plano vai para o bucket público `maps` (caminho com UUID, mesma exposição de um mapa escondido). Apagar um mapa não apaga os arquivos de primeiro plano dele. Sem arrastar nem redimensionar com o mouse, só números. Sem confirmação em linha ao remover um overlay. Pasta e faixa não reorganizam a ordem dos mapas, a ordem é a das pastas e depois a criação.
+## Fluxo E, ficha e criador (migração 300000 ainda não aplicada), nada visto na tela
+
+- Copiar personagem entre campanhas: na ficha da campanha, o dono vê "Copy to another campaign" (só aparece se ele é membro de outra campanha). Conferir: a cópia aparece na campanha de destino com os itens, magias, espaços e macros; começa com PV cheios, sem condição, sem concentração e sem espaços gastos; a original não muda; o mestre não vê o botão em ficha de jogador. Decisão aberta: a cópia começa "descansada". Se preferir manter o PV atual, é uma linha na função.
+- Padrões por classe no criador: botão "Quick build: fill the next steps" na etapa Class (depois de escolher antecedente e classe) e "Use suggested ..." nas etapas Abilities, Skills, Spells e Equipment. Conferir se as escolhas fazem sentido para cada classe (vetor padrão, bônus do antecedente, perícias, equipamento com itens e magias iniciais) e se tudo continua editável. Classe digitada ("Other...") usa só os dados dela. Tabelas em `lib/creator/classDefaults.ts`.
+- Rascunho local do criador: criar metade de um personagem, recarregar a página e ver o aviso "Resume draft". Testar também "Discard draft", salvar (o rascunho some) e outro usuário no mesmo navegador (não vê o rascunho). Criar sem conta de verdade não foi feito: leia `specs/2026-12-06-fluxo-e-criar-sem-conta.md` e decida a opção.
+## Área com paredes, cobertura e monstro conjurador (fluxo C), nada visto na tela
+
+- Parede, porta fechada e janela cortam a área de magia: quem está atrás não vem marcado na lista ("behind a wall"). Jogador não consegue marcar de volta, o mestre consegue.
+- Cobertura parcial (1 ou 2 cantos escondidos: meia, +2; 3 ou 4: três quartos, +5) só aparece para o mestre, na lista do monstro e no painel da salvaguarda de Destreza. É sugestão: nada é somado sozinho. A etiqueta viaja em `reasons` da carta e é escondida da mesa.
+- O mestre conjura área com monstro: ações de salvaguarda com área no statblock (sopro, cone, linha) e "Cast an area spell" no painel do combatente (busca magia com área e salvaguarda, CD do texto de Spellcasting ou 13). Testar com dois navegadores e uma parede no meio.
+- Limites: criaturas e móveis não são obstáculo, só paredes. Sem migração: o servidor ainda rola o dano por alvo (o fluxo B corrige) e não soma cobertura ao teste do monstro, por isso é só texto para o mestre.
+
+
+## Decisões do dono implementadas (fluxo D, nada visto na tela)
+
+- Crítico a partir de N: na edição da ficha, seção Attacks, o campo "Critical hit from" (15 a 20, padrão 20). Com 19, atacar até acertar um 19 natural e ver "Critical hit" no cartão, com a linha "Critical hit on 19-20" e o dano com dados dobrados. Um 19 que erra a CA não é crítico. Depende da migração `20261231320000_crit_min.sql`, que deve ser aplicada antes do código; sem ela, fichas com 20 seguem normais e fichas com 19 recebem erro ao atacar.
+- Dano extra por característica: na edição, marcar "Extra damage of a feature" numa entrada de Attacks (ex.: Sneak Attack, 3d6, piercing). Na ficha de jogo ela some da lista de ataques. No combate, no painel "Attack with ...", aparece "Add to the next attack:" com um botão por característica. Ligado, o dano extra entra no próximo ataque que acertar (dados dobrados em crítico) e o cartão mostra "Plus Sneak Attack". O botão se desliga depois do ataque. Atenção: o jogador escolhe antes de rolar, não depois de ver o acerto, porque o servidor só rola dano no acerto.
+- Resistência mais vulnerabilidade: alvo com os dois ao mesmo tipo, dano 7 vira 6 (metade para baixo, depois dobro); 1 vira 0.
+- Ataque de monstro com dano fixo (ex.: "Hit: 1 piercing damage", Awakened Shrub): o ataque com alvo mostra o 1 como dano, sem dado, e a resistência aplica normalmente (1 de fogo contra resistência vira 0). O botão sem alvo rola o valor fixo no chat.
+- Imagens de monstros fora de `public/`: abrir um mapa com token de monstro (ex.: Beholder) logado e ver a arte; abrir `/monster-token/beholder` deslogado deve mandar ao login; o endereço antigo `/monster-tokens/beholder.webp` deve dar 404. Conferir também em produção (Vercel) que as imagens saem, pois dependem de `outputFileTracingIncludes`.
+
+## Organização da tela, passo 1 (ganhos rápidos, sem migração), nada visto na tela
+
+Só CSS e estado de interface. Conferir como mestre, num mapa com combate:
+
+- Barra única acima do mapa: "Map visible to players" com Hide/Show e, na mesma linha, "Players move freely" com "Require approval". Acima do mapa sobra uma faixa de controles em vez de duas. Com pedidos de movimento pendentes, Approve, Decline e a lista "All N" continuam funcionando (A, D e Shift+A também), e a lista abre logo abaixo da barra inteira.
+- Botão "?" (fecha por padrão, abre com Enter ou Espaço, anuncia aria-expanded): no painel Walls, em Overlays, em Combat (texto "No combat yet..."), no aviso "Nothing revealed yet" (antes "Players see nothing until you reveal an area.") e na linha de dica da barra de ferramentas (antes "Fog is on: players only see the cells you reveal."). Dicas ativas, como "Click the second point" ou a prévia de visão, continuam aparecendo sozinhas.
+- Combate já começado: os botões de preparação (Add selected, Build encounter e a rolagem parcial de iniciativa) somem atrás de uma linha "Setup tools", e os painéis "My encounters" e "Prepared encounters" começam fechados. Antes do combate (rodada 0) tudo aparece como antes. Decidir se faltou algo recolhido que você usa durante a luta.
+- Seções do painel lateral com cabeçalho que recolhe: Walls, Overlays, Combat (ou Round N), Scene notes, My encounters e Prepared encounters. Recarregar a página lembra cada uma (localStorage, chave por seção). Combate e Walls abrem por padrão. Se o estado salvo atrapalhar, apagar as chaves "dnd.side.*" do navegador.
+- Limites: as seções Vision, Lights, Token e Map settings ainda não recolhem desse jeito. A coluna de ferramentas à esquerda e o chat recolhível vêm nos passos 2 e 3.

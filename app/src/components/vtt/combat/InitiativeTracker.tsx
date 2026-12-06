@@ -12,9 +12,15 @@ import {
   revealResultText,
   rollButtonLabel,
 } from '@/lib/combatFlow';
+import { canRollOwnInitiative } from '@/lib/ownInitiative';
+import { needsOverwriteConfirm, type InitiativeScope } from '@/lib/initiativeSelection';
 import { Button } from '@/components/ui/Button';
+import { HelpToggle } from '@/components/ui/HelpToggle';
+import { SectionToggle } from '@/components/ui/SectionToggle';
+import { useCollapsed } from '@/components/ui/useCollapsed';
 import { AttackFeed, PlayerAttackPanel } from './AttackPanels';
 import { CombatantRow } from './CombatantRow';
+import { PlayerEffects, RecurringDuePanel, RecurringEffectsPanel } from './RecurringDamage';
 
 export function InitiativeTracker({
   encounter,
@@ -22,6 +28,7 @@ export function InitiativeTracker({
   selectedTokenId,
   onSelectToken,
   onBuild,
+  onReinforce,
   hiddenMonsters = 0,
   onRevealAll,
   installedMap = false,
@@ -32,6 +39,8 @@ export function InitiativeTracker({
   selectedTokenId: string | null;
   onSelectToken: (tokenId: string) => void;
   onBuild?: () => void;
+  /** Adds monsters to the combat in progress; each rolls its own initiative. */
+  onReinforce?: () => void;
   /** Monsters in the fight that players cannot see yet. */
   hiddenMonsters?: number;
   /** Makes every hidden monster of the fight visible; resolves with how many worked and failed. */
@@ -41,11 +50,17 @@ export function InitiativeTracker({
   campaignId: string;
 }) {
   const { encounter: enc, combatants, rolling } = encounter;
+  const { open: bodyOpen, toggle: toggleBody } = useCollapsed('combat', true);
+  // Once combat has begun the setup tools (add, build, roll for part) fold into one line.
+  const [setupToolsOpen, setSetupToolsOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [confirmReroll, setConfirmReroll] = useState(false);
+  // GM picks combatants to roll for; a pending scope waits for confirmation when it would replace rolled values.
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [pendingScope, setPendingScope] = useState<InitiativeScope | null>(null);
 
   async function run(fn: () => Promise<{ error: string | null }>) {
     setBusy(true);
@@ -70,8 +85,11 @@ export function InitiativeTracker({
     if (!isDm) return null;
     return (
       <section className="space-y-3 panel p-3" aria-label="Combat">
-        <h2 className="text-section">Combat</h2>
-        <p className="text-aux text-mist">No combat yet. Build an encounter from the compendium, or set up combat with the tokens already on the map.</p>
+        <SectionToggle level={2} title="Combat" open={bodyOpen} onToggle={toggleBody} controls="combat-body" />
+        <div id="combat-body" className="space-y-3" hidden={!bodyOpen}>
+        <HelpToggle label="Help: Combat">
+          No combat yet. Build an encounter from the compendium, or set up combat with the tokens already on the map. {onBuild ? BUILD_HELP : ''}
+        </HelpToggle>
         <div className="flex flex-wrap gap-2">
           {onBuild && (
             <Button onClick={onBuild} className="w-full sm:w-auto">
@@ -88,7 +106,6 @@ export function InitiativeTracker({
             {COMBAT_WORDS.setUp}
           </Button>
         </div>
-        {onBuild && <p className="text-aux text-mist">{BUILD_HELP}</p>}
         {installedMap && (
           <p role="note" className="text-aux text-ember">
             This map came from an adventure. Set up combat adds every monster on the map, hidden ones included. Prepared encounters
@@ -100,6 +117,7 @@ export function InitiativeTracker({
             {message ?? encounter.error}
           </p>
         )}
+        </div>
       </section>
     );
   }
@@ -107,11 +125,50 @@ export function InitiativeTracker({
   const phase = combatPhase({ round: enc.round, initiatives: combatants.map((c) => c.initiative) });
   const setup = phase.phase === 'setup';
   if (!isDm && setup) {
+    const own = combatants.filter((c) => c.isOwn && c.isPc);
     return (
-      <p className="text-aux text-mist" role="status">
-        {playerSetupMessage()}
-      </p>
+      <section className="space-y-2" aria-label="Combat">
+        <p className="text-aux text-mist" role="status">
+          {playerSetupMessage()}
+        </p>
+        {own.map((c) => (
+          <div key={c.id} className="flex flex-wrap items-center gap-2 rounded-md border border-line bg-ink px-2 py-1">
+            <span className="min-w-0 flex-1 font-medium text-bone">{c.label}</span>
+            {c.initiative !== null ? (
+              <span className="num text-aux text-mist">Initiative {c.initiative}</span>
+            ) : (
+              <Button
+                variant="primary"
+                disabled={busy || !canRollOwnInitiative(enc.round, c)}
+                onClick={() => void run(() => encounter.rollOwnInitiative(c.id))}
+              >
+                Roll initiative
+              </Button>
+            )}
+            {encounter.rowErrors[c.id] && (
+              <p role="alert" className="w-full text-aux text-danger-soft">
+                {encounter.rowErrors[c.id]}
+              </p>
+            )}
+          </div>
+        ))}
+        {message && (
+          <p role="alert" className="text-aux text-danger-soft">
+            {message}
+          </p>
+        )}
+      </section>
     );
+  }
+
+  const pickedIds = combatants.filter((c) => picked.has(c.id)).map((c) => c.id);
+  // Rolls a scope without touching rolled values, or asks first when the GM explicitly targets rolled ones.
+  function rollScope(scope: InitiativeScope) {
+    if (scope.kind === 'selected' && needsOverwriteConfirm(combatants, scope)) {
+      setPendingScope(scope);
+      return;
+    }
+    void run(() => encounter.rollInitiative(scope, false));
   }
 
   const selectedInFight = combatants.some((c) => c.tokenId === selectedTokenId);
@@ -119,9 +176,37 @@ export function InitiativeTracker({
   const rollVariant = setup ? (nextIs === 'roll' ? 'primary' : 'secondary') : 'secondary';
   const rollLabel = rollButtonLabel(phase.allRolled, rolling);
 
+  const rollGroup = (
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Roll initiative for part of the fight">
+          <Button
+            variant="secondary"
+            disabled={busy || rolling !== null || pickedIds.length === 0}
+            onClick={() => rollScope({ kind: 'selected', ids: pickedIds })}
+          >
+            Roll selected ({pickedIds.length})
+          </Button>
+          <Button variant="secondary" disabled={busy || rolling !== null} onClick={() => rollScope({ kind: 'monsters' })}>
+            All monsters
+          </Button>
+          <Button variant="secondary" disabled={busy || rolling !== null} onClick={() => rollScope({ kind: 'missing' })}>
+            Missing only
+          </Button>
+          <Button variant="secondary" disabled={busy || rolling !== null} onClick={() => setConfirmReroll(true)}>
+            Roll all
+          </Button>
+        </div>
+  );
+
   return (
     <section className="space-y-3 panel p-3" aria-label="Combat">
-      <h2 className="text-section">{setup ? COMBAT_WORDS.setUp : `Round ${enc.round}`}</h2>
+      <SectionToggle
+        level={2}
+        title={setup ? COMBAT_WORDS.setUp : `Round ${enc.round}`}
+        open={bodyOpen}
+        onToggle={toggleBody}
+        controls="combat-body"
+      />
+      <div id="combat-body" className="space-y-3" hidden={!bodyOpen}>
 
       {isDm && setup && (
         <div className="space-y-2">
@@ -161,6 +246,20 @@ export function InitiativeTracker({
                 canMoveUp={i > 0}
                 canMoveDown={i < combatants.length - 1}
                 onSelect={() => onSelectToken(c.tokenId)}
+                pick={
+                  isDm
+                    ? {
+                        checked: picked.has(c.id),
+                        onChange: (on) =>
+                          setPicked((prev) => {
+                            const next = new Set(prev);
+                            if (on) next.add(c.id);
+                            else next.delete(c.id);
+                            return next;
+                          }),
+                      }
+                    : undefined
+                }
                 onInitiative={(v) => void encounter.setInitiative(c.id, v)}
                 onMove={(dir) => void encounter.move(c.id, dir)}
               />
@@ -170,8 +269,11 @@ export function InitiativeTracker({
       )}
       {encounter.hiddenTurn && <p className="text-aux text-mist">Hidden combatant&apos;s turn</p>}
 
+      {isDm && !setup && <RecurringDuePanel encounter={encounter} />}
       {!isDm && <PlayerAttackPanel encounter={encounter} />}
       <AttackFeed encounter={encounter} isDm={isDm} campaignId={campaignId} onSelectToken={onSelectToken} />
+      {isDm && !setup && <RecurringEffectsPanel encounter={encounter} />}
+      {!isDm && <PlayerEffects encounter={encounter} />}
 
       {isDm && hiddenMonsters > 0 && (
         <div className="space-y-2 rounded-md border border-ember/50 p-2">
@@ -223,6 +325,8 @@ export function InitiativeTracker({
               </Button>
             </>
           )}
+          {setup && (
+            <>
           <Button
             variant="secondary"
             disabled={busy || !selectedTokenId || selectedInFight}
@@ -235,9 +339,80 @@ export function InitiativeTracker({
               {COMBAT_WORDS.build}
             </Button>
           )}
+            </>
+          )}
+          {onReinforce && (
+            <Button variant="secondary" disabled={busy || rolling !== null} onClick={onReinforce}>
+              {COMBAT_WORDS.reinforce}
+            </Button>
+          )}
           <Button variant="danger" disabled={busy} onClick={() => setConfirmEnd(true)}>
             {COMBAT_WORDS.end}
           </Button>
+        </div>
+      )}
+
+      {isDm && setup && combatants.length > 0 && rollGroup}
+
+      {isDm && !setup && combatants.length > 0 && (
+        <div className="flex items-center gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-expanded={setupToolsOpen}
+            aria-controls="combat-setup-tools"
+            onClick={() => setSetupToolsOpen((o) => !o)}
+          >
+            {setupToolsOpen ? 'Hide setup tools' : 'Setup tools'}
+          </Button>
+          <span className="text-aux text-mist">Add, build and roll for part of the fight.</span>
+        </div>
+      )}
+      {isDm && !setup && setupToolsOpen && (
+        <div id="combat-setup-tools" className="space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="secondary"
+              disabled={busy || !selectedTokenId || selectedInFight}
+              onClick={() => selectedTokenId && void run(() => encounter.addToken(selectedTokenId))}
+            >
+              {COMBAT_WORDS.addSelected}
+            </Button>
+            {onBuild && (
+              <Button variant="secondary" onClick={onBuild}>
+                {COMBAT_WORDS.build}
+              </Button>
+            )}
+          </div>
+        {rollGroup}
+        </div>
+      )}
+
+      {pendingScope && (
+        <div role="alertdialog" aria-label="Confirm reroll of selected" className="space-y-2 rounded-md border border-line-strong p-2">
+          <p className="text-aux">Some selected combatants already have an initiative. Roll again and replace it?</p>
+          <div className="flex gap-2">
+            <Button
+              variant="secondary"
+              onClick={() => {
+                const scope = pendingScope;
+                setPendingScope(null);
+                void run(() => encounter.rollInitiative(scope, true));
+              }}
+            >
+              Replace and roll
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                const scope = pendingScope;
+                setPendingScope(null);
+                void run(() => encounter.rollInitiative(scope, false));
+              }}
+            >
+              Roll only empty ones
+            </Button>
+          </div>
         </div>
       )}
 
@@ -290,6 +465,7 @@ export function InitiativeTracker({
           {message}
         </p>
       )}
+      </div>
     </section>
   );
 }

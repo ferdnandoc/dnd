@@ -3,6 +3,7 @@
 // docs/superpowers/specs/2026-11-30-combate-design.md, section 5.
 import { parseDiceExpression } from '@/lib/dice';
 import { abilityModifier } from '@/lib/dnd';
+import { applyDefenseMath, listApplies, type AttackSource } from '@/lib/damageDefenses';
 export { applyDamage as previewDamage, applyHealing as previewHealing } from '@/lib/sheet';
 
 // Conditions ------------------------------------------------------------------
@@ -123,21 +124,21 @@ export type InitiativeEntry = {
 
 // Highest initiative first (none last), then higher bonus, then player characters,
 // then label and id so the result is deterministic.
+export function compareInitiative(a: InitiativeEntry, b: InitiativeEntry): number {
+  if (a.initiative !== b.initiative) {
+    if (a.initiative === null) return 1;
+    if (b.initiative === null) return -1;
+    return b.initiative - a.initiative;
+  }
+  if (a.bonus !== b.bonus) return b.bonus - a.bonus;
+  if (a.isPc !== b.isPc) return a.isPc ? -1 : 1;
+  const byLabel = a.label.localeCompare(b.label, 'en');
+  if (byLabel !== 0) return byLabel;
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+}
+
 export function sortInitiative(entries: InitiativeEntry[]): string[] {
-  return [...entries]
-    .sort((a, b) => {
-      if (a.initiative !== b.initiative) {
-        if (a.initiative === null) return 1;
-        if (b.initiative === null) return -1;
-        return b.initiative - a.initiative;
-      }
-      if (a.bonus !== b.bonus) return b.bonus - a.bonus;
-      if (a.isPc !== b.isPc) return a.isPc ? -1 : 1;
-      const byLabel = a.label.localeCompare(b.label, 'en');
-      if (byLabel !== 0) return byLabel;
-      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-    })
-    .map((e) => e.id);
+  return [...entries].sort(compareInitiative).map((e) => e.id);
 }
 
 export function moveInOrder(order: string[], id: string, dir: -1 | 1): string[] {
@@ -193,39 +194,47 @@ export type Defenses = { resistances: string[]; immunities: string[]; vulnerabil
 export type DamageOverride = 'auto' | 'normal' | 'resist' | 'vulnerable' | 'immune';
 export type DamageApplied = 'normal' | 'resisted' | 'vulnerable' | 'resisted_vulnerable' | 'immune';
 
-function entryMatches(entry: string, type: string): boolean {
-  const e = entry.toLowerCase();
-  return e === type || e.split(/[^a-z]+/).includes(type);
-}
+export type AdjustResult = { amount: number; applied: DamageApplied; notes?: string[] };
 
-// The "nonmagical" qualifier of an entry is not evaluated: use the manual override.
+/**
+ * Suggested amount for one damage part. Entries with a condition ("from nonmagical attacks that aren't
+ * silvered") are evaluated against `source`; when the source is not known the entry is not applied and
+ * a note tells the GM it might. Immunity wins; resistance and vulnerability to one type both apply
+ * (halve, then double, rounded down).
+ */
 export function adjustDamage(
   amount: number,
   type: string | null,
   defenses: Defenses | null,
   override: DamageOverride,
-): { amount: number; applied: DamageApplied } {
+  source?: AttackSource,
+): AdjustResult {
   const base = Number.isInteger(amount) && amount > 0 ? amount : 0;
   let immune = false;
   let resist = false;
   let vulnerable = false;
+  const notes: string[] = [];
   if (override === 'auto') {
     const t = type?.toLowerCase().trim() ?? '';
     if (t && defenses) {
-      immune = defenses.immunities.some((e) => entryMatches(e, t));
-      resist = defenses.resistances.some((e) => entryMatches(e, t));
-      vulnerable = defenses.vulnerabilities.some((e) => entryMatches(e, t));
+      const check = (list: string[], label: string): boolean => {
+        const r = listApplies(list, t, source);
+        if (r === 'unknown') notes.push(`${label} may apply: it depends on whether the attack is magical or silvered`);
+        return r === 'yes';
+      };
+      immune = check(defenses.immunities, 'Immunity');
+      resist = check(defenses.resistances, 'Resistance');
+      vulnerable = check(defenses.vulnerabilities, 'Vulnerability');
     }
   } else {
     immune = override === 'immune';
     resist = override === 'resist';
     vulnerable = override === 'vulnerable';
   }
+  const withNotes = (r: { amount: number; applied: DamageApplied }): AdjustResult => (notes.length > 0 ? { ...r, notes } : r);
   if (immune) return { amount: 0, applied: 'immune' };
-  if (resist && vulnerable) return { amount: Math.floor(base / 2) * 2, applied: 'resisted_vulnerable' };
-  if (resist) return { amount: Math.floor(base / 2), applied: 'resisted' };
-  if (vulnerable) return { amount: base * 2, applied: 'vulnerable' };
-  return { amount: base, applied: 'normal' };
+  const applied: DamageApplied = resist && vulnerable ? 'resisted_vulnerable' : resist ? 'resisted' : vulnerable ? 'vulnerable' : 'normal';
+  return withNotes({ amount: applyDefenseMath(base, { resist, vulnerable }), applied });
 }
 
 // Monster hit points, placement and labels (encounter builder) --------------------

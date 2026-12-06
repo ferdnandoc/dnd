@@ -11,7 +11,14 @@ import { inFieldOfView } from '@/lib/fieldOfView';
 export type { AmbientLight } from '@/lib/types';
 
 export type Footprint = { col: number; row: number; size: number };
-export type LightSource = Footprint & { kind: 'light' | 'darkness'; brightFt: number; dimFt: number };
+export type LightSource = Footprint & {
+  kind: 'light' | 'darkness';
+  brightFt: number;
+  dimFt: number;
+  /** Cone of the light in degrees (missing or 360 is a full circle) and the direction it points (0 up, clockwise). */
+  angleDeg?: number;
+  dirDeg?: number;
+};
 /** light: 0 dark, 1 dim, 2 bright. magicalDark: 1 inside a magical darkness. */
 export type LightGrid = {
   /** Dimensions of this grid in its own cells (map cells times `sub`). */
@@ -84,8 +91,11 @@ export function computeLightGrid(a: {
   sub?: number;
   ambient: AmbientLight;
   sources: LightSource[];
-  /** F3: the cell passed is in the grid's own resolution. */
-  blocks?: (from: Footprint, col: number, row: number) => boolean;
+  /**
+   * Walls: true when the light of `from` does not reach the sample (col, row). The cell is in the
+   * grid's own resolution; `sub` is the samples per map square, to convert it back to squares.
+   */
+  blocks?: (from: Footprint, col: number, row: number, sub: number) => boolean;
 }): LightGrid {
   const sub = Math.max(1, Math.floor(a.sub ?? 1));
   const cols = Math.max(0, a.cols) * sub;
@@ -106,7 +116,16 @@ export function computeLightGrid(a: {
       for (let c = c0; c <= c1; c++) {
         const ft = rangeFt(s, (c + 0.5) / sub, y);
         if (ft > reach + EPS) continue;
-        if (a.blocks && a.blocks(s, c, r)) continue;
+        // A directional light (lantern, beam) only reaches inside its cone; the bearer's own square is always lit.
+        if (
+          s.angleDeg !== undefined &&
+          s.angleDeg < 360 &&
+          ft > 0 &&
+          !inFieldOfView({ x: s.col + s.size / 2, y: s.row + s.size / 2 }, { x: (c + 0.5) / sub, y }, s.dirDeg, s.angleDeg)
+        ) {
+          continue;
+        }
+        if (a.blocks && a.blocks(s, c, r, sub)) continue;
         const i = r * cols + c;
         if (s.kind === 'darkness') {
           magicalDark[i] = 1;
@@ -240,8 +259,10 @@ export function computePerceptionFine(a: {
   sources: LightSource[];
   observers: Observer[];
   sight?: SightTests;
+  /** Walls that stop light (see lightBlocksFor in walls.ts). */
+  blocks?: (from: Footprint, col: number, row: number, sub: number) => boolean;
 }): Uint8Array {
-  const grid = computeLightGrid({ cols: a.cols, rows: a.rows, sub: a.sub, ambient: a.ambient, sources: a.sources });
+  const grid = computeLightGrid({ cols: a.cols, rows: a.rows, sub: a.sub, ambient: a.ambient, sources: a.sources, blocks: a.blocks });
   const out = new Uint8Array(grid.cols * grid.rows);
   for (const o of a.observers) {
     for (let r = 0; r < grid.rows; r++) {

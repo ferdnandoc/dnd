@@ -13,6 +13,10 @@ import {
   turnSkipSet,
   type ConditionKey,
 } from '@/lib/combat';
+import { fetchMonstersBySlugs } from '@/lib/compendiumLookup';
+import { planReinforcementOrder } from '@/lib/reinforcements';
+import { selectInitiativeTargets, type InitiativeScope } from '@/lib/initiativeSelection';
+import { canRollOwnInitiative, clampOwnInitiative } from '@/lib/ownInitiative';
 import { d20Terms } from '@/lib/sheetRolls';
 import { computeSheet, type SheetInput } from '@/lib/sheet';
 import type { Term } from '@/lib/dice';
@@ -32,6 +36,10 @@ export type CombatantView = {
   turnOrder: number;
   conditions: ConditionKey[];
   exhaustion: number;
+  /** Where the token stands (top-left cell and side in cells), null while the token is unknown. */
+  cell: { col: number; row: number; sizeCells: number } | null;
+  /** Spell being concentrated on: from the sheet for characters, from the combatant row for monsters. */
+  concentratingOn: string | null;
   healthBand: import('@/lib/combat').HealthBand | null;
   hp: { current: number; max: number; temp: number } | null;
   ac: number | null;
@@ -100,11 +108,19 @@ export function createEncounterActions(ctx: ActionContext) {
   ): Promise<Result> {
     const enc = ctx.getEncounter();
     if (!enc) return FAIL;
-    const views = new Map(ctx.getViews().map((v) => [v.id, v]));
     const payload = order.map((id, i) => {
       const e = entries.find((x) => x.id === id);
       return { id, initiative: e?.initiative ?? null, initiative_bonus: e?.bonus ?? 0, turn_order: Math.min(i, 999) };
     });
+    return savePayload(enc.id, payload);
+  }
+
+  type OrderPayload = { id: string; initiative: number | null; initiative_bonus: number; turn_order: number }[];
+
+  // Writes the given rows through combat_set_initiatives, with an optimistic update undone on failure.
+  async function savePayload(encounterId: string, payload: OrderPayload): Promise<Result> {
+    if (payload.length === 0) return OK;
+    const views = new Map(ctx.getViews().map((v) => [v.id, v]));
     const previous = payload.map((p) => ({
       id: p.id,
       patch: {
@@ -117,7 +133,7 @@ export function createEncounterActions(ctx: ActionContext) {
       ctx.patchCombatant(p.id, { initiative: p.initiative, initiative_bonus: p.initiative_bonus, turn_order: p.turn_order });
     }
     const { error } = await supabase.rpc('combat_set_initiatives', {
-      p_encounter_id: enc.id,
+      p_encounter_id: encounterId,
       p_entries: payload as unknown as Json,
     });
     if (error) {
@@ -137,9 +153,18 @@ export function createEncounterActions(ctx: ActionContext) {
     return OK;
   }
 
-  async function rollInitiative(which: 'missing' | 'all'): Promise<Result> {
+  /**
+   * Rolls initiative for part of the fight. 'all' is the explicit "Roll all" shortcut and replaces
+   * rolled values; every other scope keeps existing values unless overwrite is set.
+   */
+  async function rollInitiative(
+    which: 'missing' | 'all' | InitiativeScope,
+    overwrite: boolean = which === 'all',
+  ): Promise<Result> {
     const views = ctx.getViews();
-    const targets = views.filter((v) => which === 'all' || v.initiative === null);
+    const scope: InitiativeScope = typeof which === 'string' ? { kind: which } : which;
+    const picked = new Set(selectInitiativeTargets(views, scope, overwrite).targets);
+    const targets = views.filter((v) => picked.has(v.id));
     const rolled = new Map<string, { initiative: number; bonus: number }>();
     ctx.setRolling({ done: 0, total: targets.length });
     for (const [i, v] of targets.entries()) {
@@ -178,6 +203,105 @@ export function createEncounterActions(ctx: ActionContext) {
       }),
     );
     return saveOrder(entries, order);
+  }
+
+  /**
+   * Reinforcements: rolls initiative only for the given new combatants (already in the fight) and
+   * puts them in the order without touching the initiative or the relative order of the others.
+   * The turn in progress follows the combatant id, so it does not move. Monster rolls are GM only.
+   * Returns how many rolled.
+   */
+  async function rollReinforcements(ids: readonly string[]): Promise<Result & { rolled: number }> {
+    const enc = ctx.getEncounter();
+    const views = ctx.getViews();
+    const added = views.filter((v) => ids.includes(v.id) && !v.isPc);
+    if (!enc || added.length === 0) return { ...FAIL, rolled: 0 };
+    const slugs = [...new Set(added.flatMap((v) => (v.monsterSlug && ctx.getMonster(v.monsterSlug) === undefined ? [v.monsterSlug] : [])))];
+    const fetched = slugs.length > 0 ? await fetchMonstersBySlugs(supabase, slugs).catch(() => new Map<string, CompendiumMonsterRow>()) : new Map<string, CompendiumMonsterRow>();
+    ctx.setRolling({ done: 0, total: added.length });
+    const rolled: { id: string; label: string; initiative: number; bonus: number }[] = [];
+    for (const [i, v] of added.entries()) {
+      const monster = v.monsterSlug ? (ctx.getMonster(v.monsterSlug) ?? fetched.get(v.monsterSlug)) : undefined;
+      const bonus = monster ? initiativeBonusForMonster(monster) : 0;
+      try {
+        const { data, error } = await supabase.rpc('roll_dice', {
+          p_campaign_id: ctx.campaignId,
+          p_terms: d20Terms(bonus, 'normal') as Term[] as unknown as Json,
+          p_label: `${v.label}: Initiative`,
+          p_visibility: 'gm',
+        });
+        const total = (data as unknown as { roll?: { total?: number } | null } | null)?.roll?.total;
+        if (error || typeof total !== 'number') throw new Error('roll');
+        rolled.push({ id: v.id, label: v.label, initiative: clampInt(total, -50, 100), bonus: clampInt(bonus, -20, 30) });
+      } catch {
+        ctx.setRowError(v.id, `Could not roll initiative for ${v.label}.`);
+      }
+      ctx.setRolling({ done: i + 1, total: added.length });
+    }
+    ctx.setRolling(null);
+    if (rolled.length === 0) return { ...FAIL, rolled: 0 };
+
+    const rolledIds = new Set(rolled.map((r) => r.id));
+    const current = views
+      .filter((v) => !rolledIds.has(v.id))
+      .map((v) => ({ id: v.id, initiative: v.initiative, bonus: v.initiativeBonus, isPc: v.isPc, label: v.label, turnOrder: v.turnOrder }));
+    const plan = planReinforcementOrder(
+      current,
+      rolled.map((r) => ({ id: r.id, initiative: r.initiative, bonus: r.bonus, isPc: false, label: r.label })),
+    );
+    const saved = await savePayload(enc.id, plan.changes);
+    return { ...saved, rolled: saved.error ? 0 : rolled.length };
+  }
+
+  /**
+   * A player rolls the initiative of their own character through the sheet bonus. The database
+   * refuses it unless the sheet is theirs, the combat is still in setup and no value exists yet.
+   */
+  async function rollOwnInitiative(id: string): Promise<Result> {
+    const enc = ctx.getEncounter();
+    const v = ctx.getViews().find((x) => x.id === id);
+    if (!enc || !v || !canRollOwnInitiative(enc.round, v)) return FAIL;
+    return tracked(id, async () => {
+      const bonus = sheetInitiativeBonus(v.characterId ? ctx.getCharacter(v.characterId) : undefined);
+      const { data, error } = await supabase.rpc('roll_dice', {
+        p_campaign_id: ctx.campaignId,
+        p_terms: d20Terms(bonus, 'normal') as Term[] as unknown as Json,
+        p_label: `${v.label}: Initiative`,
+        p_visibility: 'public',
+      });
+      const total = (data as unknown as { roll?: { total?: number } | null } | null)?.roll?.total;
+      if (error || typeof total !== 'number') return { error: `Could not roll initiative for ${v.label}.` };
+      const r = clampOwnInitiative(total, bonus);
+      const res = await supabase.rpc('combat_set_own_initiative', {
+        p_combatant_id: id,
+        p_initiative: r.initiative,
+        p_initiative_bonus: r.bonus,
+      });
+      if (res.error) {
+        await ctx.reload();
+        return FAIL;
+      }
+      ctx.patchCombatant(id, { initiative: r.initiative, initiative_bonus: r.bonus });
+      return OK;
+    });
+  }
+
+  /** Starts round 1. Players may have rolled their own values, so the order is sorted first. */
+  async function begin(): Promise<Result> {
+    const enc = ctx.getEncounter();
+    if (enc && enc.round === 0) {
+      const views = ctx.getViews();
+      const entries = entriesOf();
+      const sorted = sortInitiative(entries.map((e) => {
+        const v = views.find((x) => x.id === e.id)!;
+        return { ...e, isPc: v.isPc, label: v.label };
+      }));
+      if (sorted.some((id, i) => id !== views[i]?.id)) {
+        const saved = await saveOrder(entries, sorted);
+        if (saved.error) return saved;
+      }
+    }
+    return setTurn(nextTurn);
   }
 
   async function setInitiative(id: string, value: number | null): Promise<Result> {
@@ -315,6 +439,37 @@ export function createEncounterActions(ctx: ActionContext) {
     });
   }
 
+  /** Heals or gives temporary hit points through combat_heal_combatant (the server enforces the rules). */
+  async function healCombatant(
+    id: string,
+    amount: number,
+    opts: { temp?: boolean; revive?: boolean } = {},
+  ): Promise<Result & { healed: number; tempGained: number; reason: 'dead' | null }> {
+    const none = { healed: 0, tempGained: 0, reason: null } as const;
+    const view = ctx.getViews().find((v) => v.id === id);
+    if (!view || !Number.isInteger(amount) || amount < 0) return { ...FAIL, ...none };
+    let healResult: { healed: number; tempGained: number; reason: 'dead' | null } = { ...none };
+    const outcome = await tracked(id, async () => {
+      const { data, error } = await supabase.rpc('combat_heal_combatant', {
+        p_combatant_id: id,
+        p_amount: amount,
+        p_temp: opts.temp === true,
+        p_revive: opts.revive === true,
+      });
+      const r = data as unknown as (Hp & { healed?: number; temp_gained?: number; reason?: string | null }) | null;
+      if (error || !r || typeof r.hp !== 'number') return FAIL;
+      if (view.characterId) {
+        ctx.patchCharacter(view.characterId, { hit_points_current: r.hp, hit_points_max: r.hp_max, hit_points_temp: r.hp_temp });
+      } else {
+        ctx.setStats(id, { combatant_id: id, hp: r.hp, hp_max: r.hp_max, hp_temp: r.hp_temp } as unknown as CombatantStatsRow);
+      }
+      ctx.patchCombatant(id, { health_band: combatHealthBand(r.hp, r.hp_max) });
+      healResult = { healed: r.healed ?? 0, tempGained: r.temp_gained ?? 0, reason: r.reason === 'dead' ? 'dead' : null };
+      return OK;
+    });
+    return { ...outcome, ...healResult };
+  }
+
   async function setStats(id: string, s: { hpMax: number; hp: number; ac: number | null }): Promise<Result> {
     const enc = ctx.getEncounter();
     const view = ctx.getViews().find((v) => v.id === id);
@@ -363,9 +518,11 @@ export function createEncounterActions(ctx: ActionContext) {
   return {
     start,
     rollInitiative,
+    rollReinforcements,
     setInitiative,
     move,
-    begin: () => setTurn(nextTurn),
+    begin,
+    rollOwnInitiative,
     next: () => setTurn(nextTurn),
     previous: () => setTurn(previousTurn),
     end,
@@ -373,12 +530,20 @@ export function createEncounterActions(ctx: ActionContext) {
     remove,
     damage: (id: string, amount: number) => hpCall(id, 'combat_apply_damage', amount),
     heal: (id: string, amount: number) => hpCall(id, 'combat_apply_healing', amount),
+    healCombatant,
     setTempHp: (id: string, value: number) => hpCall(id, 'combat_set_temp_hp', value),
     setStats,
     toggleCondition: (id: string, key: ConditionKey) => {
       const v = ctx.getViews().find((x) => x.id === id);
       if (!v) return Promise.resolve(FAIL);
       return patchColumn(id, { conditions: toggleConditionKey(v.conditions, key) }, { conditions: v.conditions });
+    },
+    /** GM only (RLS). Monsters and NPCs; characters keep it on the sheet. */
+    setConcentration: (id: string, spell: string | null) => {
+      const v = ctx.getViews().find((x) => x.id === id);
+      if (!v || v.characterId) return Promise.resolve(FAIL);
+      const clean = spell === null ? null : spell.trim().slice(0, 80) || null;
+      return patchColumn(id, { concentrating_on: clean }, { concentrating_on: v.concentratingOn });
     },
     setExhaustion: (id: string, level: number) => {
       const v = ctx.getViews().find((x) => x.id === id);

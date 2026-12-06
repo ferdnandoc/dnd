@@ -11,12 +11,13 @@ import type { MapRow, TokenRow } from '@/lib/types';
 import { useBoardSync } from '@/lib/useBoardSync';
 import { useMapLights } from '@/lib/useMapLights';
 import { useMapWalls } from '@/lib/useMapWalls';
-import { sightTestsFor } from '@/lib/walls';
+import { lightBlocksFor, sightTestsFor } from '@/lib/walls';
 import { useWallsTool } from './vision/WallsTool';
+import { useOverlaysTool } from './OverlaysTool';
 import { CompendiumPanel } from '@/components/compendium/CompendiumPanel';
 import { useCompendiumBridge } from '@/components/compendium/CompendiumBridge';
 import { MapBanners, PlayerBlankNotice } from './MapBanners';
-import { MapVisibilityBar } from './MapVisibilityBar';
+import { MapControlBar } from './MapControlBar';
 import { TokenPanel } from './TokenPanel';
 import { TokenVisionPanel } from './vision/TokenVisionPanel';
 import { LightsPanel } from './vision/LightsPanel';
@@ -45,12 +46,19 @@ import { Board } from './Board';
 import type { TokenCombatOverlay } from './TokenView';
 import { InitiativeTracker } from './combat/InitiativeTracker';
 import { CombatantPanel } from './combat/CombatantPanel';
+import { SpellWallsProvider } from './combat/SpellWallsContext';
 import { EncounterBuilder } from './combat/EncounterBuilder';
+import { reinforcementDoneText } from '@/lib/reinforcements';
+import { PreparedDraftsPanel } from './combat/PreparedDraftsPanel';
+import { PreparedStartButton } from './combat/PreparedStartButton';
+import { PreparedEncountersPanel,useCampaignCharacterLevels } from './combat/PreparedEncountersPanel';
 import { hiddenMonsterTokenIds } from '@/lib/combatFlow';
 import { setTokenVisibility } from '@/lib/tokenActions';
 import { computeLightGrid, computePerceptionFine, computeVision } from '@/lib/vision';
+import { lightBlurFactor } from '@/lib/visionLook';
 import {
   lightSourcesFrom,
+  viewLookOf,
   lightsVisibleAsPlayer,
   observerOf,
   observersFor,
@@ -137,6 +145,11 @@ export function MapTable({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const draggingIdRef = useRef<string | null>(null);
   const [builderOpen, setBuilderOpen] = useState(false);
+  // The builder adds reinforcements to a combat in progress; their initiative is rolled once they show in the tracker.
+  const [duplicateRequest, setDuplicateRequest] = useState<{ adventureEncounterId: string; n: number } | null>(null);
+  const [reinforceMode, setReinforceMode] = useState(false);
+  const [pendingReinforcements, setPendingReinforcements] = useState<string[] | null>(null);
+  const characterLevels = useCampaignCharacterLevels(supabase, campaignId, isDm);
   const [placement, setPlacement] = useState<{ onCell: (col: number, row: number) => void; onCancel: () => void; message?: string } | null>(null);
   const [gridDims, setGridDims] = useState({ cols: 0, rows: 0 });
   const [addOpen, setAddOpen] = useState(false);
@@ -192,11 +205,25 @@ export function MapTable({
 
   function addToEncounter(slug: string) {
     setTab('table');
+    setReinforceMode(false);
     setBuilderOpen(true);
     setAddRequest((prev) => ({ slug, n: (prev?.n ?? 0) + 1 }));
   }
 
   const encounter = useEncounter({ supabase, mapId: map.id, campaignId, userId, isDm, tokens });
+  useEffect(() => {
+    if (!pendingReinforcements) return;
+    const present = new Set(encounter.combatants.map((c) => c.id));
+    if (!pendingReinforcements.every((id) => present.has(id))) return;
+    const ids = pendingReinforcements;
+    setPendingReinforcements(null);
+    void encounter.rollReinforcements(ids).then((r) => {
+      setMessage({
+        tone: r.rolled > 0 ? 'success' : 'error',
+        text: reinforcementDoneText(ids.length, r.rolled),
+      });
+    });
+  }, [pendingReinforcements, encounter]);
   const lights = useMapLights({ supabase, mapId: map.id, isDm });
   const walls = useMapWalls({ supabase, mapId: map.id });
 
@@ -347,12 +374,14 @@ export function MapTable({
     const { cols, rows } = gridDims;
     if (cols <= 0 || rows <= 0) return null;
     const grid = (sources: ReturnType<typeof lightSourcesFrom>, sub = 1) =>
-      computeLightGrid({ cols, rows, sub, ambient: map.ambient_light, sources });
+      computeLightGrid({ cols, rows, sub, ambient: map.ambient_light, sources, blocks });
     const sight = sightTestsFor(walls.walls);
+    // Light stops at walls and closed doors (and windows, for now), like sight.
+    const blocks = lightBlocksFor(walls.walls);
     // The rules run on the map grid; the painter samples SUB times finer so the edges are circles.
     const fineOf = (sources: ReturnType<typeof lightSourcesFrom>, observers: ReturnType<typeof observersFor>) => ({
       sub: PAINT_SUB,
-      perception: computePerceptionFine({ cols, rows, sub: PAINT_SUB, ambient: map.ambient_light, sources, observers, sight }),
+      perception: computePerceptionFine({ cols, rows, sub: PAINT_SUB, ambient: map.ambient_light, sources, observers, sight, blocks }),
     });
     if (isDm && previewToken) {
       // The preview is the creature's own view in the world: every token and every light counts.
@@ -360,7 +389,7 @@ export function MapTable({
       const observers = [observerOf(previewToken, blindedIds.has(previewToken.id))];
       const v = computeVision({ grid: grid(sources), observers, targets: targetsFrom(tokens), sight });
       return {
-        paint: paintPreview({ vision: v, fine: fineOf(sources, observers) }),
+        paint: paintPreview({ vision: v, fine: fineOf(sources, observers), look: viewLookOf([previewToken], lights.lights) }),
         tokenModes: previewTokenView({ tokens, observerId: previewToken.id, vision: v }),
         asPlayer: false,
       };
@@ -368,7 +397,7 @@ export function MapTable({
     if (isDm && !viewAs) {
       const g = showLighting ? grid(lightSourcesFrom(tokens, lights.lights), PAINT_SUB) : null;
       return {
-        paint: paintDm({ cols, rows, fogEnabled: map.fog_enabled, revealed: map.fog_revealed_cells, lighting: g }),
+        paint: paintDm({ cols, rows, fogEnabled: map.fog_enabled, revealed: map.fog_revealed_cells, lighting: g, lightBlur: lightBlurFactor(lights.lights.map((l) => l.light_sharpness)) }),
         tokenModes: null,
         asPlayer: false,
       };
@@ -388,6 +417,7 @@ export function MapTable({
         revealed: map.fog_revealed_cells,
         vision: v,
         fine: fineOf(sources, observers),
+        look: viewLookOf(rowsOf.filter((t) => t.owner_user_id === viewer), lightsOf),
       }),
       tokenModes: playerTokenView({ map, tokens, viewerUserId: viewer, vision: v, cols, rows }),
       asPlayer: isDm,
@@ -398,6 +428,16 @@ export function MapTable({
   const lightMarkers = dmOwnView ? lights.lights.map((l) => ({ ...l, label: lights.labels[l.id] ?? '' })) : null;
   const lightsPanelOpen = lightsOpen && dmOwnView;
   const wallsTool = useWallsTool({ walls, enabled: dmOwnView });
+  const overlaysTool = useOverlaysTool({
+    supabase,
+    mapId: map.id,
+    campaignId,
+    isDm,
+    showHidden: isDm && !viewAs && !previewId,
+    cols: gridDims.cols,
+    rows: gridDims.rows,
+    setPlacement,
+  });
   const openVisionSettings = () => {
     setTab('table');
     setSettingsOpen(true);
@@ -489,6 +529,8 @@ export function MapTable({
       />
     ) : null;
   const hasTracker = isDm || encounter.encounter !== null;
+  // Round 0 is still setting up; from round 1 the fight is on and the preparation panels fold.
+  const combatStarted = (encounter.encounter?.round ?? 0) > 0;
 
   // The compendium tab is for everyone, so the side column is always there.
   const hasSide = true;
@@ -516,6 +558,7 @@ export function MapTable({
   // full height left by the page header. Below lg: board first (a fixed share
   // of the window height), side content stacked under it.
   return (
+    <SpellWallsProvider walls={walls.walls} isDm={isDm}>
     <div
       className={`grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-3 lg:grid-rows-[minmax(0,1fr)] ${
         hasSide
@@ -524,7 +567,7 @@ export function MapTable({
       }`}
     >
       <div className="flex min-w-0 flex-col gap-2 lg:min-h-0">
-        {isDm && <MapVisibilityBar map={map} setMap={setMap} supabase={supabase} />}
+        {isDm && <MapControlBar map={map} setMap={setMap} supabase={supabase} moves={move.bar} />}
         {isDm && (
           <MapBanners
             mapId={map.id}
@@ -547,7 +590,6 @@ export function MapTable({
             }}
           />
         )}
-        {move.bar}
         <div ref={boardRef} className="relative min-w-0 flex-1 lg:min-h-0">
         <Board
           map={map}
@@ -573,6 +615,7 @@ export function MapTable({
           moveApproval={move.board}
           lightMarkers={lightMarkers}
           overlay={wallsTool.layer}
+          layers={overlaysTool}
           onOpenVisionSettings={openVisionSettings}
           onVisionStop={() => {
             setViewAs(null);
@@ -653,6 +696,7 @@ export function MapTable({
               />
             )}
             {wallsTool.panel}
+            {overlaysTool.panel}
             {showBook && book?.scene && <SceneNotesPanel gm={book.scene.gm} onOpenInBook={openInBook} />}
             {message && (!message.forId || message.forId === selectedId) && <Notice tone={message.tone}>{message.text}</Notice>}
             {selectedToken && !(isDm && selectedCombatant && encounter.encounter) && (
@@ -673,7 +717,18 @@ export function MapTable({
                 isDm={isDm}
                 selectedTokenId={selectedId}
                 onSelectToken={setSelectedId}
-                onBuild={() => setBuilderOpen(true)}
+                onBuild={() => {
+                  setReinforceMode(false);
+                  setBuilderOpen(true);
+                }}
+                onReinforce={
+                  isDm && encounter.encounter
+                    ? () => {
+                        setReinforceMode(true);
+                        setBuilderOpen(true);
+                      }
+                    : undefined
+                }
                 hiddenMonsters={hiddenMonsterIds.length}
                 installedMap={map.image_bucket === 'adventure-assets'}
                 campaignId={campaignId}
@@ -688,9 +743,50 @@ export function MapTable({
                 gridDims={gridDims}
                 setPlacement={setPlacement}
                 onClose={() => setBuilderOpen(false)}
-                onCreated={encounter.reload}
+                reinforcement={reinforceMode}
+                onCreated={(ids) => {
+                  encounter.reload();
+                  if (reinforceMode && ids.length > 0) setPendingReinforcements(ids);
+                }}
                 addRequest={addRequest}
                 isAdmin={dmTools?.isAdmin ?? false}
+                characterLevels={characterLevels}
+              />
+            )}
+            {isDm && (
+              <PreparedDraftsPanel
+                foldedByDefault={combatStarted}
+                supabase={supabase}
+                campaignId={campaignId}
+                characterLevels={characterLevels}
+                isAdmin={dmTools?.isAdmin ?? false}
+                duplicateRequest={duplicateRequest}
+                renderStart={(draft) => (
+                  <PreparedStartButton
+                    supabase={supabase}
+                    draft={draft}
+                    currentMapId={map.id}
+                    onStarted={(startedMapId) => {
+                      if (startedMapId !== map.id) return;
+                      encounter.reload();
+                      setTab('table');
+                    }}
+                  />
+                )}
+              />
+            )}
+            {isDm && (
+              <PreparedEncountersPanel
+                foldedByDefault={combatStarted}
+                supabase={supabase}
+                campaignId={campaignId}
+                currentMapId={map.id}
+                onDuplicate={(adventureEncounterId) => setDuplicateRequest((prev) => ({ adventureEncounterId, n: (prev?.n ?? 0) + 1 }))}
+                onStarted={(startedMapId) => {
+                  if (startedMapId !== map.id) return;
+                  encounter.reload();
+                  setTab('table');
+                }}
               />
             )}
             {isDm && selectedCombatant && encounter.encounter && (
@@ -750,5 +846,6 @@ export function MapTable({
         </div>
       )}
     </div>
+    </SpellWallsProvider>
   );
 }

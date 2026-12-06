@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '@/lib/database.types';
 import type { RangeKind } from '@/lib/attackRules';
-import { damageTerms, type RollMode } from '@/lib/sheetRolls';
+import { clampCritMin } from '@/lib/critRange';
+import { attackDamageTerms, type RollMode } from '@/lib/sheetRolls';
 
 type Tables = Database['public']['Tables'];
 export type AttackCardRow = Tables['combat_attacks']['Row'];
@@ -28,6 +29,8 @@ export type DeclareInput = {
   secret: boolean;
   /** Only for a target that is a player character, and only the GM may send it. */
   targetAc: number | null;
+  /** The lowest natural roll that is a critical hit (15 to 19). Left out: only a 20 is. */
+  critMin?: number;
 };
 
 export type ResolveInput = {
@@ -41,7 +44,7 @@ export type DeclareSpellInput = {
   casterId: string;
   targetId: string;
   label: string;
-  kind: 'attack' | 'save';
+  kind: 'attack' | 'save' | 'auto';
   toHit: number;
   mode: RollMode;
   autoMode: RollMode;
@@ -55,6 +58,21 @@ export type DeclareSpellInput = {
   conditionRounds: number | null;
   secret: boolean;
   targetAc: number | null;
+};
+
+export type DeclareCastInput = {
+  casterId: string;
+  targetIds: string[];
+  label: string;
+  kind: 'save' | 'auto';
+  saveAbility: string | null;
+  saveDc: number | null;
+  halfOnSave: boolean;
+  damage: { type: string; dice: string; bonus: number }[];
+  slotLevel: number | null;
+  condition: string | null;
+  conditionRounds: number | null;
+  secret: boolean;
 };
 
 export type SaveRollResult = { success: boolean; natural: number | null; total: number | null; bonus: number; auto_fail: boolean };
@@ -184,7 +202,7 @@ export function useCombatAttacks({
   const declare = useCallback(
     async (input: DeclareInput): Promise<{ error: string | null; card: AttackCardRow | null }> => {
       const parts = input.damage.flatMap((d) => {
-        const terms = damageTerms(d.dice, d.bonus);
+        const terms = attackDamageTerms(d.dice, d.bonus);
         return terms ? [{ type: d.type, terms }] : [];
       });
       const { data, error } = await supabase.rpc('combat_declare_attack', {
@@ -199,6 +217,7 @@ export function useCombatAttacks({
         p_damage: parts as unknown as Json,
         p_secret: input.secret,
         ...(input.targetAc !== null ? { p_target_ac: input.targetAc } : {}),
+        ...(input.critMin !== undefined && input.critMin < 20 ? { p_crit_min: clampCritMin(input.critMin) } : {}),
       });
       if (error || !data) return { error: declareErrorText(error?.message), card: null };
       const card = data as unknown as AttackCardRow;
@@ -211,7 +230,7 @@ export function useCombatAttacks({
   const declareSpell = useCallback(
     async (input: DeclareSpellInput): Promise<{ error: string | null; card: AttackCardRow | null }> => {
       const parts = input.damage.flatMap((d) => {
-        const terms = damageTerms(d.dice, d.bonus);
+        const terms = attackDamageTerms(d.dice, d.bonus);
         return terms ? [{ type: d.type, terms }] : [];
       });
       const { data, error } = await supabase.rpc('combat_declare_spell', {
@@ -237,6 +256,34 @@ export function useCombatAttacks({
       const card = data as unknown as AttackCardRow;
       setCards((prev) => mergeCard(prev, card));
       return { error: null, card };
+    },
+    [supabase],
+  );
+
+  // One cast at many targets: the server rolls the damage once and makes one card per target.
+  const declareCast = useCallback(
+    async (input: DeclareCastInput): Promise<{ error: string | null; cards: AttackCardRow[] }> => {
+      const parts = input.damage.flatMap((d) => {
+        const terms = attackDamageTerms(d.dice, d.bonus);
+        return terms ? [{ type: d.type, terms }] : [];
+      });
+      const { data, error } = await supabase.rpc('combat_declare_cast', {
+        p_caster: input.casterId,
+        p_targets: input.targetIds,
+        p_label: input.label,
+        p_kind: input.kind,
+        p_half_on_save: input.halfOnSave,
+        p_damage: parts as unknown as Json,
+        p_secret: input.secret,
+        ...(input.saveAbility ? { p_save_ability: input.saveAbility } : {}),
+        ...(input.saveDc !== null ? { p_save_dc: Math.trunc(input.saveDc) } : {}),
+        ...(input.slotLevel !== null ? { p_slot_level: input.slotLevel } : {}),
+        ...(input.condition ? { p_condition: input.condition, p_condition_rounds: input.conditionRounds ?? 10 } : {}),
+      });
+      if (error || !data) return { error: spellErrorText(error?.message), cards: [] };
+      const cards = data as unknown as AttackCardRow[];
+      setCards((prev) => cards.reduce((acc, card) => mergeCard(acc, card), prev));
+      return { error: null, cards };
     },
     [supabase],
   );
@@ -348,5 +395,8 @@ export function useCombatAttacks({
     }
   }, [supabase, campaignId]);
 
-  return { cards, resolutions, saveRolls, declare, declareSpell, rollSave, applyCondition, resolve, showResult, clearCards, isDm };
+  // A card made by a database function the client called (recurring damage): show it at once.
+  const pushCard = useCallback((card: AttackCardRow) => setCards((prev) => mergeCard(prev, card)), []);
+
+  return { cards, pushCard, resolutions, saveRolls, declare, declareSpell, declareCast, rollSave, applyCondition, resolve, showResult, clearCards, isDm };
 }

@@ -1,6 +1,6 @@
 # Roteiro consolidado
 
-Data: 2026-12-03, refeito depois do pedido "comece pelo básico e melhore quando todos os sistemas estiverem online".
+Data: 2026-12-03, revisado em 2026-12-04 com o Opus contra o código real e os PRs 65 a 91. Refeito depois do pedido "comece pelo básico e melhore quando todos os sistemas estiverem online".
 Substitui a versão anterior deste arquivo, a ordem de `specs/2026-12-01-ideias-paridade-roll20-dndbeyond.md` e a seção 5 de `specs/2026-11-12-vtt-roadmap-design.md`. Os planos antigos continuam valendo para o que já foi feito.
 
 ## 1. Como o plano funciona agora
@@ -31,101 +31,69 @@ Porta de saída da fase 1, todos estes sistemas online em produção e testados 
 
 ## 3. Onde estamos
 
-Em produção:
+Em produção e mergeado:
 - Dados e chat, ficha inteligente, combate, visão dinâmica, movimento com aprovação.
-- Compêndio único com SRD, 5e e 5.5e, 4501 registros de livros, tokens de monstro vinculados (18 ainda sem monstro, lista em `app/supabase/seed-data/books/CORRECOES.md`).
-- Acesso por convite com login Google e admin do site.
-- Criador de personagem em `/characters/new`, hospedagem na Vercel.
+- Compêndio único com SRD, 5e e 5.5e, 4501 registros de livros, tokens de monstro vinculados. Os 18 tokens sem monstro continuam em `app/supabase/seed-data/books/CORRECOES.md`. Os 22 tokens novos de Phandelver (PR 86) não resolvem esses 18.
+- Acesso por convite com login Google e admin do site. Criador de personagem em `/characters/new`. Hospedagem na Vercel.
+- Mesa: régua, gabaritos, ping, presença, vídeo, Circle, rotação, seleção múltipla, copiar e colar, desfazer.
+- Paredes, portas e janelas: desenho (79), bloqueio de movimento do jogador (84, `lib/moveWalls.ts`) e colocação livre fora da grade com ímã (88, `lib/wallPlacement.ts`). O banco também recusa o movimento do jogador contra parede (97), e a luz é bloqueada por parede e porta fechada (95).
+- Combate: magia com alvo e condições com rodadas (80), ações de monstro no formato compacto do livro e prévia do ataque (91).
+- Ficha: filtros e tabela de ações, topo com defesas e condições, espaços de magia por classe, macros Roll20 coladas por personagem (73).
+- Mestre: diário com handouts e tabelas, mais handout ao vivo e confirmações em linha (85).
+- Encontros preparados, tudo mergeado e com migração em produção: orçamento pelas fichas (94), iniciativa própria e por seleção (96 e 98), `start_adventure_encounter` (99), rascunhos próprios (100) e iniciar rascunho (101).
+- Paredes: bloqueio de movimento também no banco (97) e luz bloqueada por parede e porta fechada (95).
+- Fase 2 já entregue: visão avançada, com cone de luz, tom noturno e nitidez (102), e automação de magia com áreas, alvos e concentração de monstro (103).
+- Documentos de desenho: encontros preparados (89), norma de aventuras (87), magia com alvo, mods e macros, paridade.
 
-Entregue nesta rodada, nas PRs 62 a 64:
-- Mesa ao vivo: régua 5-10-5, gabaritos de área, ping, presença, mapas em vídeo.
-- Ficha: descansos e dados de vida, concentração, subir de nível, conjurar com um clique, ataque mais dano em um clique.
-- Mestre: orçamento de encontro e diário com handouts, notas e tabelas roláveis.
-- Névoa: ferramenta Circle, que revela ou oculta um disco por raio no modo manual.
-- Macros: tradutor puro de macros Roll20 (`lib/roll20Macro.ts`).
-- Documentos de desenho: magia com alvo, mods e macros, paridade com Roll20 e D&D Beyond.
+## 4. Fase 1: o que falta para a porta de saída
 
-## 4. Fase 1: o básico
+Tudo que era "o mínimo de cada sistema" já foi entregue, menos o item 1 abaixo, que é correção, e os encontros preparados. O resto é conferência em uso real.
 
-Cada item é o mínimo para o sistema contar como online. Nada de ângulo, efeitos ou automação extra aqui.
+Em ordem de prioridade:
+1. Correção feita nesta revisão: os canais de diário (`journal-live`) e de ping e presença (`board-live`) tinham UUID aleatório no nome, então cada navegador ficava num canal próprio e o broadcast nunca chegava aos outros. Agora usam nome fixo, como o tabuleiro. Conferir com dois navegadores: esconder um handout e dar um ping.
+2. FEITO. Encontros preparados entram na Fase 1, porque o dono quer uma sessão completa e o Phandelver em um clique. Desenho em `specs/2026-12-04-encontros-preparados-design.md`. Ordem sugerida: PR 1 (lógica pura do orçamento), PR 6 (lista "From adventures"), PR 7 (`start_adventure_encounter`), depois PRs 2 a 5 (rascunhos próprios). Reforços e "Duplicate as prepared" ficam na Fase 2. As oito perguntas Q1 a Q8 foram respondidas em 2026-12-04 e estão no fim do spec. Duas mudaram o desenho: o rascunho já põe os tokens escondidos no mapa, e os jogadores rolam a própria iniciativa com seleção por monstro para o mestre. As PRs 2 e 7 ainda pedem autorização do dono por tocarem em migração e função nova.
+3. Confirmar o domínio de produção, as URLs de redirecionamento do Supabase e as variáveis na Vercel.
+4. Conferir a instalação do Phandelver: o `monster_slug` do pacote precisa bater com o bestiário e com as artes novas.
+5. Resolver os 18 tokens sem monstro.
+6. Decidir se as macros coladas por personagem (PR 73) bastam para a tela de macros, ou se falta editar e salvar na campanha.
+7. Tabela de XP: foi conferida só contra fontes secundárias. Falta a fonte primária, o SRD 5.2.
+8. Sessão de teste real com dois navegadores e um celular, seguindo `docs/superpowers/CONFERIR.md`. Inclui conferir o raio de visão num mapa real com névoa e se as rolagens da ficha aparecem no log.
 
-### 1.1 Acesso e compêndio
-- Rodar os testes pgTAP de visibilidade `dms`, de convite e de admin.
-- Confirmar o domínio final de produção e as variáveis de ambiente na Vercel.
-- Resolver os 18 tokens sem monstro e os defeitos de texto vindos do 5etools.
+## 5. Riscos novos apontados na revisão
 
-### 1.2 Personagem
-- Criador: já é um passo a passo completo (`components/creator/CharacterCreator.tsx`: espécie, antecedente, classe, atributos, perícias, magias, equipamento, detalhes, revisão) e já mostra o talento de origem. O formulário simples de `CreateCharacterForm.tsx` é só o atalho da página da campanha. Lacunas em relação ao D&D Beyond: escolha por cartões com descrição curta e atributo principal, botão de sortear em cada passo e nomes sugeridos. Referência: capturas do D&D Beyond.
-- Ficha com filtros de ações por tipo (ataque, ação, ação bônus, reação, uso limitado) e tabela única com acerto e dano clicáveis.
-- Ficha com defesas, condições e inspiração heroica no topo.
-- Espaços de magia e características por nível a partir das tabelas de classe, no lugar do preenchimento manual.
-- Conferir se as rolagens da ficha entram no log da mesa.
+- O ouvinte de DELETE em `campaign_journal` não tem filtro, porque o Realtime não filtra DELETE. Todo cliente recebe os DELETE de todas as campanhas, só com o id, e recarrega a lista. É carga extra, sem vazar conteúdo.
+- O bloqueio por paredes vale no cliente e no banco (97), mas `approve_token_move` não reconfere paredes. O teste é uma reta entre centros: um arrasto longo que contorna um canto é recusado, e um token grande passa por fresta menor que ele.
+- Com paredes livres a visão é testada no centro da célula, então uma parede que corta a célula dá resultado grosseiro. Sem o ímã de pontas, frestas deixam a visão vazar. Muitos segmentos curtos pesam no cálculo.
+- Só o mestre abre portas. Um jogador atrás de porta fechada depende dele.
+- Os 22 tokens novos estão em `public/` e qualquer pessoa os baixa pela Vercel, apesar do repositório privado. Conferir a origem e os direitos da arte.
+- Antigos, ainda abertos: migrações com data futura, visão dinâmica não imposta pelo banco, celular e vídeo grande no iOS, domínio de produção.
 
-### 1.3 Mesa
-- Teste de uso real das ferramentas novas: régua, gabaritos, ping, presença, vídeo e Circle.
-- Rotação do token, com atalho e alça, só o giro visual.
-- Seleção múltipla, copiar e colar, desfazer de movimento.
-- Paredes e portas simples, sem luz ainda, só bloqueando movimento e visão no modo dinâmico. Lógica em `lib/walls.ts`.
+## 6. Fase 2: melhorias, depois da porta de saída
 
-### 1.4 Combate
-- Magia com alvo, versão mínima: magia de ataque e magia de salvaguarda contra um alvo escolhido, dano aplicado pelo mestre. Desenho em `specs/2026-12-03-combate-magia-alvo-design.md`, aguardando as cinco decisões do dono antes da migração.
-- Condições aplicadas ao alvo e removidas pelo mestre.
+Ordem revisada. Detalhes em `specs/2026-12-03-paridade-roll20-vtt.md`.
 
-### 1.5 Visão
-- Regra decidida pelo dono: o mestre pode revelar a névoa em células (cubo ou círculo), mas o personagem só enxerga em raio. O modo dinâmico já faz isso: células rereveladas viram memória escurecida e a área vista agora é um círculo de luz ou sentido. Falta só conferir em mapa real com a névoa ligada.
-- Decidir se mapas novos nascem no modo dinâmico. Hoje o padrão é manual, onde não existe raio de visão do personagem.
+1. Luz respeitando paredes. FEITO (PR da branch `claude/light-walls`): parede e porta fechada bloqueiam a luz, porta aberta deixa passar, sem mudança de banco. Por decisão do dono, a janela AINDA bloqueia a luz (como bloqueia cobertura); deixar a luz passar pela janela continua no item 8, e é mudar só `wallBlocksLight` em `lib/walls.ts`.
+2. Automação de magia e combate. FEITO em parte (PR 103): áreas pelos gabaritos, salvaguarda por alvo e concentração de monstro. Falta rolar o dano uma vez por conjuração (função `combat_declare_cast` no banco), monstro conjurando área, cobertura e linha de visão na área.
+3. Encontros, o restante (os rascunhos já existem): reforços, "Duplicate as prepared" e encontros no estilo dos drops semanais.
+4. Mods e macros da Roll20, quando o dono disser quais usa. Um mod por vez como recurso nativo, sem rodar código de terceiros: TokenMod, GroupInitiative, HealthColors, GroupCheck, TokenNameNumber. Macros com execução guiada, `?{}` como formulário e `@{target|...}` como escolha de alvo. Desenho em `specs/2026-12-03-mods-e-macros-roll20-design.md`.
+5. Criador e ficha melhores: QuickBuilder com padrões por classe, criação sem conta para salvar depois, copiar personagem entre campanhas, ilustrações.
+6. Mapas e efeitos: pastas, faixa de mapa ativo, primeiro plano, efeitos, névoa em polígono, desenho livre, trilha sonora, kit de segurança. Vídeo grande: avaliar bucket próprio ou R2.
+7. Visão avançada. FEITO (PR 102): luz direcional, tom noturno e nitidez. Resta a luz direcional em luzes de mapa (`map_lights`), nitidez por luz e seletor de cor livre.
+8. Por último, por decisão do dono em 2026-12-04, depois que tudo estiver funcionando:
+   - Luz através de janela: a janela já bloqueia movimento e Blindsight, mas ainda não deixa a luz passar.
+   - Diferença de altura: quem está em cima enxerga quem está embaixo, mas não o contrário. Desenho a decidir: altura por token e por região do mapa, regra assimétrica no cálculo do cliente (`vision.ts`), névoa manual como única fonte da RLS (decisão D1). Perguntas abertas: altura em níveis inteiros ou em pés, se o token voador conta como em cima, se quem está embaixo ainda enxerga a borda da região.
+   - Efeitos para as magias (pedido do dono em 2026-12-06, para o fim, depois que tudo estiver rodando): efeito visual sobre o mapa ao conjurar, como área de bola de fogo, nuvem, cone e linha, ligado à magia e à área já calculada por `lib/spellArea.ts`, com duração em rodadas e fim junto da concentração. Base pronta: o Fluxo F (PR 125) criou a camada `map_overlays` com círculo, caixa, imagem, opacidade e `expires_at`. Falta o gancho da conjuração criar o overlay, escolher estilo por escola ou tipo de dano, fim por rodada de combate e gabaritos prontos. Desenho a fazer em `specs/` antes de implementar.
 
-### 1.6 Mestre
-- Teste pgTAP das tabelas `campaign_journal` e `campaign_roll_tables`.
-- Conferir a tabela de XP de encontro contra o SRD 5.2.
+## 7. Perguntas abertas para o dono
 
-### 1.7 Macros
-- Tela de importar e salvar macros, usando o tradutor já pronto. Nada de executar código de terceiros.
+1. Quais mods da Roll20 vocês usam de fato.
+2. Texto da wiki de macros da Roll20, que bloqueou o leitor automático com 403.
+3. Mapas novos também escuros, além de dinâmicos?
+4. Ataques da ficha precisam de tipo próprio, ou "Attack" implícito basta?
+5. Confirmar as recomendações adotadas na magia com alvo.
 
-## 5. Fase 2: melhorias, depois da porta de saída
+## 8. Ordem de execução
 
-Ordem proposta, ajustável com o dono. Detalhes de cada recurso em `specs/2026-12-03-paridade-roll20-vtt.md`.
-
-### 2.1 Visão avançada
-- Campo de visão em graus, direção da visão (0 cima, 90 direita, 180 baixo, 270 esquerda), cor de tom da visão noturna e nitidez.
-- Luz direcional, portas com luz, paredes de janela.
-- Janela (pedido do dono, 2026-12-04): parede que os dois lados enxergam através, mas que não pode ser atravessada pelo movimento. Tapa o movimento e o alcance de Blindsight (cobertura total), não tapa visão nem luz. Estende `map_walls` com um tipo `window` se o PR de paredes ainda não o tiver; sem mudança de permissão. Ordem decidida pelo dono em 2026-12-04: estes dois itens ficam para o final da implementação, depois que tudo estiver funcionando.
-- Diferença de altura (pedido do dono, 2026-12-04): quem está em cima enxerga quem está embaixo, mas quem está embaixo não enxerga quem está em cima. Desenho a decidir: altura por token e por região do mapa (ex.: plataforma, penhasco, telhado) e regra de visão assimétrica no cálculo do cliente (`vision.ts`), mantendo a névoa manual como única fonte da RLS (decisão D1). Perguntas abertas: altura em níveis inteiros ou em pés; se o token voador conta como em cima; se quem está embaixo ainda enxerga a borda da região. Ordem decidida pelo dono em 2026-12-04: estes dois itens ficam para o final da implementação, depois que tudo estiver funcionando.
-- Colunas novas em tokens: `vision_angle`, `vision_dir`, `night_tint`.
-
-### 2.2 Automação de magia e combate
-- Áreas escolhendo alvos pelos gabaritos da régua.
-- Salvaguarda de cada alvo contra a CD, metade do dano no sucesso.
-- Duração de condição em rodadas, concentração de monstros e alvos.
-
-### 2.3 Mods e macros da Roll20
-- Mods viram recursos nativos, um por vez, sem rodar JavaScript de terceiros: TokenMod, GroupInitiative, HealthColors, GroupCheck e TokenNameNumber. A ordem final depende de quais mods o dono usa.
-- Macros com execução guiada, `?{}` como formulário e `@{target|...}` como escolha de alvo.
-- Desenho em `specs/2026-12-03-mods-e-macros-roll20-design.md`.
-
-### 2.4 Criador e ficha melhores
-- QuickBuilder com padrões por classe e criação sem conta para salvar depois.
-- Copiar personagem para outra campanha, ligado ou desligado do original.
-- Ilustrações do criador.
-
-### 2.5 Encontros prontos
-- Encontros prontos no `EncounterBuilder`, no estilo dos drops semanais, ligados direto ao mapa.
-
-### 2.6 Mapas e efeitos
-- Pastas de mapas, faixa de mapa ativo, primeiro plano, efeitos, névoa em polígono, desenho livre e trilha sonora.
-- Kit de segurança da mesa.
-- Vídeo grande: se os mapas animados crescerem, avaliar bucket próprio ou R2.
-
-## 6. Perguntas abertas para o dono
-
-1. Mapas novos devem nascer no modo dinâmico, para o personagem sempre ver em raio?
-2. Quais mods da Roll20 vocês usam de fato.
-3. As cinco decisões do desenho de magia com alvo.
-4. Texto da wiki de macros da Roll20, que bloqueou o leitor automático com 403.
-5. Criador: aceitar cartões com descrição, sorteio por passo e nomes sugeridos como a primeira entrega.
-
-## 7. Ordem de execução
-
-1. Fase 1, itens 1.1 a 1.7, um PR por ferramenta.
-2. Sessão de jogo de teste com todos os sistemas, para cumprir a porta de saída.
-3. Fase 2, começando por 2.1 e 2.2, que dependem da base de paredes e de magia com alvo.
+1. Fase 1, itens 2 a 7 da seção 4, um PR por ferramenta.
+2. Sessão de jogo de teste com todos os sistemas, item 8, para cumprir a porta de saída.
+3. Fase 2 na ordem da seção 6. Luz com paredes e automação de magia já têm a base pronta.

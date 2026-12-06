@@ -1,6 +1,7 @@
 'use client';
 
 import { FOV_PRESETS } from '@/lib/fieldOfView';
+import { LIGHT_CONES, NIGHT_TINT_PRESETS, SHARPNESS_PRESETS, isValidNightTint } from '@/lib/visionLook';
 import { useId, useState, type Dispatch, type SetStateAction } from 'react';
 import type { createClient } from '@/lib/supabase/client';
 import type { TokenRow } from '@/lib/types';
@@ -120,7 +121,7 @@ function TokenMarks({
   const canEdit = isDm || !token.locked;
   const current = presetOfToken(token.light_bright_ft, token.light_dim_ft);
 
-  const save = async (patch: Partial<Pick<TokenRow, 'light_bright_ft' | 'light_dim_ft' | 'flying' | 'invisible' | 'ethereal' | 'vision_angle'>>) => {
+  const save = async (patch: Partial<Pick<TokenRow, 'light_bright_ft' | 'light_dim_ft' | 'flying' | 'invisible' | 'ethereal' | 'vision_angle' | 'light_angle' | 'night_tint' | 'vision_sharpness'>>) => {
     setError(null);
     setPending(true);
     const before = token;
@@ -161,6 +162,94 @@ function TokenMarks({
           </select>
         )}
       </Field>
+      {isDm && token.light_bright_ft + token.light_dim_ft > 0 && (
+        <Field label="Light cone" hint="The beam points the way the token faces.">
+          {(p) => (
+            <select
+              {...p}
+              value={LIGHT_CONES.includes(token.light_angle) ? String(token.light_angle) : 'custom'}
+              disabled={pending}
+              onChange={(e) => void save({ light_angle: Number(e.target.value) })}
+              className={selectClasses}
+            >
+              {LIGHT_CONES.map((deg) => (
+                <option key={deg} value={deg}>
+                  {deg === 360 ? 'All around (360)' : `${deg} degrees`}
+                </option>
+              ))}
+              {!LIGHT_CONES.includes(token.light_angle) && (
+                <option value="custom" disabled>
+                  Custom ({token.light_angle})
+                </option>
+              )}
+            </select>
+          )}
+        </Field>
+      )}
+      {isDm && (
+        <Field label="Night vision tint" hint="Color of what the token sees in the dark.">
+          {(p) => (
+            <select
+              {...p}
+              value={token.night_tint ?? ''}
+              disabled={pending}
+              onChange={(e) => void save({ night_tint: e.target.value === '' ? null : e.target.value })}
+              className={selectClasses}
+            >
+              <option value="">None</option>
+              {NIGHT_TINT_PRESETS.map((x) => (
+                <option key={x.value} value={x.value}>
+                  {x.label}
+                </option>
+              ))}
+              {token.night_tint && !NIGHT_TINT_PRESETS.some((x) => x.value === token.night_tint) && (
+                <option value={token.night_tint} disabled>
+                  Custom ({token.night_tint})
+                </option>
+              )}
+            </select>
+          )}
+        </Field>
+      )}
+      {isDm && (
+        <label className={checkRowClasses}>
+          <input
+            type="color"
+            aria-label="Custom night vision tint"
+            value={isValidNightTint(token.night_tint) ? token.night_tint.toLowerCase() : '#3b82f6'}
+            disabled={pending}
+            onChange={(e) => {
+              if (isValidNightTint(e.target.value)) void save({ night_tint: e.target.value });
+            }}
+            className="h-11 w-11 cursor-pointer rounded border border-line bg-transparent"
+          />
+          Pick any tint color
+        </label>
+      )}
+      {isDm && (
+        <Field label="Edge sharpness" hint="How crisp the border of light and vision looks to this token's player.">
+          {(p) => (
+            <select
+              {...p}
+              value={SHARPNESS_PRESETS.some((x) => x.value === token.vision_sharpness) ? String(token.vision_sharpness) : 'custom'}
+              disabled={pending}
+              onChange={(e) => void save({ vision_sharpness: Number(e.target.value) })}
+              className={selectClasses}
+            >
+              {SHARPNESS_PRESETS.map((x) => (
+                <option key={x.value} value={x.value}>
+                  {x.label}
+                </option>
+              ))}
+              {!SHARPNESS_PRESETS.some((x) => x.value === token.vision_sharpness) && (
+                <option value="custom" disabled>
+                  Custom ({token.vision_sharpness})
+                </option>
+              )}
+            </select>
+          )}
+        </Field>
+      )}
       {isDm && (
         <Field label="Field of view" hint="The cone points the way the token faces. Hold E and turn the wheel to rotate it.">
           {(p) => (

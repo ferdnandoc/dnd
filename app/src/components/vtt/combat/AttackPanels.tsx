@@ -1,17 +1,62 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { loadCharacterCombat, type AttackOption } from '@/lib/characterCombat';
+import { loadCharacterCombat, type AttackOption, type CharacterCombat } from '@/lib/characterCombat';
+import { damageWithExtras, extraLabel, extrasReason } from '@/lib/extraDamage';
 import { createClient } from '@/lib/supabase/client';
+import type { AttackSource } from '@/lib/damageDefenses';
 import type { CombatantView } from '@/lib/encounterActions';
 import type { useEncounter } from '@/lib/useEncounter';
+import type { AttackCardRow } from '@/lib/useCombatAttacks';
+import { Button } from '@/components/ui/Button';
 import { AttackCardView, ResolvePanel } from './AttackCard';
+import { CoverHint } from './CoverHint';
+import { ConcentrationCheck } from './ConcentrationCheck';
 import { ApplyConditionButton, pcSaveBonus, SaveRollPanel, SpellCastSection } from './SpellCards';
 import { AttackButton, ModePicker, TargetPicker, useAttackTargeting } from './AttackTargeting';
 
-const FEED_LIMIT = 6;
+// An area spell makes one card per target, so the feed holds more than a single attack needs.
+const FEED_LIMIT = 12;
 const rollBtn =
   'inline-flex min-h-11 items-center rounded-md border border-line-strong bg-slate px-3 py-1 text-left text-aux hover:bg-slate-hover disabled:opacity-50';
+
+/** After the GM applied damage to a target that concentrates: the Constitution save. */
+function CardConcentration({ encounter, card }: { encounter: ReturnType<typeof useEncounter>; card: AttackCardRow }) {
+  const resolution = encounter.attacks.resolutions[card.id];
+  const target = encounter.combatants.find((c) => c.id === card.target_combatant_id);
+  if (!resolution || !target) return null;
+  return <ConcentrationCheck encounter={encounter} target={target} damage={resolution.amount_applied} hpAfter={resolution.hp_after} />;
+}
+
+/** GM only: the flags of the weapon behind each player attack, read from the attacker's sheet (never stored on the card). */
+function useWeaponSources(encounter: ReturnType<typeof useEncounter>, isDm: boolean, cards: AttackCardRow[]): Record<string, AttackSource | undefined> {
+  const supabase = useMemo(() => createClient(), []);
+  const [byCharacter, setByCharacter] = useState<Record<string, AttackOption[]>>({});
+  const wanted = isDm ? [...new Set(cards.flatMap((c) => (c.kind !== 'save' && c.attacker_character_id ? [c.attacker_character_id] : [])))] : [];
+  const missing = wanted.filter((id) => !byCharacter[id] && encounter.characters[id]);
+  const key = missing.join(',');
+  useEffect(() => {
+    if (!key) return;
+    let cancelled = false;
+    for (const id of key.split(',')) {
+      const ch = encounter.characters[id];
+      if (!ch) continue;
+      loadCharacterCombat(supabase, ch)
+        .then((r) => !cancelled && setByCharacter((prev) => ({ ...prev, [id]: r.attacks })))
+        .catch(() => !cancelled && setByCharacter((prev) => ({ ...prev, [id]: [] })));
+    }
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supabase, key]);
+  const out: Record<string, AttackSource | undefined> = {};
+  for (const c of cards) {
+    if (!c.attacker_character_id) continue;
+    out[c.id] = byCharacter[c.attacker_character_id]?.find((a) => a.name === c.label)?.source;
+  }
+  return out;
+}
 
 /** The latest attacks of this fight. Everyone reads the public card; only the GM gets the confirmation. */
 export function AttackFeed({
@@ -26,6 +71,7 @@ export function AttackFeed({
   onSelectToken: (tokenId: string) => void;
 }) {
   const cards = encounter.attacks.cards.slice(0, FEED_LIMIT);
+  const sources = useWeaponSources(encounter, isDm, cards);
   if (cards.length === 0) return null;
   const tokenOf = (id: string | null) => encounter.combatants.find((c) => c.id === id)?.tokenId ?? null;
   return (
@@ -44,9 +90,11 @@ export function AttackFeed({
                   onRoll={(bonus, mode) => encounter.attacks.rollSave(card.id, bonus, mode)}
                 />
               )}
+              {isDm && card.kind === 'save' && <CoverHint card={card} saveRoll={encounter.attacks.saveRolls[card.id]} />}
               {isDm && card.hit !== false && (card.kind !== 'save' || card.save_success !== null) && (
                 <ResolvePanel
                   card={card}
+                  sourceHint={sources[card.id]}
                   target={encounter.combatants.find((c) => c.id === card.target_combatant_id)}
                   resolution={encounter.attacks.resolutions[card.id]}
                   onResolve={(input) => encounter.attacks.resolve(card.id, input)}
@@ -56,6 +104,12 @@ export function AttackFeed({
               {isDm && card.hit !== false && (card.kind !== 'save' || card.save_success !== null) && (
                 <ApplyConditionButton card={card} onApply={() => encounter.attacks.applyCondition(card.id)} />
               )}
+              {isDm && card.save_success === true && card.recurring_effect_id && encounter.recurring.effects.some((e) => e.id === card.recurring_effect_id && e.save_ends) && (
+                <Button variant="secondary" onClick={() => void encounter.recurring.end(card.recurring_effect_id!)}>
+                  Save succeeded: end {card.label}
+                </Button>
+              )}
+              {isDm && <CardConcentration encounter={encounter} card={card} />}
             </AttackCardView>
           </li>
         ))}
@@ -67,7 +121,11 @@ export function AttackFeed({
 function OwnAttacker({ encounter, c }: { encounter: ReturnType<typeof useEncounter>; c: CombatantView }) {
   const supabase = useMemo(() => createClient(), []);
   const targeting = useAttackTargeting({ encounter, attacker: c, isDm: false });
-  const [attacks, setAttacks] = useState<AttackOption[] | null>(null);
+  const [combat, setCombat] = useState<CharacterCombat | null>(null);
+  const attacks: AttackOption[] | null = combat?.attacks ?? null;
+  const extras = combat?.extras ?? [];
+  // The player picks which extra damages (Sneak Attack, Smite, Hex) go with the next attack.
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [failed, setFailed] = useState(false);
   const character = c.characterId ? encounter.characters[c.characterId] : undefined;
   const characterId = character?.id;
@@ -76,7 +134,7 @@ function OwnAttacker({ encounter, c }: { encounter: ReturnType<typeof useEncount
     if (!character) return;
     let cancelled = false;
     loadCharacterCombat(supabase, character)
-      .then((r) => !cancelled && setAttacks(r.attacks))
+      .then((r) => !cancelled && setCombat(r))
       .catch(() => !cancelled && setFailed(true));
     return () => {
       cancelled = true;
@@ -96,13 +154,36 @@ function OwnAttacker({ encounter, c }: { encounter: ReturnType<typeof useEncount
           {targeting.target && <ModePicker targeting={targeting} />}
         </>
       )}
-      {targeting.target && <SpellCastSection encounter={encounter} c={c} targeting={targeting} />}
+      <SpellCastSection encounter={encounter} c={c} targeting={targeting} />
       {failed && (
         <p role="alert" className="text-danger-soft">
           Could not load your attacks. Reload the page.
         </p>
       )}
       {attacks && attacks.length === 0 && <p className="text-mist">No attacks on your sheet yet. Add them in Edit, or equip a weapon.</p>}
+      {attacks && attacks.length > 0 && extras.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Extra damage">
+          <span className="text-aux text-mist">Add to the next attack:</span>
+          {extras.map((e) => (
+            <button
+              key={e.key}
+              type="button"
+              aria-pressed={picked.has(e.key)}
+              onClick={() =>
+                setPicked((prev) => {
+                  const next = new Set(prev);
+                  if (next.has(e.key)) next.delete(e.key);
+                  else next.add(e.key);
+                  return next;
+                })
+              }
+              className={`min-h-11 rounded-md border px-3 text-aux ${picked.has(e.key) ? 'border-teal bg-teal font-semibold text-ink' : 'border-line-strong bg-slate hover:bg-slate-hover'}`}
+            >
+              {extraLabel(e)}
+            </button>
+          ))}
+        </div>
+      )}
       {attacks && attacks.length > 0 && (
         <ul className="space-y-1.5">
           {attacks.map((a) => (
@@ -111,11 +192,18 @@ function OwnAttacker({ encounter, c }: { encounter: ReturnType<typeof useEncount
               <AttackButton
                 targeting={targeting}
                 className={rollBtn}
+                onLaunched={() => setPicked(new Set())}
                 spec={{
                   name: a.name,
                   toHit: a.toHit,
                   range: a.range,
-                  damage: a.damageDice ? [{ type: a.damageType.toLowerCase(), dice: a.damageDice, bonus: a.damageBonus }] : [],
+                  damage: damageWithExtras(
+                    a.damageDice ? [{ type: a.damageType.toLowerCase(), dice: a.damageDice, bonus: a.damageBonus }] : [],
+                    extras,
+                    picked,
+                  ),
+                  critMin: combat?.critMin,
+                  extraReasons: [extrasReason(extras, picked)].flatMap((r) => (r ? [r] : [])),
                 }}
               />
               <span className="num text-mist">

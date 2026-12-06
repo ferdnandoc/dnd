@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { damageTerms } from '@/lib/sheetRolls';
+import { attackDamageTerms } from '@/lib/sheetRolls';
 import { parseMonsterAction, parseMonsterActions, type MonsterAction } from '@/lib/monsterActions';
 
 type RawMonster = Record<string, unknown> & { slug: string };
@@ -86,8 +86,26 @@ describe('parseMonsterAction (SRD 5.2 text)', () => {
     });
   });
 
-  it('does not make a rollable part out of fixed damage', () => {
-    expect(seedAction('awakened-shrub', 'Rake').parsed).toEqual({ kind: 'attack', toHit: 1, damage: [], source: 'text' });
+  it('reads fixed damage as a part with no dice', () => {
+    expect(seedAction('awakened-shrub', 'Rake').parsed).toEqual({
+      kind: 'attack',
+      toHit: 1,
+      damage: [{ dice: '1', type: 'slashing', conditional: false }],
+      source: 'text',
+    });
+  });
+
+  it('does not read the number of a dice match as fixed damage', () => {
+    const p = parseMonsterAction({ name: 'Bite', desc: 'Melee Attack Roll: +4, reach 5 ft. Hit: 7 (2d6) piercing damage plus 3 (1d6) fire damage. Hit: 2d6 + 3 slashing damage.' })!.parsed;
+    expect(p.kind === 'attack' && p.damage.map((d) => d.dice)).toEqual(['2d6', '1d6', '2d6+3']);
+  });
+
+  it('reads fixed damage next to dice damage', () => {
+    const p = parseMonsterAction({ name: 'Sting', desc: 'Melee Attack Roll: +2, reach 5 ft. Hit: 1 piercing damage plus 4 (1d8) poison damage.' })!.parsed;
+    expect(p.kind === 'attack' && p.damage).toEqual([
+      { dice: '1', type: 'piercing', conditional: false },
+      { dice: '1d8', type: 'poison', conditional: false },
+    ]);
   });
 });
 
@@ -252,11 +270,11 @@ describe('seed monsters', () => {
     }
   });
 
-  it('only suggests dice that damageTerms accepts', () => {
+  it('only suggests dice or fixed amounts that the roller accepts', () => {
     for (const { slug, raw, parsed } of all) {
       if (parsed.parsed.kind === 'other') continue;
       for (const part of parsed.parsed.damage) {
-        expect(damageTerms(part.dice, 0), `${slug}/${raw.name} ${part.dice}`).not.toBeNull();
+        expect(attackDamageTerms(part.dice, 0), `${slug}/${raw.name} ${part.dice}`).not.toBeNull();
         expect(part.type).toBe(part.type.toLowerCase());
       }
     }

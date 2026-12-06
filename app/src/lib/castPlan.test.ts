@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planCast } from './castPlan';
+import { castRoute, planCast } from './castPlan';
 
 const base = { slotLevel: 3, hasSpellAttack: true, saveDc: 15, currentConcentration: null as string | null };
 
@@ -25,8 +25,55 @@ describe('planCast', () => {
     const same = planCast({ ...base, currentConcentration: 'haste', spell: { name: 'Haste', level: 3, concentration: true }, cfg: {} });
     expect(same.concentration?.replaces).toBeNull();
   });
+  it('rolls healing with the modifier and the slot scale', () => {
+    const p = planCast({
+      ...base, slotLevel: 2, spellModifier: 3,
+      spell: { name: 'Cure Wounds', level: 1, concentration: false },
+      cfg: { heal_dice: '2d8', heal_add_modifier: true, heal_per_slot: '2d8' },
+    });
+    expect(p.steps).toEqual(['heal']);
+    expect(p.heal).toEqual({ dice: '4d8+3', temp: false, targets: 1 });
+  });
+  it('marks temporary hit points and ignores a broken heal config', () => {
+    const t = planCast({ ...base, slotLevel: 1, spell: { name: 'False Life', level: 1, concentration: false }, cfg: { heal_dice: '2d4+4', heal_temp: true } });
+    expect(t.heal?.temp).toBe(true);
+    const bad = planCast({ ...base, spell: { name: 'X', level: 1, concentration: false }, cfg: { heal_dice: 'oops' } });
+    expect(bad.heal).toBeNull();
+    expect(bad.steps).toEqual([]);
+  });
   it('ignores a broken roll config', () => {
     const p = planCast({ ...base, spell: { name: 'X', level: 1, concentration: false }, cfg: { damage_dice: 'banana' } });
     expect(p.damageDice).toBeNull();
+  });
+});
+
+describe('planCast cantrip scaling', () => {
+  const base = { spell: { name: 'Fire Bolt', level: 0, concentration: false }, slotLevel: 0, hasSpellAttack: true, saveDc: null, currentConcentration: null };
+  const cfg = { attack: true, damage_dice: '1d10', damage_type: 'fire', cantrip_scale: true };
+  it('scales by character level and stays base without it', () => {
+    expect(planCast({ ...base, cfg, characterLevel: 5 }).damageDice).toBe('2d10');
+    expect(planCast({ ...base, cfg, characterLevel: 17 }).damageDice).toBe('4d10');
+    expect(planCast({ ...base, cfg }).damageDice).toBe('1d10');
+  });
+});
+
+describe('castRoute', () => {
+  const b = { kind: 'save' as const, area: false, projectiles: false };
+  it('keeps the old path for one target', () => {
+    expect(castRoute({ ...b, targetIds: ['a'] })).toEqual({ route: 'each' });
+  });
+  it('uses the shared roll for an area, even with one target', () => {
+    expect(castRoute({ ...b, area: true, targetIds: ['a'] })).toEqual({ route: 'cast', targetIds: ['a'] });
+  });
+  it('uses the shared roll for several targets and drops repeats', () => {
+    expect(castRoute({ ...b, targetIds: ['a', 'b', 'a'] })).toEqual({ route: 'cast', targetIds: ['a', 'b'] });
+    expect(castRoute({ ...b, kind: 'auto', targetIds: ['a', 'b'] })).toMatchObject({ route: 'cast' });
+  });
+  it('attack rolls and projectiles stay per target', () => {
+    expect(castRoute({ ...b, kind: 'attack', area: true, targetIds: ['a', 'b'] })).toEqual({ route: 'each' });
+    expect(castRoute({ ...b, projectiles: true, targetIds: ['a', 'b'] })).toEqual({ route: 'each' });
+  });
+  it('an empty list has nothing to cast', () => {
+    expect(castRoute({ ...b, area: true, targetIds: [] })).toEqual({ route: 'each' });
   });
 });

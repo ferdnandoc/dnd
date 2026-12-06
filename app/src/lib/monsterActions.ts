@@ -1,10 +1,11 @@
 import type { AbilityKey } from '@/lib/dnd';
-import { damageTerms } from '@/lib/sheetRolls';
+import { damageTerms, fixedDamageValue } from '@/lib/sheetRolls';
+import { cleanActionText } from '@/lib/monsterActionText';
 
 export type DamagePart = { dice: string; type: string; conditional: boolean };
 export type ParsedAction =
-  | { kind: 'attack'; toHit: number; damage: DamagePart[]; source: 'fields' | 'text' }
-  | { kind: 'save'; ability: AbilityKey; dc: number; damage: DamagePart[]; halfOnSuccess: boolean; source: 'fields' | 'text' }
+  | { kind: 'attack'; toHit: number; damage: DamagePart[]; source: 'fields' | 'text' | 'override' }
+  | { kind: 'save'; ability: AbilityKey; dc: number; damage: DamagePart[]; halfOnSuccess: boolean; source: 'fields' | 'text' | 'override' }
   | { kind: 'other' };
 export type MonsterAction = { name: string; desc: string; parsed: ParsedAction };
 
@@ -13,10 +14,12 @@ const ABILITY_NAMES = 'strength|dexterity|constitution|intelligence|wisdom|chari
 
 const ATTACK_NEW = /\b(?:melee|ranged|melee or ranged) attack roll:\s*([+-]\d+)/i;
 const ATTACK_OLD = /([+-]\d+)\s+to hit\b(?!\s+with spell attacks)/i;
-const SAVE_NEW = new RegExp(`\\b(${ABILITY_NAMES}) saving throw:\\s*dc\\s*(\\d+)`, 'i');
+const SAVE_NEW = new RegExp(`(?<![a-z])(${ABILITY_NAMES}) saving throw:[\\s_*]*dc\\s*(\\d+)`, 'i');
 const SAVE_OLD = new RegExp(`\\bdc\\s*(\\d+)\\s+(${ABILITY_NAMES}) saving throw`, 'i');
 const DAMAGE = /(?:\d+\s*\()?\s*(\d+d\d+(?:\s*[+-]\s*\d+)?)\s*\)?\s+([a-z]+)\s+damage/gi;
-const HALF = /success:\s*half damage|half as much damage/i;
+// A fixed amount with no dice: "Hit: 1 piercing damage." Numbers that belong to a dice match are skipped.
+const FIXED = /(?<![\d(+\-d]\s?)\b(\d{1,3})\s+([a-z]+)\s+damage/gi;
+const HALF = /success:\s*half damage|half as much damage/i; // "{@actSaveSuccess} Half damage." reads "Success: Half damage." after cleaning
 
 function abilityFromName(name: string): AbilityKey | null {
   const key = name.slice(0, 3).toLowerCase();
@@ -29,6 +32,7 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 
 function validDice(dice: string): string | null {
   const clean = dice.replace(/\s+/g, '');
+  if (clean !== '' && fixedDamageValue(clean) !== null) return clean;
   return clean !== '' && damageTerms(clean, 0) !== null ? clean : null;
 }
 
@@ -67,7 +71,13 @@ function fromFields(r: Record<string, unknown>): ParsedAction | null {
 }
 
 function textDamage(desc: string): DamagePart[] {
-  const matches = [...desc.matchAll(DAMAGE)];
+  const diceMatches = [...desc.matchAll(DAMAGE)];
+  const spans = diceMatches.map((m) => [m.index ?? 0, (m.index ?? 0) + m[0].length] as const);
+  const fixedMatches = [...desc.matchAll(FIXED)].filter((m) => {
+    const at = m.index ?? 0;
+    return !spans.some(([a, b]) => at >= a && at < b);
+  });
+  const matches = [...diceMatches, ...fixedMatches].sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
   const parts: DamagePart[] = [];
   matches.forEach((m, i) => {
     const dice = validDice(m[1]);
@@ -81,7 +91,8 @@ function textDamage(desc: string): DamagePart[] {
   return parts;
 }
 
-function fromText(desc: string): ParsedAction {
+function fromText(raw: string): ParsedAction {
+  const desc = cleanActionText(raw);
   const attack = ATTACK_NEW.exec(desc) ?? ATTACK_OLD.exec(desc);
   if (attack) return { kind: 'attack', toHit: Number(attack[1]), damage: textDamage(desc), source: 'text' };
 
