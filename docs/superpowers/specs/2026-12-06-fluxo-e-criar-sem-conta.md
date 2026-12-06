@@ -33,3 +33,7 @@ Segurança do rascunho (`app/src/lib/creator/draftStore.ts`):
 
 - Página pública de criação. Opções: (a) continuar só para quem tem convite, que é o que vale hoje; (b) página pública só com entrada manual (sem compêndio), que grava o rascunho no navegador e leva ao login; (c) abrir a parte SRD do compêndio para `anon`. A opção (b) é a menor e não expõe dados, mas ainda mexe em `proxy.ts`. Se escolher (b), o formato do rascunho já serve: o criador aceita espécie, classe e antecedente digitados.
 - Convite: quem cria sem conta e não tem convite ficaria com uma ficha que nunca salva. A tela pública teria que dizer isso antes.
+
+## Decisão do dono (2026-12-06)
+
+Opção (a): a criação continua **somente por convite**. Não haverá página pública de criação nem abertura do compêndio para `anon`. O rascunho local (`draftStore`) segue útil para quem já está logado e perde a sessão no meio da criação.
