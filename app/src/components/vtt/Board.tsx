@@ -91,6 +91,7 @@ export function Board({
   lightMarkers = null,
   onOpenVisionSettings = null,
   overlay = null,
+  layers = null,
 }: {
   map: MapRow;
   setMap: Dispatch<SetStateAction<MapRow>>;
@@ -126,6 +127,11 @@ export function Board({
   onOpenVisionSettings?: (() => void) | null;
   /** Game master wall tool: draws inside the board (above the tokens), given the board pixel geometry. */
   overlay?: ((g: { cellSize: number; offsetX: number; offsetY: number; width: number; height: number }) => ReactNode) | null;
+  /** Map overlays: effect markers go under the tokens, the foreground over them (pointer-events none, they never take a click). */
+  layers?: {
+    below: (g: { cellSize: number; offsetX: number; offsetY: number; width: number; height: number }) => ReactNode;
+    above: (g: { cellSize: number; offsetX: number; offsetY: number; width: number; height: number }) => ReactNode;
+  } | null;
 }) {
   const supabase = useMemo(() => createClient(), []);
   const live = useBoardLive({ supabase, mapId: map.id, userId });
@@ -1044,6 +1050,7 @@ export function Board({
               paint={paint}
             />
             {overlay?.({ cellSize, offsetX, offsetY, width: boardWidth, height: boardHeight })}
+            {layers?.below({ cellSize, offsetX, offsetY, width: boardWidth, height: boardHeight })}
 
             {visibleTokens.map((token) => {
               const { x, y } = pixelOfCell(token.grid_col, token.grid_row);
@@ -1077,6 +1084,7 @@ export function Board({
               );
             })}
 
+            {layers?.above({ cellSize, offsetX, offsetY, width: boardWidth, height: boardHeight })}
             {moveApproval?.overlay}
             {sel.overlay}
             {/* map lights: a small mark per source, for the game master's own view only */}
