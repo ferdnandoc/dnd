@@ -2380,6 +2380,7 @@ export type Database = {
       token_move_blocked_by_wall: { Args: { p_from_col: number; p_from_row: number; p_map_id: string; p_size: number; p_to_col: number; p_to_row: number }; Returns: boolean };
       wall_segments_intersect: { Args: { ax: number; ay: number; bx: number; by_: number; cx: number; cy: number; dx: number; dy: number }; Returns: boolean };
       decline_token_move: { Args: { p_request_id: string }; Returns: Database['public']['Tables']['token_move_requests']['Row'] };
+      copy_character_to_campaign: { Args: { p_campaign_id: string; p_character_id: string }; Returns: string };
       import_library_character: { Args: { p_campaign_id: string; p_library_id: string }; Returns: string };
       install_adventure: { Args: { p_adventure: Json; p_assets: Json; p_book: Json; p_campaign_id: string }; Returns: Json };
       add_encounter_monsters: { Args: { p_map_id: string; p_monsters: Json }; Returns: string[] };

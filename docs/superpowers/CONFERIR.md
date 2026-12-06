@@ -73,6 +73,11 @@ Migrações já aplicadas em produção: 270000 carta que acerta sozinha, 280000
 4. Magia com alvo adotou as recomendações do desenho. Confirmar ou mudar.
 5. Texto da wiki de macros da Roll20, que bloqueou o leitor automático.
 
+## Fluxo E, ficha e criador (migração 300000 ainda não aplicada), nada visto na tela
+
+- Copiar personagem entre campanhas: na ficha da campanha, o dono vê "Copy to another campaign" (só aparece se ele é membro de outra campanha). Conferir: a cópia aparece na campanha de destino com os itens, magias, espaços e macros; começa com PV cheios, sem condição, sem concentração e sem espaços gastos; a original não muda; o mestre não vê o botão em ficha de jogador. Decisão aberta: a cópia começa "descansada". Se preferir manter o PV atual, é uma linha na função.
+- Padrões por classe no criador: botão "Quick build: fill the next steps" na etapa Class (depois de escolher antecedente e classe) e "Use suggested ..." nas etapas Abilities, Skills, Spells e Equipment. Conferir se as escolhas fazem sentido para cada classe (vetor padrão, bônus do antecedente, perícias, equipamento com itens e magias iniciais) e se tudo continua editável. Classe digitada ("Other...") usa só os dados dela. Tabelas em `lib/creator/classDefaults.ts`.
+- Rascunho local do criador: criar metade de um personagem, recarregar a página e ver o aviso "Resume draft". Testar também "Discard draft", salvar (o rascunho some) e outro usuário no mesmo navegador (não vê o rascunho). Criar sem conta de verdade não foi feito: leia `specs/2026-12-06-fluxo-e-criar-sem-conta.md` e decida a opção.
 ## Área com paredes, cobertura e monstro conjurador (fluxo C), nada visto na tela
 
 - Parede, porta fechada e janela cortam a área de magia: quem está atrás não vem marcado na lista ("behind a wall"). Jogador não consegue marcar de volta, o mestre consegue.
