@@ -13,6 +13,7 @@ import { useMapLights } from '@/lib/useMapLights';
 import { useMapWalls } from '@/lib/useMapWalls';
 import { lightBlocksFor, sightTestsFor } from '@/lib/walls';
 import { useWallsTool } from './vision/WallsTool';
+import { useOverlaysTool } from './OverlaysTool';
 import { CompendiumPanel } from '@/components/compendium/CompendiumPanel';
 import { useCompendiumBridge } from '@/components/compendium/CompendiumBridge';
 import { MapBanners, PlayerBlankNotice } from './MapBanners';
@@ -426,6 +427,16 @@ export function MapTable({
   const lightMarkers = dmOwnView ? lights.lights.map((l) => ({ ...l, label: lights.labels[l.id] ?? '' })) : null;
   const lightsPanelOpen = lightsOpen && dmOwnView;
   const wallsTool = useWallsTool({ walls, enabled: dmOwnView });
+  const overlaysTool = useOverlaysTool({
+    supabase,
+    mapId: map.id,
+    campaignId,
+    isDm,
+    showHidden: isDm && !viewAs && !previewId,
+    cols: gridDims.cols,
+    rows: gridDims.rows,
+    setPlacement,
+  });
   const openVisionSettings = () => {
     setTab('table');
     setSettingsOpen(true);
@@ -601,6 +612,7 @@ export function MapTable({
           moveApproval={move.board}
           lightMarkers={lightMarkers}
           overlay={wallsTool.layer}
+          layers={overlaysTool}
           onOpenVisionSettings={openVisionSettings}
           onVisionStop={() => {
             setViewAs(null);
@@ -681,6 +693,7 @@ export function MapTable({
               />
             )}
             {wallsTool.panel}
+            {overlaysTool.panel}
             {showBook && book?.scene && <SceneNotesPanel gm={book.scene.gm} onOpenInBook={openInBook} />}
             {message && (!message.forId || message.forId === selectedId) && <Notice tone={message.tone}>{message.text}</Notice>}
             {selectedToken && !(isDm && selectedCombatant && encounter.encounter) && (

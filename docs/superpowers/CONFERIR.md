@@ -72,3 +72,12 @@ Migrações já aplicadas em produção: 270000 carta que acerta sozinha, 280000
 3. Quais mods da Roll20 vocês usam, para virarem recursos nativos.
 4. Magia com alvo adotou as recomendações do desenho. Confirmar ou mudar.
 5. Texto da wiki de macros da Roll20, que bloqueou o leitor automático.
+
+## Fase 2, fluxo F: pastas de mapas, mapa ativo, primeiro plano e efeitos (aberto, migração 310000 não aplicada), nada visto na tela
+
+Migração `20261231310000_map_folders_overlays.sql` (não aplicada, rollback no cabeçalho) e teste `map_folders_overlays.test.sql`, que só roda no CI.
+
+- Pastas: na página da campanha, o mestre cria, renomeia e apaga pastas e move cada mapa por um seletor. Apagar a pasta não apaga mapas, eles voltam para "No folder". O jogador vê só mapas exibidos e só as pastas que tenham ao menos um deles. Conferir com dois navegadores que o nome de uma pasta só com mapas escondidos não aparece para o jogador.
+- Mapa ativo: faixa de abas acima do mapa (`MapStrip`). O mestre usa "Make active" na lista da campanha ou "Make this the active map" na faixa, e isso também exibe o mapa aos jogadores. O jogador vê um aviso "The table is on X. Go there", a tela dele nunca troca sozinha. Conferir a troca ao vivo e o ponto verde na aba ativa. Com um único mapa o jogador não vê faixa nenhuma.
+- Primeiro plano e efeitos: painel "Overlays" na aba Table, só do mestre, fechado por padrão. Camada "Foreground" fica acima dos tokens, "Effect" abaixo. Formas: círculo, caixa ou imagem PNG/JPG. Novos nascem escondidos dos jogadores (contorno laranja tracejado para o mestre). Conferir: mostrar e esconder ao vivo para o jogador, "Place on map" (clique no centro desejado), opacidade, cor, rotação e fim automático do efeito em 1 minuto. Efeito e primeiro plano ficam acima da névoa e do tom de visão, então o mestre decide o que mostrar. O primeiro plano não captura cliques, os tokens continuam arrastáveis.
+- Limites conhecidos: imagem de primeiro plano vai para o bucket público `maps` (caminho com UUID, mesma exposição de um mapa escondido). Apagar um mapa não apaga os arquivos de primeiro plano dele. Sem arrastar nem redimensionar com o mouse, só números. Sem confirmação em linha ao remover um overlay. Pasta e faixa não reorganizam a ordem dos mapas, a ordem é a das pastas e depois a criação.
