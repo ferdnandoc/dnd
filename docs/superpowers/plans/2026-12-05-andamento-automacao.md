@@ -38,3 +38,11 @@ Migrações 160000 a 220000 (ver `CONFERIR.md`). PRs 94 a 104 mergeadas. PR 105 
 2. Para cada PR de fluxo, ler o relatório do agente na descrição, ver o CI e atualizar a tabela acima.
 3. Aplicar migração só com pgTAP verde. Registrar aqui.
 4. Atualizar `CONFERIR.md` com o que o dono precisa testar no navegador.
+
+## Situação dos merges (2026-12-05, a pedido do dono: "pode ir dando merge nos PR")
+
+Tudo mergeado: 105 (planos), 106 (R0), 107 (R6), 108 (R3), 109 (R1), 110 (R8), 111 (R2), 112 (R7), 113 (R4) e 114 (R5). A main passa em `tsc` e nos 1951 testes.
+
+Migrações aplicadas em produção, depois do pgTAP verde: `20261231270000_spell_auto_hit` (R2), `20261231280000_combat_heal` (R4) e `20261231290000_recurring_damage` (R5). Os nomes `combat_attacks_kind_check` e `combat_attacks_kind_shape` foram conferidos em produção antes. A migração da R5 foi corrigida antes de aplicar: mantém o tipo `auto` da R2 e não exige `recurring_effect_id` no ramo `recurring`, porque apagar um efeito de uso único zera esse campo.
+
+Nada disso foi visto em navegador. A lista do que testar está em `docs/superpowers/CONFERIR.md`.
