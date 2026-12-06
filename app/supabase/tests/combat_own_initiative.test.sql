@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(16);
+select plan(21);
 
 -- Fixtures ------------------------------------------------------------------
 -- dm = ...d1   p1 = ...a1 (sheet s1, token tp1)   p2 = ...a2 (sheet s2, token tp2)
@@ -28,12 +28,13 @@ insert into public.campaign_members (campaign_id, user_id, role) values
   ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a1', 'player'),
   ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a2', 'player');
 
-insert into public.characters (id, campaign_id, owner_user_id, name, hit_points_max, hit_points_current, hit_points_temp, created_by)
+-- Sheet bonus: Hero one Dex 14 (+2) with adjustment +1 = +3; Hero two Dex 10 (+0) with adjustment -1 = -1.
+insert into public.characters (id, campaign_id, owner_user_id, name, hit_points_max, hit_points_current, hit_points_temp, dex_score, initiative_bonus, created_by)
 values
   ('00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000c1',
-   '00000000-0000-0000-0000-0000000000a1', 'Hero one', 20, 20, 0, '00000000-0000-0000-0000-0000000000a1'),
+   '00000000-0000-0000-0000-0000000000a1', 'Hero one', 20, 20, 0, 14, 1, '00000000-0000-0000-0000-0000000000a1'),
   ('00000000-0000-0000-0000-0000000000b2', '00000000-0000-0000-0000-0000000000c1',
-   '00000000-0000-0000-0000-0000000000a2', 'Hero two', 12, 12, 0, '00000000-0000-0000-0000-0000000000a2');
+   '00000000-0000-0000-0000-0000000000a2', 'Hero two', 12, 12, 0, 10, -1, '00000000-0000-0000-0000-0000000000a2');
 
 insert into public.maps (id, campaign_id, name, image_path, fog_enabled, created_by) values
   ('20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000c1', 'Map one', 'm1.png', false,
@@ -110,6 +111,25 @@ select is(
   null::int, 'a player cannot write initiative directly');
 
 -- 4 (p2) ---------------------------------------------------------------------
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000a2', 'role', 'authenticated')::text, true);
+select throws_ok(
+  $$select public.combat_set_own_initiative('40000000-0000-0000-0000-000000000004', 15, 5)$$,
+  'invalid initiative bonus', 'a bonus bigger than the sheet gives is refused');
+select throws_ok(
+  $$select public.combat_set_own_initiative('40000000-0000-0000-0000-000000000004', 20, -1)$$,
+  'invalid initiative roll', 'a total above d20 plus the bonus is refused');
+select throws_ok(
+  $$select public.combat_set_own_initiative('40000000-0000-0000-0000-000000000004', -1, -1)$$,
+  'invalid initiative roll', 'a total below 1 plus the bonus is refused');
+select lives_ok(
+  $$select public.combat_set_own_initiative('40000000-0000-0000-0000-000000000004', 19, -1)$$,
+  'the highest possible total (d20 = 20) is accepted');
+select is(
+  (select initiative_bonus from public.encounter_combatants where id = '40000000-0000-0000-0000-000000000004'),
+  -1, 'the sheet bonus was stored');
+reset role;
+update public.encounter_combatants set initiative = null where id = '40000000-0000-0000-0000-000000000004';
+set local role authenticated;
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000a2', 'role', 'authenticated')::text, true);
 select lives_ok(
   $$select public.combat_set_own_initiative('40000000-0000-0000-0000-000000000004', 7, -1)$$,

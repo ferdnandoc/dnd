@@ -30,6 +30,11 @@ Migrações já aplicadas em produção: 160000 paredes bloqueiam movimento, 170
 - PR 103: área de magia lista os alvos com caixas marcadas, uma conjuração por alvo, e teste de Constituição de concentração depois do dano. Pendências: o dano é rolado por alvo, e a regra pede uma rolagem por conjuração, o que exige uma função nova no banco. Monstro conjurando área não está coberto. Sem cobertura nem linha de visão na área. O teste do monstro usa `Math.random` no cliente do mestre.
 
 - Fase 2, fluxo B (dano de área rolado uma vez): migração `20261231230000_combat_declare_cast.sql` (não aplicada em banco nenhum, rollback no cabeçalho). Magia de área ou com vários alvos que salva ou acerta sozinha usa `combat_declare_cast`: um rolar de dano, uma carta por alvo, cada uma com a própria salvaguarda. Alvo único, ataque com rolagem e projéteis seguem pelo caminho antigo. Conferir com dois navegadores: bola de fogo em 3 monstros mostra o mesmo dano nas 3 cartas; um monstro escondido faz a carta dele ir só para o mestre e o dado também; o teste de concentração continua aparecendo depois do dano. Não visto na tela.
+## Fluxo G, endurecimento (aberto, migração 250000 ainda não aplicada), nada visto na tela
+
+- Aprovar pedido de movimento que cruza parede agora deixa o pedido "stale" e o token parado. Conferir se é isso que você quer, pois antes o mestre podia aprovar.
+- Iniciativa própria: o banco recusa bônus diferente da ficha e total fora de d20 mais bônus. A face do d20 ainda vem do cliente.
+- Tokens de monstro: 253 arquivos em `public/` baixáveis por qualquer pessoa. Decidir origem, direitos e opção em `specs/2026-12-06-fluxo-g-endurecimento.md`.
 
 ## Automação de ataques e magias (PRs 106 a 114), nada visto na tela
 
