@@ -82,6 +82,7 @@ Ordem revisada. Detalhes em `specs/2026-12-03-paridade-roll20-vtt.md`.
 8. Por último, por decisão do dono em 2026-12-04, depois que tudo estiver funcionando:
    - Luz através de janela: a janela já bloqueia movimento e Blindsight, mas ainda não deixa a luz passar.
    - Diferença de altura: quem está em cima enxerga quem está embaixo, mas não o contrário. Desenho a decidir: altura por token e por região do mapa, regra assimétrica no cálculo do cliente (`vision.ts`), névoa manual como única fonte da RLS (decisão D1). Perguntas abertas: altura em níveis inteiros ou em pés, se o token voador conta como em cima, se quem está embaixo ainda enxerga a borda da região.
+   - Efeitos para as magias (pedido do dono em 2026-12-06, para o fim, depois que tudo estiver rodando): efeito visual sobre o mapa ao conjurar, como área de bola de fogo, nuvem, cone e linha, ligado à magia e à área já calculada por `lib/spellArea.ts`, com duração em rodadas e fim junto da concentração. Base pronta: o Fluxo F (PR 125) criou a camada `map_overlays` com círculo, caixa, imagem, opacidade e `expires_at`. Falta o gancho da conjuração criar o overlay, escolher estilo por escola ou tipo de dano, fim por rodada de combate e gabaritos prontos. Desenho a fazer em `specs/` antes de implementar.
 
 ## 7. Perguntas abertas para o dono
 
