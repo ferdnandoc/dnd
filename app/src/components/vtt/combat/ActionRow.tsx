@@ -8,6 +8,8 @@ import { monsterActionRange } from '@/lib/attackRules';
 import { AttackButton, type Targeting } from './AttackTargeting';
 import { MonsterHealAction, type MonsterHealContext } from './HealCards';
 import { parseMonsterHealing } from '@/lib/healing';
+import { monsterAreaAction } from '@/lib/monsterArea';
+import { AreaCastPanel } from './AreaCastPanel';
 import { critButtonText, critDice, damageButtonText, damageRollLabel, saveText } from '@/lib/monsterStatblock';
 
 const rollBtn =
@@ -57,6 +59,7 @@ export function ActionRow({
   const damage = parsed.kind === 'other' ? [] : parsed.damage;
   const healing = heal ? parseMonsterHealing(cleanActionText(action.desc)) : null;
   const aimed = !!targeting?.target && parsed.kind === 'attack';
+  const areaAction = heal && targeting ? monsterAreaAction(action) : null;
 
   return (
     <li className="space-y-1.5 rounded border border-line p-2">
@@ -90,6 +93,15 @@ export function ActionRow({
         </div>
       )}
       {heal && healing && <MonsterHealAction action={action.name} effect={healing} roller={roller} context={heal} rollKey={`${base}.heal`} />}
+      {areaAction && heal && targeting && (
+        <AreaCastPanel
+          encounter={heal.encounter}
+          caster={heal.self}
+          targeting={targeting}
+          secret={secret}
+          spec={{ label: areaAction.name, area: areaAction.area, ability: areaAction.ability, dc: areaAction.dc, halfOnSave: areaAction.halfOnSuccess, damage: areaAction.damage, slotLevel: null }}
+        />
+      )}
       {!aimed && parsed.kind !== 'other' && (
         <div className="flex flex-wrap items-center gap-2">
           {parsed.kind === 'attack' ? (

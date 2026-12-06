@@ -72,3 +72,11 @@ Migrações já aplicadas em produção: 270000 carta que acerta sozinha, 280000
 3. Quais mods da Roll20 vocês usam, para virarem recursos nativos.
 4. Magia com alvo adotou as recomendações do desenho. Confirmar ou mudar.
 5. Texto da wiki de macros da Roll20, que bloqueou o leitor automático.
+
+## Área com paredes, cobertura e monstro conjurador (fluxo C), nada visto na tela
+
+- Parede, porta fechada e janela cortam a área de magia: quem está atrás não vem marcado na lista ("behind a wall"). Jogador não consegue marcar de volta, o mestre consegue.
+- Cobertura parcial (1 ou 2 cantos escondidos: meia, +2; 3 ou 4: três quartos, +5) só aparece para o mestre, na lista do monstro e no painel da salvaguarda de Destreza. É sugestão: nada é somado sozinho. A etiqueta viaja em `reasons` da carta e é escondida da mesa.
+- O mestre conjura área com monstro: ações de salvaguarda com área no statblock (sopro, cone, linha) e "Cast an area spell" no painel do combatente (busca magia com área e salvaguarda, CD do texto de Spellcasting ou 13). Testar com dois navegadores e uma parede no meio.
+- Limites: criaturas e móveis não são obstáculo, só paredes. Sem migração: o servidor ainda rola o dano por alvo (o fluxo B corrige) e não soma cobertura ao teste do monstro, por isso é só texto para o mestre.
+
