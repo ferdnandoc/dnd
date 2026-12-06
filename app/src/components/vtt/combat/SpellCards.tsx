@@ -10,13 +10,16 @@ import type { RollMode } from '@/lib/sheetRolls';
 import { computeSheet, type SheetInput } from '@/lib/sheet';
 import { formatModifier, type AbilityKey } from '@/lib/dnd';
 import { useCharacterInventory, type SpellEntry } from '@/lib/useCharacterInventory';
-import { areaLabel, areaTargetIds, parseSpellArea } from '@/lib/spellArea';
+import { areaLabel, parseSpellArea } from '@/lib/spellArea';
+import { areaReach } from '@/lib/spellLineOfSight';
+import { coverTag } from '@/lib/spellCover';
 import { withCantripScale } from '@/lib/spells';
 import { clampConditionRounds, DEFAULT_CONDITION_ROUNDS, spellCardKind, spellDamageParts } from '@/lib/spellTargeting';
 import { assignProjectileTargets, planProjectiles } from '@/lib/projectiles';
 import { Button } from '@/components/ui/Button';
 import type { Targeting } from './AttackTargeting';
 import { HealSpellRow, healEntries } from './HealCards';
+import { useSpellWalls } from './SpellWallsContext';
 
 type Encounter = ReturnType<typeof useEncounter>;
 
@@ -163,20 +166,24 @@ function SpellRow({ entry, encounter, c, targeting, inventory, sheet, casterLeve
   const [picks, setPicks] = useState<{ key: string; ids: string[] } | null>(null);
   const area = spell ? parseSpellArea(spell.data) : null;
   const aimTarget = targeting.target;
-  const computedIds = useMemo(
+  const { walls, isDm: viewerIsDm } = useSpellWalls();
+  // Line of effect: walls and closed doors cut the template, partial cover is kept for the GM panel.
+  const reach = useMemo(
     () =>
       area && aimTarget && c.cell && aimTarget.cell
-        ? areaTargetIds({
+        ? areaReach({
             area,
             caster: c.cell,
             aimAt: aimTarget.cell,
             candidates: targeting.options.flatMap((o) => (o.cell ? [{ id: o.id, at: o.cell }] : [])),
             cols: 1000,
             rows: 1000,
+            walls,
           })
-        : [],
-    [area, aimTarget, c.cell, targeting.options],
+        : { ids: [] as string[], blocked: [] as string[], cover: {} as Record<string, 'half' | 'three_quarters'> },
+    [area, aimTarget, c.cell, targeting.options, walls],
   );
+  const computedIds = reach.ids;
   const pickKey = `${aimTarget?.id ?? ''}|${computedIds.join(',')}`;
   const chosenIds = picks && picks.key === pickKey ? picks.ids : computedIds;
   if (!spell || !kind || !sc) return null;
@@ -225,7 +232,7 @@ function SpellRow({ entry, encounter, c, targeting, inventory, sheet, casterLeve
       toHit: sc.attack.total,
       mode,
       autoMode: suggestion.mode,
-      reasons: suggestion.reasons,
+      reasons: [...suggestion.reasons, ...(coverTag(reach.cover[target.id]) ? [coverTag(reach.cover[target.id])!] : [])],
       saveAbility: kind === 'save' ? cfg.save ?? null : null,
       saveDc: kind === 'save' ? sc.saveDc.total : null,
       halfOnSave: half,
@@ -316,12 +323,14 @@ function SpellRow({ entry, encounter, c, targeting, inventory, sheet, casterLeve
                 <label className="flex min-h-11 items-center gap-1 text-bone">
                   <input
                     type="checkbox"
+                    disabled={!viewerIsDm && reach.blocked.includes(o.id)}
                     checked={chosenIds.includes(o.id)}
                     onChange={(e) =>
                       setPicks({ key: pickKey, ids: e.target.checked ? [...chosenIds, o.id] : chosenIds.filter((id) => id !== o.id) })
                     }
                   />
                   {o.label}
+                  {reach.blocked.includes(o.id) && <span className="text-mist"> (behind a wall)</span>}
                 </label>
               </li>
             ))}

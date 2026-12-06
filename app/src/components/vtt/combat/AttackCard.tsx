@@ -1,5 +1,6 @@
 'use client';
 
+import { publicReasons } from '@/lib/spellCover';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -142,9 +143,9 @@ export function AttackCardView({
         </p>
       )}
       {condition && <p className="text-mist" data-testid="spell-condition">{condition}</p>}
-      {card.reasons.length > 0 && (
+      {publicReasons(card.reasons).length > 0 && (
         <ul className="text-mist">
-          {card.reasons.map((r) => (
+          {publicReasons(card.reasons).map((r) => (
             <li key={r}>{r}</li>
           ))}
         </ul>
