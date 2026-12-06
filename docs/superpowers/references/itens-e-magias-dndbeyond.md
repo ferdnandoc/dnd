@@ -28,3 +28,14 @@ Data: 2026-12-06. Capturas enviadas pelo dono como referência de organização.
 
 - Ícones, cores e textos do D&D Beyond são deles. Usar ícones próprios ou simples e os nossos textos do SRD.
 - Antes de prometer filtros por tags de itens ou "tempo de conjuração com condição", conferir se os nossos dados trazem isso.
+
+## Equipamento comum
+
+Captura da página de equipamento enviada depois. O arquivo da imagem não chegou a esta pasta, então só ficam as notas.
+
+- **Busca única** por nomes, tipos, atributos, tags ou notas, mais **faixas de custo e de peso** com mínimo e máximo, e "Show advanced filters".
+- **Tabela ordenável** com Name, Cost, Weight, Attributes e Notes. A linha tem miniatura, nome, a categoria embaixo (por exemplo Adventuring Gear), custo, peso, tags de uso (Combat, Damage, Utility, Exploration, Movement) e o botão "+".
+- Etiqueta "Legacy" nas versões antigas, como no bestiário e nas magias.
+- Atalhos no topo para as regras, os itens mágicos e os veículos.
+
+Ideias: busca única com custo e peso em faixa serve ao inventário da ficha, e as tags de uso (Combat, Utility) ajudam a achar item por função. Vale conferir se os nossos dados de equipamento trazem peso, custo e tags antes de prometer esses filtros.
