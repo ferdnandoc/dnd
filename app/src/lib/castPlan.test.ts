@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planCast } from './castPlan';
+import { castRoute, planCast } from './castPlan';
 
 const base = { slotLevel: 3, hasSpellAttack: true, saveDc: 15, currentConcentration: null as string | null };
 
@@ -54,5 +54,26 @@ describe('planCast cantrip scaling', () => {
     expect(planCast({ ...base, cfg, characterLevel: 5 }).damageDice).toBe('2d10');
     expect(planCast({ ...base, cfg, characterLevel: 17 }).damageDice).toBe('4d10');
     expect(planCast({ ...base, cfg }).damageDice).toBe('1d10');
+  });
+});
+
+describe('castRoute', () => {
+  const b = { kind: 'save' as const, area: false, projectiles: false };
+  it('keeps the old path for one target', () => {
+    expect(castRoute({ ...b, targetIds: ['a'] })).toEqual({ route: 'each' });
+  });
+  it('uses the shared roll for an area, even with one target', () => {
+    expect(castRoute({ ...b, area: true, targetIds: ['a'] })).toEqual({ route: 'cast', targetIds: ['a'] });
+  });
+  it('uses the shared roll for several targets and drops repeats', () => {
+    expect(castRoute({ ...b, targetIds: ['a', 'b', 'a'] })).toEqual({ route: 'cast', targetIds: ['a', 'b'] });
+    expect(castRoute({ ...b, kind: 'auto', targetIds: ['a', 'b'] })).toMatchObject({ route: 'cast' });
+  });
+  it('attack rolls and projectiles stay per target', () => {
+    expect(castRoute({ ...b, kind: 'attack', area: true, targetIds: ['a', 'b'] })).toEqual({ route: 'each' });
+    expect(castRoute({ ...b, projectiles: true, targetIds: ['a', 'b'] })).toEqual({ route: 'each' });
+  });
+  it('an empty list has nothing to cast', () => {
+    expect(castRoute({ ...b, area: true, targetIds: [] })).toEqual({ route: 'each' });
   });
 });

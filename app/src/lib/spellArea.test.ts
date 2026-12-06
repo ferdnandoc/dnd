@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { areaTargetIds, areaTemplate, footprintCells, parseSpellArea, tokenInArea } from './spellArea';
+import { castTargetIds, MAX_CAST_TARGETS, areaTargetIds, areaTemplate, footprintCells, parseSpellArea, tokenInArea } from './spellArea';
 
 const one = (col: number, row: number) => ({ col, row, sizeCells: 1 });
 
@@ -110,5 +110,12 @@ describe('areaTargetIds', () => {
       ],
     });
     expect(ids).toEqual(['big']);
+  });
+});
+
+describe('castTargetIds', () => {
+  it('drops repeats keeping the order and caps the list', () => {
+    expect(castTargetIds(['b', 'a', 'b'])).toEqual(['b', 'a']);
+    expect(castTargetIds(Array.from({ length: 40 }, (_, i) => `t${i}`))).toHaveLength(MAX_CAST_TARGETS);
   });
 });

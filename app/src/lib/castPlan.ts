@@ -1,5 +1,6 @@
 // What casting a spell sets in motion, decided in one place so the sheet can run it in one click.
 import { planProjectiles, projectileDice } from './projectiles';
+import { castTargetIds } from './spellArea';
 import { castDamageDice, castHealing, validateRollConfig, type RollConfig } from './spells';
 
 export type CastStep = 'attack' | 'damage' | 'heal';
@@ -55,4 +56,23 @@ export function planCast(args: {
     : null;
   const saveLine = cfg.save && args.saveDc !== null ? `${cfg.save.toUpperCase()} save DC ${args.saveDc}${cfg.damage_type ? `, ${cfg.damage_type}` : ''}` : null;
   return { steps, damageDice, heal, concentration, saveLine };
+}
+
+export type CastRoute =
+  /** combat_declare_cast: damage rolled once, one card per target. */
+  | { route: 'cast'; targetIds: string[] }
+  /** combat_declare_spell once per target (or per projectile): the old path. */
+  | { route: 'each' };
+
+/**
+ * Which database function a cast uses. Area spells and spells with several targets that save or hit on
+ * their own go through one shared damage roll. A single target, an attack roll (rolled per target) and
+ * projectiles (each has its own damage) keep the old path.
+ */
+export function castRoute(args: { kind: 'attack' | 'save' | 'auto'; area: boolean; projectiles: boolean; targetIds: readonly string[] }): CastRoute {
+  if (args.kind === 'attack' || args.projectiles) return { route: 'each' };
+  const targetIds = castTargetIds(args.targetIds);
+  if (targetIds.length === 0) return { route: 'each' };
+  if (args.area || targetIds.length > 1) return { route: 'cast', targetIds };
+  return { route: 'each' };
 }
