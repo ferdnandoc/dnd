@@ -67,22 +67,41 @@ export function clampExhaustion(n: number): number {
 
 // Health bands ------------------------------------------------------------------
 
-export type HealthBand = 'unhurt' | 'wounded' | 'badly_wounded' | 'down';
+export type HealthBand = 'healthy' | 'injured' | 'bloodied' | 'near_death' | 'dead' | 'unconscious';
 
 export const HEALTH_BAND_LABEL: Record<HealthBand, string> = {
-  unhurt: 'Unhurt',
-  wounded: 'Wounded',
-  badly_wounded: 'Badly wounded',
-  down: 'Down',
+  healthy: 'Healthy',
+  injured: 'Injured',
+  bloodied: 'Bloodied',
+  near_death: 'Near death',
+  dead: 'Dead',
+  unconscious: 'Unconscious',
 };
 
-// Mirrors public.combat_health_band in the database. Temporary HP is not counted.
-export function combatHealthBand(hp: number | null, hpMax: number | null): HealthBand | null {
+/**
+ * Fill of the band bar, 0 to 1. It is a property of the band, never of the exact hit points,
+ * so a player cannot read more from the bar than the label already says.
+ */
+export const HEALTH_BAND_FILL: Record<HealthBand, number> = {
+  healthy: 1,
+  injured: 0.75,
+  bloodied: 0.4,
+  near_death: 0.12,
+  dead: 0,
+  unconscious: 0,
+};
+
+// Mirrors public.combat_health_band(int, int, boolean) in the database. Temporary HP is not counted.
+// Thresholds on the share of maximum hit points: 90% and up healthy, 50% up to 90% injured,
+// 20% up to 50% bloodied, below 20% near death. At 0 hit points a player character is
+// unconscious and a monster or NPC is dead. Integer math, no rounding.
+export function combatHealthBand(hp: number | null, hpMax: number | null, isPc = false): HealthBand | null {
   if (hp === null || hpMax === null || !Number.isFinite(hp) || !Number.isFinite(hpMax) || hpMax < 1) return null;
-  if (hp <= 0) return 'down';
-  if (hp >= hpMax) return 'unhurt';
-  if (hp * 2 > hpMax) return 'wounded';
-  return 'badly_wounded';
+  if (hp <= 0) return isPc ? 'unconscious' : 'dead';
+  if (hp * 10 >= hpMax * 9) return 'healthy';
+  if (hp * 2 >= hpMax) return 'injured';
+  if (hp * 5 >= hpMax) return 'bloodied';
+  return 'near_death';
 }
 
 // Initiative ----------------------------------------------------------------------
@@ -166,7 +185,7 @@ export function previousTurn(order: string[], state: TurnState, skip: ReadonlySe
 
 // Monsters that are down are skipped; player characters never are (death saves).
 export function turnSkipSet(c: { id: string; isPc: boolean; healthBand: HealthBand | null }[]): Set<string> {
-  return new Set(c.filter((x) => !x.isPc && x.healthBand === 'down').map((x) => x.id));
+  return new Set(c.filter((x) => !x.isPc && x.healthBand === 'dead').map((x) => x.id));
 }
 
 // Damage ----------------------------------------------------------------------------

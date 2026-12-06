@@ -395,7 +395,7 @@ export function createEncounterActions(ctx: ActionContext) {
         .single();
       if (stats.data) {
         ctx.setStats(row.id, stats.data as unknown as CombatantStatsRow);
-        ctx.patchCombatant(row.id, { health_band: combatHealthBand(hp, hp) });
+        ctx.patchCombatant(row.id, { health_band: combatHealthBand(hp, hp, false) });
       }
     }
     return OK;
@@ -434,7 +434,7 @@ export function createEncounterActions(ctx: ActionContext) {
         const stats = { combatant_id: id, hp: r.hp, hp_max: r.hp_max, hp_temp: r.hp_temp };
         ctx.setStats(id, stats as unknown as CombatantStatsRow);
       }
-      ctx.patchCombatant(id, { health_band: combatHealthBand(r.hp, r.hp_max) });
+      ctx.patchCombatant(id, { health_band: combatHealthBand(r.hp, r.hp_max, !!view.characterId) });
       return OK;
     });
   }
@@ -493,7 +493,7 @@ export function createEncounterActions(ctx: ActionContext) {
         .single();
       if (error || !data) return FAIL;
       ctx.setStats(id, data as unknown as CombatantStatsRow);
-      ctx.patchCombatant(id, { health_band: combatHealthBand(s.hp, s.hpMax) });
+      ctx.patchCombatant(id, { health_band: combatHealthBand(s.hp, s.hpMax, false) });
       return OK;
     });
   }

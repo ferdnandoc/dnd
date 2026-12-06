@@ -2585,7 +2585,7 @@ export type Database = {
       };
       combat_apply_damage: { Args: { p_amount: number; p_combatant_id: string }; Returns: Json };
       combat_apply_healing: { Args: { p_amount: number; p_combatant_id: string }; Returns: Json };
-      combat_health_band: { Args: { p_hp: number; p_hp_max: number }; Returns: string };
+      combat_health_band: { Args: { p_hp: number; p_hp_max: number; p_is_pc?: boolean }; Returns: string };
       combat_set_own_initiative: {
         Args: { p_combatant_id: string; p_initiative: number; p_initiative_bonus?: number };
         Returns: undefined;

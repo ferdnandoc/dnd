@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CONDITIONS,
   EXHAUSTION_MAX,
+  HEALTH_BAND_FILL,
   HEALTH_BAND_LABEL,
   adjustDamage,
   averageHitPoints,
@@ -27,30 +28,48 @@ import {
 
 describe('combatHealthBand', () => {
   it.each([
-    [10, 10, 'unhurt'],
-    [11, 10, 'unhurt'],
-    [1, 1, 'unhurt'],
-    [6, 10, 'wounded'],
-    [2, 3, 'wounded'],
-    [5, 10, 'badly_wounded'],
-    [1, 10, 'badly_wounded'],
-    [1, 2, 'badly_wounded'],
-    [0, 10, 'down'],
-    [-1, 10, 'down'],
-    [5, 0, null],
-    [5, null, null],
-    [null, 10, null],
-  ] as const)('(%s, %s) is %s', (hp, hpMax, expected) => {
-    expect(combatHealthBand(hp, hpMax)).toBe(expected);
+    // hp, hpMax, isPc, expected
+    [100, 100, false, 'healthy'], // 100%
+    [110, 100, false, 'healthy'], // above max
+    [90, 100, false, 'healthy'], // 90% inclusive
+    [89, 100, false, 'injured'], // 89%
+    [50, 100, false, 'injured'], // 50% inclusive
+    [49, 100, false, 'bloodied'], // 49%
+    [20, 100, false, 'bloodied'], // 20% inclusive
+    [19, 100, false, 'near_death'], // 19%
+    [1, 100, false, 'near_death'], // 1 hp
+    [1, 1, false, 'healthy'],
+    [9, 10, true, 'healthy'],
+    [8, 10, true, 'injured'],
+    [1, 2, false, 'injured'],
+    [2, 10, false, 'bloodied'],
+    [1, 10, true, 'near_death'],
+    [0, 100, false, 'dead'], // 0 hp monster or NPC
+    [-5, 100, false, 'dead'],
+    [0, 100, true, 'unconscious'], // 0 hp player character
+    [-5, 100, true, 'unconscious'],
+    [5, 0, false, null], // max hp 0
+    [0, 0, true, null],
+    [5, null, false, null],
+    [null, 10, false, null],
+  ] as const)('(%s, %s, pc=%s) is %s', (hp, hpMax, isPc, expected) => {
+    expect(combatHealthBand(hp, hpMax, isPc)).toBe(expected);
   });
 
-  it('has a label for every band', () => {
+  it('treats a missing isPc as a monster', () => {
+    expect(combatHealthBand(0, 10)).toBe('dead');
+  });
+
+  it('has a label and a fill for every band', () => {
     expect(HEALTH_BAND_LABEL).toEqual({
-      unhurt: 'Unhurt',
-      wounded: 'Wounded',
-      badly_wounded: 'Badly wounded',
-      down: 'Down',
+      healthy: 'Healthy',
+      injured: 'Injured',
+      bloodied: 'Bloodied',
+      near_death: 'Near death',
+      dead: 'Dead',
+      unconscious: 'Unconscious',
     });
+    expect(Object.keys(HEALTH_BAND_FILL).sort()).toEqual(Object.keys(HEALTH_BAND_LABEL).sort());
   });
 });
 
@@ -218,9 +237,9 @@ describe('turns', () => {
 
   it('turnSkipSet only skips fallen non-player combatants', () => {
     expect(turnSkipSet([
-      { id: 'm1', isPc: false, healthBand: 'down' },
-      { id: 'p1', isPc: true, healthBand: 'down' },
-      { id: 'm2', isPc: false, healthBand: 'wounded' },
+      { id: 'm1', isPc: false, healthBand: 'dead' },
+      { id: 'p1', isPc: true, healthBand: 'unconscious' },
+      { id: 'm2', isPc: false, healthBand: 'injured' },
       { id: 'm3', isPc: false, healthBand: null },
     ])).toEqual(new Set(['m1']));
   });

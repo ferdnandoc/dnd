@@ -113,7 +113,7 @@ select is((select array_agg(s.ac order by t.label) from public.encounter_combata
   array[15, 15, 13], 'ac comes from the compendium');
 select is((select array_agg(ec.health_band order by t.label) from public.encounter_combatants ec join public.tokens t on t.id = ec.token_id
            where ec.map_id = '20000000-0000-0000-0000-000000000002'),
-  array['unhurt', 'unhurt', 'unhurt'], 'health bands start unhurt');
+  array['healthy', 'healthy', 'healthy'], 'health bands start healthy');
 select is((select array_agg(ec.turn_order order by ec.turn_order) from public.encounter_combatants ec
            where ec.map_id = '20000000-0000-0000-0000-000000000002'),
   array[0, 1, 2], 'turn_order follows the list order');

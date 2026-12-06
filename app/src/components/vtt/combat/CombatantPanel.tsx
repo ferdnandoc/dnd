@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { adjustDamage, previewDamage, previewHealing, HEALTH_BAND_LABEL, type DamageOverride } from '@/lib/combat';
+import { adjustDamage, previewDamage, previewHealing, type DamageOverride } from '@/lib/combat';
 import { COMBAT_WORDS } from '@/lib/combatFlow';
 import type { CompendiumMonsterRow } from '@/lib/compendium';
 import type { CombatantView, useEncounter } from '@/lib/useEncounter';
@@ -11,6 +11,7 @@ import { ConcentrationCheck } from './ConcentrationCheck';
 import { ConditionPicker } from './ConditionPicker';
 import { MonsterSpellCast } from './MonsterSpellCast';
 import { MonsterStatblock } from './MonsterStatblock';
+import { HealthBandBar } from './HealthBandBar';
 
 const DAMAGE_TYPES = [
   'acid', 'bludgeoning', 'cold', 'fire', 'force', 'lightning', 'necrotic',
@@ -86,7 +87,6 @@ export function CombatantPanel({
   const stats = hpForm.hp !== '' || hpForm.max !== '' ? hpForm : { hp: String(c.hp?.current ?? ''), max: String(c.hp?.max ?? ''), ac: hpForm.ac };
   const acValue = hpForm.ac !== '' ? hpForm.ac : c.ac === null ? '' : String(c.ac);
   const hpTone = !c.isPc ? 'text-ember' : 'text-bone';
-  const down = c.healthBand === 'down';
   const hasStatblock = !!monster && !c.unknownMonster;
 
   return (
@@ -108,9 +108,9 @@ export function CombatantPanel({
           </p>
         </div>
         {c.healthBand && (
-          <p className={down ? 'text-danger-soft' : 'text-mist'}>
-            {HEALTH_BAND_LABEL[c.healthBand]}
-            {!c.isPc && ' (players see this, not the numbers)'}
+          <p className="text-mist">
+            <HealthBandBar band={c.healthBand} />
+            {!c.isPc && <span className="ml-2">(players see this, not the numbers)</span>}
           </p>
         )}
         {c.hp ? (

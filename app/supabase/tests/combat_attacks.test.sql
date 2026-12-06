@@ -283,7 +283,7 @@ select throws_ok($$select public.combat_resolve_attack((select id from pick5), '
 create temp table pick4 as select id from b4 where hit and asked = 'melee' order by created_at, id limit 1;
 select lives_ok($$select public.combat_resolve_attack((select id from pick4), 'full', 4, '[]'::jsonb, 'none')$$, 'resolve against a monster');
 select is((select hp from public.encounter_combatant_stats where combatant_id = (select id from cb where label = 'Goblin 1')), 6, 'monster hit points drop (10 - 4)');
-select is((select health_band from public.encounter_combatants where id = (select id from cb where label = 'Goblin 1')), 'wounded', 'band follows');
+select is((select health_band from public.encounter_combatants where id = (select id from cb where label = 'Goblin 1')), 'injured', 'band follows');
 
 -- Review hardening ---------------------------------------------------------------------------------------
 -- Replica identity and publication: only the public card is published, both keep the default identity.
