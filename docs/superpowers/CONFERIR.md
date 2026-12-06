@@ -80,3 +80,11 @@ Migrações já aplicadas em produção: 270000 carta que acerta sozinha, 280000
 - O mestre conjura área com monstro: ações de salvaguarda com área no statblock (sopro, cone, linha) e "Cast an area spell" no painel do combatente (busca magia com área e salvaguarda, CD do texto de Spellcasting ou 13). Testar com dois navegadores e uma parede no meio.
 - Limites: criaturas e móveis não são obstáculo, só paredes. Sem migração: o servidor ainda rola o dano por alvo (o fluxo B corrige) e não soma cobertura ao teste do monstro, por isso é só texto para o mestre.
 
+
+## Decisões do dono implementadas (fluxo D, nada visto na tela)
+
+- Crítico a partir de N: na edição da ficha, seção Attacks, o campo "Critical hit from" (15 a 20, padrão 20). Com 19, atacar até acertar um 19 natural e ver "Critical hit" no cartão, com a linha "Critical hit on 19-20" e o dano com dados dobrados. Um 19 que erra a CA não é crítico. Depende da migração `20261231320000_crit_min.sql`, que deve ser aplicada antes do código; sem ela, fichas com 20 seguem normais e fichas com 19 recebem erro ao atacar.
+- Dano extra por característica: na edição, marcar "Extra damage of a feature" numa entrada de Attacks (ex.: Sneak Attack, 3d6, piercing). Na ficha de jogo ela some da lista de ataques. No combate, no painel "Attack with ...", aparece "Add to the next attack:" com um botão por característica. Ligado, o dano extra entra no próximo ataque que acertar (dados dobrados em crítico) e o cartão mostra "Plus Sneak Attack". O botão se desliga depois do ataque. Atenção: o jogador escolhe antes de rolar, não depois de ver o acerto, porque o servidor só rola dano no acerto.
+- Resistência mais vulnerabilidade: alvo com os dois ao mesmo tipo, dano 7 vira 6 (metade para baixo, depois dobro); 1 vira 0.
+- Ataque de monstro com dano fixo (ex.: "Hit: 1 piercing damage", Awakened Shrub): o ataque com alvo mostra o 1 como dano, sem dado, e a resistência aplica normalmente (1 de fogo contra resistência vira 0). O botão sem alvo rola o valor fixo no chat.
+- Imagens de monstros fora de `public/`: abrir um mapa com token de monstro (ex.: Beholder) logado e ver a arte; abrir `/monster-token/beholder` deslogado deve mandar ao login; o endereço antigo `/monster-tokens/beholder.webp` deve dar 404. Conferir também em produção (Vercel) que as imagens saem, pois dependem de `outputFileTracingIncludes`.

@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { loadCharacterCombat, type AttackOption } from '@/lib/characterCombat';
+import { loadCharacterCombat, type AttackOption, type CharacterCombat } from '@/lib/characterCombat';
+import { damageWithExtras, extraLabel, extrasReason } from '@/lib/extraDamage';
 import { createClient } from '@/lib/supabase/client';
 import type { AttackSource } from '@/lib/damageDefenses';
 import type { CombatantView } from '@/lib/encounterActions';
@@ -120,7 +121,11 @@ export function AttackFeed({
 function OwnAttacker({ encounter, c }: { encounter: ReturnType<typeof useEncounter>; c: CombatantView }) {
   const supabase = useMemo(() => createClient(), []);
   const targeting = useAttackTargeting({ encounter, attacker: c, isDm: false });
-  const [attacks, setAttacks] = useState<AttackOption[] | null>(null);
+  const [combat, setCombat] = useState<CharacterCombat | null>(null);
+  const attacks: AttackOption[] | null = combat?.attacks ?? null;
+  const extras = combat?.extras ?? [];
+  // The player picks which extra damages (Sneak Attack, Smite, Hex) go with the next attack.
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [failed, setFailed] = useState(false);
   const character = c.characterId ? encounter.characters[c.characterId] : undefined;
   const characterId = character?.id;
@@ -129,7 +134,7 @@ function OwnAttacker({ encounter, c }: { encounter: ReturnType<typeof useEncount
     if (!character) return;
     let cancelled = false;
     loadCharacterCombat(supabase, character)
-      .then((r) => !cancelled && setAttacks(r.attacks))
+      .then((r) => !cancelled && setCombat(r))
       .catch(() => !cancelled && setFailed(true));
     return () => {
       cancelled = true;
@@ -156,6 +161,29 @@ function OwnAttacker({ encounter, c }: { encounter: ReturnType<typeof useEncount
         </p>
       )}
       {attacks && attacks.length === 0 && <p className="text-mist">No attacks on your sheet yet. Add them in Edit, or equip a weapon.</p>}
+      {attacks && attacks.length > 0 && extras.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Extra damage">
+          <span className="text-aux text-mist">Add to the next attack:</span>
+          {extras.map((e) => (
+            <button
+              key={e.key}
+              type="button"
+              aria-pressed={picked.has(e.key)}
+              onClick={() =>
+                setPicked((prev) => {
+                  const next = new Set(prev);
+                  if (next.has(e.key)) next.delete(e.key);
+                  else next.add(e.key);
+                  return next;
+                })
+              }
+              className={`min-h-11 rounded-md border px-3 text-aux ${picked.has(e.key) ? 'border-teal bg-teal font-semibold text-ink' : 'border-line-strong bg-slate hover:bg-slate-hover'}`}
+            >
+              {extraLabel(e)}
+            </button>
+          ))}
+        </div>
+      )}
       {attacks && attacks.length > 0 && (
         <ul className="space-y-1.5">
           {attacks.map((a) => (
@@ -164,11 +192,18 @@ function OwnAttacker({ encounter, c }: { encounter: ReturnType<typeof useEncount
               <AttackButton
                 targeting={targeting}
                 className={rollBtn}
+                onLaunched={() => setPicked(new Set())}
                 spec={{
                   name: a.name,
                   toHit: a.toHit,
                   range: a.range,
-                  damage: a.damageDice ? [{ type: a.damageType.toLowerCase(), dice: a.damageDice, bonus: a.damageBonus }] : [],
+                  damage: damageWithExtras(
+                    a.damageDice ? [{ type: a.damageType.toLowerCase(), dice: a.damageDice, bonus: a.damageBonus }] : [],
+                    extras,
+                    picked,
+                  ),
+                  critMin: combat?.critMin,
+                  extraReasons: [extrasReason(extras, picked)].flatMap((r) => (r ? [r] : [])),
                 }}
               />
               <span className="num text-mist">

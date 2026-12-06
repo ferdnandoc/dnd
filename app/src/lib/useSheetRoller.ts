@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Json } from '@/lib/database.types';
 import type { RollPayload, Term } from '@/lib/dice';
 import { createClient } from '@/lib/supabase/client';
-import { d20Terms, damageTerms, modeFromClick, rollLabel, type RollMode } from '@/lib/sheetRolls';
+import { attackDamageTerms, d20Terms, modeFromClick, rollLabel, type RollMode } from '@/lib/sheetRolls';
 
 export type RollOutcome = { key: string; roll: RollPayload } | { key: string; error: string };
 
@@ -91,7 +91,7 @@ export function useSheetRoller(
 
   const rollDamage = useCallback(
     async (key: string, what: string, damageDice: string, bonus: number) => {
-      await run(key, what, damageTerms(damageDice, bonus));
+      await run(key, what, attackDamageTerms(damageDice, bonus));
     },
     [run],
   );

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Imports monster token art into app/public/monster-tokens.
+"""Imports monster token art into app/private/monster-tokens.
 
 Input is a TSV manifest with two columns, file name and Google Drive file id, for example
 `vecna-1000.png<TAB>1es1qNeXPtO...`. The Drive is only the place the art is delivered from: the
@@ -22,7 +22,7 @@ from pathlib import Path
 from PIL import Image
 
 APP = Path(__file__).resolve().parents[3]
-OUT = APP / "public" / "monster-tokens"
+OUT = APP / "private" / "monster-tokens"
 SLUGS = APP / "src" / "lib" / "monsterTokenSlugs.json"
 SIZE = 256
 URL = "https://drive.usercontent.google.com/download?id={id}&export=download"

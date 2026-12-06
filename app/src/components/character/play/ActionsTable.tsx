@@ -27,7 +27,7 @@ export function ActionsTable({
   const rows = useMemo(
     () =>
       buildActionRows({
-        attacks: sheet.attacks,
+        attacks: sheet.attacks.filter((a) => !a.attack.extra),
         weapons: weaponAttacks.map((w) => ({
           ...w,
           properties: inventory.items.find((i) => i.id === w.id)?.weapon?.properties ?? undefined,

@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '@/lib/database.types';
 import type { RangeKind } from '@/lib/attackRules';
-import { damageTerms, type RollMode } from '@/lib/sheetRolls';
+import { clampCritMin } from '@/lib/critRange';
+import { attackDamageTerms, type RollMode } from '@/lib/sheetRolls';
 
 type Tables = Database['public']['Tables'];
 export type AttackCardRow = Tables['combat_attacks']['Row'];
@@ -28,6 +29,8 @@ export type DeclareInput = {
   secret: boolean;
   /** Only for a target that is a player character, and only the GM may send it. */
   targetAc: number | null;
+  /** The lowest natural roll that is a critical hit (15 to 19). Left out: only a 20 is. */
+  critMin?: number;
 };
 
 export type ResolveInput = {
@@ -199,7 +202,7 @@ export function useCombatAttacks({
   const declare = useCallback(
     async (input: DeclareInput): Promise<{ error: string | null; card: AttackCardRow | null }> => {
       const parts = input.damage.flatMap((d) => {
-        const terms = damageTerms(d.dice, d.bonus);
+        const terms = attackDamageTerms(d.dice, d.bonus);
         return terms ? [{ type: d.type, terms }] : [];
       });
       const { data, error } = await supabase.rpc('combat_declare_attack', {
@@ -214,6 +217,7 @@ export function useCombatAttacks({
         p_damage: parts as unknown as Json,
         p_secret: input.secret,
         ...(input.targetAc !== null ? { p_target_ac: input.targetAc } : {}),
+        ...(input.critMin !== undefined && input.critMin < 20 ? { p_crit_min: clampCritMin(input.critMin) } : {}),
       });
       if (error || !data) return { error: declareErrorText(error?.message), card: null };
       const card = data as unknown as AttackCardRow;
@@ -226,7 +230,7 @@ export function useCombatAttacks({
   const declareSpell = useCallback(
     async (input: DeclareSpellInput): Promise<{ error: string | null; card: AttackCardRow | null }> => {
       const parts = input.damage.flatMap((d) => {
-        const terms = damageTerms(d.dice, d.bonus);
+        const terms = attackDamageTerms(d.dice, d.bonus);
         return terms ? [{ type: d.type, terms }] : [];
       });
       const { data, error } = await supabase.rpc('combat_declare_spell', {
@@ -260,7 +264,7 @@ export function useCombatAttacks({
   const declareCast = useCallback(
     async (input: DeclareCastInput): Promise<{ error: string | null; cards: AttackCardRow[] }> => {
       const parts = input.damage.flatMap((d) => {
-        const terms = damageTerms(d.dice, d.bonus);
+        const terms = attackDamageTerms(d.dice, d.bonus);
         return terms ? [{ type: d.type, terms }] : [];
       });
       const { data, error } = await supabase.rpc('combat_declare_cast', {

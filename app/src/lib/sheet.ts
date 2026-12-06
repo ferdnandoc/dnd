@@ -48,6 +48,8 @@ export type SheetAttack = {
   damage_ability: boolean;
   damage_adjust: number;
   damage_type: string;
+  /** Extra damage of a feature (Sneak Attack, Smite, Hex): no attack roll, added to an attack by choice. */
+  extra?: boolean;
 };
 
 export type ComputedSheet = {
@@ -223,6 +225,7 @@ export function parseSheetAttacks(raw: unknown): SheetAttack[] {
       damage_ability: typeof entry.damage_ability === 'boolean' ? entry.damage_ability : true,
       damage_adjust: clampAdjust(entry.damage_adjust),
       damage_type: typeof entry.damage_type === 'string' ? entry.damage_type : '',
+      ...(entry.extra === true ? { extra: true } : {}),
     });
     if (out.length >= MAX_ATTACKS) break;
   }
@@ -236,6 +239,7 @@ export function validateAttack(attack: SheetAttack): string | null {
   if (attack.damage_type.length > MAX_DAMAGE_TYPE_LENGTH) {
     return `Damage type is too long (max ${MAX_DAMAGE_TYPE_LENGTH} characters).`;
   }
+  if (attack.extra && attack.damage_dice.trim() === '') return 'An extra damage needs dice, like 3d6.';
   if (attack.damage_dice !== '') {
     const parsed = parseDiceExpression(attack.damage_dice);
     if (!parsed.ok || parsed.label !== '' || !parsed.terms.some((t) => t.type === 'dice')) {
