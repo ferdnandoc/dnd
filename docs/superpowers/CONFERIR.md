@@ -73,6 +73,19 @@ Migrações já aplicadas em produção: 270000 carta que acerta sozinha, 280000
 4. Magia com alvo adotou as recomendações do desenho. Confirmar ou mudar.
 5. Texto da wiki de macros da Roll20, que bloqueou o leitor automático.
 
+## Fase 2, fluxo F: pastas de mapas, mapa ativo, primeiro plano e efeitos (aberto, migração 310000 não aplicada), nada visto na tela
+
+Migração `20261231310000_map_folders_overlays.sql` (não aplicada, rollback no cabeçalho) e teste `map_folders_overlays.test.sql`, que só roda no CI.
+
+- Pastas: na página da campanha, o mestre cria, renomeia e apaga pastas e move cada mapa por um seletor. Apagar a pasta não apaga mapas, eles voltam para "No folder". O jogador vê só mapas exibidos e só as pastas que tenham ao menos um deles. Conferir com dois navegadores que o nome de uma pasta só com mapas escondidos não aparece para o jogador.
+- Mapa ativo: faixa de abas acima do mapa (`MapStrip`). O mestre usa "Make active" na lista da campanha ou "Make this the active map" na faixa, e isso também exibe o mapa aos jogadores. O jogador vê um aviso "The table is on X. Go there", a tela dele nunca troca sozinha. Conferir a troca ao vivo e o ponto verde na aba ativa. Com um único mapa o jogador não vê faixa nenhuma.
+- Primeiro plano e efeitos: painel "Overlays" na aba Table, só do mestre, fechado por padrão. Camada "Foreground" fica acima dos tokens, "Effect" abaixo. Formas: círculo, caixa ou imagem PNG/JPG. Novos nascem escondidos dos jogadores (contorno laranja tracejado para o mestre). Conferir: mostrar e esconder ao vivo para o jogador, "Place on map" (clique no centro desejado), opacidade, cor, rotação e fim automático do efeito em 1 minuto. Efeito e primeiro plano ficam acima da névoa e do tom de visão, então o mestre decide o que mostrar. O primeiro plano não captura cliques, os tokens continuam arrastáveis.
+- Limites conhecidos: imagem de primeiro plano vai para o bucket público `maps` (caminho com UUID, mesma exposição de um mapa escondido). Apagar um mapa não apaga os arquivos de primeiro plano dele. Sem arrastar nem redimensionar com o mouse, só números. Sem confirmação em linha ao remover um overlay. Pasta e faixa não reorganizam a ordem dos mapas, a ordem é a das pastas e depois a criação.
+## Fluxo E, ficha e criador (migração 300000 ainda não aplicada), nada visto na tela
+
+- Copiar personagem entre campanhas: na ficha da campanha, o dono vê "Copy to another campaign" (só aparece se ele é membro de outra campanha). Conferir: a cópia aparece na campanha de destino com os itens, magias, espaços e macros; começa com PV cheios, sem condição, sem concentração e sem espaços gastos; a original não muda; o mestre não vê o botão em ficha de jogador. Decisão aberta: a cópia começa "descansada". Se preferir manter o PV atual, é uma linha na função.
+- Padrões por classe no criador: botão "Quick build: fill the next steps" na etapa Class (depois de escolher antecedente e classe) e "Use suggested ..." nas etapas Abilities, Skills, Spells e Equipment. Conferir se as escolhas fazem sentido para cada classe (vetor padrão, bônus do antecedente, perícias, equipamento com itens e magias iniciais) e se tudo continua editável. Classe digitada ("Other...") usa só os dados dela. Tabelas em `lib/creator/classDefaults.ts`.
+- Rascunho local do criador: criar metade de um personagem, recarregar a página e ver o aviso "Resume draft". Testar também "Discard draft", salvar (o rascunho some) e outro usuário no mesmo navegador (não vê o rascunho). Criar sem conta de verdade não foi feito: leia `specs/2026-12-06-fluxo-e-criar-sem-conta.md` e decida a opção.
 ## Área com paredes, cobertura e monstro conjurador (fluxo C), nada visto na tela
 
 - Parede, porta fechada e janela cortam a área de magia: quem está atrás não vem marcado na lista ("behind a wall"). Jogador não consegue marcar de volta, o mestre consegue.

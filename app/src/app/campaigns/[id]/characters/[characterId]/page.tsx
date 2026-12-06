@@ -5,6 +5,8 @@ import { CharacterSheet } from '@/components/character/CharacterSheet';
 import { ChatPanel } from '@/components/chat/ChatPanel';
 import type { ChatMember } from '@/lib/chat';
 import { loadCharacterPickLists } from '@/lib/characterPickLists';
+import { CopyToCampaign } from '@/components/character/CopyToCampaign';
+import { copyTargets, type CampaignOption } from '@/lib/characterCopy';
 
 export default async function CharacterPage({
   params,
@@ -61,6 +63,16 @@ export default async function CharacterPage({
 
   const lists = await loadCharacterPickLists(supabase, campaignId, isDm);
 
+  // Only the owner can copy a sheet away, into another campaign they belong to.
+  let copyOptions: CampaignOption[] = [];
+  if (character.owner_user_id === user.id) {
+    const { data: mine } = await supabase.from('campaign_members').select('campaigns(id, name)').eq('user_id', user.id);
+    const all = (mine ?? [])
+      .map((m) => (Array.isArray(m.campaigns) ? m.campaigns[0] : m.campaigns))
+      .filter((c): c is CampaignOption => !!c);
+    copyOptions = copyTargets(all, campaignId);
+  }
+
   return (
     <main className="mx-auto max-w-3xl px-4 py-6 pb-24 sm:px-6 lg:mr-80 lg:pb-6">
       <div className="flex flex-wrap items-center justify-between gap-x-4">
@@ -89,6 +101,7 @@ export default async function CharacterPage({
         lists={lists}
         startInEdit={edit === '1'}
       />
+      {character.owner_user_id === user.id && <CopyToCampaign characterId={characterId} targets={copyOptions} />}
       <ChatPanel campaignId={campaignId} userId={user.id} isDm={isDm} members={chatMembers} />
     </main>
   );

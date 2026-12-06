@@ -27,6 +27,10 @@ Data: 2026-12-05. Continua o roteiro consolidado (`2026-12-03-roteiro-consolidad
 | F. Mapas e efeitos | Pastas de mapas, faixa de mapa ativo, primeiro plano, efeitos | nenhuma, mas mexe em `MapTable.tsx`, o ponto mais disputado |
 | H. Macros editáveis | Editar e salvar macros por campanha, não só por personagem | decisão do dono sobre o item 6 da Fase 1 |
 
+## Frente nova: organização da tela
+
+Pedido do dono em 2026-12-06 depois de ver a tela do mestre: o espaço está apertado. Desenho em `specs/2026-12-06-organizacao-da-tela-design.md`, em quatro passos. O passo 1 (barras juntas, ajuda recolhida, seções que recolhem) é seguro e pode ir já. Os passos 2 a 4 mexem em `MapTable.tsx` e dependem de respostas do dono. O fluxo F da Onda 2 também toca `MapTable.tsx`, então F espera o passo 2.
+
 ## Bloqueado, precisa do dono
 
 - Mods da Roll20 (TokenMod, GroupInitiative, HealthColors, GroupCheck, TokenNameNumber): falta o dono dizer quais usa. Não implemento no escuro.
