@@ -94,3 +94,15 @@ export function listApplies(entries: readonly string[], type: string, source: At
   }
   return unknown ? 'unknown' : 'no';
 }
+
+/**
+ * The damage after the defenses of one damage type, in the order of the rules: resistance first
+ * (half, rounded down), then vulnerability (double). With both, 7 becomes 3 and then 6. Immunity is
+ * decided by the caller and wins over both.
+ */
+export function applyDefenseMath(amount: number, defense: { resist: boolean; vulnerable: boolean }): number {
+  let n = Number.isInteger(amount) && amount > 0 ? amount : 0;
+  if (defense.resist) n = Math.floor(n / 2);
+  if (defense.vulnerable) n *= 2;
+  return n;
+}

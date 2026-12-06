@@ -162,7 +162,7 @@ export function EditForm({
       <AbilitiesSection {...common} setAdjustment={setAdjustment} />
       <CombatSection {...common} />
       <SensesSection {...common} />
-      <AttacksSection {...common} errors={attackErrors} />
+      <AttacksSection {...common} errors={attackErrors} setAdjustment={setAdjustment} />
       <SpellcastingSection {...common} />
       <TextsSection form={form} set={set} />
       <div className="flex flex-col gap-3 border-t border-line pt-4">

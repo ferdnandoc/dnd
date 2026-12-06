@@ -245,6 +245,13 @@ describe('adjustDamage', () => {
   it('resistance and vulnerability together halve then double', () => {
     const both: Defenses = { resistances: ['Fire'], immunities: [], vulnerabilities: ['fire'] };
     expect(adjustDamage(7, 'fire', both, 'auto')).toEqual({ amount: 6, applied: 'resisted_vulnerable' });
+    expect(adjustDamage(1, 'fire', both, 'auto')).toEqual({ amount: 0, applied: 'resisted_vulnerable' });
+    expect(adjustDamage(10, 'fire', both, 'auto').amount).toBe(10);
+    expect(adjustDamage(15, 'fire', both, 'auto').amount).toBe(14);
+  });
+
+  it('a fixed damage of 1 against resistance does nothing', () => {
+    expect(adjustDamage(1, 'fire', { resistances: ['Fire'], immunities: [], vulnerabilities: [] }, 'auto')).toEqual({ amount: 0, applied: 'resisted' });
   });
 
   it('matches a type inside a long entry', () => {

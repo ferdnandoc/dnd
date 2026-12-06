@@ -6,6 +6,8 @@ import type { AttackSource } from '@/lib/damageDefenses';
 import { fetchItemsBySlugs } from '@/lib/compendiumLookup';
 import { computeArmorClass, toInventoryEntry, type InventoryEntry } from '@/lib/inventory';
 import { computeSheet, type SheetInput } from '@/lib/sheet';
+import { critMinFromAdjustments } from '@/lib/critRange';
+import type { ExtraDamage } from '@/lib/extraDamage';
 import { weaponVariants } from '@/lib/weaponVariants';
 
 /** One thing a character can attack with, ready to hand to the attack declaration. */
@@ -22,7 +24,14 @@ export type AttackOption = {
   source?: AttackSource;
 };
 
-export type CharacterCombat = { armorClass: number; attacks: AttackOption[] };
+export type CharacterCombat = {
+  armorClass: number;
+  attacks: AttackOption[];
+  /** Extra damage of features (Sneak Attack, Smite, Hex) that the player may add to an attack. */
+  extras: ExtraDamage[];
+  /** The lowest natural roll that is a critical hit, from the sheet (20 when not set). */
+  critMin: number;
+};
 
 type Client = SupabaseClient<Database>;
 
@@ -47,15 +56,26 @@ export function combatFromEntries(character: CharacterRow, entries: InventoryEnt
     adjust: character.armor_class_adjust,
   }).computed.total;
 
-  const attacks: AttackOption[] = sheet.attacks.map(({ attack, toHit, damageBonus }, i) => ({
-    key: `attack.${i}`,
-    name: attack.name,
-    toHit: toHit.total,
-    damageDice: attack.damage_dice,
-    damageBonus: damageBonus.total,
-    damageType: attack.damage_type,
-    range: 'melee',
-  }));
+  const attacks: AttackOption[] = sheet.attacks.flatMap(({ attack, toHit, damageBonus }, i) =>
+    attack.extra
+      ? []
+      : [
+          {
+            key: `attack.${i}`,
+            name: attack.name,
+            toHit: toHit.total,
+            damageDice: attack.damage_dice,
+            damageBonus: damageBonus.total,
+            damageType: attack.damage_type,
+            range: 'melee' as const,
+          },
+        ],
+  );
+  const extras: ExtraDamage[] = sheet.attacks.flatMap(({ attack, damageBonus }, i) =>
+    attack.extra && attack.damage_dice.trim() !== ''
+      ? [{ key: `extra.${i}`, name: attack.name, dice: attack.damage_dice, type: attack.damage_type, bonus: damageBonus.total }]
+      : [],
+  );
   for (const entry of entries) {
     const ctx = {
       strModifier: sheet.abilities.str.modifier,
@@ -75,7 +95,7 @@ export function combatFromEntries(character: CharacterRow, entries: InventoryEnt
       });
     }
   }
-  return { armorClass, attacks };
+  return { armorClass, attacks, extras, critMin: critMinFromAdjustments(character.roll_adjustments) };
 }
 
 /**

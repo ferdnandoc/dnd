@@ -1,9 +1,11 @@
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
-import { checkBoxClasses, checkRowClasses, selectClasses } from '@/components/ui/styles';
+import { checkBoxClasses, checkRowClasses, inputClasses, selectClasses } from '@/components/ui/styles';
 import { ABILITIES } from '@/lib/dnd';
 import { MAX_ATTACKS, type SheetAttack } from '@/lib/sheet';
+import { CRIT_ADJUST_KEY, CRIT_MIN_DEFAULT, CRIT_MIN_LOWEST, critMinFromAdjustments, critRangeFromMin } from '@/lib/critRange';
 import { AdjustField, Section, TextField, signed, type SectionProps } from './fields';
+import { IntInput } from './IntInput';
 
 export const NEW_ATTACK: SheetAttack = {
   name: '',
@@ -21,21 +23,37 @@ export function AttacksSection({
   set,
   sheet,
   errors,
-}: SectionProps & { errors: (string | null)[] }) {
+  setAdjustment,
+}: SectionProps & { errors: (string | null)[]; setAdjustment: (key: string, value: number) => void }) {
   const update = (i: number, patch: Partial<SheetAttack>) =>
     set('attacks', form.attacks.map((a, j) => (j === i ? { ...a, ...patch } : a)));
   const remove = (i: number) => set('attacks', form.attacks.filter((_, j) => j !== i));
   const add = () => set('attacks', [...form.attacks, { ...NEW_ATTACK }]);
 
+  const critMin = critMinFromAdjustments(form.roll_adjustments);
+
   return (
     <Section title="Attacks" hint={form.attacks.length === 0 ? 'No attacks yet. Weapons from Equipment appear on the sheet by themselves.' : undefined}>
+      <Field label="Critical hit from" hint="A natural roll of this number or higher that hits is a critical hit. Usually 20; 19 or 18 with features like Improved Critical.">
+        {(p) => (
+          <IntInput
+            {...p}
+            value={critMin}
+            min={CRIT_MIN_LOWEST}
+            max={CRIT_MIN_DEFAULT}
+            fallback={CRIT_MIN_DEFAULT}
+            onCommit={(n) => setAdjustment(CRIT_ADJUST_KEY, critRangeFromMin(n ?? CRIT_MIN_DEFAULT))}
+            className={`${inputClasses} num`}
+          />
+        )}
+      </Field>
       {form.attacks.map((attack, i) => {
         const computed = sheet.attacks[i] ?? null;
         const dice = attack.damage_dice.trim();
         const bonus = computed?.damageBonus.total ?? 0;
         return (
           <div key={i} className="flex flex-col gap-3 rounded-md border border-line p-3">
-            <p className="text-aux font-semibold text-mist">Attack {i + 1}</p>
+            <p className="text-aux font-semibold text-mist">{attack.extra ? 'Extra damage' : 'Attack'} {i + 1}</p>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <TextField label="Attack name" value={attack.name} onChange={(v) => update(i, { name: v })} />
               <Field label="Ability">
@@ -72,6 +90,10 @@ export function AttacksSection({
               <TextField label="Damage type" value={attack.damage_type} onChange={(v) => update(i, { damage_type: v })} />
             </div>
             <div className="flex flex-wrap gap-x-6">
+              <label className={checkRowClasses}>
+                <input type="checkbox" className={checkBoxClasses} checked={attack.extra === true} onChange={(e) => update(i, { extra: e.target.checked ? true : undefined, ...(e.target.checked ? { damage_ability: false } : {}) })} />
+                Extra damage of a feature (Sneak Attack, Smite, Hex): no attack roll, added to an attack in combat when you choose
+              </label>
               <label className={checkRowClasses}>
                 <input type="checkbox" className={checkBoxClasses} checked={attack.proficient} onChange={(e) => update(i, { proficient: e.target.checked })} />
                 Proficient

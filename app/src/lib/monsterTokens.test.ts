@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest';
 import slugs from './monsterTokenSlugs.json';
 import { TOKEN_ALIASES, hasMonsterToken, monsterTokenKeys, monsterTokenUrl, tokenArtUrl } from './monsterTokens';
 
-const dir = join(__dirname, '../../public/monster-tokens');
+const dir = join(__dirname, '../../private/monster-tokens');
 
 describe('monster token files', () => {
-  it('lists exactly the files in public/monster-tokens', () => {
+  it('lists exactly the files in private/monster-tokens', () => {
     const files = readdirSync(dir).filter((f) => f.endsWith('.webp')).map((f) => f.replace(/\.webp$/, ''));
     expect([...slugs].sort()).toEqual(files.sort());
   });
@@ -21,7 +21,7 @@ describe('monster token files', () => {
 
 describe('monsterTokenUrl', () => {
   it('returns the bundled path for a slug with art', () => {
-    expect(monsterTokenUrl('beholder')).toBe('/monster-tokens/beholder.webp');
+    expect(monsterTokenUrl('beholder')).toBe('/monster-token/beholder');
     expect(hasMonsterToken('beholder')).toBe(true);
   });
   it('returns null without art or without a slug', () => {
@@ -30,15 +30,15 @@ describe('monsterTokenUrl', () => {
     expect(monsterTokenUrl('')).toBeNull();
   });
   it('finds the art through a pack prefix and the old-edition suffix', () => {
-    expect(monsterTokenUrl('bk_beholder')).toBe('/monster-tokens/beholder.webp');
-    expect(monsterTokenUrl('phb24_beholder')).toBe('/monster-tokens/beholder.webp');
-    expect(monsterTokenUrl('beholder-2014')).toBe('/monster-tokens/beholder.webp');
-    expect(monsterTokenUrl('bk_beholder-2014')).toBe('/monster-tokens/beholder.webp');
+    expect(monsterTokenUrl('bk_beholder')).toBe('/monster-token/beholder');
+    expect(monsterTokenUrl('phb24_beholder')).toBe('/monster-token/beholder');
+    expect(monsterTokenUrl('beholder-2014')).toBe('/monster-token/beholder');
+    expect(monsterTokenUrl('bk_beholder-2014')).toBe('/monster-token/beholder');
     expect(monsterTokenUrl('bk_nobody-drew-this')).toBeNull();
   });
   it('finds art for monsters whose name differs from the file name', () => {
-    expect(monsterTokenUrl('bk_vecna-the-archlich')).toBe('/monster-tokens/vecna.webp');
-    expect(monsterTokenUrl('bk_wasteland-dragonnel')).toBe('/monster-tokens/dragonnel.webp');
+    expect(monsterTokenUrl('bk_vecna-the-archlich')).toBe('/monster-token/vecna');
+    expect(monsterTokenUrl('bk_wasteland-dragonnel')).toBe('/monster-token/dragonnel');
   });
   it('only aliases to art files that exist', () => {
     for (const art of Object.values(TOKEN_ALIASES)) expect(hasMonsterToken(art)).toBe(true);
@@ -54,7 +54,7 @@ describe('tokenArtUrl', () => {
     expect(tokenArtUrl({ image_path: 'x/y.png', monster_slug: 'beholder' }, 'https://cdn/x.png')).toBe('https://cdn/x.png');
   });
   it('falls back to the monster art, then to nothing', () => {
-    expect(tokenArtUrl({ image_path: null, monster_slug: 'beholder' }, null)).toBe('/monster-tokens/beholder.webp');
+    expect(tokenArtUrl({ image_path: null, monster_slug: 'beholder' }, null)).toBe('/monster-token/beholder');
     expect(tokenArtUrl({ image_path: null, monster_slug: null }, null)).toBeNull();
   });
   it('does not hide a missing upload behind monster art', () => {

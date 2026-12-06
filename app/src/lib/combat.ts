@@ -3,7 +3,7 @@
 // docs/superpowers/specs/2026-11-30-combate-design.md, section 5.
 import { parseDiceExpression } from '@/lib/dice';
 import { abilityModifier } from '@/lib/dnd';
-import { listApplies, type AttackSource } from '@/lib/damageDefenses';
+import { applyDefenseMath, listApplies, type AttackSource } from '@/lib/damageDefenses';
 export { applyDamage as previewDamage, applyHealing as previewHealing } from '@/lib/sheet';
 
 // Conditions ------------------------------------------------------------------
@@ -214,10 +214,8 @@ export function adjustDamage(
   }
   const withNotes = (r: { amount: number; applied: DamageApplied }): AdjustResult => (notes.length > 0 ? { ...r, notes } : r);
   if (immune) return { amount: 0, applied: 'immune' };
-  if (resist && vulnerable) return withNotes({ amount: Math.floor(base / 2) * 2, applied: 'resisted_vulnerable' });
-  if (resist) return withNotes({ amount: Math.floor(base / 2), applied: 'resisted' });
-  if (vulnerable) return withNotes({ amount: base * 2, applied: 'vulnerable' });
-  return withNotes({ amount: base, applied: 'normal' });
+  const applied: DamageApplied = resist && vulnerable ? 'resisted_vulnerable' : resist ? 'resisted' : vulnerable ? 'vulnerable' : 'normal';
+  return withNotes({ amount: applyDefenseMath(base, { resist, vulnerable }), applied });
 }
 
 // Monster hit points, placement and labels (encounter builder) --------------------

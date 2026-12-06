@@ -6,12 +6,17 @@ import type { CombatantView } from '@/lib/encounterActions';
 import type { useEncounter } from '@/lib/useEncounter';
 import type { RollMode } from '@/lib/sheetRolls';
 import { formatModifier } from '@/lib/dnd';
+import { critReason } from '@/lib/critRange';
 
 export type AttackSpec = {
   name: string;
   toHit: number;
   range: RangeKind;
   damage: { type: string; dice: string; bonus: number }[];
+  /** Lowest natural roll that is a critical hit (a sheet with 19 or 18). Unset or 20: the usual rule. */
+  critMin?: number;
+  /** Extra lines for the public card, such as the extra damage the player added. */
+  extraReasons?: string[];
 };
 
 const MODES: { mode: RollMode; label: string }[] = [
@@ -66,7 +71,9 @@ export function useAttackTargeting({
       const mode = override ?? suggestion.mode;
       setPending(true);
       setError(null);
-      const reasons = override && override !== suggestion.mode ? [...suggestion.reasons, `Mode set to ${MODE_WORD[override]} by hand`] : suggestion.reasons;
+      const modeReasons = override && override !== suggestion.mode ? [...suggestion.reasons, `Mode set to ${MODE_WORD[override]} by hand`] : suggestion.reasons;
+      const critNote = spec.critMin ? critReason(spec.critMin) : null;
+      const reasons = [...modeReasons, ...(critNote ? [critNote] : []), ...(spec.extraReasons ?? [])];
       const r = await encounter.attacks.declare({
         attackerId: attacker.id,
         targetId: target.id,
@@ -78,6 +85,7 @@ export function useAttackTargeting({
         reasons,
         damage: spec.damage,
         secret: isDm && secret,
+        ...(spec.critMin && spec.critMin < 20 ? { critMin: spec.critMin } : {}),
       });
       setPending(false);
       setError(r.error);
@@ -155,18 +163,21 @@ export function AttackButton({
   spec,
   secret = false,
   className,
+  onLaunched,
 }: {
   targeting: Targeting;
   spec: AttackSpec;
   secret?: boolean;
   className: string;
+  /** Called after the attack was declared without error. */
+  onLaunched?: () => void;
 }) {
   return (
     <button
       type="button"
       className={className}
       disabled={targeting.pending || !targeting.target}
-      onClick={() => void targeting.launch(spec, secret)}
+      onClick={() => void targeting.launch(spec, secret).then((ok) => ok && onLaunched?.())}
     >
       Attack {targeting.target?.label ?? ''} {formatModifier(spec.toHit)}
     </button>

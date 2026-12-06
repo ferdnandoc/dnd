@@ -22,11 +22,13 @@ export function AttacksBlock({
   return (
     <section className="panel p-4">
       <h2 className="mb-2 text-section">Attacks</h2>
-      {sheet.attacks.length === 0 && weaponAttacks.length === 0 ? (
+      {sheet.attacks.every((a) => a.attack.extra) && weaponAttacks.length === 0 ? (
         <p className="text-aux text-mist">No attacks yet. Add them in Edit.</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {sheet.attacks.map(({ attack, toHit, damageBonus }, i) => {
+            // Extra damage of a feature has no attack roll; it is added to an attack in combat.
+            if (attack.extra) return null;
             const dmgLabel = attack.damage_type ? `${attack.name} damage (${attack.damage_type})` : `${attack.name} damage`;
             const dmgValue = attack.damage_dice + (damageBonus.total === 0 ? '' : formatModifier(damageBonus.total));
             return (

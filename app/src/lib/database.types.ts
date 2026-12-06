@@ -2517,6 +2517,7 @@ export type Database = {
         Args: {
           p_attacker: string;
           p_auto_mode: string;
+          p_crit_min?: number;
           p_damage: Json;
           p_label: string;
           p_mode: string;
