@@ -25,6 +25,13 @@ import {
   suggestSkills,
   suggestSpells,
 } from '@/lib/creator/classDefaults';
+import {
+  draftStorageKey,
+  parseSnapshot,
+  savedAgo,
+  serializeSnapshot,
+  type CreatorSnapshot,
+} from '@/lib/creator/draftStore';
 import { buildLibraryInsert, libraryToPrintSource, previewRow } from '@/lib/creator/library';
 import {
   EMPTY_MANUAL_BACKGROUND,
@@ -121,6 +128,62 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
   const firstRender = useRef(true);
 
   const update = (patch: Partial<CreatorDraft>) => setDraft((d) => applyChoice(d, patch));
+
+  // ---- local draft: survives a closed tab or an expired login -----------------------------------
+  // A stored draft is offered, never applied on its own. While the offer is open nothing is written,
+  // so the stored copy is not overwritten by the empty creator.
+  const storageKey = draftStorageKey(userId);
+  const [resumable, setResumable] = useState<{ snapshot: CreatorSnapshot; savedAt: number } | null>(null);
+  const [draftReady, setDraftReady] = useState(false);
+  const savedRef = useRef(false);
+  useEffect(() => {
+    try {
+      const found = parseSnapshot(window.localStorage.getItem(storageKey), Date.now());
+      if (found) setResumable(found);
+      else window.localStorage.removeItem(storageKey);
+    } catch {
+      // Storage is blocked (private mode): the creator works without a local draft.
+    }
+    setDraftReady(true);
+  }, [storageKey]);
+  useEffect(() => {
+    if (!draftReady || resumable) return;
+    const t = window.setTimeout(() => {
+      if (savedRef.current) return;
+      try {
+        const text = serializeSnapshot({ draft, names, pickedIn, manualSpecies, manualClass, manualBg }, Date.now());
+        if (text) window.localStorage.setItem(storageKey, text);
+      } catch {
+        // Full or blocked storage: nothing to do, the draft is only a convenience.
+      }
+    }, 600);
+    return () => window.clearTimeout(t);
+  }, [draftReady, resumable, draft, names, pickedIn, manualSpecies, manualClass, manualBg, storageKey]);
+  const clearStoredDraft = () => {
+    savedRef.current = true;
+    try {
+      window.localStorage.removeItem(storageKey);
+    } catch {
+      // ignore
+    }
+  };
+  const resumeDraft = () => {
+    if (!resumable) return;
+    const r = resumable.snapshot;
+    setDraft(r.draft);
+    setNames(r.names);
+    setPickedIn(r.pickedIn as typeof pickedIn);
+    setManualSpecies(r.manualSpecies);
+    setManualClass(r.manualClass);
+    setManualBg(r.manualBg);
+    setStep('species');
+    setResumable(null);
+  };
+  const discardDraft = () => {
+    clearStoredDraft();
+    savedRef.current = false;
+    setResumable(null);
+  };
 
   // ---- the refs behind the three names ------------------------------------------------------
   const viewOf = (r: RulesetChoice): CreatorView => (r === 'all' ? data : (data.views[r] ?? data));
@@ -259,6 +322,7 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
       setSaveError(describeFailureNow(error, 'save the character'));
       return;
     }
+    clearStoredDraft();
     // Keep the button busy while the sheet page loads.
     router.push(`/characters/${id}`);
   };
@@ -325,6 +389,20 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
       </nav>
 
       <section aria-labelledby="step-heading" className="min-w-0">
+        {resumable && (
+          <Notice tone="info">
+            <p className="font-semibold">You have an unsaved character from {savedAgo(resumable.savedAt, Date.now())}.</p>
+            <p className="mt-1 text-aux">It is kept only in this browser. Resume it, or discard it and start over.</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Button size="sm" onClick={resumeDraft}>
+                Resume draft
+              </Button>
+              <Button size="sm" variant="secondary" onClick={discardDraft}>
+                Discard draft
+              </Button>
+            </div>
+          </Notice>
+        )}
         <h2 id="step-heading" ref={headingRef} tabIndex={-1} className="text-title outline-none">
           {LABELS[step]}
         </h2>
