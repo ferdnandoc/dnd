@@ -10,6 +10,7 @@ import type { RollMode } from '@/lib/sheetRolls';
 import { computeSheet, type SheetInput } from '@/lib/sheet';
 import { formatModifier, type AbilityKey } from '@/lib/dnd';
 import { useCharacterInventory, type SpellEntry } from '@/lib/useCharacterInventory';
+import { castRoute } from '@/lib/castPlan';
 import { areaLabel, areaTargetIds, parseSpellArea } from '@/lib/spellArea';
 import { withCantripScale } from '@/lib/spells';
 import { clampConditionRounds, DEFAULT_CONDITION_ROUNDS, spellCardKind, spellDamageParts } from '@/lib/spellTargeting';
@@ -193,6 +194,33 @@ function SpellRow({ entry, encounter, c, targeting, inventory, sheet, casterLeve
     setBusy(true);
     setError(null);
     let sent = 0;
+    const route = castRoute({ kind: kind!, area: !!area, projectiles: !!projectilePlan, targetIds: targets.map((t) => t.id) });
+    const castKind = kind;
+    if (route.route === 'cast' && castKind && castKind !== 'attack') {
+      // One damage roll for the whole cast, one card per target, each with its own save.
+      const r = await encounter.attacks.declareCast({
+        casterId: c.id,
+        targetIds: route.targetIds,
+        label: spell.name,
+        kind: castKind,
+        saveAbility: castKind === 'save' ? cfg.save ?? null : null,
+        saveDc: castKind === 'save' ? sc.saveDc.total : null,
+        halfOnSave: half,
+        damage: spellDamageParts(cfg, spell.level, level, casterLevel ?? undefined),
+        slotLevel: level,
+        condition: condition || null,
+        conditionRounds: condition ? clampConditionRounds(Number(rounds)) : null,
+        secret: false,
+      });
+      if (r.error) {
+        setError(r.error);
+      } else if (spell.level >= 1) {
+        const spent = await inventory.spendSlot(level);
+        if (spent.error) setError('The spell was cast, but the slot could not be spent. Update your slots on the sheet.');
+      }
+      setBusy(false);
+      return;
+    }
     // One card per target (or per projectile): each one gets its own roll and its own damage confirmation by the GM.
     const queue = projectilePlan
       ? dartTargets.flatMap((id) => targeting.options.filter((o) => o.id === id))

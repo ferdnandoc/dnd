@@ -2392,6 +2392,23 @@ export type Database = {
         };
         Returns: Database['public']['Tables']['combat_attacks']['Row'];
       };
+      combat_declare_cast: {
+        Args: {
+          p_caster: string;
+          p_condition?: string;
+          p_condition_rounds?: number;
+          p_damage?: Json;
+          p_half_on_save?: boolean;
+          p_kind: string;
+          p_label: string;
+          p_save_ability?: string;
+          p_save_dc?: number;
+          p_secret?: boolean;
+          p_slot_level?: number;
+          p_targets: string[];
+        };
+        Returns: Database['public']['Tables']['combat_attacks']['Row'][];
+      };
       combat_declare_spell: {
         Args: {
           p_auto_mode?: string;
