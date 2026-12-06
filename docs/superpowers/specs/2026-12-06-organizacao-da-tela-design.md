@@ -95,3 +95,13 @@ Nenhuma bloqueia o passo 1. Vão decidir os passos 2 a 4.
 3. Os modos Preparar e Jogar fazem sentido na sua mesa, ou o mestre prefere ver tudo sempre?
 4. Em que dispositivo o mestre joga mais: monitor grande, notebook ou tablet? A largura útil muda o que cabe.
 5. Quais ferramentas o mestre usa o tempo todo, para ficarem no trilho principal, e quais só na preparação?
+
+## 7. Respostas do dono (2026-12-06)
+
+1. Ferramentas: coluna na **lateral esquerda, recolhível**. Vale o trilho da seção 3.2, com opção de recolher.
+2. Chat: **na direita e também recolhível**. Fica à direita junto do dock, e não como gaveta no pé do mapa.
+3. Modos Preparar e Jogar: **em aberto**, o dono pediu uma explicação melhor antes de decidir.
+4. Dispositivo: a maior parte das pessoas usa **PC**. O celular só entra depois que tudo estiver rodando, então a seção 3.5 sobre celular fica para o futuro.
+5. Ferramentas principais: **combate e névoa de guerra**. Elas ficam no trilho principal, sempre à mão. Paredes, luzes e sobreposições vão para submenus ou para a preparação.
+
+Efeito no plano: os passos 1 e 2 já podem começar. O passo 4 espera a resposta da pergunta 3, e a parte de celular sai do escopo atual.
