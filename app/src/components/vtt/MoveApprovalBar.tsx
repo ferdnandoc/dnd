@@ -7,7 +7,8 @@ import type { TokenRow } from '@/lib/types';
 import { describeMove, moveShortcut, currentRequest, type MoveRequestRow } from '@/lib/moveRequests';
 
 /**
- * Game master only. One slim row above the map (it never changes height, so the map does not jump when a
+ * Game master only. The right half of the single map bar (MapControlBar owns the box and the anchor of the
+ * dropdown list). The bar never changes height, so the map does not jump when a
  * request arrives): the setting for this map, the request that A and D act on, and a list for the rest.
  * Keyboard: A approves, D declines, Shift+A approves all; they do nothing while typing in a field.
  */
@@ -80,8 +81,8 @@ export function MoveApprovalBar({
   const index = current ? requests.findIndex((r) => r.id === current.id) + 1 : 0;
 
   return (
-    <div className="relative shrink-0" data-testid="move-approval-bar">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 panel-bar px-3 py-1.5">
+    <div className="contents" data-testid="move-approval-bar">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
         {confirmOff ? (
           <ConfirmInline
             className="basis-full"
@@ -139,7 +140,7 @@ export function MoveApprovalBar({
       </div>
       {listOpen && hasRequests && (
         <ul
-          className="absolute left-0 right-0 top-full z-30 mt-1 max-h-64 space-y-1 overflow-y-auto panel p-2 shadow-lg"
+          className="absolute inset-x-0 top-full z-30 mt-1 max-h-64 space-y-1 overflow-y-auto panel p-2 shadow-lg"
           aria-label="Move requests"
           data-testid="move-list"
         >

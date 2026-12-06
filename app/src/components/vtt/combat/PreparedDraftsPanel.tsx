@@ -32,6 +32,8 @@ import {
   sceneKeyOfMap,
 } from '@/lib/adventureDuplicate';
 import { Button } from '@/components/ui/Button';
+import { SectionToggle } from '@/components/ui/SectionToggle';
+import { useCollapsed } from '@/components/ui/useCollapsed';
 import { EncounterBudgetPanel } from './EncounterBudgetPanel';
 import { MonsterSearch } from './MonsterSearch';
 
@@ -57,6 +59,7 @@ export function PreparedDraftsPanel({
   isAdmin = false,
   renderStart,
   duplicateRequest = null,
+  foldedByDefault = false,
 }: {
   supabase: SupabaseClient<Database>;
   campaignId: string;
@@ -65,7 +68,10 @@ export function PreparedDraftsPanel({
   renderStart?: (draft: PreparedDraft) => ReactNode;
   /** "Duplicate as prepared" of an installed adventure encounter. Each request has its own `n`. */
   duplicateRequest?: { adventureEncounterId: string; n: number } | null;
+  /** Starts folded (a fight is on); a remembered choice of the game master wins. */
+  foldedByDefault?: boolean;
 }) {
+  const { open: bodyOpen, setOpen: setBodyOpen, toggle: toggleBody } = useCollapsed('my-encounters', !foldedByDefault);
   const [drafts, setDrafts] = useState<PreparedDraft[] | null>(null);
   const [maps, setMaps] = useState<MapInfo[]>([]);
   const [monsters, setMonsters] = useState<Map<string, CompendiumMonsterRow>>(new Map());
@@ -221,6 +227,7 @@ export function PreparedDraftsPanel({
     if (!duplicateRequest || drafts === null) return;
     if (duplicateRequest.n === handledDuplicate.current) return;
     handledDuplicate.current = duplicateRequest.n;
+    setBodyOpen(true);
     void duplicateFromAdventure(duplicateRequest.adventureEncounterId);
     // duplicateFromAdventure reads the latest state through the closure of this render
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -314,13 +321,14 @@ export function PreparedDraftsPanel({
   return (
     <section className="space-y-2 rounded-lg border border-line bg-ink p-3" aria-label="My prepared encounters">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-section">My encounters</h2>
+        <SectionToggle level={2} title="My encounters" open={bodyOpen} onToggle={toggleBody} controls="my-encounters-body" />
         {editing === null && (
-          <Button variant="secondary" onClick={() => { setMessage(null); setEditing('new'); }}>
+          <Button variant="secondary" onClick={() => { setMessage(null); setEditing('new'); setBodyOpen(true); }}>
             New prepared encounter
           </Button>
         )}
       </div>
+      <div id="my-encounters-body" className="space-y-2" hidden={!bodyOpen}>
       <p className="text-aux text-mist">
         Monsters of a prepared encounter are placed on its map hidden from players. Reveal them with the usual tools when the time comes.
       </p>
@@ -377,6 +385,7 @@ export function PreparedDraftsPanel({
 
       {notice && <p role="status" className="text-aux text-mist">{notice}</p>}
       {message && <p role="alert" className="text-aux text-danger-soft">{message}</p>}
+      </div>
     </section>
   );
 }

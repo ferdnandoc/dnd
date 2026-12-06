@@ -3,6 +3,9 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
+import { HelpToggle } from '@/components/ui/HelpToggle';
+import { SectionToggle } from '@/components/ui/SectionToggle';
+import { useCollapsed } from '@/components/ui/useCollapsed';
 import type { MapWallRow } from '@/lib/types';
 import type { useMapWalls } from '@/lib/useMapWalls';
 import { nearestWall, type Point, type WallKind } from '@/lib/walls';
@@ -31,6 +34,7 @@ function stroke(w: Pick<MapWallRow, 'kind' | 'door_open'>) {
  */
 export function useWallsTool({ walls, enabled }: { walls: ReturnType<typeof useMapWalls>; enabled: boolean }) {
   const headingId = useId();
+  const { open: bodyOpen, toggle: toggleBody } = useCollapsed('walls', true);
   const [editing, setEditing] = useState(false);
   const [kind, setKind] = useState<WallKind>('wall');
   const [pending, setPending] = useState<Point | null>(null);
@@ -169,9 +173,7 @@ export function useWallsTool({ walls, enabled }: { walls: ReturnType<typeof useM
   const panel = enabled ? (
     <section aria-labelledby={headingId} className="panel space-y-3 border-ember/60 p-4" data-testid="walls-panel">
       <div className="flex items-center justify-between gap-2">
-        <h3 id={headingId} className="text-section">
-          Walls
-        </h3>
+        <SectionToggle id={headingId} title="Walls" open={bodyOpen} onToggle={toggleBody} controls="walls-body" />
         <Button
           variant="secondary"
           size="sm"
@@ -184,49 +186,51 @@ export function useWallsTool({ walls, enabled }: { walls: ReturnType<typeof useM
           {editing ? 'Done' : 'Edit walls'}
         </Button>
       </div>
-      <div role="group" aria-label="Segment type" className="flex flex-wrap gap-1">
-        {KINDS.map((k) => (
-          <button
-            key={k.key}
-            type="button"
-            aria-pressed={kind === k.key}
-            onClick={() => setKind(k.key)}
-            className={`min-h-11 rounded px-2.5 text-aux font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
-              kind === k.key ? 'bg-teal text-ink' : 'bg-ink/40 text-mist'
-            }`}
-          >
-            {k.label}
-          </button>
-        ))}
-      </div>
-      <Button variant="secondary" size="sm" aria-pressed={gridSnap} onClick={() => setGridSnap((v) => !v)}>
-        Snap to grid
-      </Button>
-      <p className="text-aux text-mist">
-        {editing
-          ? pending
-            ? 'Click the second point. Shift snaps to the grid. Esc cancels.'
-            : 'Click anywhere to start a segment, then click again to finish it. Points go exactly where you click and stick to nearby wall ends. Hold Shift or press Snap to grid to snap to corners and cell midpoints. Click a door to open or close it. Click any segment to select it, Delete removes it.'
-          : 'Press Edit walls to draw. Walls and closed doors block sight, windows block movement only, open doors block nothing.'}
-      </p>
-      {selected && (
-        <div className="flex flex-wrap items-center gap-2 text-aux">
-          <span className="font-semibold">
-            Selected: {selected.kind}
-            {selected.kind === 'door' ? (selected.door_open ? ' (open)' : ' (closed)') : ''}
-          </span>
-          {selected.kind === 'door' && (
-            <Button variant="secondary" size="sm" onClick={() => void walls.setDoorOpen(selected.id, !selected.door_open).then((r) => setError(r.error))}>
-              {selected.door_open ? 'Close door' : 'Open door'}
-            </Button>
-          )}
-          <Button variant="secondary" size="sm" onClick={() => remove(selected.id)}>
-            Delete
-          </Button>
+      <div id="walls-body" className="space-y-3" hidden={!bodyOpen}>
+        <div role="group" aria-label="Segment type" className="flex flex-wrap gap-1">
+          {KINDS.map((k) => (
+            <button
+              key={k.key}
+              type="button"
+              aria-pressed={kind === k.key}
+              onClick={() => setKind(k.key)}
+              className={`min-h-11 rounded px-2.5 text-aux font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
+                kind === k.key ? 'bg-teal text-ink' : 'bg-ink/40 text-mist'
+              }`}
+            >
+              {k.label}
+            </button>
+          ))}
         </div>
-      )}
-      {error && <Notice tone="error">{error}</Notice>}
-      <p className="num text-aux text-mist">{count} segment{count === 1 ? '' : 's'} on this map.</p>
+        <Button variant="secondary" size="sm" aria-pressed={gridSnap} onClick={() => setGridSnap((v) => !v)}>
+          Snap to grid
+        </Button>
+        <HelpToggle label="Help: Walls">
+          {editing
+            ? pending
+              ? 'Click the second point. Shift snaps to the grid. Esc cancels.'
+              : 'Click anywhere to start a segment, then click again to finish it. Points go exactly where you click and stick to nearby wall ends. Hold Shift or press Snap to grid to snap to corners and cell midpoints. Click a door to open or close it. Click any segment to select it, Delete removes it.'
+            : 'Press Edit walls to draw. Walls and closed doors block sight, windows block movement only, open doors block nothing.'}
+        </HelpToggle>
+        {selected && (
+          <div className="flex flex-wrap items-center gap-2 text-aux">
+            <span className="font-semibold">
+              Selected: {selected.kind}
+              {selected.kind === 'door' ? (selected.door_open ? ' (open)' : ' (closed)') : ''}
+            </span>
+            {selected.kind === 'door' && (
+              <Button variant="secondary" size="sm" onClick={() => void walls.setDoorOpen(selected.id, !selected.door_open).then((r) => setError(r.error))}>
+                {selected.door_open ? 'Close door' : 'Open door'}
+              </Button>
+            )}
+            <Button variant="secondary" size="sm" onClick={() => remove(selected.id)}>
+              Delete
+            </Button>
+          </div>
+        )}
+        {error && <Notice tone="error">{error}</Notice>}
+        <p className="num text-aux text-mist">{count} segment{count === 1 ? '' : 's'} on this map.</p>
+      </div>
     </section>
   ) : null;
 

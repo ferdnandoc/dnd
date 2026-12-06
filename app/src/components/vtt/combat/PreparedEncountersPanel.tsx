@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { SectionToggle } from '@/components/ui/SectionToggle';
+import { useCollapsed } from '@/components/ui/useCollapsed';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/database.types';
 import { parseStartResult, skippedWarning, startErrorMessage } from '@/lib/adventureStart';
@@ -44,6 +46,7 @@ export function PreparedEncountersPanel({
   currentMapId,
   onStarted,
   onDuplicate,
+  foldedByDefault = false,
 }: {
   supabase: SupabaseClient<Database>;
   campaignId: string;
@@ -52,7 +55,10 @@ export function PreparedEncountersPanel({
   onStarted: (mapId: string) => void;
   /** "Duplicate as prepared": the caller copies the encounter into a draft of the game master. */
   onDuplicate?: (adventureEncounterId: string) => void;
+  /** Starts folded (a fight is on); a remembered choice of the game master wins. */
+  foldedByDefault?: boolean;
 }) {
+  const { open: bodyOpen, toggle: toggleBody } = useCollapsed('prepared-encounters', !foldedByDefault);
   const [groups, setGroups] = useState<AdventureEncounterGroup[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -105,7 +111,8 @@ export function PreparedEncountersPanel({
 
   return (
     <section className="space-y-2 rounded-lg border border-line bg-ink p-3" aria-label="Prepared encounters">
-      <h2 className="text-section">Prepared encounters</h2>
+      <SectionToggle level={2} title="Prepared encounters" open={bodyOpen} onToggle={toggleBody} controls="prepared-encounters-body" />
+      <div id="prepared-encounters-body" className="space-y-2" hidden={!bodyOpen}>
       <h3 className="text-body font-semibold">From adventures</h3>
       {failed && <p className="text-aux text-mist">Could not load the encounters of your adventures. Reload the page to try again.</p>}
       {!failed && groups === null && <p className="text-aux text-mist">Loading...</p>}
@@ -151,6 +158,7 @@ export function PreparedEncountersPanel({
           </ul>
         </div>
       ))}
+      </div>
     </section>
   );
 }
