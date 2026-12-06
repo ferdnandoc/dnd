@@ -2,7 +2,9 @@
 
 import { RULESET_LABEL, RULESETS, type Ruleset } from '@/lib/compendium/kinds';
 
-export type RulesetChoice = 'all' | Ruleset;
+import type { RulesetChoice } from '@/lib/creator/rulesetPref';
+
+export type { RulesetChoice };
 
 /**
  * Filter of the pick lists by where an entry comes from: SRD, 5e (2014 rules) or 5.5e (2024 rules).
@@ -22,13 +24,14 @@ export function RulesetFilter({
   const choices: RulesetChoice[] = ['all', ...RULESETS.filter((r) => available.includes(r))];
   return (
     <div role="radiogroup" aria-label="Show entries from" className="mb-4 flex flex-wrap items-center gap-2">
-      <span className="text-aux text-mist">Show</span>
+      <span className="text-aux text-mist">Rules edition</span>
       {choices.map((c) => (
         <button
           key={c}
           type="button"
           role="radio"
           aria-checked={value === c}
+          title={c === '5e' ? '2014 rules' : c === '5.5e' ? '2024 rules' : undefined}
           onClick={() => onChange(c)}
           className={`min-h-11 rounded border px-3 text-aux focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
             value === c ? 'border-teal bg-slate text-bone' : 'border-line text-mist hover:border-line-strong'
