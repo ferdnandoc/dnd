@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { ChatPanel } from '@/components/chat/ChatPanel';
 import type { ChatMember } from '@/lib/chat';
 import { MapUploadForm } from '@/components/MapUploadForm';
-import { DeleteMapButton } from '@/components/DeleteMapButton';
+import { MapList } from '@/components/MapList';
 import { loadCharacterPickLists } from '@/lib/characterPickLists';
 import { CreateCharacterForm } from '@/components/CreateCharacterForm';
 import { InvitePlayers } from '@/components/InvitePlayers';
@@ -41,6 +41,12 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
     .select('*')
     .eq('campaign_id', id)
     .order('created_at', { ascending: false });
+
+  const { data: folders } = await supabase
+    .from('map_folders')
+    .select('id, name, sort_order, created_at')
+    .eq('campaign_id', id)
+    .order('sort_order');
 
   const lists = await loadCharacterPickLists(supabase, id, isDm);
 
@@ -145,42 +151,23 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
       </Link>
 
       <h2 className="section-rule mb-2 text-section">Maps</h2>
-      <ul className="mb-6 divide-y divide-line panel">
-        {maps?.length ? (
-          maps.map((map) => (
-            <li key={map.id} className="flex flex-wrap items-center">
-              <Link
-                href={`/campaigns/${id}/maps/${map.id}`}
-                className="row-link flex min-w-[12rem] flex-1 items-center justify-between px-4 py-3 hover:bg-slate-hover"
-              >
-                <span>{map.name}</span>
-                <span className="flex items-center gap-3 text-aux text-mist">
-                  {!map.visible_to_players && <span className="text-ember">Hidden</span>}
-                  <span>
-                    {map.grid_cols}×{map.grid_rows}
-                  </span>
-                </span>
-              </Link>
-              {isDm && (
-                <div className="px-3 py-1">
-                  <DeleteMapButton mapId={map.id} mapName={map.name} imagePath={map.image_path} imageBucket={map.image_bucket} />
-                </div>
-              )}
-            </li>
-          ))
-        ) : (
-          <li className="px-4 py-6 text-center text-aux text-mist">
-            {isDm ? (
-              <>
-                <p className="mb-3">No maps yet. Upload an image of your scene below.</p>
-                <AnchorButton href="#add-map">Upload a map</AnchorButton>
-              </>
-            ) : (
-              'No maps yet. Your game master will add one.'
-            )}
-          </li>
-        )}
-      </ul>
+      <MapList
+        campaignId={id}
+        isDm={isDm}
+        maps={maps ?? []}
+        folders={folders ?? []}
+        activeMapId={campaign.active_map_id}
+        emptyState={
+          isDm ? (
+            <>
+              <p className="mb-3">No maps yet. Upload an image of your scene below.</p>
+              <AnchorButton href="#add-map">Upload a map</AnchorButton>
+            </>
+          ) : (
+            'No maps yet. Your game master will add one.'
+          )
+        }
+      />
 
       {isDm && (
         <p className="mb-3 text-aux text-mist">
