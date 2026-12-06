@@ -20,3 +20,18 @@ export function journalListens(campaignId: string) {
     { event: 'DELETE' as const, schema: 'public', table: 'campaign_journal' },
   ];
 }
+
+/**
+ * The DELETE listener cannot be filtered by campaign (Realtime ignores filters on DELETE), so every
+ * client receives the DELETE of every campaign, carrying only the primary key. A client only needs to
+ * reload when the id is one it holds: an entry it never saw (another campaign, or one hidden from the
+ * player) changes nothing on screen. The payload is read only to compare ids, never rendered.
+ */
+export function deleteConcernsKnownEntry(payload: unknown, knownIds: ReadonlySet<string>): boolean {
+  if (typeof payload !== 'object' || payload === null) return true; // unreadable: reload to stay safe
+  const old = (payload as { old?: unknown }).old;
+  if (typeof old !== 'object' || old === null) return true;
+  const id = (old as { id?: unknown }).id;
+  if (typeof id !== 'string') return true;
+  return knownIds.has(id);
+}
