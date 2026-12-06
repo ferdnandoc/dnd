@@ -119,6 +119,7 @@ export function computeLightGrid(a: {
         // A directional light (lantern, beam) only reaches inside its cone; the bearer's own square is always lit.
         if (
           s.angleDeg !== undefined &&
+          s.angleDeg < 360 &&
           ft > 0 &&
           !inFieldOfView({ x: s.col + s.size / 2, y: s.row + s.size / 2 }, { x: (c + 0.5) / sub, y }, s.dirDeg, s.angleDeg)
         ) {

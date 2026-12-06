@@ -13,6 +13,8 @@ import {
   turnSkipSet,
   type ConditionKey,
 } from '@/lib/combat';
+import { fetchMonstersBySlugs } from '@/lib/compendiumLookup';
+import { planReinforcementOrder } from '@/lib/reinforcements';
 import { selectInitiativeTargets, type InitiativeScope } from '@/lib/initiativeSelection';
 import { canRollOwnInitiative, clampOwnInitiative } from '@/lib/ownInitiative';
 import { d20Terms } from '@/lib/sheetRolls';
@@ -106,11 +108,19 @@ export function createEncounterActions(ctx: ActionContext) {
   ): Promise<Result> {
     const enc = ctx.getEncounter();
     if (!enc) return FAIL;
-    const views = new Map(ctx.getViews().map((v) => [v.id, v]));
     const payload = order.map((id, i) => {
       const e = entries.find((x) => x.id === id);
       return { id, initiative: e?.initiative ?? null, initiative_bonus: e?.bonus ?? 0, turn_order: Math.min(i, 999) };
     });
+    return savePayload(enc.id, payload);
+  }
+
+  type OrderPayload = { id: string; initiative: number | null; initiative_bonus: number; turn_order: number }[];
+
+  // Writes the given rows through combat_set_initiatives, with an optimistic update undone on failure.
+  async function savePayload(encounterId: string, payload: OrderPayload): Promise<Result> {
+    if (payload.length === 0) return OK;
+    const views = new Map(ctx.getViews().map((v) => [v.id, v]));
     const previous = payload.map((p) => ({
       id: p.id,
       patch: {
@@ -123,7 +133,7 @@ export function createEncounterActions(ctx: ActionContext) {
       ctx.patchCombatant(p.id, { initiative: p.initiative, initiative_bonus: p.initiative_bonus, turn_order: p.turn_order });
     }
     const { error } = await supabase.rpc('combat_set_initiatives', {
-      p_encounter_id: enc.id,
+      p_encounter_id: encounterId,
       p_entries: payload as unknown as Json,
     });
     if (error) {
@@ -193,6 +203,54 @@ export function createEncounterActions(ctx: ActionContext) {
       }),
     );
     return saveOrder(entries, order);
+  }
+
+  /**
+   * Reinforcements: rolls initiative only for the given new combatants (already in the fight) and
+   * puts them in the order without touching the initiative or the relative order of the others.
+   * The turn in progress follows the combatant id, so it does not move. Monster rolls are GM only.
+   * Returns how many rolled.
+   */
+  async function rollReinforcements(ids: readonly string[]): Promise<Result & { rolled: number }> {
+    const enc = ctx.getEncounter();
+    const views = ctx.getViews();
+    const added = views.filter((v) => ids.includes(v.id) && !v.isPc);
+    if (!enc || added.length === 0) return { ...FAIL, rolled: 0 };
+    const slugs = [...new Set(added.flatMap((v) => (v.monsterSlug && ctx.getMonster(v.monsterSlug) === undefined ? [v.monsterSlug] : [])))];
+    const fetched = slugs.length > 0 ? await fetchMonstersBySlugs(supabase, slugs).catch(() => new Map<string, CompendiumMonsterRow>()) : new Map<string, CompendiumMonsterRow>();
+    ctx.setRolling({ done: 0, total: added.length });
+    const rolled: { id: string; label: string; initiative: number; bonus: number }[] = [];
+    for (const [i, v] of added.entries()) {
+      const monster = v.monsterSlug ? (ctx.getMonster(v.monsterSlug) ?? fetched.get(v.monsterSlug)) : undefined;
+      const bonus = monster ? initiativeBonusForMonster(monster) : 0;
+      try {
+        const { data, error } = await supabase.rpc('roll_dice', {
+          p_campaign_id: ctx.campaignId,
+          p_terms: d20Terms(bonus, 'normal') as Term[] as unknown as Json,
+          p_label: `${v.label}: Initiative`,
+          p_visibility: 'gm',
+        });
+        const total = (data as unknown as { roll?: { total?: number } | null } | null)?.roll?.total;
+        if (error || typeof total !== 'number') throw new Error('roll');
+        rolled.push({ id: v.id, label: v.label, initiative: clampInt(total, -50, 100), bonus: clampInt(bonus, -20, 30) });
+      } catch {
+        ctx.setRowError(v.id, `Could not roll initiative for ${v.label}.`);
+      }
+      ctx.setRolling({ done: i + 1, total: added.length });
+    }
+    ctx.setRolling(null);
+    if (rolled.length === 0) return { ...FAIL, rolled: 0 };
+
+    const rolledIds = new Set(rolled.map((r) => r.id));
+    const current = views
+      .filter((v) => !rolledIds.has(v.id))
+      .map((v) => ({ id: v.id, initiative: v.initiative, bonus: v.initiativeBonus, isPc: v.isPc, label: v.label, turnOrder: v.turnOrder }));
+    const plan = planReinforcementOrder(
+      current,
+      rolled.map((r) => ({ id: r.id, initiative: r.initiative, bonus: r.bonus, isPc: false, label: r.label })),
+    );
+    const saved = await savePayload(enc.id, plan.changes);
+    return { ...saved, rolled: saved.error ? 0 : rolled.length };
   }
 
   /**
@@ -460,6 +518,7 @@ export function createEncounterActions(ctx: ActionContext) {
   return {
     start,
     rollInitiative,
+    rollReinforcements,
     setInitiative,
     move,
     begin,

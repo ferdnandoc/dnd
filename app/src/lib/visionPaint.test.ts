@@ -84,3 +84,13 @@ describe('Roll20 regressions', () => {
     expect(p.memory).toBeNull();
   });
 });
+
+describe('light blur in the paint', () => {
+  it('defaults to 1 and paintDm carries the lights blur when it has a lighting grid', () => {
+    const g = computeLightGrid({ cols: 2, rows: 2, ambient: 'dark', sources: [] });
+    const base = { cols: 2, rows: 2, fogEnabled: false, revealed: [] as number[][], lighting: g };
+    expect(paintDm(base).lightBlur).toBe(1);
+    expect(paintDm({ ...base, lightBlur: 0 }).lightBlur).toBe(0);
+    expect(paintManual({ cols: 2, rows: 2, fogEnabled: false, revealed: [], isDm: true }).lightBlur).toBe(1);
+  });
+});

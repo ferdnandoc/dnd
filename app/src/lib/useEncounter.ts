@@ -412,6 +412,7 @@ export function useEncounter({
       saveRolls: attackData.saveRolls,
       declare: declareAttack,
       declareSpell: attackData.declareSpell,
+      declareCast: attackData.declareCast,
       rollSave: attackData.rollSave,
       applyCondition: attackData.applyCondition,
       resolve: resolveAttack,

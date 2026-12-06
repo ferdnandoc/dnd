@@ -43,12 +43,15 @@ export function PreparedEncountersPanel({
   campaignId,
   currentMapId,
   onStarted,
+  onDuplicate,
 }: {
   supabase: SupabaseClient<Database>;
   campaignId: string;
   currentMapId: string;
   /** Called after an encounter was started on a map; the caller reloads the tracker and shows it. */
   onStarted: (mapId: string) => void;
+  /** "Duplicate as prepared": the caller copies the encounter into a draft of the game master. */
+  onDuplicate?: (adventureEncounterId: string) => void;
 }) {
   const [groups, setGroups] = useState<AdventureEncounterGroup[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -128,6 +131,16 @@ export function PreparedEncountersPanel({
                 >
                   {busyId === e.id ? 'Starting...' : 'Start'}
                 </button>
+                {onDuplicate && (
+                  <button
+                    type="button"
+                    className="ml-2 mt-1 rounded-md border border-line px-2 py-1 text-aux font-semibold text-bone disabled:opacity-50"
+                    disabled={busyId !== null}
+                    onClick={() => onDuplicate(e.id)}
+                  >
+                    Duplicate as prepared
+                  </button>
+                )}
                 {status?.id === e.id && (
                   <p role={status.tone === 'error' ? 'alert' : 'status'} className={status.tone === 'error' ? 'text-aux text-red-400' : 'text-aux text-mist'}>
                     {status.text}

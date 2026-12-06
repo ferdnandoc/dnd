@@ -82,3 +82,11 @@ export function areaTargetIds(args: {
 export function areaLabel(area: SpellArea): string {
   return `${area.size_ft} ft ${area.shape}`;
 }
+
+/** The most targets one cast may have: the same limit as combat_declare_cast in the database. */
+export const MAX_CAST_TARGETS = 24;
+
+/** Distinct ids in the order given, cut to the limit of one cast. */
+export function castTargetIds(ids: readonly string[]): string[] {
+  return Array.from(new Set(ids)).slice(0, MAX_CAST_TARGETS);
+}
