@@ -45,6 +45,7 @@ import { Board } from './Board';
 import type { TokenCombatOverlay } from './TokenView';
 import { InitiativeTracker } from './combat/InitiativeTracker';
 import { CombatantPanel } from './combat/CombatantPanel';
+import { SpellWallsProvider } from './combat/SpellWallsContext';
 import { EncounterBuilder } from './combat/EncounterBuilder';
 import { reinforcementDoneText } from '@/lib/reinforcements';
 import { PreparedDraftsPanel } from './combat/PreparedDraftsPanel';
@@ -544,6 +545,7 @@ export function MapTable({
   // full height left by the page header. Below lg: board first (a fixed share
   // of the window height), side content stacked under it.
   return (
+    <SpellWallsProvider walls={walls.walls} isDm={isDm}>
     <div
       className={`grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-3 lg:grid-rows-[minmax(0,1fr)] ${
         hasSide
@@ -828,5 +830,6 @@ export function MapTable({
         </div>
       )}
     </div>
+    </SpellWallsProvider>
   );
 }

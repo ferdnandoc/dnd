@@ -9,6 +9,7 @@ import type { useEncounter } from '@/lib/useEncounter';
 import type { AttackCardRow } from '@/lib/useCombatAttacks';
 import { Button } from '@/components/ui/Button';
 import { AttackCardView, ResolvePanel } from './AttackCard';
+import { CoverHint } from './CoverHint';
 import { ConcentrationCheck } from './ConcentrationCheck';
 import { ApplyConditionButton, pcSaveBonus, SaveRollPanel, SpellCastSection } from './SpellCards';
 import { AttackButton, ModePicker, TargetPicker, useAttackTargeting } from './AttackTargeting';
@@ -88,6 +89,7 @@ export function AttackFeed({
                   onRoll={(bonus, mode) => encounter.attacks.rollSave(card.id, bonus, mode)}
                 />
               )}
+              {isDm && card.kind === 'save' && <CoverHint card={card} saveRoll={encounter.attacks.saveRolls[card.id]} />}
               {isDm && card.hit !== false && (card.kind !== 'save' || card.save_success !== null) && (
                 <ResolvePanel
                   card={card}
