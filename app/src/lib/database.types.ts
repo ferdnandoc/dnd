@@ -324,24 +324,34 @@ export type Database = {
       };
       campaigns: {
         Row: {
+          active_map_id: string | null;
           created_at: string;
           dm_user_id: string;
           id: string;
           name: string;
         };
         Insert: {
+          active_map_id?: string | null;
           created_at?: string;
           dm_user_id: string;
           id?: string;
           name: string;
         };
         Update: {
+          active_map_id?: string | null;
           created_at?: string;
           dm_user_id?: string;
           id?: string;
           name?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'campaigns_active_map_id_fkey';
+            columns: ['active_map_id'];
+            isOneToOne: false;
+            referencedRelation: 'maps';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'campaigns_dm_user_id_fkey';
             columns: ['dm_user_id'];
@@ -1883,6 +1893,38 @@ export type Database = {
           },
         ];
       };
+      map_folders: {
+        Row: {
+          campaign_id: string;
+          created_at: string;
+          id: string;
+          name: string;
+          sort_order: number;
+        };
+        Insert: {
+          campaign_id: string;
+          created_at?: string;
+          id?: string;
+          name: string;
+          sort_order?: number;
+        };
+        Update: {
+          campaign_id?: string;
+          created_at?: string;
+          id?: string;
+          name?: string;
+          sort_order?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'map_folders_campaign_id_fkey';
+            columns: ['campaign_id'];
+            isOneToOne: false;
+            referencedRelation: 'campaigns';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       map_lights: {
         Row: {
           bright_ft: number;
@@ -1936,6 +1978,81 @@ export type Database = {
           },
           {
             foreignKeyName: 'map_lights_map_id_fkey';
+            columns: ['map_id'];
+            isOneToOne: false;
+            referencedRelation: 'maps';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      map_overlays: {
+        Row: {
+          campaign_id: string;
+          color: string;
+          created_at: string;
+          expires_at: string | null;
+          h: number;
+          id: string;
+          image_path: string | null;
+          layer: string;
+          map_id: string;
+          name: string;
+          opacity: number;
+          rotation: number;
+          shape: string;
+          visible_to_players: boolean;
+          w: number;
+          x: number;
+          y: number;
+        };
+        Insert: {
+          campaign_id?: string;
+          color?: string;
+          created_at?: string;
+          expires_at?: string | null;
+          h?: number;
+          id?: string;
+          image_path?: string | null;
+          layer?: string;
+          map_id: string;
+          name?: string;
+          opacity?: number;
+          rotation?: number;
+          shape: string;
+          visible_to_players?: boolean;
+          w?: number;
+          x?: number;
+          y?: number;
+        };
+        Update: {
+          campaign_id?: string;
+          color?: string;
+          created_at?: string;
+          expires_at?: string | null;
+          h?: number;
+          id?: string;
+          image_path?: string | null;
+          layer?: string;
+          map_id?: string;
+          name?: string;
+          opacity?: number;
+          rotation?: number;
+          shape?: string;
+          visible_to_players?: boolean;
+          w?: number;
+          x?: number;
+          y?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'map_overlays_campaign_id_fkey';
+            columns: ['campaign_id'];
+            isOneToOne: false;
+            referencedRelation: 'campaigns';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'map_overlays_map_id_fkey';
             columns: ['map_id'];
             isOneToOne: false;
             referencedRelation: 'maps';
@@ -2005,6 +2122,7 @@ export type Database = {
           created_by: string;
           fog_enabled: boolean;
           fog_revealed_cells: Json;
+          folder_id: string | null;
           grid_cell_size_px: number;
           grid_cols: number;
           grid_offset_x_px: number;
@@ -2026,6 +2144,7 @@ export type Database = {
           created_by: string;
           fog_enabled?: boolean;
           fog_revealed_cells?: Json;
+          folder_id?: string | null;
           grid_cell_size_px?: number;
           grid_cols?: number;
           grid_offset_x_px?: number;
@@ -2047,6 +2166,7 @@ export type Database = {
           created_by?: string;
           fog_enabled?: boolean;
           fog_revealed_cells?: Json;
+          folder_id?: string | null;
           grid_cell_size_px?: number;
           grid_cols?: number;
           grid_offset_x_px?: number;
@@ -2067,6 +2187,13 @@ export type Database = {
             columns: ['campaign_id'];
             isOneToOne: false;
             referencedRelation: 'campaigns';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'maps_folder_id_fkey';
+            columns: ['folder_id'];
+            isOneToOne: false;
+            referencedRelation: 'map_folders';
             referencedColumns: ['id'];
           },
           {
@@ -2401,6 +2528,7 @@ export type Database = {
         };
         Returns: Database['public']['Tables']['combat_attacks']['Row'];
       };
+      set_active_map: { Args: { p_map_id: string }; Returns: undefined };
       combat_declare_cast: {
         Args: {
           p_caster: string;
