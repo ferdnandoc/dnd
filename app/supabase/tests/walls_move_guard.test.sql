@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(24);
+select plan(23);
 
 -- dm = ...d1 (GM of c1)  p1 = ...a1 (player of c1)
 -- m1 (c1): fog off, approval REQUIRED (default). Walls (grid squares):
