@@ -101,3 +101,13 @@ Migração `20261231310000_map_folders_overlays.sql` (não aplicada, rollback no
 - Resistência mais vulnerabilidade: alvo com os dois ao mesmo tipo, dano 7 vira 6 (metade para baixo, depois dobro); 1 vira 0.
 - Ataque de monstro com dano fixo (ex.: "Hit: 1 piercing damage", Awakened Shrub): o ataque com alvo mostra o 1 como dano, sem dado, e a resistência aplica normalmente (1 de fogo contra resistência vira 0). O botão sem alvo rola o valor fixo no chat.
 - Imagens de monstros fora de `public/`: abrir um mapa com token de monstro (ex.: Beholder) logado e ver a arte; abrir `/monster-token/beholder` deslogado deve mandar ao login; o endereço antigo `/monster-tokens/beholder.webp` deve dar 404. Conferir também em produção (Vercel) que as imagens saem, pois dependem de `outputFileTracingIncludes`.
+
+## Organização da tela, passo 1 (ganhos rápidos, sem migração), nada visto na tela
+
+Só CSS e estado de interface. Conferir como mestre, num mapa com combate:
+
+- Barra única acima do mapa: "Map visible to players" com Hide/Show e, na mesma linha, "Players move freely" com "Require approval". Acima do mapa sobra uma faixa de controles em vez de duas. Com pedidos de movimento pendentes, Approve, Decline e a lista "All N" continuam funcionando (A, D e Shift+A também), e a lista abre logo abaixo da barra inteira.
+- Botão "?" (fecha por padrão, abre com Enter ou Espaço, anuncia aria-expanded): no painel Walls, em Overlays, em Combat (texto "No combat yet..."), no aviso "Nothing revealed yet" (antes "Players see nothing until you reveal an area.") e na linha de dica da barra de ferramentas (antes "Fog is on: players only see the cells you reveal."). Dicas ativas, como "Click the second point" ou a prévia de visão, continuam aparecendo sozinhas.
+- Combate já começado: os botões de preparação (Add selected, Build encounter e a rolagem parcial de iniciativa) somem atrás de uma linha "Setup tools", e os painéis "My encounters" e "Prepared encounters" começam fechados. Antes do combate (rodada 0) tudo aparece como antes. Decidir se faltou algo recolhido que você usa durante a luta.
+- Seções do painel lateral com cabeçalho que recolhe: Walls, Overlays, Combat (ou Round N), Scene notes, My encounters e Prepared encounters. Recarregar a página lembra cada uma (localStorage, chave por seção). Combate e Walls abrem por padrão. Se o estado salvo atrapalhar, apagar as chaves "dnd.side.*" do navegador.
+- Limites: as seções Vision, Lights, Token e Map settings ainda não recolhem desse jeito. A coluna de ferramentas à esquerda e o chat recolhível vêm nos passos 2 e 3.

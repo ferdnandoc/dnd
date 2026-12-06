@@ -4,6 +4,9 @@ import { useCallback, useEffect, useId, useRef, useState, type Dispatch, type Re
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
+import { HelpToggle } from '@/components/ui/HelpToggle';
+import { SectionToggle } from '@/components/ui/SectionToggle';
+import { useCollapsed } from '@/components/ui/useCollapsed';
 import { compactInputClasses, compactSelectClasses, fileInputClasses } from '@/components/ui/styles';
 import { safeFileName, validateMapImage } from '@/lib/formMessages';
 import {
@@ -101,7 +104,7 @@ export function useOverlaysTool({
   const headingId = useId();
   const [list, setList] = useState<OverlayRow[]>([]);
   const [now, setNow] = useState(() => Date.now());
-  const [open, setOpen] = useState(false);
+  const { open, toggle: toggleOpen } = useCollapsed('overlays', false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [layer, setLayer] = useState<OverlayLayer>('effect');
   const [shape, setShape] = useState<OverlayShape>('ellipse');
@@ -301,20 +304,19 @@ export function useOverlaysTool({
 
   const panel = isDm ? (
     <section aria-labelledby={headingId} className="panel space-y-3 p-4" data-testid="overlays-panel">
-      <div className="flex items-center justify-between gap-2">
-        <h3 id={headingId} className="text-section">
-          Overlays{list.length > 0 ? ` (${list.length})` : ''}
-        </h3>
-        <Button variant="secondary" size="sm" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-          {open ? 'Close' : 'Open'}
-        </Button>
-      </div>
+      <SectionToggle
+        id={headingId}
+        title={`Overlays${list.length > 0 ? ` (${list.length})` : ''}`}
+        open={open}
+        onToggle={toggleOpen}
+        controls="overlays-body"
+      />
       {open && (
-        <>
-          <p className="text-aux text-mist">
+        <div id="overlays-body" className="space-y-3">
+          <HelpToggle label="Help: Overlays">
             Foreground is painted above the tokens (a roof, a canopy). An effect is an area under the tokens, and can end by itself. New overlays start hidden from
             players.
-          </p>
+          </HelpToggle>
           <div className="grid grid-cols-2 gap-2">
             <label className="flex flex-col gap-0.5 text-aux text-mist">
               Layer
@@ -447,7 +449,7 @@ export function useOverlaysTool({
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
     </section>
   ) : null;

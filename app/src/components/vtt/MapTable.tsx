@@ -17,7 +17,7 @@ import { useOverlaysTool } from './OverlaysTool';
 import { CompendiumPanel } from '@/components/compendium/CompendiumPanel';
 import { useCompendiumBridge } from '@/components/compendium/CompendiumBridge';
 import { MapBanners, PlayerBlankNotice } from './MapBanners';
-import { MapVisibilityBar } from './MapVisibilityBar';
+import { MapControlBar } from './MapControlBar';
 import { TokenPanel } from './TokenPanel';
 import { TokenVisionPanel } from './vision/TokenVisionPanel';
 import { LightsPanel } from './vision/LightsPanel';
@@ -529,6 +529,8 @@ export function MapTable({
       />
     ) : null;
   const hasTracker = isDm || encounter.encounter !== null;
+  // Round 0 is still setting up; from round 1 the fight is on and the preparation panels fold.
+  const combatStarted = (encounter.encounter?.round ?? 0) > 0;
 
   // The compendium tab is for everyone, so the side column is always there.
   const hasSide = true;
@@ -565,7 +567,7 @@ export function MapTable({
       }`}
     >
       <div className="flex min-w-0 flex-col gap-2 lg:min-h-0">
-        {isDm && <MapVisibilityBar map={map} setMap={setMap} supabase={supabase} />}
+        {isDm && <MapControlBar map={map} setMap={setMap} supabase={supabase} moves={move.bar} />}
         {isDm && (
           <MapBanners
             mapId={map.id}
@@ -588,7 +590,6 @@ export function MapTable({
             }}
           />
         )}
-        {move.bar}
         <div ref={boardRef} className="relative min-w-0 flex-1 lg:min-h-0">
         <Board
           map={map}
@@ -754,6 +755,7 @@ export function MapTable({
             )}
             {isDm && (
               <PreparedDraftsPanel
+                foldedByDefault={combatStarted}
                 supabase={supabase}
                 campaignId={campaignId}
                 characterLevels={characterLevels}
@@ -775,6 +777,7 @@ export function MapTable({
             )}
             {isDm && (
               <PreparedEncountersPanel
+                foldedByDefault={combatStarted}
                 supabase={supabase}
                 campaignId={campaignId}
                 currentMapId={map.id}

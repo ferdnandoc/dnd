@@ -15,6 +15,7 @@ import {
   type ToolHint,
 } from '@/lib/mapToolbar';
 import { compactSelectClasses } from '@/components/ui/styles';
+import { HelpButton } from '@/components/ui/HelpToggle';
 import { TEMPLATE_LABEL, TEMPLATE_SHAPES, type TemplateShape } from '@/lib/measure';
 
 /**
@@ -87,6 +88,7 @@ export type BoardToolbarProps = {
 
 export function BoardToolbar(p: BoardToolbarProps) {
   const [open, setOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [confirm, setConfirm] = useState<'reveal' | 'hide' | null>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const revealAllRef = useRef<HTMLButtonElement>(null);
@@ -397,14 +399,18 @@ export function BoardToolbar(p: BoardToolbarProps) {
           }}
         >
           <p
+            id="board-hint"
             aria-live="polite"
             title={confirm ? undefined : p.hint.text}
             className={`line-clamp-2 min-w-0 flex-1 text-aux ${
               confirm ? 'text-ember' : p.hint.tone === 'ember' ? 'text-ember' : p.hint.tone === 'teal' ? 'text-teal' : 'text-mist'
             }`}
           >
-            {confirm ? confirmQuestion(confirm) : p.hint.text}
+            {confirm ? confirmQuestion(confirm) : p.hint.active || helpOpen ? p.hint.text : ''}
           </p>
+          {!confirm && !p.hint.active && (
+            <HelpButton open={helpOpen} onToggle={() => setHelpOpen((o) => !o)} controls="board-hint" label="Help: fog" />
+          )}
           {confirm ? (
             <div className="flex shrink-0 items-center gap-1">
               <button

@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { useCollapsed } from '@/components/ui/useCollapsed';
 import { CompendiumMarkdown } from '@/components/compendium/CompendiumMarkdown';
 import { useCompendiumBridge } from '@/components/compendium/CompendiumBridge';
 import { hasSceneNotes, type SceneGm } from '@/lib/adventures/sceneGm';
@@ -12,7 +12,7 @@ import { hasSceneNotes, type SceneGm } from '@/lib/adventures/sceneGm';
  * Pins have no layer on the board yet; here they are a list with their cell.
  */
 export function SceneNotesPanel({ gm, onOpenInBook }: { gm: SceneGm; onOpenInBook: (sectionKey: string) => void }) {
-  const [open, setOpen] = useState(false);
+  const { open, setOpen } = useCollapsed('scene-notes', false);
   const bridge = useCompendiumBridge();
   if (!hasSceneNotes(gm)) return null;
 

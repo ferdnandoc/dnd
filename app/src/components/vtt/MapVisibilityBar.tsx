@@ -43,12 +43,16 @@ export function MapVisibilityBar({
   }
 
   return (
-    <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 panel-bar px-3 py-1.5" data-testid="map-visibility">
-      <p className={`min-w-0 flex-1 basis-48 text-aux ${visible ? 'text-mist' : 'text-ember'}`} role="status">
-        {visible ? 'Players can see this map.' : 'Hidden from players. They do not see this map or anything on it.'}
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1" data-testid="map-visibility">
+      <p
+        className={`text-aux ${visible ? 'text-mist' : 'text-ember'}`}
+        role="status"
+        title={visible ? 'Players can see this map.' : 'Hidden from players. They do not see this map or anything on it.'}
+      >
+        {visible ? 'Map visible to players' : 'Map hidden from players'}
       </p>
       <Button variant="secondary" size="sm" loading={pending} onClick={() => void toggle()}>
-        {pending ? 'Saving...' : visible ? 'Hide from players' : 'Show to players'}
+        {pending ? 'Saving...' : visible ? 'Hide' : 'Show'}
       </Button>
       {error && (
         <p role="alert" className="basis-full text-aux text-danger-soft">

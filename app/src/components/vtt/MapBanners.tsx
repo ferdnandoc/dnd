@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { mapBanners, mapHintsKey } from '@/lib/firstSession';
+import { HelpButton } from '@/components/ui/HelpToggle';
 
 const small =
   'inline-flex min-h-10 items-center rounded-md border border-line-strong bg-ink px-3 text-aux font-semibold text-bone hover:bg-slate-hover';
@@ -28,6 +29,7 @@ export function MapBanners({
   onStartCombat: () => void;
 }) {
   const [hintsDismissed, setHintsDismissed] = useState(false);
+  const [fogHelp, setFogHelp] = useState(false);
   useEffect(() => {
     try {
       setHintsDismissed(localStorage.getItem(mapHintsKey(mapId)) === '1');
@@ -71,9 +73,15 @@ export function MapBanners({
         </section>
       )}
       {b.dmFogWarning && (
-        <p role="status" className="rounded-md border border-ember/50 bg-slate px-3 py-2 text-aux text-ember">
-          Players see nothing until you reveal an area.
-        </p>
+        <div role="status" className="rounded-md border border-ember/50 bg-slate px-3 py-1.5 text-aux text-ember">
+          <div className="flex items-center gap-2">
+            <span>Nothing revealed yet</span>
+            <HelpButton open={fogHelp} onToggle={() => setFogHelp((o) => !o)} controls="fog-help" label="Help: fog" />
+          </div>
+          <p id="fog-help" hidden={!fogHelp} className="mt-1">
+            Players see nothing until you reveal an area.
+          </p>
+        </div>
       )}
     </div>
   );
