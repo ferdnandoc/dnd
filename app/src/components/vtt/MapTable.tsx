@@ -46,6 +46,7 @@ import type { TokenCombatOverlay } from './TokenView';
 import { InitiativeTracker } from './combat/InitiativeTracker';
 import { CombatantPanel } from './combat/CombatantPanel';
 import { EncounterBuilder } from './combat/EncounterBuilder';
+import { reinforcementDoneText } from '@/lib/reinforcements';
 import { PreparedDraftsPanel } from './combat/PreparedDraftsPanel';
 import { PreparedStartButton } from './combat/PreparedStartButton';
 import { PreparedEncountersPanel,useCampaignCharacterLevels } from './combat/PreparedEncountersPanel';
@@ -142,6 +143,10 @@ export function MapTable({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const draggingIdRef = useRef<string | null>(null);
   const [builderOpen, setBuilderOpen] = useState(false);
+  // The builder adds reinforcements to a combat in progress; their initiative is rolled once they show in the tracker.
+  const [duplicateRequest, setDuplicateRequest] = useState<{ adventureEncounterId: string; n: number } | null>(null);
+  const [reinforceMode, setReinforceMode] = useState(false);
+  const [pendingReinforcements, setPendingReinforcements] = useState<string[] | null>(null);
   const characterLevels = useCampaignCharacterLevels(supabase, campaignId, isDm);
   const [placement, setPlacement] = useState<{ onCell: (col: number, row: number) => void; onCancel: () => void; message?: string } | null>(null);
   const [gridDims, setGridDims] = useState({ cols: 0, rows: 0 });
@@ -198,11 +203,25 @@ export function MapTable({
 
   function addToEncounter(slug: string) {
     setTab('table');
+    setReinforceMode(false);
     setBuilderOpen(true);
     setAddRequest((prev) => ({ slug, n: (prev?.n ?? 0) + 1 }));
   }
 
   const encounter = useEncounter({ supabase, mapId: map.id, campaignId, userId, isDm, tokens });
+  useEffect(() => {
+    if (!pendingReinforcements) return;
+    const present = new Set(encounter.combatants.map((c) => c.id));
+    if (!pendingReinforcements.every((id) => present.has(id))) return;
+    const ids = pendingReinforcements;
+    setPendingReinforcements(null);
+    void encounter.rollReinforcements(ids).then((r) => {
+      setMessage({
+        tone: r.rolled > 0 ? 'success' : 'error',
+        text: reinforcementDoneText(ids.length, r.rolled),
+      });
+    });
+  }, [pendingReinforcements, encounter]);
   const lights = useMapLights({ supabase, mapId: map.id, isDm });
   const walls = useMapWalls({ supabase, mapId: map.id });
 
@@ -682,7 +701,18 @@ export function MapTable({
                 isDm={isDm}
                 selectedTokenId={selectedId}
                 onSelectToken={setSelectedId}
-                onBuild={() => setBuilderOpen(true)}
+                onBuild={() => {
+                  setReinforceMode(false);
+                  setBuilderOpen(true);
+                }}
+                onReinforce={
+                  isDm && encounter.encounter
+                    ? () => {
+                        setReinforceMode(true);
+                        setBuilderOpen(true);
+                      }
+                    : undefined
+                }
                 hiddenMonsters={hiddenMonsterIds.length}
                 installedMap={map.image_bucket === 'adventure-assets'}
                 campaignId={campaignId}
@@ -697,7 +727,11 @@ export function MapTable({
                 gridDims={gridDims}
                 setPlacement={setPlacement}
                 onClose={() => setBuilderOpen(false)}
-                onCreated={encounter.reload}
+                reinforcement={reinforceMode}
+                onCreated={(ids) => {
+                  encounter.reload();
+                  if (reinforceMode && ids.length > 0) setPendingReinforcements(ids);
+                }}
                 addRequest={addRequest}
                 isAdmin={dmTools?.isAdmin ?? false}
                 characterLevels={characterLevels}
@@ -709,6 +743,7 @@ export function MapTable({
                 campaignId={campaignId}
                 characterLevels={characterLevels}
                 isAdmin={dmTools?.isAdmin ?? false}
+                duplicateRequest={duplicateRequest}
                 renderStart={(draft) => (
                   <PreparedStartButton
                     supabase={supabase}
@@ -728,6 +763,7 @@ export function MapTable({
                 supabase={supabase}
                 campaignId={campaignId}
                 currentMapId={map.id}
+                onDuplicate={(adventureEncounterId) => setDuplicateRequest((prev) => ({ adventureEncounterId, n: (prev?.n ?? 0) + 1 }))}
                 onStarted={(startedMapId) => {
                   if (startedMapId !== map.id) return;
                   encounter.reload();

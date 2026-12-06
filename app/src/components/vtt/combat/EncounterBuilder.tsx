@@ -10,6 +10,8 @@ import { tokenCellsForSize } from '@/lib/compendium';
 import { fetchMonstersBySlugs } from '@/lib/compendiumLookup';
 import { averageHitPoints, cryptoRng, nextMonsterLabels, placeTokens, rollHitPoints } from '@/lib/combat';
 import type { TokenRow } from '@/lib/types';
+import { parseDraftEntries } from '@/lib/preparedDrafts';
+import { REINFORCEMENT_HELP, draftToWanted, mergeChosen } from '@/lib/reinforcements';
 import { BUILD_HELP, HIDDEN_MONSTERS_NOTE, builderSaveError } from '@/lib/combatFlow';
 import { Button } from '@/components/ui/Button';
 
@@ -38,6 +40,7 @@ export function EncounterBuilder({
   setPlacement,
   onClose,
   onCreated,
+  reinforcement = false,
   addRequest,
   isAdmin = false,
   characterLevels = [],
@@ -48,7 +51,10 @@ export function EncounterBuilder({
   gridDims: { cols: number; rows: number };
   setPlacement: (p: { onCell: (col: number, row: number) => void; onCancel: () => void } | null) => void;
   onClose: () => void;
-  onCreated: () => void;
+  /** Receives the ids of the combatants the database created (empty when it returned none). */
+  onCreated: (combatantIds: string[]) => void;
+  /** Adds monsters to a combat in progress: the caller rolls their initiative, and they can come from a prepared encounter. */
+  reinforcement?: boolean;
   /** A monster to put on the list as soon as the builder shows (from the compendium panel). Each request has its own `n`. */
   addRequest?: { slug: string; n: number } | null;
   /** Site admins get a link to the compendium when it is empty. */
@@ -99,6 +105,20 @@ export function EncounterBuilder({
       }
       return [...prev, { monster, quantity: 1 }];
     });
+  }
+
+  /** Puts the monsters of a prepared encounter on the list. The draft itself is not touched. */
+  async function addFromDraft(monstersJson: unknown): Promise<void> {
+    setMessage(null);
+    const draftEntries = parseDraftEntries(monstersJson);
+    try {
+      const found = await fetchMonstersBySlugs(supabase, [...new Set(draftEntries.map((e) => e.monster_slug))]);
+      const { chosen, missing } = draftToWanted(draftEntries, found);
+      setEntries((prev) => mergeChosen(prev, chosen, MAX_PER_MONSTER));
+      if (missing > 0) setMessage(`${missing} monster${missing === 1 ? ' is' : 's are'} no longer in the compendium and was left out.`);
+    } catch {
+      setMessage('Could not load the monsters of that encounter.');
+    }
   }
 
   function setQuantity(slug: string, raw: string) {
@@ -173,8 +193,10 @@ export function EncounterBuilder({
       color: MONSTER_COLOR,
     }));
     let failure: string | null = null;
+    let createdIds: string[] = [];
     try {
-      const { error } = await supabase.rpc('add_encounter_monsters', { p_map_id: mapId, p_monsters: payload });
+      const { data, error } = await supabase.rpc('add_encounter_monsters', { p_map_id: mapId, p_monsters: payload });
+      if (Array.isArray(data)) createdIds = data.filter((x): x is string => typeof x === 'string');
       if (error) failure = builderSaveError(error.message, typeof navigator === 'undefined' || navigator.onLine);
     } catch (e) {
       failure = builderSaveError(e instanceof Error ? e.message : null, typeof navigator === 'undefined' || navigator.onLine);
@@ -184,23 +206,24 @@ export function EncounterBuilder({
       setMessage(failure);
       return;
     }
-    onCreated();
+    onCreated(createdIds);
     onClose();
   }
 
   return (
     <div className="space-y-3 panel p-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-section">Build encounter</h2>
+        <h2 className="text-section">{reinforcement ? 'Add reinforcements' : 'Build encounter'}</h2>
         <Button variant="secondary" onClick={onClose} aria-label="Close encounter builder">
           Close
         </Button>
       </div>
-      <p className="text-aux text-mist">{BUILD_HELP}</p>
+      <p className="text-aux text-mist">{reinforcement ? REINFORCEMENT_HELP : BUILD_HELP}</p>
 
       {stage === 'pick' && (
         <>
           <MonsterSearch supabase={supabase} isAdmin={isAdmin} onPick={addMonster} />
+          {reinforcement && <DraftSource supabase={supabase} onAdd={addFromDraft} />}
 
           <EncounterBudgetPanel monsters={entries.map((e) => ({ cr: e.monster.challenge_rating, quantity: e.quantity }))} sheetLevels={characterLevels} />
 
@@ -308,6 +331,56 @@ export function EncounterBuilder({
           {message}
         </p>
       )}
+    </div>
+  );
+}
+
+/** Picker of the prepared encounters of the game master (reinforcement mode only). */
+function DraftSource({ supabase, onAdd }: { supabase: SupabaseClient<Database>; onAdd: (monsters: unknown) => Promise<void> }) {
+  const [drafts, setDrafts] = useState<{ id: string; name: string; monsters: Json }[] | null>(null);
+  const [pick, setPick] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    supabase
+      .from('prepared_encounters')
+      .select('id, name, monsters')
+      .order('sort_order')
+      .order('created_at')
+      .then(({ data, error }) => {
+        if (!cancelled) setDrafts(error ? [] : (data ?? []));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [supabase]);
+
+  if (!drafts || drafts.length === 0) return null;
+  const chosen = drafts.find((d) => d.id === pick);
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-aux">
+      <label className="flex items-center gap-2">
+        <span className="text-mist">From a prepared encounter:</span>
+        <select className={field} value={pick} onChange={(e) => setPick(e.target.value)}>
+          <option value="">Choose...</option>
+          {drafts.map((d) => (
+            <option key={d.id} value={d.id}>{d.name}</option>
+          ))}
+        </select>
+      </label>
+      <Button
+        variant="secondary"
+        disabled={!chosen || busy}
+        onClick={async () => {
+          if (!chosen) return;
+          setBusy(true);
+          await onAdd(chosen.monsters);
+          setBusy(false);
+        }}
+      >
+        Add its monsters
+      </Button>
     </div>
   );
 }

@@ -25,6 +25,7 @@ export function InitiativeTracker({
   selectedTokenId,
   onSelectToken,
   onBuild,
+  onReinforce,
   hiddenMonsters = 0,
   onRevealAll,
   installedMap = false,
@@ -35,6 +36,8 @@ export function InitiativeTracker({
   selectedTokenId: string | null;
   onSelectToken: (tokenId: string) => void;
   onBuild?: () => void;
+  /** Adds monsters to the combat in progress; each rolls its own initiative. */
+  onReinforce?: () => void;
   /** Monsters in the fight that players cannot see yet. */
   hiddenMonsters?: number;
   /** Makes every hidden monster of the fight visible; resolves with how many worked and failed. */
@@ -295,6 +298,11 @@ export function InitiativeTracker({
           {onBuild && (
             <Button variant={setup && nextIs === 'add' ? 'primary' : 'secondary'} onClick={onBuild}>
               {COMBAT_WORDS.build}
+            </Button>
+          )}
+          {onReinforce && (
+            <Button variant="secondary" disabled={busy || rolling !== null} onClick={onReinforce}>
+              {COMBAT_WORDS.reinforce}
             </Button>
           )}
           <Button variant="danger" disabled={busy} onClick={() => setConfirmEnd(true)}>

@@ -7,6 +7,7 @@
 export const COMBAT_WORDS = {
   setUp: 'Set up combat',
   build: 'Build encounter',
+  reinforce: 'Add reinforcements',
   roll: 'Roll initiative',
   reroll: 'Reroll initiative',
   start: 'Start round 1',
