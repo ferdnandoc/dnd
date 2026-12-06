@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '@/lib/database.types';
 import type { CompendiumMonsterRow } from '@/lib/compendium';
@@ -21,6 +21,16 @@ import {
   reorderDrafts,
   type WantedMonster,
 } from '@/lib/preparedDrafts';
+import {
+  DUPLICATE_FAILED,
+  DUPLICATE_NO_MONSTERS,
+  adventureDraftName,
+  adventureDraftNotes,
+  adventureTokenIds,
+  duplicateDoneText,
+  planAdventureDraft,
+  sceneKeyOfMap,
+} from '@/lib/adventureDuplicate';
 import { Button } from '@/components/ui/Button';
 import { EncounterBudgetPanel } from './EncounterBudgetPanel';
 import { MonsterSearch } from './MonsterSearch';
@@ -46,12 +56,15 @@ export function PreparedDraftsPanel({
   characterLevels = [],
   isAdmin = false,
   renderStart,
+  duplicateRequest = null,
 }: {
   supabase: SupabaseClient<Database>;
   campaignId: string;
   characterLevels?: number[];
   isAdmin?: boolean;
   renderStart?: (draft: PreparedDraft) => ReactNode;
+  /** "Duplicate as prepared" of an installed adventure encounter. Each request has its own `n`. */
+  duplicateRequest?: { adventureEncounterId: string; n: number } | null;
 }) {
   const [drafts, setDrafts] = useState<PreparedDraft[] | null>(null);
   const [maps, setMaps] = useState<MapInfo[]>([]);
@@ -59,6 +72,7 @@ export function PreparedDraftsPanel({
   const [editing, setEditing] = useState<'new' | string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -91,7 +105,13 @@ export function PreparedDraftsPanel({
   const budget = partyBudget(basis.levels);
 
   /** Writes a draft (insert when id is null) and rebuilds its hidden tokens. Returns true when saved. */
-  async function saveDraft(v: EditorValues, id: string | null, wasMapId: string | null, currentMonsters: unknown): Promise<boolean> {
+  async function saveDraft(
+    v: EditorValues,
+    id: string | null,
+    wasMapId: string | null,
+    currentMonsters: unknown,
+    origin: { col: number; row: number } = { col: 1, row: 1 },
+  ): Promise<boolean> {
     const nameCheck = checkDraftName(v.name);
     if (!nameCheck.ok) {
       setMessage(nameCheck.message);
@@ -124,7 +144,7 @@ export function PreparedDraftsPanel({
       current: parseDraftEntries(currentMonsters),
       wanted,
       keepPositions: id !== null && wasMapId === v.mapId,
-      origin: { col: 1, row: 1 },
+      origin,
       gridCols: dims.cols,
       gridRows: dims.rows,
       occupied,
@@ -193,6 +213,68 @@ export function PreparedDraftsPanel({
     const names = (drafts ?? []).map((x) => x.name);
     await saveDraft({ name: duplicateName(d.name, names), mapId: d.map_id, notes: d.notes, hpMode: d.hp_mode === 'rolled' ? 'rolled' : 'average', chosen }, null, null, []);
     setBusy(false);
+  }
+
+  // Copies an encounter of an installed adventure into a new draft. Only reads the adventure data.
+  const handledDuplicate = useRef(0);
+  useEffect(() => {
+    if (!duplicateRequest || drafts === null) return;
+    if (duplicateRequest.n === handledDuplicate.current) return;
+    handledDuplicate.current = duplicateRequest.n;
+    void duplicateFromAdventure(duplicateRequest.adventureEncounterId);
+    // duplicateFromAdventure reads the latest state through the closure of this render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [duplicateRequest, drafts]);
+
+  async function duplicateFromAdventure(adventureEncounterId: string) {
+    setBusy(true);
+    setMessage(null);
+    setNotice(null);
+    try {
+      const ae = await supabase
+        .from('adventure_encounters')
+        .select('install_id, map_id, name, notes_md, token_keys')
+        .eq('id', adventureEncounterId)
+        .maybeSingle();
+      if (ae.error || !ae.data) throw new Error('encounter');
+      const objects = await supabase
+        .from('adventure_objects')
+        .select('object_type, source_key, target_id')
+        .eq('install_id', ae.data.install_id)
+        .in('object_type', ['scene', 'token']);
+      if (objects.error) throw new Error('objects');
+      const ids = adventureTokenIds(objects.data ?? [], sceneKeyOfMap(objects.data ?? [], ae.data.map_id), ae.data.token_keys);
+      const tokens = ids.length === 0 ? { data: [], error: null } : await supabase.from('tokens').select('monster_slug, grid_col, grid_row').in('id', ids).eq('map_id', ae.data.map_id);
+      if (tokens.error) throw new Error('tokens');
+      const plan = planAdventureDraft(tokens.data ?? []);
+      if (!plan) {
+        setMessage(DUPLICATE_NO_MONSTERS);
+        return;
+      }
+      const found = await fetchMonstersBySlugs(supabase, plan.counts.map((c) => c.slug));
+      const chosen: Chosen[] = [];
+      for (const c of plan.counts) {
+        const monster = found.get(c.slug);
+        if (!monster) {
+          setMessage('A monster of this encounter is not available in the compendium. It cannot be copied.');
+          return;
+        }
+        chosen.push({ monster, quantity: c.quantity });
+      }
+      const name = adventureDraftName(ae.data.name, (drafts ?? []).map((x) => x.name));
+      const ok = await saveDraft(
+        { name, mapId: ae.data.map_id, notes: adventureDraftNotes(ae.data.notes_md), hpMode: 'average', chosen },
+        null,
+        null,
+        [],
+        plan.origin,
+      );
+      if (ok) setNotice(duplicateDoneText(name, plan.skipped));
+    } catch {
+      setMessage(DUPLICATE_FAILED);
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function remove(id: string) {
@@ -293,6 +375,7 @@ export function PreparedDraftsPanel({
         </ul>
       )}
 
+      {notice && <p role="status" className="text-aux text-mist">{notice}</p>}
       {message && <p role="alert" className="text-aux text-danger-soft">{message}</p>}
     </section>
   );

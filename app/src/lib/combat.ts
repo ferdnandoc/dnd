@@ -105,21 +105,21 @@ export type InitiativeEntry = {
 
 // Highest initiative first (none last), then higher bonus, then player characters,
 // then label and id so the result is deterministic.
+export function compareInitiative(a: InitiativeEntry, b: InitiativeEntry): number {
+  if (a.initiative !== b.initiative) {
+    if (a.initiative === null) return 1;
+    if (b.initiative === null) return -1;
+    return b.initiative - a.initiative;
+  }
+  if (a.bonus !== b.bonus) return b.bonus - a.bonus;
+  if (a.isPc !== b.isPc) return a.isPc ? -1 : 1;
+  const byLabel = a.label.localeCompare(b.label, 'en');
+  if (byLabel !== 0) return byLabel;
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+}
+
 export function sortInitiative(entries: InitiativeEntry[]): string[] {
-  return [...entries]
-    .sort((a, b) => {
-      if (a.initiative !== b.initiative) {
-        if (a.initiative === null) return 1;
-        if (b.initiative === null) return -1;
-        return b.initiative - a.initiative;
-      }
-      if (a.bonus !== b.bonus) return b.bonus - a.bonus;
-      if (a.isPc !== b.isPc) return a.isPc ? -1 : 1;
-      const byLabel = a.label.localeCompare(b.label, 'en');
-      if (byLabel !== 0) return byLabel;
-      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-    })
-    .map((e) => e.id);
+  return [...entries].sort(compareInitiative).map((e) => e.id);
 }
 
 export function moveInOrder(order: string[], id: string, dir: -1 | 1): string[] {
