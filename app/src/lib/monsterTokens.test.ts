@@ -36,9 +36,9 @@ describe('monsterTokenUrl', () => {
     expect(monsterTokenUrl('bk_beholder-2014')).toBe('/monster-token/beholder');
     expect(monsterTokenUrl('bk_nobody-drew-this')).toBeNull();
   });
-  it('finds art for monsters whose name differs from the file name', () => {
-    expect(monsterTokenUrl('bk_vecna-the-archlich')).toBe('/monster-token/vecna');
-    expect(monsterTokenUrl('bk_wasteland-dragonnel')).toBe('/monster-token/dragonnel');
+  it('finds the art by its own name once the bestiary has it (the aliases are now fallbacks)', () => {
+    expect(monsterTokenUrl('bk_vecna-the-archlich')).toBe('/monster-token/vecna-the-archlich');
+    expect(monsterTokenUrl('bk_wasteland-dragonnel')).toBe('/monster-token/wasteland-dragonnel');
   });
   it('only aliases to art files that exist', () => {
     for (const art of Object.values(TOKEN_ALIASES)) expect(hasMonsterToken(art)).toBe(true);
