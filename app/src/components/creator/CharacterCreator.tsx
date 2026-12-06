@@ -57,6 +57,7 @@ import { AbilitiesStep } from './AbilitiesStep';
 import { DetailsStep, EquipmentStep, SkillsStep, SpellsStep } from './ChoiceSteps';
 import { BackgroundStep, ClassStep, SpeciesStep } from './PickSteps';
 import { RulesetFilter, type RulesetChoice } from './RulesetFilter';
+import { RULESET_PREF_KEY, parseRulesetPref } from '@/lib/creator/rulesetPref';
 
 type Step = CreatorStep | 'review';
 
@@ -116,6 +117,23 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
   // entry it was made from even if the filter changes afterwards.
   const [ruleset, setRuleset] = useState<RulesetChoice>('all');
   const [pickedIn, setPickedIn] = useState<{ species: RulesetChoice; cls: RulesetChoice; bg: RulesetChoice }>({ species: 'all', cls: 'all', bg: 'all' });
+  const chooseRuleset = (v: RulesetChoice) => {
+    setRuleset(v);
+    try {
+      window.localStorage.setItem(RULESET_PREF_KEY, v);
+    } catch {
+      // Storage blocked: the choice just lasts for this visit.
+    }
+  };
+  useEffect(() => {
+    try {
+      const have = RULESETS.filter((r) => data.views[r]);
+      setRuleset(parseRulesetPref(window.localStorage.getItem(RULESET_PREF_KEY), have));
+    } catch {
+      // Storage blocked: keep "all".
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [manualSpecies, setManualSpecies] = useState<ManualSpecies>(EMPTY_MANUAL_SPECIES);
   const [manualClass, setManualClass] = useState<ManualClass>(EMPTY_MANUAL_CLASS);
   const [manualBg, setManualBg] = useState<ManualBackground>(EMPTY_MANUAL_BACKGROUND);
@@ -409,7 +427,7 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
         <p className="mb-5 max-w-measure text-body text-mist">{INTRO[step]}</p>
 
         {(step === 'species' || step === 'background' || step === 'class') && (
-          <RulesetFilter available={availableRulesets} value={ruleset} onChange={setRuleset} />
+          <RulesetFilter available={availableRulesets} value={ruleset} onChange={chooseRuleset} />
         )}
         {step === 'species' && (
           <SpeciesStep
