@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from 'react';
 import type { CombatantView } from '@/lib/encounterActions';
+import { areaCastInput } from '@/lib/castPlan';
 import { areaLabel, type SpellArea } from '@/lib/spellArea';
 import { areaReach, aimPointVisible } from '@/lib/spellLineOfSight';
-import { coverLabel, coverTag } from '@/lib/spellCover';
+import { coverLabel } from '@/lib/spellCover';
 import type { useEncounter } from '@/lib/useEncounter';
 import type { Targeting } from './AttackTargeting';
 import { useSpellWalls } from './SpellWallsContext';
@@ -25,8 +26,11 @@ export type AreaCastSpec = {
 
 /**
  * The GM casts an area effect with a monster: the list of creatures in the area (walls cut it, the GM can
- * tick anyone back), then one save card per target, the same cards the players' spells make. The cover of
- * each target is a suggestion shown here and on the save panel, never applied by itself.
+ * tick anyone back), then one save card per target, the same cards the players' spells make. The damage is
+ * rolled once for the whole cast, on the server, and every card carries that same damage; each target still
+ * rolls its own save. The cover of each target is a suggestion shown in the list below, never applied by
+ * itself; it does not travel to the cards, because combat_declare_cast takes no per-target reasons (the
+ * player path has the same shape).
  */
 export function AreaCastPanel({
   encounter,
@@ -71,36 +75,30 @@ export function AreaCastPanel({
     setBusy(true);
     setError(null);
     setDone(null);
-    let sent = 0;
-    for (const t of targets) {
-      const tag = coverTag(reach.cover[t.id]);
-      const r = await encounter.attacks.declareSpell({
+    // One shared damage roll for the whole cast: the server makes one card per target, each with its
+    // own save. The old loop called declareSpell once per target and rolled the damage per target.
+    const r = await encounter.attacks.declareCast(
+      areaCastInput({
         casterId: caster.id,
-        targetId: t.id,
+        targetIds: targets.map((t) => t.id),
         label: spec.label,
-        kind: 'save',
-        toHit: 0,
-        mode: 'normal',
-        autoMode: 'normal',
-        reasons: tag ? [tag] : [],
         saveAbility: spec.ability,
         saveDc: spec.dc,
         halfOnSave: spec.halfOnSave,
         damage: spec.damage,
         slotLevel: spec.slotLevel,
         condition: spec.condition ?? null,
-        conditionRounds: spec.condition ? spec.conditionRounds ?? 10 : null,
+        conditionRounds: spec.conditionRounds ?? null,
         secret,
-        targetAc: null,
-      });
-      if (r.error) {
-        setError(sent > 0 ? `${r.error} ${sent} of ${targets.length} cards were sent.` : r.error);
-        break;
-      }
-      sent += 1;
-    }
+      }),
+    );
     setBusy(false);
-    if (sent > 0 && sent === targets.length) setDone(`${sent} ${sent === 1 ? 'card' : 'cards'} sent. Roll each save in the Attacks list.`);
+    if (r.error) {
+      setError(r.error);
+      return;
+    }
+    const n = r.cards.length;
+    setDone(`${n} ${n === 1 ? 'card' : 'cards'} sent. Roll each save in the Attacks list.`);
   }
 
   return (
