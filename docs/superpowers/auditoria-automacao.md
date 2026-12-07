@@ -9,7 +9,7 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 | Source | Total | automated | automated_no_damage | multiattack | healing_or_temp_hp | other_with_dice | no_dice |
 |---|---|---|---|---|---|---|---|
 | SRD local (331 monsters) | 989 | 546 | 50 | 178 | 3 | 3 | 209 |
-| Books (1434 monsters) | 4781 | 2074 | 110 | 968 | 70 | 583 | 976 |
+| Books (1449 monsters) | 4845 | 2095 | 110 | 978 | 74 | 601 | 987 |
 
 ### SRD local: actions to review
 
@@ -189,7 +189,7 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_young-gold-dragon: Weakening Breath
 - bk_young-spirit-dragon: Time-Warping Breath
 
-#### healing_or_temp_hp (70)
+#### healing_or_temp_hp (74)
 
 - bk_aberrant-spirit: Claw (Slaad Only)
 - bk_abjurer-archmage: Fortify 4 [bonus_actions]
@@ -215,9 +215,11 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_death-s-head-tree: Head Fruits [bonus_actions]
 - bk_death-tyrant: Negative Energy Cone [bonus_actions]
 - bk_devourer: Imprison Soul
+- bk_dolgaunt: Vitality Drain
 - bk_dolphin-delighter: Delightful Light 5 [bonus_actions]
 - bk_dybbuk: Possess Corpse {@recharge}
 - bk_ebonbane: Possess Dead 5
+- bk_elder-brain-dragon: Tadpole Brine Breath 5
 - bk_elder-oblex: Eat Memories
 - bk_elemental-cultist: Elemental Absorption (1/Day) [reactions]
 - bk_empyrean: Bolster [legendary_actions]
@@ -248,6 +250,8 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_sarevok: Channel Bhaal's Hate (Costs 2 Actions) [legendary_actions]
 - bk_soul-shaker: Consume Vitality [bonus_actions]
 - bk_star-spawn-larva-mage: Feed on Weakness [reactions]; Feed (Costs 3 Actions) [legendary_actions]
+- bk_sul-khatesh: Consume Magic (Costs 2 Actions) [legendary_actions]
+- bk_the-abbot: Healing Touch (3/Day)
 - bk_tiax: Heal (2/Day) [bonus_actions]
 - bk_tlacatecolo: Plague Winds (Fiend Form Only; Recharge 5-6)
 - bk_unicorn: Shimmering Shield [legendary_actions]
@@ -259,13 +263,14 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_yagnoloth: Life Leech
 - bk_zaratan: Revitalize (Costs 2 Actions) [legendary_actions]
 
-#### other_with_dice (583)
+#### other_with_dice (601)
 
 - bk_aberrant-spirit: Eye Ray (Beholderkin Only); Psychic Slam (Mind Flayer Only)
 - bk_aberrant-zealot: Psychic Rend; Void Warp 5 [bonus_actions]
 - bk_abigor: Thunderous Slam 5; Call Thunder (Costs 2 Actions) [legendary_actions]
 - bk_abjurer-wizard: Arcane Burst; Force Blast; Arcane Ward 4 [reactions]
 - bk_acererak: Paralyzing Touch; Disrupt Life (Costs 3 Actions) [legendary_actions]
+- bk_adult-lunar-dragon: Cold Breath 5
 - bk_adult-oblex: Sulfurous Impersonation [bonus_actions]
 - bk_air-elemental-myrmidon: Lightning Strike {@recharge}
 - bk_albino-dwarf-spirit-warrior: Handaxe
@@ -315,6 +320,7 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_belial: Walls of Phlegethos; Symbol of Insanity 4; Eruption (Costs 2 Actions) [legendary_actions]
 - bk_bestial-spirit: Rend
 - bk_bheur-hag: Frost Shard
+- bk_black-gauntlet: Guiding Bolt (1st-Level Spell; Requires a Spell Slot)
 - bk_black-gauntlet-of-bane: Guiding Bolt (1st-Level Spell; Requires a Spell Slot)
 - bk_blade-scout: Snare Trap (1/Day)
 - bk_blob-of-annihilation: Decay [legendary_actions]
@@ -323,6 +329,7 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_boneclaw: Shadow Jump 5
 - bk_borthak: Noxious Regurgitation 5; Reactive Tail [reactions]
 - bk_bozak-draconian: Trident; Lightning Discharge
+- bk_brain-breaker: Mind Blast 5; Psychic Link [bonus_actions]
 - bk_brother-adramalech: Mental Barrage; Brain Freeze; Cone of Madness 4; Conjure Effigy {@recharge} [bonus_actions]
 - bk_brother-morax: Bone Spikes {@recharge}
 - bk_brusipha: Eldritch Blast
@@ -349,6 +356,7 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_conjurer-wizard: Arcane Burst
 - bk_construct-spirit: Slam
 - bk_corruption-devil-paeliryon: Draining Grasp 4
+- bk_cosmic-horror: Psychic Whispers 5; Crushing Tentacle [legendary_actions]; Poison Jet (Costs 2 Actions) [legendary_actions]
 - bk_crokek-toeck: Disgorge Allies {@recharge}
 - bk_cultist-of-bhaal: Cursed Blade
 - bk_cyclops-oracle: Portent 4 [reactions]
@@ -394,9 +402,11 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_duergar-warlord: Javelin; Scouring Instruction [reactions]
 - bk_duergar-xarrorn: Fire Spray 5
 - bk_duke-thalamra-vanthampur: Eldritch Blast (Cantrip); Hellish Rebuke (1st-Level Spell; 2/Day) [reactions]
+- bk_dyrrn-the-corruptor: Corruption; Mind Blast (Costs 3 Actions) [legendary_actions]
 - bk_earth-elemental-myrmidon: Thunderous Strike {@recharge}
 - bk_ekengarik: Acid Spray 5
 - bk_elder-brain: Mind Blast 5; Psychic Link [bonus_actions]; Break Concentration [legendary_actions]; Psychic Pulse [legendary_actions]
+- bk_elder-brain-dragon: Shatter Concentration (Costs 2 Actions) [legendary_actions]
 - bk_elder-oblex: Sulfurous Impersonation [bonus_actions]
 - bk_elder-tempest: Lightning Storm {@recharge}; Lightning Strike (Costs 2 Actions) [legendary_actions]; Screaming Gale (Costs 3 Actions) [legendary_actions]
 - bk_elemental-spirit: Slam
@@ -540,6 +550,7 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_neronvain: Eldritch Arrow
 - bk_nezznar-the-spider: Poison Blast
 - bk_night-blade: Dagger
+- bk_night-blade-of-bhaal: Dagger
 - bk_nightwalker: Finger of Doom {@recharge}
 - bk_nilbog: Mocking Word
 - bk_nine-fingers-keene: Dagger
@@ -613,6 +624,7 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_strahd-s-animated-armor: Shocking Bolt
 - bk_styx-dragon: Constrict; Stygian Breath 5; Death Throw (Costs 3 Actions) [legendary_actions]
 - bk_su-monster: Psychic Crush 5
+- bk_sul-khatesh: Arcane Blast; Arcane Cataclysm (Recharges after a Long Rest); Maddening Secrets (Costs 3 Actions) [legendary_actions]
 - bk_swarm-of-piranhas: Bites
 - bk_swashbuckler: Dagger
 - bk_sword-wraith-commander: Call to Honor (1/Day); Martial Fury [bonus_actions]
@@ -621,6 +633,7 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_talis-the-white: Spear
 - bk_tasha-the-witch: Caustic Blast; Psychic Whip; Arcane Rebuff [reactions]
 - bk_tem-temble: Hoopak
+- bk_tentacled-aberrant-zealot: Psychic Rend; Mind Blast 5; Void Warp 5 [bonus_actions]
 - bk_the-gardener: Pacification [reactions]
 - bk_thrakkus: Breath Weapon (1/Day)
 - bk_thurstwell-vanthampur: Sacred Flame (Cantrip)
@@ -665,6 +678,7 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_wilfred-godefroy: Bone-Chilling Step [legendary_actions]
 - bk_windfall: Dragon's Fury; Dragon's Flare [legendary_actions]
 - bk_winter-eladrin: Frigid Rebuke [reactions]
+- bk_xanathar: Eye Rays
 - bk_xvart-warlock-of-raxivort: Raxivort's Bite
 - bk_yestabrod: Caustic Spores (1/Day); Corpse Burst [legendary_actions]; Foul Absorption [legendary_actions]
 - bk_yuan-ti-mind-whisperer: Spectral Fangs

@@ -1959,6 +1959,110 @@
     }
   },
   {
+    "slug": "bk_adult-lunar-dragon",
+    "name": "Adult Lunar Dragon",
+    "edition": "2014",
+    "source": "BAM",
+    "size": "huge",
+    "creature_type": "dragon",
+    "creature_subtype": null,
+    "alignment": "Neutral Evil",
+    "armor_class": 17,
+    "armor_detail": "natural armor",
+    "hit_points": 172,
+    "hit_dice": "15d12 + 75",
+    "str_score": 23,
+    "dex_score": 12,
+    "con_score": 20,
+    "int_score": 10,
+    "wis_score": 13,
+    "cha_score": 15,
+    "damage_vulnerabilities": [],
+    "damage_resistances": [],
+    "damage_immunities": [
+      "cold"
+    ],
+    "condition_immunities": [],
+    "languages": "Draconic",
+    "challenge_rating": "13",
+    "challenge_rating_decimal": 13.0,
+    "xp": 10000,
+    "proficiency_bonus": 5,
+    "traits": [
+      {
+        "name": "Legendary Resistance (2/Day)",
+        "desc": "If the dragon fails a saving throw, it can choose to succeed instead."
+      },
+      {
+        "name": "Tunneler",
+        "desc": "The dragon can burrow through solid rock at half its burrowing speed and leaves a 15-foot-diameter tunnel in its wake."
+      },
+      {
+        "name": "Unusual Nature",
+        "desc": "The dragon doesn't require air."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "desc": "The dragon makes one Bite attack and two Claw attacks."
+      },
+      {
+        "name": "Bite",
+        "desc": "mw 11 to hit, reach 10 ft., one target. {@h}13 (2d6 + 6) piercing damage plus 3 (1d6) cold damage."
+      },
+      {
+        "name": "Claw",
+        "desc": "mw 11 to hit, reach 5 ft., one target. {@h}13 (2d6 + 6) slashing damage."
+      },
+      {
+        "name": "Tail",
+        "desc": "mw 11 to hit, reach 15 ft., one target. {@h}13 (2d6 + 6) bludgeoning damage."
+      },
+      {
+        "name": "Cold Breath 5",
+        "desc": "The dragon exhales a blast of frost in a 60-foot cone. Each creature in the cone must make a 18 Constitution saving throw. On a failed save, the creature takes 36 (8d8) cold damage, and its speed is reduced to 0 until the end of its next turn. On a successful save, the creature takes half as much damage, and its speed isn't reduced."
+      }
+    ],
+    "bonus_actions": [
+      {
+        "name": "Phase (3/Day)",
+        "desc": "The dragon becomes partially incorporeal for as long as it maintains concentration on the effect (as if concentration on a spell). While partially incorporeal, the dragon has resistance to bludgeoning, piercing, and slashing damage."
+      }
+    ],
+    "reactions": [],
+    "legendary_actions": [
+      {
+        "name": "Tail Attack",
+        "desc": "The dragon makes one Tail attack."
+      },
+      {
+        "name": "Treacherous Ice",
+        "desc": "Magical ice covers the ground in a 20-foot radius centered on a point the dragon can see within 120 feet of itself. The ice, which is difficult terrain for all creatures except lunar dragons, lasts for 10 minutes or until the dragon uses this legendary action again."
+      }
+    ],
+    "data": {
+      "book_source": "BAM"
+    },
+    "speed": {
+      "walk": 40,
+      "burrow": 20,
+      "fly": 80
+    },
+    "saving_throws": {
+      "con": 10,
+      "wis": 6
+    },
+    "skills": {
+      "perception": 11,
+      "stealth": 11
+    },
+    "senses": {
+      "darkvision": 240,
+      "passive_perception": 21
+    }
+  },
+  {
     "slug": "bk_adult-oblex",
     "name": "Adult Oblex",
     "edition": "2014",
@@ -13954,6 +14058,80 @@
     }
   },
   {
+    "slug": "bk_black-gauntlet",
+    "name": "Black Gauntlet",
+    "edition": "2014",
+    "source": "BGDIA",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "creature_subtype": "human",
+    "alignment": "Lawful Evil",
+    "armor_class": 16,
+    "armor_detail": "chain mail",
+    "hit_points": 51,
+    "hit_dice": "6d8 + 24",
+    "str_score": 18,
+    "dex_score": 11,
+    "con_score": 18,
+    "int_score": 12,
+    "wis_score": 15,
+    "cha_score": 18,
+    "damage_vulnerabilities": [],
+    "damage_resistances": [],
+    "damage_immunities": [],
+    "condition_immunities": [
+      "frightened"
+    ],
+    "languages": "Common",
+    "challenge_rating": "6",
+    "challenge_rating_decimal": 6.0,
+    "xp": 2300,
+    "proficiency_bonus": 3,
+    "traits": [
+      {
+        "name": "Aura of Terror",
+        "desc": "When a hostile creature within 5 feet of the black gauntlet makes an attack roll or a saving throw, it has disadvantage on the roll. Creatures that are immune to the frightened condition are immune to this trait."
+      },
+      {
+        "name": "Tactical Discipline",
+        "desc": "The black gauntlet has advantage on all ability checks and saving throws made during combat."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "desc": "The black gauntlet makes two attacks with its mace."
+      },
+      {
+        "name": "Mace",
+        "desc": "mw 7 to hit, reach 5 ft., one target. {@h}7 (1d6 + 4) bludgeoning damage plus 13 (3d8) necrotic damage."
+      },
+      {
+        "name": "Guiding Bolt (1st-Level Spell; Requires a Spell Slot)",
+        "desc": "rs 7 to hit, range 120 ft., one creature. {@h}14 (4d6) radiant damage, and the next attack roll made against the target before the end of the black gauntlet's next turn has advantage. If the black gauntlet casts this spell using a spell slot of 2nd level or higher, the damage increases by 1d6 for each slot level above 1st."
+      }
+    ],
+    "bonus_actions": [],
+    "reactions": [],
+    "legendary_actions": [],
+    "data": {
+      "book_source": "BGDIA"
+    },
+    "speed": {
+      "walk": 30
+    },
+    "saving_throws": {
+      "wis": 5
+    },
+    "skills": {
+      "intimidation": 7,
+      "perception": 5
+    },
+    "senses": {
+      "passive_perception": 15
+    }
+  },
+  {
     "slug": "bk_black-gauntlet-of-bane",
     "name": "Black Gauntlet of Bane",
     "edition": "2014",
@@ -16417,6 +16595,92 @@
     },
     "senses": {
       "passive_perception": 13
+    }
+  },
+  {
+    "slug": "bk_brain-breaker",
+    "name": "Brain Breaker",
+    "edition": "2014",
+    "source": "PaBTSO",
+    "size": "large",
+    "creature_type": "aberration",
+    "creature_subtype": "mind flayer",
+    "alignment": "Lawful Evil",
+    "armor_class": 14,
+    "armor_detail": "ring mail",
+    "hit_points": 189,
+    "hit_dice": "18d10 + 90",
+    "str_score": 15,
+    "dex_score": 10,
+    "con_score": 20,
+    "int_score": 21,
+    "wis_score": 19,
+    "cha_score": 20,
+    "damage_vulnerabilities": [],
+    "damage_resistances": [],
+    "damage_immunities": [],
+    "condition_immunities": [],
+    "languages": "telepathy 1 mile; understands Common, Deep Speech, and Undercommon but can't speak",
+    "challenge_rating": "12",
+    "challenge_rating_decimal": 12.0,
+    "xp": 8400,
+    "proficiency_bonus": 4,
+    "traits": [
+      {
+        "name": "Creature Sense",
+        "desc": "The brain breaker is aware of creatures within 1 mile of itself that have an Intelligence score of 4 or higher. It knows the distance and direction to each creature, as well as each one's Intelligence score, but can't sense anything else about it. A creature protected by a mind blank spell, a nondetection spell, or similar magic can't be perceived in this manner."
+      },
+      {
+        "name": "Magic Resistance",
+        "desc": "The brain breaker has advantage on saving throws against spells and other magical effects."
+      },
+      {
+        "name": "Telepathic Hub",
+        "desc": "The brain breaker can use its telepathy to initiate and maintain telepathic conversations with up to ten creatures at a time. The brain breaker can let those creatures telepathically hear each other while connected in this way."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "desc": "The brain breaker makes two Tentacle attacks."
+      },
+      {
+        "name": "Tentacle",
+        "desc": "mw 6 to hit, reach 30 ft., one target. {@h}15 (3d8 + 2) bludgeoning damage. If the target is a Huge or smaller creature, it has the grappled condition (escape 14) and takes 9 (1d8 + 5) psychic damage at the start of each of its turns until the grapple ends. The brain breaker can have up to four targets grappled at a time."
+      },
+      {
+        "name": "Mind Blast 5",
+        "desc": "Creatures of the brain breaker's choice within 60 feet of itself must succeed on a 17 Intelligence saving throw or take 32 (5d10 + 5) psychic damage and have the stunned condition for 1 minute. A stunned creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success."
+      }
+    ],
+    "bonus_actions": [
+      {
+        "name": "Psychic Link",
+        "desc": "The brain breaker targets one creature with the incapacitated condition that the brain breaker senses with its Creature Sense trait and establishes a psychic link with the target. Until the link ends, the brain breaker can perceive everything the target senses. The target becomes aware that something is linked to its mind once it no longer has the incapacitated condition, and the brain breaker can terminate the link at any time (no action required). The target can use an action on its turn to attempt to break the link, doing so with a successful 17 Charisma check. If the target breaks the link this way, the target takes 10 (3d6) psychic damage. The link also ends if the target and the brain breaker are more than 1 mile apart. The brain breaker can form psychic links with up to ten creatures at a time."
+      }
+    ],
+    "reactions": [],
+    "legendary_actions": [],
+    "data": {
+      "book_source": "PaBTSO"
+    },
+    "speed": {
+      "walk": 30,
+      "fly": 30,
+      "hover": true
+    },
+    "saving_throws": {
+      "int": 9,
+      "wis": 8,
+      "cha": 9
+    },
+    "skills": {
+      "arcana": 9,
+      "insight": 12
+    },
+    "senses": {
+      "blindsight": 120,
+      "passive_perception": 14
     }
   },
   {
@@ -22516,6 +22780,102 @@
     }
   },
   {
+    "slug": "bk_cosmic-horror",
+    "name": "Cosmic Horror",
+    "edition": "2014",
+    "source": "BAM",
+    "size": "gargantuan",
+    "creature_type": "aberration",
+    "creature_subtype": null,
+    "alignment": "Neutral Evil",
+    "armor_class": 15,
+    "armor_detail": "natural armor",
+    "hit_points": 280,
+    "hit_dice": "16d20 + 112",
+    "str_score": 27,
+    "dex_score": 10,
+    "con_score": 25,
+    "int_score": 24,
+    "wis_score": 15,
+    "cha_score": 24,
+    "damage_vulnerabilities": [],
+    "damage_resistances": [],
+    "damage_immunities": [
+      "acid",
+      "poison"
+    ],
+    "condition_immunities": [
+      "charmed",
+      "frightened",
+      "poisoned"
+    ],
+    "languages": "Deep Speech, telepathy 240 ft.",
+    "challenge_rating": "18",
+    "challenge_rating_decimal": 18.0,
+    "xp": 20000,
+    "proficiency_bonus": 6,
+    "traits": [
+      {
+        "name": "Legendary Resistance (3/Day)",
+        "desc": "If the horror fails a saving throw, it can choose to succeed instead."
+      },
+      {
+        "name": "Unusual Nature",
+        "desc": "The horror doesn't require air."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "desc": "The horror makes one Bite attack and two Tentacle attacks."
+      },
+      {
+        "name": "Bite",
+        "desc": "mw 14 to hit, reach 10 ft., one target. {@h}22 (4d6 + 8) piercing damage."
+      },
+      {
+        "name": "Tentacle",
+        "desc": "mw 14 to hit, reach 30 ft., one target. {@h}18 (3d6 + 8) force damage, and if the target is a creature, it is grappled (escape 18). Until this grapple ends, the horror can't use this tentacle against other targets. The horror has 1d8 + 1 tentacles, each of which can grapple one target."
+      },
+      {
+        "name": "Psychic Whispers 5",
+        "desc": "The horror emits dreadful whispers in a 60-foot-radius sphere centered on itself. Each creature in the sphere that isn't an Aberration must make a 21 Wisdom saving throw, taking 33 (6d10) psychic damage on a failed save, or half as much damage on a successful one."
+      }
+    ],
+    "bonus_actions": [],
+    "reactions": [],
+    "legendary_actions": [
+      {
+        "name": "Crushing Tentacle",
+        "desc": "The horror crushes one creature it is grappling. The grappled creature must make a 22 Constitution saving throw, taking 18 (3d6 + 8) force damage on a failed save, or half as much damage on a successful one."
+      },
+      {
+        "name": "Poison Jet (Costs 2 Actions)",
+        "desc": "Foul gas squirts from the horror in a 30-foot line that is 5 feet wide. Each creature in the line must succeed on a 21 Constitution saving throw or take 14 (4d6) poison damage."
+      },
+      {
+        "name": "Teleport (Costs 2 Actions)",
+        "desc": "The horror teleports, along with any creatures it is grappling, to an unoccupied space it can see within 120 feet of itself."
+      }
+    ],
+    "data": {
+      "book_source": "BAM"
+    },
+    "speed": {
+      "walk": 50,
+      "fly": 100
+    },
+    "saving_throws": {
+      "int": 13,
+      "wis": 8,
+      "cha": 13
+    },
+    "senses": {
+      "darkvision": 240,
+      "passive_perception": 12
+    }
+  },
+  {
     "slug": "bk_couatl",
     "name": "Couatl",
     "edition": "2024",
@@ -28371,6 +28731,83 @@
     }
   },
   {
+    "slug": "bk_dolgaunt",
+    "name": "Dolgaunt",
+    "edition": "2014",
+    "source": "ERLW",
+    "size": "medium",
+    "creature_type": "aberration",
+    "creature_subtype": null,
+    "alignment": "Lawful Evil",
+    "armor_class": 16,
+    "armor_detail": "Unarmored Defense",
+    "hit_points": 33,
+    "hit_dice": "6d8 + 6",
+    "str_score": 14,
+    "dex_score": 18,
+    "con_score": 12,
+    "int_score": 13,
+    "wis_score": 14,
+    "cha_score": 11,
+    "damage_vulnerabilities": [],
+    "damage_resistances": [],
+    "damage_immunities": [],
+    "condition_immunities": [
+      "blinded"
+    ],
+    "languages": "Deep Speech, Goblin",
+    "challenge_rating": "3",
+    "challenge_rating_decimal": 3.0,
+    "xp": 700,
+    "proficiency_bonus": 2,
+    "traits": [
+      {
+        "name": "Evasion",
+        "desc": "If the dolgaunt is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the dolgaunt instead takes no damage if it succeeds on the saving throw, and only half damage if it fails. It can't use this trait if it's incapacitated."
+      },
+      {
+        "name": "Unarmored Defense",
+        "desc": "While the dolgaunt is wearing no armor and wielding no shield, its AC includes its Wisdom modifier."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "desc": "The dolgaunt makes two tentacle attacks and two unarmed strikes. Up to two tentacle attacks can be replaced by Vitality Drain."
+      },
+      {
+        "name": "Tentacle",
+        "desc": "mw 6 to hit, reach 15 ft., one target. {@h}7 (1d6 + 4) bludgeoning damage. The target is grappled (escape 12) if it is a Large or smaller creature. Until this grapple ends, the dolgaunt can't use the same tentacle on another target. The dolgaunt has two tentacles."
+      },
+      {
+        "name": "Unarmed Strike",
+        "desc": "mw 6 to hit, reach 5 ft., one target. {@h}6 (1d4 + 4) bludgeoning damage."
+      },
+      {
+        "name": "Vitality Drain",
+        "desc": "One creature grappled by a tentacle of the dolgaunt must make a 11 Constitution saving throw. On a failed save, the target takes 9 (2d8) necrotic damage, and the dolgaunt regains a number of hit points equal to half the necrotic damage taken."
+      }
+    ],
+    "bonus_actions": [],
+    "reactions": [],
+    "legendary_actions": [],
+    "data": {
+      "book_source": "ERLW"
+    },
+    "speed": {
+      "walk": 40
+    },
+    "skills": {
+      "acrobatics": 6,
+      "perception": 4,
+      "stealth": 6
+    },
+    "senses": {
+      "blindsight": 120,
+      "passive_perception": 14
+    }
+  },
+  {
     "slug": "bk_dolphin",
     "name": "Dolphin",
     "edition": "2014",
@@ -32563,6 +33000,124 @@
     }
   },
   {
+    "slug": "bk_dyrrn-the-corruptor",
+    "name": "Dyrrn the Corruptor",
+    "edition": "2014",
+    "source": "ERLW",
+    "size": "medium",
+    "creature_type": "aberration",
+    "creature_subtype": null,
+    "alignment": "Chaotic Evil",
+    "armor_class": 21,
+    "armor_detail": "natural armor",
+    "hit_points": 325,
+    "hit_dice": "31d8 + 186",
+    "str_score": 26,
+    "dex_score": 21,
+    "con_score": 22,
+    "int_score": 26,
+    "wis_score": 23,
+    "cha_score": 24,
+    "damage_vulnerabilities": [],
+    "damage_resistances": [
+      "poison",
+      "psychic"
+    ],
+    "damage_immunities": [],
+    "condition_immunities": [
+      "blinded",
+      "charmed",
+      "exhaustion",
+      "frightened",
+      "poisoned",
+      "prone"
+    ],
+    "languages": "Deep Speech, telepathy 120 ft.",
+    "challenge_rating": "24",
+    "challenge_rating_decimal": 24.0,
+    "xp": 62000,
+    "proficiency_bonus": 7,
+    "traits": [
+      {
+        "name": "Alien Mind",
+        "desc": "If a creature tries to read Dyrrn's thoughts or deals psychic damage to it, that creature must succeed on a 23 Intelligence saving throw or be stunned for 1 minute. The stunned creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success."
+      },
+      {
+        "name": "Legendary Resistance (3/Day)",
+        "desc": "If Dyrrn fails a saving throw, it can choose to succeed instead."
+      },
+      {
+        "name": "Magic Resistance",
+        "desc": "Dyrrn has advantage on saving throws against spells and other magical effects."
+      },
+      {
+        "name": "Regeneration",
+        "desc": "Dyrrn regains 20 hit points at the start of its turn. If Dyrrn takes radiant damage, this trait doesn't function at the start of its next turn. Dyrrn dies only if it starts its turn with 0 hit points and doesn't regenerate."
+      },
+      {
+        "name": "Teleport",
+        "desc": "As a bonus action, Dyrrn can teleport up to 30 feet to an unoccupied space it can see."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "desc": "Dyrrn makes one Tentacle Whip attack and uses its Corruption once. Dyrrn can replace its Tentacle Whip attack with Extract Brain if it has a creature grappled."
+      },
+      {
+        "name": "Tentacle Whip",
+        "desc": "mw 15 to hit, reach 10 ft., one target. {@h}24 (3d10 + 8) slashing damage. If the target is a Medium or smaller creature, it is grappled (escape 23), pulled into an unoccupied space within 5 feet of Dyrrn, and must succeed on a 23 Intelligence saving throw or be stunned until this grapple ends. Dyrrn can't use the same tentacle whip on another target until this grapple ends. Dyrrn has two tentacle whips."
+      },
+      {
+        "name": "Corruption",
+        "desc": "Dyrrn targets one creature it can see within 60 feet of it. The target must succeed on a 23 Constitution saving throw or take 22 (4d6 + 8) necrotic damage and become corrupted for 1 minute.\n\nA corrupted creature's flesh twists in alien ways. The creature has disadvantage on attack rolls, its speed is reduced by half, and if it tries to cast a spell, it must first succeed on a 15 Intelligence check or the spell fails and is wasted. The corrupted creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success."
+      },
+      {
+        "name": "Extract Brain",
+        "desc": "mw 15 to hit, reach 5 ft., one incapacitated creature grappled by Dyrrn. {@h}55 (10d10) piercing damage. If this damage reduces the target to 0 hit points, Dyrrn kills the target by extracting and devouring its brain."
+      }
+    ],
+    "bonus_actions": [],
+    "reactions": [],
+    "legendary_actions": [
+      {
+        "name": "Tentacle Whip",
+        "desc": "Dyrrn makes one attack with its Tentacle Whip."
+      },
+      {
+        "name": "Spawn Aberration (Costs 2 Actions)",
+        "desc": "Dyrrn regurgitates an intellect devourer in an unoccupied space within 5 feet of it. The intellect devourer is under Dyrrn's control and acts immediately after Dyrrn in the initiative order."
+      },
+      {
+        "name": "Mind Blast (Costs 3 Actions)",
+        "desc": "Dyrrn magically emits psychic energy in a 60-foot cone. Each creature in that area must succeed on a 23 Intelligence saving throw or take 30 (5d8 + 8) psychic damage and be stunned for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success."
+      }
+    ],
+    "data": {
+      "book_source": "ERLW"
+    },
+    "speed": {
+      "walk": 40,
+      "fly": 40,
+      "hover": true
+    },
+    "saving_throws": {
+      "int": 15,
+      "wis": 13,
+      "cha": 14
+    },
+    "skills": {
+      "arcana": 15,
+      "history": 15,
+      "insight": 13,
+      "perception": 13
+    },
+    "senses": {
+      "truesight": 120,
+      "passive_perception": 23
+    }
+  },
+  {
     "slug": "bk_eagle",
     "name": "Eagle",
     "edition": "2024",
@@ -33307,6 +33862,111 @@
     "senses": {
       "blindsight": 120,
       "passive_perception": 14
+    }
+  },
+  {
+    "slug": "bk_elder-brain-dragon",
+    "name": "Elder Brain Dragon",
+    "edition": "2014",
+    "source": "FTD",
+    "size": "gargantuan",
+    "creature_type": "aberration",
+    "creature_subtype": null,
+    "alignment": "Lawful Evil",
+    "armor_class": 17,
+    "armor_detail": "natural armor",
+    "hit_points": 350,
+    "hit_dice": "20d20 + 140",
+    "str_score": 27,
+    "dex_score": 13,
+    "con_score": 25,
+    "int_score": 21,
+    "wis_score": 19,
+    "cha_score": 24,
+    "damage_vulnerabilities": [],
+    "damage_resistances": [],
+    "damage_immunities": [
+      "psychic"
+    ],
+    "condition_immunities": [
+      "charmed",
+      "frightened"
+    ],
+    "languages": "Deep Speech, Draconic, telepathy 5 miles",
+    "challenge_rating": "22",
+    "challenge_rating_decimal": 22.0,
+    "xp": 41000,
+    "proficiency_bonus": 7,
+    "traits": [
+      {
+        "name": "Legendary Resistance (4/Day)",
+        "desc": "If the dragon fails a saving throw, it can choose to succeed instead."
+      },
+      {
+        "name": "Siege Monster",
+        "desc": "The dragon deals double damage to objects and structures."
+      },
+      {
+        "name": "Unusual Nature",
+        "desc": "The dragon doesn't require air or sleep."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "desc": "The dragon makes one Bite attack, two Claw attacks, and one Tentacle attack."
+      },
+      {
+        "name": "Bite",
+        "desc": "mw 15 to hit, reach 15 ft., one target. {@h}19 (2d10 + 8) piercing damage plus 11 (2d10) psychic damage."
+      },
+      {
+        "name": "Claw",
+        "desc": "mw 15 to hit, reach 10 ft., one target. {@h}11 (1d6 + 8) slashing damage."
+      },
+      {
+        "name": "Tentacle",
+        "desc": "mw 15 to hit, reach 15 ft., one creature. {@h}12 (1d8 + 8) psychic damage. If the target is Huge or smaller, it is grappled (escape 18). The dragon can have up to four targets grappled at a time."
+      },
+      {
+        "name": "Tadpole Brine Breath 5",
+        "desc": "The dragon exhales brine in a 120-foot line that is 15 feet wide. Each creature in that area must make a 22 Constitution saving throw, taking 55 (10d10) psychic damage on a failed save, or half as much damage on a successful one. On a success or failure, if the creature isn't a Construct or an Undead, it becomes infested with illithid tadpoles.\n\nWhile infested, the creature takes 16 (3d10) psychic damage at the start of each of its turns. The creature can repeat the saving throw at the end of each of its turns, ending the effect on itself after it succeeds on three of these saves. If the creature is targeted by magic that ends a curse or restores 40 hit points or more, the tadpoles infesting the creature are killed instantly, ending the effect on the creature.\n\nIf a Humanoid is reduced to 0 hit points while infested, the creature is stable but remains unconscious for 6d12 hours. When the period of unconsciousness ends, the creature transforms into a mind flayer (see the Monster Manual) with all its hit points. Casting a wish spell on the unconscious creature rids it of the infestation and prevents it from turning into a mind flayer."
+      }
+    ],
+    "bonus_actions": [],
+    "reactions": [],
+    "legendary_actions": [
+      {
+        "name": "Tentacle",
+        "desc": "The dragon makes one Tentacle attack."
+      },
+      {
+        "name": "Shatter Concentration (Costs 2 Actions)",
+        "desc": "The dragon targets a creature it is grappling. The target's concentration on a spell it has cast or an ability it is maintaining ends, and the target takes 19 (3d12) psychic damage."
+      }
+    ],
+    "data": {
+      "book_source": "FTD"
+    },
+    "speed": {
+      "walk": 40,
+      "fly": 80,
+      "hover": true
+    },
+    "saving_throws": {
+      "con": 14,
+      "int": 12,
+      "wis": 11,
+      "cha": 14
+    },
+    "skills": {
+      "arcana": 12,
+      "insight": 18,
+      "perception": 18
+    },
+    "senses": {
+      "blindsight": 120,
+      "passive_perception": 28
     }
   },
   {
@@ -35207,6 +35867,71 @@
       "history": 7
     },
     "senses": {
+      "passive_perception": 11
+    }
+  },
+  {
+    "slug": "bk_eye-monger",
+    "name": "Eye Monger",
+    "edition": "2014",
+    "source": "BAM",
+    "size": "large",
+    "creature_type": "aberration",
+    "creature_subtype": null,
+    "alignment": "Lawful Evil",
+    "armor_class": 17,
+    "armor_detail": "natural armor",
+    "hit_points": 149,
+    "hit_dice": "13d10 + 78",
+    "str_score": 21,
+    "dex_score": 6,
+    "con_score": 23,
+    "int_score": 7,
+    "wis_score": 13,
+    "cha_score": 7,
+    "damage_vulnerabilities": [],
+    "damage_resistances": [],
+    "damage_immunities": [],
+    "condition_immunities": [],
+    "languages": "Deep Speech",
+    "challenge_rating": "10",
+    "challenge_rating_decimal": 10.0,
+    "xp": 5900,
+    "proficiency_bonus": 4,
+    "traits": [
+      {
+        "name": "Antimagic Gullet",
+        "desc": "Magical effects, including those produced by spells and magic items but excluding those created by artifacts or deities, are suppressed inside the eye monger's gullet. Any spell slot or charge expended by a creature in the gullet to cast a spell or activate a property of a magic item is wasted. While an effect is suppressed, it doesn't function, but the time it spends suppressed counts against its duration. No spell or magical effect that originates outside the eye monger's gullet, except one created by an artifact or a deity, can affect a creature or an object inside the gullet."
+      },
+      {
+        "name": "False Appearance",
+        "desc": "If the eye monger is motionless and has its eye and mouth closed at the start of combat, it has advantage on its initiative roll. Moreover, if a creature hasn't observed the eye monger move or act, that creature must succeed on a 18 Intelligence (Investigation) check to discern that the eye monger is animate."
+      },
+      {
+        "name": "Unusual Nature",
+        "desc": "The eye monger doesn't require air."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "desc": "mw 9 to hit, reach 5 ft., one target. {@h}12 (2d6 + 5) piercing damage, and if the target is a Medium or smaller creature, it must succeed on a 18 Dexterity saving throw or be swallowed by the eye monger and deposited in the eye monger's gullet (see Antimagic Gullet). The eye monger can swallow one creature at a time. A swallowed creature is blinded and restrained, has Cover against attacks and other effects originating outside the eye monger, and takes 35 (10d6) acid damage at the start of each of its turns.\n\nIf the eye monger takes 25 damage or more on a single turn from a creature inside its gullet, the eye monger regurgitates the swallowed creature, which falls prone in a space within 10 feet of the eye monger. If the eye monger dies, a swallowed creature is no longer restrained by it and can escape from the corpse by using 10 feet of movement, exiting prone."
+      }
+    ],
+    "bonus_actions": [],
+    "reactions": [],
+    "legendary_actions": [],
+    "data": {
+      "book_source": "BAM"
+    },
+    "speed": {
+      "walk": 0,
+      "fly": 20,
+      "hover": true
+    },
+    "senses": {
+      "darkvision": 120,
+      "blindsight": 120,
       "passive_perception": 11
     }
   },
@@ -69513,6 +70238,64 @@
     }
   },
   {
+    "slug": "bk_night-blade-of-bhaal",
+    "name": "Night Blade of Bhaal",
+    "edition": "2014",
+    "source": "BGFoE",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "creature_subtype": "human",
+    "alignment": "Chaotic Evil",
+    "armor_class": 12,
+    "armor_detail": null,
+    "hit_points": 11,
+    "hit_dice": "2d8 + 2",
+    "str_score": 11,
+    "dex_score": 15,
+    "con_score": 12,
+    "int_score": 10,
+    "wis_score": 11,
+    "cha_score": 14,
+    "damage_vulnerabilities": [],
+    "damage_resistances": [],
+    "damage_immunities": [],
+    "condition_immunities": [],
+    "languages": "Common",
+    "challenge_rating": "1/4",
+    "challenge_rating_decimal": 0.25,
+    "xp": 50,
+    "proficiency_bonus": 2,
+    "traits": [
+      {
+        "name": "Aura of Murder",
+        "desc": "As long as the night blade is not incapacitated, hostile creatures within 5 feet of it gain vulnerability to piercing damage unless they have resistance or immunity to such damage."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Dagger",
+        "desc": "mw,rw 4 to hit, reach 5 ft. or range 20/60 ft., one target. {@h}4 (1d4 + 2) piercing damage."
+      }
+    ],
+    "bonus_actions": [],
+    "reactions": [],
+    "legendary_actions": [],
+    "data": {
+      "book_source": "BGFoE"
+    },
+    "speed": {
+      "walk": 40
+    },
+    "skills": {
+      "intimidation": 4,
+      "stealth": 6
+    },
+    "senses": {
+      "darkvision": 60,
+      "passive_perception": 10
+    }
+  },
+  {
     "slug": "bk_night-hag",
     "name": "Night Hag",
     "edition": "2024",
@@ -69588,6 +70371,65 @@
     "senses": {
       "darkvision": 120,
       "passive_perception": 15
+    }
+  },
+  {
+    "slug": "bk_night-scavver",
+    "name": "Night Scavver",
+    "edition": "2014",
+    "source": "BAM",
+    "size": "huge",
+    "creature_type": "monstrosity",
+    "creature_subtype": null,
+    "alignment": "Unaligned",
+    "armor_class": 14,
+    "armor_detail": "natural armor",
+    "hit_points": 114,
+    "hit_dice": "12d12 + 36",
+    "str_score": 20,
+    "dex_score": 15,
+    "con_score": 17,
+    "int_score": 1,
+    "wis_score": 10,
+    "cha_score": 1,
+    "damage_vulnerabilities": [],
+    "damage_resistances": [],
+    "damage_immunities": [],
+    "condition_immunities": [],
+    "languages": null,
+    "challenge_rating": "5",
+    "challenge_rating_decimal": 5.0,
+    "xp": 1800,
+    "proficiency_bonus": 3,
+    "traits": [
+      {
+        "name": "Unusual Nature",
+        "desc": "The scavver doesn't require air."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "desc": "mw 8 to hit (with advantage if the target is a creature that is missing any hit points), reach 10 ft., one target. {@h}27 (4d10 + 5) piercing damage."
+      }
+    ],
+    "bonus_actions": [],
+    "reactions": [],
+    "legendary_actions": [],
+    "data": {
+      "book_source": "BAM"
+    },
+    "speed": {
+      "walk": 0,
+      "fly": 40
+    },
+    "skills": {
+      "perception": 6,
+      "stealth": 8
+    },
+    "senses": {
+      "darkvision": 120,
+      "passive_perception": 16
     }
   },
   {
@@ -90289,6 +91131,127 @@
     }
   },
   {
+    "slug": "bk_sul-khatesh",
+    "name": "Sul Khatesh",
+    "edition": "2014",
+    "source": "ERLW",
+    "size": "large",
+    "creature_type": "fiend",
+    "creature_subtype": null,
+    "alignment": "Lawful Evil",
+    "armor_class": 22,
+    "armor_detail": "natural armor",
+    "hit_points": 475,
+    "hit_dice": "50d10 + 200",
+    "str_score": 18,
+    "dex_score": 21,
+    "con_score": 19,
+    "int_score": 30,
+    "wis_score": 22,
+    "cha_score": 25,
+    "damage_vulnerabilities": [],
+    "damage_resistances": [
+      "cold",
+      "fire",
+      "lightning"
+    ],
+    "damage_immunities": [
+      "poison",
+      "bludgeoning",
+      "piercing",
+      "slashing"
+    ],
+    "condition_immunities": [
+      "charmed",
+      "exhaustion",
+      "frightened",
+      "paralyzed",
+      "petrified",
+      "poisoned"
+    ],
+    "languages": "all, telepathy 150 ft.",
+    "challenge_rating": "28",
+    "challenge_rating_decimal": 28.0,
+    "xp": 120000,
+    "proficiency_bonus": 8,
+    "traits": [
+      {
+        "name": "Legendary Resistance (3/Day)",
+        "desc": "If Sul Khatesh fails a saving throw, she can choose to succeed instead."
+      },
+      {
+        "name": "Magic Resistance",
+        "desc": "Sul Khatesh has advantage on saving throws against spells and other magical effects."
+      },
+      {
+        "name": "Master of Magic",
+        "desc": "Sul Khatesh has advantage on Constitution saving throws to maintain concentration."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "desc": "Sul Khatesh makes four attacks with Arcane Blast."
+      },
+      {
+        "name": "Arcane Blast",
+        "desc": "rs 18 to hit, range 120 ft., one target. {@h}15 (1d10 + 10) force damage."
+      },
+      {
+        "name": "Magic Staff",
+        "desc": "mw 12 to hit, reach 5 ft., one target. {@h}36 (5d12 + 4) force damage."
+      },
+      {
+        "name": "Arcane Cataclysm (Recharges after a Long Rest)",
+        "desc": "Sul Khatesh conjures orbs of magical energy that plummet to the ground at three different points she can see within 1 mile of her. Each creature in a 40-foot-radius sphere centered on each point must make a 26 Dexterity saving throw, taking 71 (11d12) force damage on a failed save or half as much damage on a successful one. A creature in the area of more than one arcane burst is affected only once. The area of each arcane burst then acts as an antimagic field for 1 hour. Sul Khatesh and spells she casts are unaffected by these fields."
+      },
+      {
+        "name": "Change Shape",
+        "desc": "Sul Khatesh magically polymorphs into a humanoid, beast, or giant that has a challenge rating no higher than her own, or back into her true form. She reverts to her true form if she dies. Any equipment she is wearing or carrying is absorbed or borne by the new form (Sul Khatesh's choice).\n\nIn a new form, Sul Khatesh retains her alignment, hit points, Hit Dice, ability to speak, proficiencies, Legendary Resistance, and Intelligence, Wisdom, and Charisma scores, as well as this action. Her statistics and capabilities are otherwise replaced by those of the new form, except any class features or legendary actions of that form."
+      }
+    ],
+    "bonus_actions": [],
+    "reactions": [],
+    "legendary_actions": [
+      {
+        "name": "Attack",
+        "desc": "Sul Khatesh makes two attacks with her Arcane Blast or one attack with her magic staff."
+      },
+      {
+        "name": "Consume Magic (Costs 2 Actions)",
+        "desc": "Sul Khatesh targets a creature within 120 feet of her who is concentration on a spell. The target must succeed on a 26 Constitution saving throw or its concentration is broken on the spell, and Sul Khatesh gains 5 temporary hit points per level of that spell."
+      },
+      {
+        "name": "Maddening Secrets (Costs 3 Actions)",
+        "desc": "Sul Khatesh whispers an arcane secret into the mind of a creature she can see within 60 feet of her. The target must succeed on a 26 Wisdom saving throw or expend one of its spell slots of 3rd level or lower and deal 26 (4d12) force damage to each creature within 30 feet of it. A creature that fails the saving throw but can't expend a spell slot is instead stunned until the end of its next turn."
+      }
+    ],
+    "data": {
+      "book_source": "ERLW"
+    },
+    "speed": {
+      "walk": 40,
+      "fly": 40,
+      "hover": true
+    },
+    "saving_throws": {
+      "con": 12,
+      "int": 18,
+      "wis": 14,
+      "cha": 15
+    },
+    "skills": {
+      "arcana": 18,
+      "history": 18,
+      "insight": 14,
+      "religion": 18
+    },
+    "senses": {
+      "truesight": 120,
+      "passive_perception": 16
+    }
+  },
+  {
     "slug": "bk_summer-eladrin",
     "name": "Summer Eladrin",
     "edition": "2014",
@@ -93337,6 +94300,97 @@
     }
   },
   {
+    "slug": "bk_tentacled-aberrant-zealot",
+    "name": "Aberrant Zealot (Tentacled)",
+    "edition": "2014",
+    "source": "PaBTSO",
+    "size": "medium",
+    "creature_type": "aberration",
+    "creature_subtype": null,
+    "alignment": "Chaotic Evil",
+    "armor_class": 16,
+    "armor_detail": "studded leather armor",
+    "hit_points": 93,
+    "hit_dice": "17d8 + 17",
+    "str_score": 15,
+    "dex_score": 18,
+    "con_score": 12,
+    "int_score": 13,
+    "wis_score": 8,
+    "cha_score": 19,
+    "damage_vulnerabilities": [],
+    "damage_resistances": [
+      "psychic"
+    ],
+    "damage_immunities": [],
+    "condition_immunities": [
+      "blinded",
+      "charmed",
+      "frightened",
+      "grappled",
+      "restrained"
+    ],
+    "languages": "Common, Deep Speech",
+    "challenge_rating": "8",
+    "challenge_rating_decimal": 8.0,
+    "xp": 3900,
+    "proficiency_bonus": 3,
+    "traits": [
+      {
+        "name": "Aberrant Form",
+        "desc": "The zealot exudes the chaos of the Far Realm. Any non-Aberration creature that starts its turn within 5 feet of the zealot must succeed on a 15 Wisdom saving throw or take 7 (2d6) psychic damage."
+      },
+      {
+        "name": "Weirdly Pliable",
+        "desc": "The zealot, along with any equipment it is wearing or carrying, is unnaturally flexible. The zealot can move through any space as narrow as 1 inch without squeezing."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "desc": "The zealot makes one Psychic Rend attack and two Shortsword attacks."
+      },
+      {
+        "name": "Psychic Rend",
+        "desc": "ms,rs 7 to hit, reach 15 ft. or range 120 ft., one target. {@h}14 (3d6 + 4) psychic damage, and the target must succeed on a 15 Wisdom saving throw or have the stunned condition until the start of the zealot's next turn."
+      },
+      {
+        "name": "Shortsword",
+        "desc": "mw 7 to hit, reach 15 ft., one target. {@h}7 (1d6 + 4) piercing damage plus 7 (2d6) psychic damage."
+      },
+      {
+        "name": "Mind Blast 5",
+        "desc": "The zealot magically emits psychic energy in a 60-foot cone. Each creature in that area must succeed on a 15 Intelligence saving throw or take 22 (4d8 + 4) psychic damage and have the stunned condition for 1 minute. A target can repeat the saving throw at the end of each of its turns, ending the stunned condition on itself on a success."
+      }
+    ],
+    "bonus_actions": [
+      {
+        "name": "Void Warp 5",
+        "desc": "The zealot teleports, along with any equipment it is wearing or carrying, to an unoccupied space it can see within 120 feet of itself, leaving a churning void in the space it left. Immediately after it teleports, each creature within 30 feet of the void other than the zealot must make a 15 Strength saving throw. On a failed save, a creature takes 18 (4d8) force damage and is pulled to the unoccupied space closest to the void. On a successful save, the creature takes half as much damage only. The void then disappears."
+      }
+    ],
+    "reactions": [],
+    "legendary_actions": [],
+    "data": {
+      "book_source": "PaBTSO"
+    },
+    "speed": {
+      "walk": 30
+    },
+    "saving_throws": {
+      "dex": 7,
+      "cha": 7
+    },
+    "skills": {
+      "perception": 5
+    },
+    "senses": {
+      "darkvision": 60,
+      "truesight": 10,
+      "passive_perception": 15
+    }
+  },
+  {
     "slug": "bk_terenzio-cassalanter",
     "name": "Terenzio Cassalanter",
     "edition": "2014",
@@ -93430,6 +94484,94 @@
     },
     "senses": {
       "passive_perception": 14
+    }
+  },
+  {
+    "slug": "bk_the-abbot",
+    "name": "The Abbot",
+    "edition": "2014",
+    "source": "CoS",
+    "size": "medium",
+    "creature_type": "celestial",
+    "creature_subtype": null,
+    "alignment": "Lawful Evil",
+    "armor_class": 17,
+    "armor_detail": "natural armor",
+    "hit_points": 136,
+    "hit_dice": "16d8 + 64",
+    "str_score": 18,
+    "dex_score": 18,
+    "con_score": 18,
+    "int_score": 17,
+    "wis_score": 20,
+    "cha_score": 20,
+    "damage_vulnerabilities": [],
+    "damage_resistances": [
+      "radiant",
+      "bludgeoning",
+      "piercing",
+      "slashing"
+    ],
+    "damage_immunities": [],
+    "condition_immunities": [
+      "charmed",
+      "exhaustion",
+      "frightened"
+    ],
+    "languages": "all, telepathy 120 ft.",
+    "challenge_rating": "10",
+    "challenge_rating_decimal": 10.0,
+    "xp": 5900,
+    "proficiency_bonus": 4,
+    "traits": [
+      {
+        "name": "Angelic Weapons",
+        "desc": "The Abbot's weapon attacks are magical. When The Abbot hits with any weapon, the weapon deals an extra 4d8 radiant damage (included in the attack)."
+      },
+      {
+        "name": "Magic Resistance",
+        "desc": "The Abbot has advantage on saving throws against spells and other magical effects."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Multiattack",
+        "desc": "The Abbot makes two melee attacks."
+      },
+      {
+        "name": "Mace",
+        "desc": "mw 8 to hit, reach 5 ft., one target. {@h}7 (1d6 + 4) bludgeoning damage plus 18 (4d8) radiant damage."
+      },
+      {
+        "name": "Healing Touch (3/Day)",
+        "desc": "The Abbot touches another creature. The target magically regains 20 (4d8 + 2) hit points and is freed from any curse, disease, poison, blindness, or deafness."
+      },
+      {
+        "name": "Change Shape",
+        "desc": "The Abbot magically polymorphs into a humanoid or beast that has a challenge rating equal to or less than its own, or back into its true form. It reverts to its true form if it dies. Any equipment it is wearing or carrying is absorbed or borne by the new form (The Abbot's choice).\n\nIn a new form, The Abbot retains its game statistics and ability to speak, but its AC, movement modes, Strength, Dexterity, and special senses are replaced by those of the new form, and it gains any statistics and capabilities (except class features, legendary actions, and lair actions) that the new form has but that it lacks."
+      }
+    ],
+    "bonus_actions": [],
+    "reactions": [],
+    "legendary_actions": [],
+    "data": {
+      "book_source": "CoS"
+    },
+    "speed": {
+      "walk": 30,
+      "fly": 90
+    },
+    "saving_throws": {
+      "wis": 9,
+      "cha": 9
+    },
+    "skills": {
+      "insight": 9,
+      "perception": 9
+    },
+    "senses": {
+      "darkvision": 120,
+      "passive_perception": 19
     }
   },
   {
@@ -95863,6 +97005,82 @@
     "senses": {
       "darkvision": 60,
       "passive_perception": 11
+    }
+  },
+  {
+    "slug": "bk_tressym",
+    "name": "Tressym",
+    "edition": "2014",
+    "source": "SKT",
+    "size": "tiny",
+    "creature_type": "monstrosity",
+    "creature_subtype": null,
+    "alignment": "Any alignment",
+    "armor_class": 12,
+    "armor_detail": null,
+    "hit_points": 5,
+    "hit_dice": "2d4",
+    "str_score": 3,
+    "dex_score": 15,
+    "con_score": 10,
+    "int_score": 11,
+    "wis_score": 12,
+    "cha_score": 12,
+    "damage_vulnerabilities": [],
+    "damage_resistances": [],
+    "damage_immunities": [
+      "poison"
+    ],
+    "condition_immunities": [
+      "poisoned"
+    ],
+    "languages": "understands Common but can't speak",
+    "challenge_rating": "0",
+    "challenge_rating_decimal": 0.0,
+    "xp": 10,
+    "proficiency_bonus": 2,
+    "traits": [
+      {
+        "name": "Detect Invisibility",
+        "desc": "Within 60 feet of the tressym, magical invisibility fails to conceal anything from the tressym's sight."
+      },
+      {
+        "name": "Keen Smell",
+        "desc": "The tressym has advantage on Wisdom (Perception) checks that rely on smell."
+      },
+      {
+        "name": "Poison Sense",
+        "desc": "The tressym can detect whether a substance is poisonous by taste, touch, or smell."
+      },
+      {
+        "name": "Familiar",
+        "desc": "With the DM's permission, a person who casts the find familiar spell can choose to conjure a tressym instead of a normal cat."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Claws",
+        "desc": "mw 0 to hit, reach 5 ft., one target. {@h}1 slashing damage."
+      }
+    ],
+    "bonus_actions": [],
+    "reactions": [],
+    "legendary_actions": [],
+    "data": {
+      "book_source": "SKT"
+    },
+    "speed": {
+      "walk": 40,
+      "climb": 30,
+      "fly": 40
+    },
+    "skills": {
+      "perception": 5,
+      "stealth": 4
+    },
+    "senses": {
+      "darkvision": 60,
+      "passive_perception": 15
     }
   },
   {
@@ -104784,6 +106002,87 @@
     "senses": {
       "darkvision": 120,
       "passive_perception": 14
+    }
+  },
+  {
+    "slug": "bk_xanathar",
+    "name": "Xanathar",
+    "edition": "2014",
+    "source": "WDH",
+    "size": "large",
+    "creature_type": "aberration",
+    "creature_subtype": null,
+    "alignment": "Lawful Evil",
+    "armor_class": 18,
+    "armor_detail": "natural armor",
+    "hit_points": 180,
+    "hit_dice": "19d10 + 76",
+    "str_score": 10,
+    "dex_score": 14,
+    "con_score": 18,
+    "int_score": 17,
+    "wis_score": 15,
+    "cha_score": 17,
+    "damage_vulnerabilities": [],
+    "damage_resistances": [
+      "force"
+    ],
+    "damage_immunities": [],
+    "condition_immunities": [
+      "prone"
+    ],
+    "languages": "Deep Speech, Undercommon",
+    "challenge_rating": "13",
+    "challenge_rating_decimal": 13.0,
+    "xp": 10000,
+    "proficiency_bonus": 5,
+    "traits": [
+      {
+        "name": "Special Equipment",
+        "desc": "Xanathar wears a ring of invisibility, a ring of mind shielding, and a ring of force resistance."
+      },
+      {
+        "name": "Antimagic Cone",
+        "desc": "Xanathar's central eye creates an area of antimagic, as in the antimagic field spell, in a 150-foot cone. At the start of each of its turns, Xanathar decides which way the cone faces and whether the cone is active. The area works against Xanathar's own eye rays."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "desc": "mw 5 to hit, reach 5 ft., one target. {@h}14 (4d6) piercing damage."
+      },
+      {
+        "name": "Eye Rays",
+        "desc": "Xanathar shoots three of the following magical eye rays at random (reroll duplicates), choosing one to three targets it can see within 120 feet of it:\n\n- **1: Charm Ray:** The targeted creature must succeed on a 16 Wisdom saving throw or be charmed by Xanathar for 1 hour, or until Xanathar harms the creature.\n\n- **2: Paralyzing Ray:** The targeted creature must succeed on a 16 Constitution saving throw or be paralyzed for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.\n\n- **3: Fear Ray:** The targeted creature must succeed on a 16 Wisdom saving throw or be frightened for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.\n\n- **4: Slowing Ray:** The targeted creature must succeed on a 16 Dexterity saving throw. On a failed save, the target's speed is halved for 1 minute. In addition, the creature can't take reactions, and it can take either an action or a bonus action on its turn, not both. The creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.\n\n- **5: Enervation Ray:** The targeted creature must make a 16 Constitution saving throw, taking 36 (8d8) necrotic damage on a failed save, or half as much damage on a successful one.\n\n- **6: Telekinetic Ray:** If the target is a creature, it must succeed on a 16 Strength saving throw or Xanathar moves it up to 30 feet in any direction. It is restrained by the ray's telekinetic grip until the start of Xanathar's next turn or until Xanathar is incapacitated.\n\nIf the target is an object weighing 300 pounds or less that isn't being worn or carried, it is moved up to 30 feet in any direction. Xanathar can also exert fine control on objects with this ray, such as manipulating a simple tool or opening a door or a container.\n\n- **7: Sleep Ray:** The targeted creature must succeed on a 16 Wisdom saving throw or fall asleep and remain unconscious for 1 minute. The target awakens if it takes damage or another creature takes an action to wake it. This ray has no effect on constructs and undead.\n\n- **8: Petrification Ray:** The targeted creature must make a 16 Dexterity saving throw. On a failed save, the creature begins to turn to stone and is restrained. It must repeat the saving throw at the end of its next turn. On a success, the effect ends. On a failure, the creature is petrified until freed by the greater restoration spell or other magic.\n\n- **9: Disintegration Ray:** If the target is a creature, it must succeed on a 16 Dexterity saving throw or take 45 (10d8) force damage. If this damage reduces the creature to 0 hit points, its body becomes a pile of fine gray dust.\n\nIf the target is a Large or smaller nonmagical object or creation of magical force, it is disintegrated without a saving throw. If the target is a Huge or larger object or creation of magical force, this ray disintegrates a 10-foot cube of it.\n\n- **10: Death Ray:** The targeted creature must succeed on a 16 Dexterity saving throw or take 55 (10d10) necrotic damage. The target dies if the ray reduces it to 0 hit points."
+      }
+    ],
+    "bonus_actions": [],
+    "reactions": [],
+    "legendary_actions": [
+      {
+        "name": "Eye Ray",
+        "desc": "Xanathar uses one random eye ray."
+      }
+    ],
+    "data": {
+      "book_source": "WDH"
+    },
+    "speed": {
+      "walk": 0,
+      "fly": 20,
+      "hover": true
+    },
+    "saving_throws": {
+      "int": 8,
+      "wis": 7,
+      "cha": 8
+    },
+    "skills": {
+      "perception": 12
+    },
+    "senses": {
+      "darkvision": 120,
+      "passive_perception": 22
     }
   },
   {
