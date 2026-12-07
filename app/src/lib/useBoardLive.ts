@@ -23,10 +23,18 @@ export function useBoardLive({
   const [online, setOnline] = useState<Presence[]>([]);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const nameRef = useRef('Player');
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Expiry is shared by received pings and the sender's own ping: the
+  // sender never receives its own broadcast back, so without this the
+  // sender's ping stayed on its own screen indefinitely.
+  const expire = useCallback(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setPings((p) => activePings(p, Date.now())), PING_TTL_MS + 50);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
-    let timer: ReturnType<typeof setTimeout> | null = null;
     // Same topic for everyone on the map, otherwise pings and presence never leave this browser.
     const topic = `board-live:${mapId}`;
     for (const existing of supabase.getChannels()) {
@@ -34,15 +42,11 @@ export function useBoardLive({
     }
     const channel = supabase.channel(topic, { config: { presence: { key: userId } } });
     channelRef.current = channel;
-    const expire = () => {
-      timer = setTimeout(() => setPings((p) => activePings(p, Date.now())), PING_TTL_MS + 50);
-    };
     channel
       .on('broadcast', { event: 'ping' }, ({ payload }) => {
         const ping = parsePing(payload);
         if (!ping) return;
         setPings((prev) => addPing(prev, { ...ping, at: Date.now() }, Date.now()));
-        if (timer) clearTimeout(timer);
         expire();
       })
       .on('presence', { event: 'sync' }, () => {
@@ -57,19 +61,20 @@ export function useBoardLive({
       });
     return () => {
       cancelled = true;
-      if (timer) clearTimeout(timer);
+      if (timerRef.current) clearTimeout(timerRef.current);
       channelRef.current = null;
       void supabase.removeChannel(channel);
     };
-  }, [supabase, mapId, userId]);
+  }, [supabase, mapId, userId, expire]);
 
   const sendPing = useCallback(
     (x: number, y: number) => {
       const ping: Ping = { id: crypto.randomUUID(), userId, name: nameRef.current, x, y, at: Date.now() };
       setPings((prev) => addPing(prev, ping, Date.now()));
+      expire();
       void channelRef.current?.send({ type: 'broadcast', event: 'ping', payload: ping });
     },
-    [userId],
+    [userId, expire],
   );
 
   return { pings, online, sendPing };
