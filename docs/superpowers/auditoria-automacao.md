@@ -9,7 +9,7 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 | Source | Total | automated | automated_no_damage | multiattack | healing_or_temp_hp | other_with_dice | no_dice |
 |---|---|---|---|---|---|---|---|
 | SRD local (331 monsters) | 989 | 546 | 50 | 178 | 3 | 3 | 209 |
-| Books (1449 monsters) | 4845 | 2095 | 110 | 978 | 74 | 601 | 987 |
+| Books (1449 monsters) | 4845 | 2282 | 123 | 978 | 70 | 413 | 979 |
 
 ### SRD local: actions to review
 
@@ -80,7 +80,7 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 
 ### Books: actions to review
 
-#### automated_no_damage (110)
+#### automated_no_damage (123)
 
 - bk_aboleth: Dominate Mind (2/Day)
 - bk_abveku: Mesmerizing Dance 5
@@ -88,13 +88,16 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_adult-bronze-dragon: Repulsion Breath
 - bk_adult-copper-dragon: Slowing Breath
 - bk_adult-gold-dragon: Weakening Breath
+- bk_adult-silver-dragon: Paralyzing Breath
 - bk_adult-spirit-dragon: Time-Warping Breath
 - bk_ancient-brass-dragon: Sleep Breath
 - bk_ancient-bronze-dragon: Repulsion Breath
 - bk_ancient-copper-dragon: Slowing Breath
 - bk_ancient-gold-dragon: Weakening Breath
+- bk_ancient-silver-dragon: Paralyzing Breath
 - bk_ancient-spirit-dragon: Time-Warping Breath
 - bk_banshee: Horrify
+- bk_basilisk: Petrifying Gaze 4 [bonus_actions]
 - bk_bodytaker-plant: Entrapping Pod
 - bk_boneless: Unraveling Flesh (1/Day) [bonus_actions]
 - bk_brass-dragon-wyrmling: Sleep Breath
@@ -109,7 +112,10 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_copper-dragon-wyrmling: Slowing Breath
 - bk_dardew: Silver Tongue [bonus_actions]
 - bk_demilich: Energy Drain [legendary_actions]; Grave-Dust Flight [legendary_actions]
+- bk_derro-apprentice: Chaos Blast
 - bk_doppelganger: Unsettling Visage {@recharge}
+- bk_dragonfang: Orb of Dragon's Breath (2/Day)
+- bk_dragonsoul: Orb of Dragon's Breath (3/Day)
 - bk_dretch: Fetid Cloud (1/Day)
 - bk_drow-arachnomancer: Web (Spider Form Only; 5)
 - bk_dust-mephit: Blinding Breath {@recharge}
@@ -129,6 +135,7 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_giant-spider: Web 5
 - bk_glaive: Spiked Glaive
 - bk_gold-dragon-wyrmling: Weakening Breath
+- bk_gorgon: Petrifying Breath 5
 - bk_graveyard-revenant: Haunting Glare 5
 - bk_greater-star-spawn-emissary: Forced Mutations [legendary_actions]
 - bk_half-dragon: Dragon's Breath 5
@@ -142,11 +149,13 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_ivlis: Chaos Blast; Sinister Command 5
 - bk_jackalwere: Sleep Gaze 5
 - bk_kakkuu-spyder-fiend: Web Snare
+- bk_kobold-scale-sorcerer: Chromatic Bolt
 - bk_kraken: Toxic Ink [legendary_actions]
 - bk_kuo-toa: Sticky Net (1/Day)
 - bk_lion: Roar
 - bk_male-steeder: Sticky Leg
 - bk_male-steeder-oota: Sticky Leg (Recharges when the Steeder Has No Creatures Grappled)
+- bk_medusa: Petrifying Gaze 5 [bonus_actions]
 - bk_mist-horror: Instill Dread 4 [bonus_actions]
 - bk_mud-mephit: Mud Breath {@recharge}
 - bk_mummy: Dreadful Glare
@@ -158,6 +167,7 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_pirate: Enthralling Panache
 - bk_pirate-captain: Captain's Charm [bonus_actions]
 - bk_quasit: Scare (1/Day)
+- bk_queen-forfallen: Rust's Grip [bonus_actions]
 - bk_revenant: Vengeful Glare
 - bk_roper: Tentacle
 - bk_ruin-spider: Web 5
@@ -165,6 +175,7 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_sammaster-dracolich-form: Corroding Breath 5
 - bk_sammaster-lich-form: Corrosive Burst
 - bk_scarecrow: Terrifying Glare
+- bk_silver-dragon-wyrmling: Paralyzing Breath
 - bk_smoke-mephit: Cinder Breath {@recharge}
 - bk_solar: Blinding Gaze [legendary_actions]
 - bk_sphinx-of-lore: Weight of Years [legendary_actions]
@@ -173,6 +184,7 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_sprite: Heart Sight
 - bk_sprite-skirmisher: Heart Sight
 - bk_swarm-of-ravens: Cacophony {@recharge}
+- bk_tortle-druid: Nature's Wrath
 - bk_umber-hulk: Confusing Gaze 5 [bonus_actions]
 - bk_unspeakable-horror: Phantasmic Assault
 - bk_vampire-mind-flayer: Mind Burst 5
@@ -187,16 +199,16 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_young-bronze-dragon: Repulsion Breath
 - bk_young-copper-dragon: Slowing Breath
 - bk_young-gold-dragon: Weakening Breath
+- bk_young-silver-dragon: Paralyzing Breath
 - bk_young-spirit-dragon: Time-Warping Breath
 
-#### healing_or_temp_hp (74)
+#### healing_or_temp_hp (70)
 
 - bk_aberrant-spirit: Claw (Slaad Only)
 - bk_abjurer-archmage: Fortify 4 [bonus_actions]
 - bk_aboleth: Psychic Drain [legendary_actions]
 - bk_acererak: Invoke Curse
 - bk_adult-oblex: Eat Memories
-- bk_alhoon: Chilling Grasp
 - bk_alustriel-silverhand: Argent Blaze (Requires Silver Fire)
 - bk_anagwendol: Healing Touch (2/Day)
 - bk_animated-staff: Staff of Frost
@@ -237,7 +249,6 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_kansaldi-fire-eyes: Dragon Queen's Favor [bonus_actions]
 - bk_korred: Command Hair [bonus_actions]
 - bk_laeral-silverhand: Spellfire (Recharges after a Long Rest)
-- bk_master-of-souls: Chill Touch (Cantrip)
 - bk_memory-web: Drain Memories [bonus_actions]
 - bk_nabassu: Soul-Stealing Gaze
 - bk_narzugon: Healing (1/Day)
@@ -245,7 +256,6 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_nilbog: Reversal of Fortune [reactions]
 - bk_oddlewin: Reversal of Fortune [reactions]
 - bk_oinoloth: Corrupted Healing {@recharge}; Bringer of Plagues 5 [bonus_actions]
-- bk_oshundo-the-alhoon: Chilling Grasp
 - bk_otherworldly-steed: Healing Touch (Celestial Only; Recharges after a Long Rest) [bonus_actions]
 - bk_sarevok: Channel Bhaal's Hate (Costs 2 Actions) [legendary_actions]
 - bk_soul-shaker: Consume Vitality [bonus_actions]
@@ -255,7 +265,6 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_tiax: Heal (2/Day) [bonus_actions]
 - bk_tlacatecolo: Plague Winds (Fiend Form Only; Recharge 5-6)
 - bk_unicorn: Shimmering Shield [legendary_actions]
-- bk_valindra-shadowmantle: Deathly Grasp 5
 - bk_vampiric-mist: Life Drain
 - bk_vecna-the-archlich: Vile Teleport [bonus_actions]
 - bk_vestige-companion: Divine Power (1/Day) [bonus_actions]
@@ -263,97 +272,71 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_yagnoloth: Life Leech
 - bk_zaratan: Revitalize (Costs 2 Actions) [legendary_actions]
 
-#### other_with_dice (601)
+#### other_with_dice (413)
 
 - bk_aberrant-spirit: Eye Ray (Beholderkin Only); Psychic Slam (Mind Flayer Only)
-- bk_aberrant-zealot: Psychic Rend; Void Warp 5 [bonus_actions]
+- bk_aberrant-zealot: Void Warp 5 [bonus_actions]
 - bk_abigor: Thunderous Slam 5; Call Thunder (Costs 2 Actions) [legendary_actions]
-- bk_abjurer-wizard: Arcane Burst; Force Blast; Arcane Ward 4 [reactions]
-- bk_acererak: Paralyzing Touch; Disrupt Life (Costs 3 Actions) [legendary_actions]
+- bk_abjurer-wizard: Force Blast; Arcane Ward 4 [reactions]
+- bk_acererak: Disrupt Life (Costs 3 Actions) [legendary_actions]
 - bk_adult-lunar-dragon: Cold Breath 5
 - bk_adult-oblex: Sulfurous Impersonation [bonus_actions]
 - bk_air-elemental-myrmidon: Lightning Strike {@recharge}
-- bk_albino-dwarf-spirit-warrior: Handaxe
-- bk_albino-dwarf-warrior: Handaxe
-- bk_alhoon: Arcane Bolt; Mind Blast 5
-- bk_allip: Maddening Touch; Howling Babble {@recharge}; Whispers of Compulsion
-- bk_alustriel-silverhand: Reproving Ray; Shining Counterspell [reactions]
-- bk_ambitious-assassin: Poison Blade; Vanishing Escape (Costs 3 Actions) [legendary_actions]
+- bk_alhoon: Mind Blast 5
+- bk_allip: Howling Babble {@recharge}; Whispers of Compulsion
+- bk_alustriel-silverhand: Shining Counterspell [reactions]
+- bk_ambitious-assassin: Vanishing Escape (Costs 3 Actions) [legendary_actions]
 - bk_amnizu: Blinding Rot; Forgetfulness {@recharge}
-- bk_amrik-vanthampur: Dagger
 - bk_anacreda: Shattering Shriek (1/Day)
 - bk_ancient-deep-crow: Shadow Caw; Wing Attack (Costs 2 Actions) [legendary_actions]
-- bk_andir-valmakos: Arcane Burst
-- bk_android: Force Strike
 - bk_animated-stove: Belch Fire 4
 - bk_ankheg: Bite
 - bk_ankhtepot: Touch of Death {@recharge}
-- bk_apprentice-wizard: Arcane Burst
 - bk_arch-hag: Witch Strike [bonus_actions]
-- bk_archdruid: Wildfire
-- bk_arkhan-the-cruel: Javelin
 - bk_armanite: Lightning Lance 5
 - bk_artus-cimber: Ring of Winter
-- bk_asharra: Javelin
-- bk_asmodeus: Chilling Gaze; Hellish Smite; Infernal Word: Stun 4; Hell-Lord's Suggestion 5; Fires of the Nine Hells 5; Ruby Absorption [reactions]
-- bk_aspirant-of-the-comet: Spear
+- bk_asmodeus: Hellish Smite; Infernal Word: Stun 4; Hell-Lord's Suggestion 5; Fires of the Nine Hells 5; Ruby Absorption [reactions]
 - bk_astral-dreadnought: Psychic Projection (Costs 3 Actions) [legendary_actions]
-- bk_atropal: Ray of Cold
-- bk_aurak-draconian: Energy Ray; Noxious Breath 5
+- bk_aurak-draconian: Noxious Breath 5
 - bk_aurnozci: Mucus Spray 5; Conflagration (Costs 2 Actions) [legendary_actions]
 - bk_avatar-of-baalzebul: Insect Gorge 4; Caustic Slimepool (1/Day)
 - bk_avatar-of-death: Reaping Scythe
 - bk_ayperobo-swarm: Burrow {@recharge}
-- bk_azbara-jos: Dagger
 - bk_baalzebul: Pungent Eruption (Slug Form Only, Recharge 4-6); Insect Gorge (Costs 2 Actions) [legendary_actions]
 - bk_baba-lysaga: Summon Swarms of Insects (Recharges after a Short or Long Rest)
 - bk_bakunawa: Lightning Strikes (Costs 3 Actions) [legendary_actions]
 - bk_bandit-crime-lord: Deadly Aim [bonus_actions]
 - bk_barachiel: Purifying Flames 4
 - bk_bard: Cacophony 4
-- bk_barnibus-blastwind: Dagger
-- bk_barovian-witch: Dagger
 - bk_battle-familiar: Rend
 - bk_beast-of-the-land: Beast's Strike
 - bk_beast-of-the-sea: Beast's Strike
 - bk_beast-of-the-sky: Beast's Strike
 - bk_belial: Walls of Phlegethos; Symbol of Insanity 4; Eruption (Costs 2 Actions) [legendary_actions]
 - bk_bestial-spirit: Rend
-- bk_bheur-hag: Frost Shard
-- bk_black-gauntlet: Guiding Bolt (1st-Level Spell; Requires a Spell Slot)
-- bk_black-gauntlet-of-bane: Guiding Bolt (1st-Level Spell; Requires a Spell Slot)
 - bk_blade-scout: Snare Trap (1/Day)
 - bk_blob-of-annihilation: Decay [legendary_actions]
-- bk_blue-abishai: Lightning Strike
 - bk_bodak: Withering Gaze
 - bk_boneclaw: Shadow Jump 5
 - bk_borthak: Noxious Regurgitation 5; Reactive Tail [reactions]
-- bk_bozak-draconian: Trident; Lightning Discharge
 - bk_brain-breaker: Mind Blast 5; Psychic Link [bonus_actions]
-- bk_brother-adramalech: Mental Barrage; Brain Freeze; Cone of Madness 4; Conjure Effigy {@recharge} [bonus_actions]
+- bk_brother-adramalech: Brain Freeze; Cone of Madness 4; Conjure Effigy {@recharge} [bonus_actions]
 - bk_brother-morax: Bone Spikes {@recharge}
-- bk_brusipha: Eldritch Blast
 - bk_buer: Spectral Reaping {@recharge}; Backdoor Clause [legendary_actions]
 - bk_bugbear-stalker: Morningstar
 - bk_bugbear-warrior: Light Hammer
 - bk_cadaver-collector: Summon Specters (Recharges after a Short or Long Rest) [bonus_actions]
-- bk_captain-othelstan: Spear
 - bk_catoblepas: Death Ray 5
 - bk_celestial-spirit: Radiant Bow (Avenger Only)
-- bk_champion-of-gorm: Handaxe
-- bk_champion-of-usamigaras: Arcane Burst
-- bk_charmayne-daymore: Ashen Burst; Cinder Spite 5; Elemental Rebuke [reactions]; Fiery Counterspell [reactions]
-- bk_chitine: Dagger
-- bk_choldrith: Dagger; Spectral Dagger (Recharges after a Short or Long Rest) [bonus_actions]
+- bk_charmayne-daymore: Cinder Spite 5; Elemental Rebuke [reactions]; Fiery Counterspell [reactions]
+- bk_choldrith: Spectral Dagger (Recharges after a Short or Long Rest) [bonus_actions]
 - bk_citadel-spider: Absorb Blow [reactions]
 - bk_cloaker-mutate: Psychic Moan {@recharge} [bonus_actions]
 - bk_clockwork-bronze-scout: Lightning Flare (Recharges after a Short or Long Rest)
 - bk_clockwork-dragon: Fire Breath 5
-- bk_clockwork-oaken-bolter: Lancing Bolt; Explosive Bolt 5
-- bk_cloud-giant-smiling-one: Telekinetic Strike
+- bk_clockwork-oaken-bolter: Explosive Bolt 5
 - bk_cockatrice-regent: Magical Backlash [reactions]
 - bk_combat-robot: Grenade Launcher 5
-- bk_conjurer-wizard: Arcane Burst
 - bk_construct-spirit: Slam
 - bk_corruption-devil-paeliryon: Draining Grasp 4
 - bk_cosmic-horror: Psychic Whispers 5; Crushing Tentacle [legendary_actions]; Poison Jet (Costs 2 Actions) [legendary_actions]
@@ -361,47 +344,30 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_cultist-of-bhaal: Cursed Blade
 - bk_cyclops-oracle: Portent 4 [reactions]
 - bk_dancing-item: Force-Empowered Slam
-- bk_darkling: Dagger
-- bk_deadbark-dryad: Poisonous Thorn
-- bk_death-s-head-of-bhaal: Dagger
-- bk_deathlock: Grave Bolt
-- bk_deathlock-mastermind: Grave Bolt
-- bk_deathlock-wight: Grave Bolt
 - bk_deathwolf: Phantom Deathwolf 5
 - bk_deck-defender: Paper Cut; Reckless Strike (Berserker Form Only)
 - bk_degloth: Crush [bonus_actions]
 - bk_demobat: Bite
-- bk_derro-apprentice: Chaos Blast; Force Burst 4
-- bk_derro-raider: Throwing Hammer
+- bk_derro-apprentice: Force Burst 4
 - bk_derro-savant: Chromatic Beam
 - bk_devorastus: Engulf
 - bk_devourer: Soul Rend {@recharge}
 - bk_dhergoloth: Flailing Claws 5
 - bk_dinosaur-spirit: Bite (Tyrannosaur Only); Gore (Triceratops Only); Slam
 - bk_dire-troll: Whirlwind of Claws 5
-- bk_dispater: Iron Column; Superheat Metal 4; Nail Spray (2/Day); Flesh to Iron (Costs 2 Actions) [legendary_actions]
-- bk_diviner-wizard: Arcane Burst; Overwhelming Revelation 5
+- bk_dispater: Superheat Metal 4; Nail Spray (2/Day)
+- bk_diviner-wizard: Overwhelming Revelation 5
 - bk_djinni: Create Whirlwind
 - bk_donaar-blit-zen: Acid Vomit
 - bk_doppelganger: Slam
 - bk_draconic-spirit: Rend; Breath Weapon
-- bk_dragon-army-soldier: Javelin
-- bk_dragonfang: Orb of Dragon's Breath (2/Day)
-- bk_dragonsoul: Orb of Dragon's Breath (3/Day)
-- bk_dralmorrer-borngray: Dagger
-- bk_drow-favored-consort: Arcane Eruption
 - bk_drow-inquisitor: Spectral Dagger (Recharges after a Short or Long Rest) [bonus_actions]
 - bk_drow-matron-mother: Divine Flame (2/Day); Lolth's Fickle Favor [bonus_actions]
-- bk_drow-shadowblade: Shadow Sword
-- bk_duergar-darkhaft: Javelin
 - bk_duergar-despot: Flame Jet
-- bk_duergar-keeper-of-the-flame: Javelin
 - bk_duergar-screamer: Sonic Scream
-- bk_duergar-soulblade: Soulblade
-- bk_duergar-stone-guard: Javelin
-- bk_duergar-warlord: Javelin; Scouring Instruction [reactions]
+- bk_duergar-warlord: Scouring Instruction [reactions]
 - bk_duergar-xarrorn: Fire Spray 5
-- bk_duke-thalamra-vanthampur: Eldritch Blast (Cantrip); Hellish Rebuke (1st-Level Spell; 2/Day) [reactions]
+- bk_duke-thalamra-vanthampur: Hellish Rebuke (1st-Level Spell; 2/Day) [reactions]
 - bk_dyrrn-the-corruptor: Corruption; Mind Blast (Costs 3 Actions) [legendary_actions]
 - bk_earth-elemental-myrmidon: Thunderous Strike {@recharge}
 - bk_ekengarik: Acid Spray 5
@@ -412,25 +378,19 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_elemental-spirit: Slam
 - bk_encephalon-cluster: Spawn Progeny (Recharges after a Short or Long Rest)
 - bk_encephalon-gemmule: Leech [bonus_actions]
-- bk_enchanter-wizard: Arcane Burst
-- bk_enchanting-infiltrator: Poison Blade; Misdirecting Escape (Costs 3 Actions) [legendary_actions]
-- bk_euryale: Verdant Bolt (Medusa Form Only); Petrifying Gaze 4 [bonus_actions]; Venomous Strike (Costs 2 Actions) [legendary_actions]
-- bk_evoker-wizard: Arcane Burst; Sculpted Explosion 4
-- bk_ezmerelda-d-avenir: Handaxe +1; Curse (Recharges after a Long Rest)
-- bk_false-lich: Death Rend
+- bk_enchanting-infiltrator: Misdirecting Escape (Costs 3 Actions) [legendary_actions]
+- bk_euryale: Petrifying Gaze 4 [bonus_actions]; Venomous Strike (Costs 2 Actions) [legendary_actions]
+- bk_evoker-wizard: Sculpted Explosion 4
+- bk_ezmerelda-d-avenir: Curse (Recharges after a Long Rest)
 - bk_fate-hag: Destiny Curse (Costs 2 Actions) [legendary_actions]
-- bk_feral-ashenwight: Necrotic Shard
-- bk_fewmaster-gholcag: Javelin
 - bk_fey-spirit: Fey Blade
 - bk_fiendish-auger: Burst of Heat 5 [bonus_actions]
 - bk_fiendish-spirit: Bite (Demon Only); Claws (Yugoloth Only); Fiery Strike (Devil Only)
-- bk_fierna: Flame Blade; Mote of Flame; Wreath of Flames [reactions]; Conjure Hellfire (Costs 2 Actions) [legendary_actions]
+- bk_fierna: Mote of Flame; Wreath of Flames [reactions]; Conjure Hellfire (Costs 2 Actions) [legendary_actions]
 - bk_fire-elemental-myrmidon: Fiery Strikes {@recharge}
 - bk_fire-giant-dreadnought: Shield Charge 5
 - bk_fire-kraken: Fling; Fire Breath (Costs 3 Actions) [legendary_actions]
-- bk_firenewt-warlock-of-imix: Fire Ray
 - bk_firenewt-warrior: Spit Fire (Recharges after a Short or Long Rest)
-- bk_flabbergast: Dagger
 - bk_flesh-meld: Consume Creature [bonus_actions]
 - bk_fraz-urb-luu: Phantasmal Terror
 - bk_froghemoth-elder: Alien Gaze [reactions]
@@ -444,32 +404,22 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_giant-toad: Swallow
 - bk_gideon-lightward: Withering Gaze
 - bk_giff: Fragmentation Grenade (1/Day)
-- bk_githyanki-gish: Telekinetic Bolt
 - bk_glaive: Self-Preservation [reactions]
 - bk_glasya: Necrotic Grasp; Deathly Exclamation (1/Day)
-- bk_gnoll-hunter: Spear
-- bk_goblin-psi-commander: Psychic Blade; Synaptic Rend 5
+- bk_goblin-psi-commander: Synaptic Rend 5
 - bk_granite-juggernaut: Devastating Roll [bonus_actions]
 - bk_greater-death-dragon: Cataclysmic Breath 5; Cataclysmic Rush (Costs 2 Actions) [legendary_actions]
-- bk_greater-tyrant-shadow: Empathic Link; Shadows of Death 5; Mind Spike (Costs 2 Actions) [legendary_actions]
-- bk_gremorly-s-ghost: Withering Strike
+- bk_greater-tyrant-shadow: Empathic Link; Shadows of Death 5
 - bk_grim-champion-of-bloodshed: Blade Storm 5; Induce Violence [legendary_actions]
 - bk_grim-champion-of-desolation: Hollow Void; Crush [legendary_actions]
-- bk_grim-champion-of-pestilence: Plague Bolt
-- bk_grung: Dagger
-- bk_grung-elite-warrior: Dagger
-- bk_grung-wildling: Dagger
-- bk_guardian-of-gorm: Handaxe
-- bk_haint: Sorrowful Touch
 - bk_halaster-blackcloak: Blast Scepter
 - bk_haunting-revenant: Object Slam
 - bk_hazlik: Arcane Teleport [legendary_actions]
 - bk_hazvongel: Blood Barrage 5
 - bk_hellfire-engine: Flesh-Crushing Stride
-- bk_hierophant-medusa: Wrathful Strike; Petrifying Gaze 4 [bonus_actions]
-- bk_hierophant-of-the-comet: Comet Blast; All-Consuming Star {@recharge}
+- bk_hierophant-medusa: Petrifying Gaze 4 [bonus_actions]
+- bk_hierophant-of-the-comet: All-Consuming Star {@recharge}
 - bk_hlam: Deflect Missile [reactions]
-- bk_hobgoblin-devastator: Devastating Bolt
 - bk_hollyphant: Trumpet of Blasting; Trumpet of Sparkles
 - bk_homunculus-servant: Force Strike
 - bk_horrid-plant: Sap Squirt (Purple Blossom Only) [bonus_actions]; Spiked Leaves (Snapper Saw Only) [bonus_actions]
@@ -478,52 +428,35 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_hunter-shark: Bite
 - bk_hutijin: Lightning Storm (Costs 2 Actions) [legendary_actions]
 - bk_hydroloth: Steal Memory (1/Day)
-- bk_iarno-glasstaff-albrek: Shocking Burst
-- bk_illusionist-wizard: Arcane Burst
 - bk_infected-elder-brain: Mind Blast 5; Psychic Link [bonus_actions]
-- bk_initiate-of-the-comet: Comet Strike
-- bk_iriad: Poison Dagger
-- bk_iron-consul: Spear
 - bk_istarian-drone: Crystalline Spit 5
 - bk_ivan-dilisnya: Trapped Ground [legendary_actions]
-- bk_izek-strazni: Hurl Flame
 - bk_jaculi: Spring
-- bk_jim-darkmagic: Dagger
-- bk_juiblex: Acid Lash; Eject Slime 5
+- bk_juiblex: Eject Slime 5
 - bk_kansaldi-fire-eyes: Flame Burst
-- bk_kapak-draconian: Dagger
 - bk_kas-the-betrayer: Parrying Riposte [reactions]
 - bk_keg-robot: Hot Oil Spray 5
-- bk_kender-skirmisher: Hoopak
-- bk_ki-rin: Sacred Fire
-- bk_kobold-dragonshield: Spear
-- bk_kobold-inventor: Dagger
-- bk_kobold-scale-sorcerer: Dagger; Chromatic Bolt
-- bk_koh-tam: Arbiter's Touch; Judgement; Arbiter's Light 4
-- bk_kraken-priest: Thunderous Touch; Thunderbolt
+- bk_koh-tam: Judgement
 - bk_kruthik-hive-lord: Acid Spray 5
-- bk_langdedrosa-cyanwrath: Spear; Lightning Breath 5
+- bk_langdedrosa-cyanwrath: Lightning Breath 5
 - bk_laurie-weathermay-foxgrove: Deflect Blow [reactions]
 - bk_leedara: Horrifying Visage
 - bk_lesser-death-dragon: Cataclysmic Breath 5
 - bk_lesser-tyrant-shadow: Empathic Link
 - bk_leviathan: Tidal Wave {@recharge}
-- bk_levistus: Touch of Stygia; Ice Bolt; Blizzard 4
+- bk_levistus: Blizzard 4
 - bk_lich: Deathly Teleport [legendary_actions]
-- bk_living-portent: Radiant Strike; Prophetic Blessing; Price of Defiance [reactions]
-- bk_lohezet: Withering Blast; Miasma 4; Noxious Rebuke (3/Day) [reactions]
+- bk_living-portent: Prophetic Blessing; Price of Defiance [reactions]
+- bk_lohezet: Miasma 4; Noxious Rebuke (3/Day) [reactions]
 - bk_lonely-sorrowsworn: Sorrowful Embrace
 - bk_lord-soth: Cataclysmic Fire (1/Day)
 - bk_lost-sorrowsworn: Tightening Embrace [reactions]
 - bk_lowarnizel: Singularity Breath 5
 - bk_maelephant-nomad: Noxious Breath 5; Reckless Charge [bonus_actions]
-- bk_mage-of-usamigaras: Arcane Burst
-- bk_malaxxix: Forge Hammer; Mezzoloth Vortex 5; Fiendish Stride [legendary_actions]
+- bk_malaxxix: Mezzoloth Vortex 5; Fiendish Stride [legendary_actions]
 - bk_mammon: Fearful Gaze; Constrict; Pain Tax [reactions]
-- bk_markos-delphi: Psychic Orb
 - bk_martial-arts-adept: Deflect Missile [reactions]
-- bk_maschin-i-bozorg: Poison Jab; Steam Jet 5; Crushing Stride [bonus_actions]
-- bk_master-of-souls: Ray of Sickness (1st-Level Spell; Requires a Spell Slot); Scorching Ray (2nd-Level Spell; Requires a Spell Slot)
+- bk_maschin-i-bozorg: Steam Jet 5; Crushing Stride [bonus_actions]
 - bk_maw-demon: Disgorge {@recharge}
 - bk_mephistopheles: Hellfire Implosion 4; Hellfire Lash 5; Hellfire Wings [legendary_actions]; Hellfire Storm (Costs 2 Actions) [legendary_actions]
 - bk_merfolk-wavebender: Watery Rebuke [reactions]
@@ -536,60 +469,42 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_mirror-shade: Reflect Fear
 - bk_miska-the-wolf-spider: Howl [legendary_actions]
 - bk_moloch: Breath of Despair 5
-- bk_mongrelfolk: Dagger
 - bk_moonlight-guardian: Moonlight Blast 5
-- bk_mwaxanare: Dagger
 - bk_myconid-sovereign: Animating Spores (3/Day)
 - bk_nafas: Create Vortex
-- bk_nafik: Unholy Beam
-- bk_nagpa: Deathly Ray
-- bk_necromancer-wizard: Arcane Burst
-- bk_necromite-of-myrkul: Claws of the Grave
-- bk_neogi-master: Tentacle of Hadar
 - bk_neothelid: Acid Breath 5
-- bk_neronvain: Eldritch Arrow
-- bk_nezznar-the-spider: Poison Blast
-- bk_night-blade: Dagger
-- bk_night-blade-of-bhaal: Dagger
 - bk_nightwalker: Finger of Doom {@recharge}
 - bk_nilbog: Mocking Word
-- bk_nine-fingers-keene: Dagger
-- bk_oculorb: Eye Beam; Withering Glare; Obsessive Rebuke [reactions]
+- bk_oculorb: Withering Glare; Obsessive Rebuke [reactions]
 - bk_oddlewin: Cloud of Cards
 - bk_ogre-chain-brute: Chain Sweep
 - bk_oneirovore: Warning Cry (1/Day)
-- bk_orcus: Necrotic Bolt
 - bk_orthon: Explosive Retribution [reactions]
-- bk_oshundo-the-alhoon: Arcane Bolt; Thundering Blast 5
-- bk_otherworldly-corrupter: Whispering Blade; Amorphous Escape (Costs 3 Actions) [legendary_actions]
+- bk_oshundo-the-alhoon: Thundering Blast 5
+- bk_otherworldly-corrupter: Amorphous Escape (Costs 3 Actions) [legendary_actions]
 - bk_otherworldly-steed: Otherworldly Slam
 - bk_otyugh-mutate: Chitin Slam
 - bk_pain-devil-excruciarch: Storm of Steel 4
 - bk_pari: Disorienting Futures
 - bk_pazrodine: Breath Weapon 5
-- bk_pharblex-spattergoo: Spear
 - bk_plant-spirit: Slam (Tree or Vine Only); Spore Spray (Fungus Only)
-- bk_prisoner-13: Tattooed Strike; Firestorm Tattoo 5
-- bk_psionic-ashenwight: Necrotic Shard; Psionic Crown 5
+- bk_prisoner-13: Firestorm Tattoo 5
+- bk_psionic-ashenwight: Psionic Crown 5
 - bk_psychic-gray-ooze: Mind Corrosion [reactions]
-- bk_pterafolk: Javelin
 - bk_quavilithku-spyder-fiend: Dissolving Web 5
-- bk_quickling: Dagger
-- bk_qunbraxel: Eldritch Bolt; Mind Blast 5
+- bk_qunbraxel: Mind Blast 5
 - bk_ramius: Divine Wave {@recharge}; Healing Touch [reactions]
 - bk_reanimated-companion: Dreadful Swipe
-- bk_reaper-of-bhaal: Dagger
 - bk_reaper-spirit: Reaping Scythe
 - bk_red-ruin: Explosive Hand Crossbow 5
 - bk_redcap: Ironbound Pursuit
 - bk_refraction-of-ilvaash: Mind Blast 5
-- bk_relentless-impaler: Wicked Spear; Spike Burst 5; Deepen Wounds (Costs 2 Actions) [legendary_actions]
+- bk_relentless-impaler: Spike Burst 5; Deepen Wounds (Costs 2 Actions) [legendary_actions]
 - bk_relentless-nightmare: Narcotize [legendary_actions]
 - bk_retriever: Force Beam
-- bk_rezmir: Caustic Bolt; Acid Breath 5
-- bk_riffler: Spectral Card; Card Spray 5
-- bk_rilsa-rael: Dagger
-- bk_rimmon: Wordplay; Connected Clauses (1/Day)
+- bk_rezmir: Acid Breath 5
+- bk_riffler: Card Spray 5
+- bk_rimmon: Connected Clauses (1/Day)
 - bk_rishaal-the-page-turner: Breath Weapon
 - bk_riverine: Whirlpool Rush [legendary_actions]; Raging Deluge (Costs 2 Actions) [legendary_actions]
 - bk_rosie-beestinger: Deflect Missiles [reactions]
@@ -598,100 +513,80 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_salamander-inferno-master: Blazing Movement [bonus_actions]
 - bk_sammaster-lich-form: Deathly Teleport [legendary_actions]
 - bk_sarevok: Flames of Bhaal
-- bk_severin: Burning Touch; Flaming Orb; Scorching Burst; Fiery Teleport (Costs 2 Actions) [legendary_actions]; Hellish Chains (Costs 3 Actions) [legendary_actions]
-- bk_shadar-kai-gloom-weaver: Shadow Spear
-- bk_shadar-kai-soul-monger: Shadow Dagger; Wave of Weariness 4
+- bk_severin: Scorching Burst; Fiery Teleport (Costs 2 Actions) [legendary_actions]; Hellish Chains (Costs 3 Actions) [legendary_actions]
+- bk_shadar-kai-soul-monger: Wave of Weariness 4
 - bk_shadow-dragon: Veil of Shadow [legendary_actions]
 - bk_shadow-spirit: Chilling Rend
 - bk_shockerstomper: Lightning Turret
 - bk_shredwing: Burrow 5
 - bk_sibriex: Squirt Bile
-- bk_skeletal-knight: Throwing Axe
-- bk_skull-lasher-of-myrkul: Ray of Sickness (1st-Level Spell; Requires a Spell Slot)
-- bk_skull-lord: Deathly Ray
 - bk_slithering-tracker: Life Leech
-- bk_solar-bastion-knight: Sunspear; Solar Flare 5
+- bk_solar-bastion-knight: Solar Flare 5
 - bk_spawn-of-kyuss: Burrowing Worm
 - bk_spectator: Spell Reflection [reactions]
 - bk_spellguard: Defensive Divination [reactions]
 - bk_spiderdragon: Spiderling Breath 5
-- bk_star-spawn-larva-mage: Eldritch Bolt; Plague of Worms {@recharge}
-- bk_star-spawn-seer: Psychic Orb; Collapse Distance {@recharge}
+- bk_star-spawn-larva-mage: Plague of Worms {@recharge}
+- bk_star-spawn-seer: Collapse Distance {@recharge}
 - bk_steel-defender: Force-Empowered Rend; Repair (3/Day)
 - bk_steel-predator: Stunning Roar 5
 - bk_storm-giant-quintessent: Wind Javelin; Thunderbolt (Costs 2 Actions) [legendary_actions]
 - bk_strahd-master-of-death-house: Blighted Fire 5
-- bk_strahd-s-animated-armor: Shocking Bolt
 - bk_styx-dragon: Constrict; Stygian Breath 5; Death Throw (Costs 3 Actions) [legendary_actions]
 - bk_su-monster: Psychic Crush 5
-- bk_sul-khatesh: Arcane Blast; Arcane Cataclysm (Recharges after a Long Rest); Maddening Secrets (Costs 3 Actions) [legendary_actions]
+- bk_sul-khatesh: Arcane Cataclysm (Recharges after a Long Rest); Maddening Secrets (Costs 3 Actions) [legendary_actions]
 - bk_swarm-of-piranhas: Bites
-- bk_swashbuckler: Dagger
 - bk_sword-wraith-commander: Call to Honor (1/Day); Martial Fury [bonus_actions]
 - bk_sythian-skalderang: Whispers of Azzagrat; Fiendish Rebuke (3/Day) [reactions]
 - bk_szass-tam: Deathly Teleport [legendary_actions]
-- bk_talis-the-white: Spear
-- bk_tasha-the-witch: Caustic Blast; Psychic Whip; Arcane Rebuff [reactions]
-- bk_tem-temble: Hoopak
-- bk_tentacled-aberrant-zealot: Psychic Rend; Mind Blast 5; Void Warp 5 [bonus_actions]
+- bk_tasha-the-witch: Psychic Whip; Arcane Rebuff [reactions]
+- bk_tentacled-aberrant-zealot: Mind Blast 5; Void Warp 5 [bonus_actions]
 - bk_the-gardener: Pacification [reactions]
 - bk_thrakkus: Breath Weapon (1/Day)
 - bk_thurstwell-vanthampur: Sacred Flame (Cantrip)
 - bk_tiamat: Black Dragon Head: Acid Breath (Costs 2 Actions) [legendary_actions]; Blue Dragon Head: Lightning Breath (Costs 2 Actions) [legendary_actions]; Green Dragon Head: Poison Breath (Costs 2 Actions) [legendary_actions]; Red Dragon Head: Fire Breath (Costs 2 Actions) [legendary_actions]; White Dragon Head: Cold Breath (Costs 2 Actions) [legendary_actions]
-- bk_tiax: Touch of Decay; Unholy Firebolt
-- bk_tixie-tockworth: Lightning Discharge; Scalding Steam 5 [bonus_actions]
+- bk_tiax: Unholy Firebolt
+- bk_tixie-tockworth: Scalding Steam 5 [bonus_actions]
 - bk_tlexolotl: Pyroclasm 5
-- bk_tortle: Spear
-- bk_tortle-druid: Nature's Wrath
 - bk_tower-hand: Deflect Missile [reactions]
-- bk_tower-sage: Arcane Burst
-- bk_transmuter-wizard: Arcane Burst
 - bk_trapper: Smother
 - bk_troglodyte-champion-of-laogzed: Acid Spray {@recharge}
-- bk_tyrant-shadow: Empathic Link; Shadows of Death {@recharge}; Mind Spike (Costs 2 Actions) [legendary_actions]
+- bk_tyrant-shadow: Empathic Link; Shadows of Death {@recharge}
 - bk_ulitharid: Mind Blast 5
 - bk_undead-spirit: Deathly Touch (Ghostly Only); Grave Bolt (Skeletal Only); Rotting Claw (Putrid Only)
 - bk_unspeakable-horror: Warp Mind [reactions]
 - bk_valetta: Breathe Weapon
-- bk_valindra-shadowmantle-toa: Paralyzing Touch; Disrupt Life (Costs 3 Actions) [legendary_actions]
+- bk_valindra-shadowmantle-toa: Disrupt Life (Costs 3 Actions) [legendary_actions]
 - bk_vecna-the-archlich: Flight of the Damned 5; Rotten Fate; Dread Counterspell [reactions]; Fell Rebuke [reactions]
-- bk_vegepygmy-chief: Spear; Spores (1/Day)
+- bk_vegepygmy-chief: Spores (1/Day)
 - bk_vegepygmy-moldmaker: Toxic Mold (2/Day)
-- bk_veiled-presence: Blade of Judgment; Searing Radiance (Costs 3 Actions) [legendary_actions]
+- bk_veiled-presence: Searing Radiance (Costs 3 Actions) [legendary_actions]
 - bk_venom-troll: Venom Spray {@recharge}
 - bk_vestige-companion: Vestige's Strike
-- bk_viari: Dagger
-- bk_volothamp-volo-geddarm: Dagger
 - bk_waeloquay: Whelm 4; Crush (Costs 2 Actions) [legendary_actions]
 - bk_war-priest: Holy Fire
-- bk_warforged-warrior: Javelin
 - bk_warlock-of-the-archfey: Bewildering Word
 - bk_warlock-of-the-fiend: Hellfire; Fiendish Rebuke (3/Day) [reactions]
-- bk_warlock-of-the-great-old-one: Dagger; Howling Void
-- bk_warrior-of-madarua: Spear
+- bk_warlock-of-the-great-old-one: Howling Void
 - bk_wastrilith: Grasping Spout
-- bk_water-elemental-myrmidon: Trident; Freezing Strikes {@recharge}
+- bk_water-elemental-myrmidon: Freezing Strikes {@recharge}
 - bk_wersten-kern: Terrifying Litany 5
 - bk_whirling-chandelier: Blazing Vortex 5
-- bk_whistler: Psychic Swipe; Otherworldly Melody 5
+- bk_whistler: Otherworldly Melody 5
 - bk_wildfire-spirit: Flame Seed; Fiery Teleportation
 - bk_wilfred-godefroy: Bone-Chilling Step [legendary_actions]
 - bk_windfall: Dragon's Fury; Dragon's Flare [legendary_actions]
 - bk_winter-eladrin: Frigid Rebuke [reactions]
 - bk_xanathar: Eye Rays
-- bk_xvart-warlock-of-raxivort: Raxivort's Bite
 - bk_yestabrod: Caustic Spores (1/Day); Corpse Burst [legendary_actions]; Foul Absorption [legendary_actions]
-- bk_yuan-ti-mind-whisperer: Spectral Fangs
-- bk_yuan-ti-nightmare-speaker: Spectral Fangs; Invoke Nightmare (Recharges after a Short or Long Rest)
-- bk_yuan-ti-pit-master: Spectral Fangs
-- bk_zagum: Oration
+- bk_yuan-ti-nightmare-speaker: Invoke Nightmare (Recharges after a Short or Long Rest)
 - bk_zaratan: Spew Debris 5; Earth-Shaking Movement [bonus_actions]
 - bk_zargon-the-returner: Slime Wave 5; Defiant Essence [reactions]; Slime Spray [reactions]
 - bk_zariel: Horrid Touch 5; Immolating Gaze (Costs 2 Actions) [legendary_actions]
 - bk_zariel-mpmm: Horrid Touch 5; Immolating Gaze (Costs 2 Actions) [legendary_actions]
 - bk_zindar: Fire Breath
-- bk_zorak-lightdrinker: Dwarven Thrower; Children of the Night (1/Day)
-- bk_zythan: Dagger; Arcane Burst; Spirit Fissure 4
+- bk_zorak-lightdrinker: Children of the Night (1/Day)
+- bk_zythan: Spirit Fissure 4
 
 ## Spells
 

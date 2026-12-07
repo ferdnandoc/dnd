@@ -12,7 +12,7 @@ export type MonsterAction = { name: string; desc: string; parsed: ParsedAction }
 const ABILITY_KEYS: readonly AbilityKey[] = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
 const ABILITY_NAMES = 'strength|dexterity|constitution|intelligence|wisdom|charisma';
 
-const ATTACK_NEW = /\b(?:melee|ranged|melee or ranged) attack roll:\s*([+-]\d+)/i;
+const ATTACK_NEW = /\b(?:melee|ranged|melee or ranged)(?: spell| weapon)? attack roll:\s*([+-]\d+)/i;
 const ATTACK_OLD = /([+-]\d+)\s+to hit\b(?!\s+with spell attacks)/i;
 const SAVE_NEW = new RegExp(`(?<![a-z])(${ABILITY_NAMES}) saving throw:[\\s_*]*dc\\s*(\\d+)`, 'i');
 const SAVE_OLD = new RegExp(`\\bdc\\s*(\\d+)\\s+(${ABILITY_NAMES}) saving throw`, 'i');

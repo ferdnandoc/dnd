@@ -34,6 +34,31 @@ describe('cleanActionText', () => {
     expect(t).toContain('Dexterity Saving Throw: DC 12');
     expect(t).toContain('Failure: 14 (4d6) Fire damage. Success: Half damage.');
   });
+  it('reads the compact spell and combined attack lines', () => {
+    expect(cleanActionText('ms 4, reach 5 ft. {@h}5 (1d6) cold damage.')).toContain('Melee Spell Attack Roll: +4, reach 5 ft.');
+    expect(cleanActionText('ms 15 to hit, reach 5 ft., one creature. {@h}10 (3d6) cold damage.')).toContain(
+      'Melee Spell Attack Roll: +15 to hit, reach 5 ft.',
+    );
+    expect(cleanActionText('rs 8 to hit, range 120 ft., one target. {@h}28 (8d6) force damage.')).toContain(
+      'Ranged Spell Attack Roll: +8 to hit, range 120 ft.',
+    );
+    expect(cleanActionText('ms,rs 7 to hit, reach 15 ft. or range 120 ft., one target. {@h}14 (3d6 + 4) psychic damage.')).toContain(
+      'Melee or Ranged Spell Attack Roll: +7 to hit, reach 15 ft. or range 120 ft.',
+    );
+    expect(cleanActionText('mw,rw 3 to hit, reach 5 ft. or range 20/60 ft., one target. {@h}4 (1d6 + 1) slashing damage.')).toContain(
+      'Melee or Ranged Weapon Attack Roll: +3 to hit, reach 5 ft. or range 20/60 ft.',
+    );
+  });
+  it('turns a compact save line into a save even without a Failure: branch', () => {
+    const t = cleanActionText(
+      'dex 20, each creature in a 30-foot Emanation. 1 39 (6d12) Force damage and the target has the Restrained condition.',
+    );
+    expect(t).toContain('Dexterity Saving Throw: DC 20');
+    const mid = cleanActionText(
+      'm 3, reach 5 ft. {@h}3 (1d4 + 1) Piercing damage. If the target is a creature, it is subjected to the following effect. con 11. 1 The target has the Restrained condition.',
+    );
+    expect(mid).toContain('Constitution Saving Throw: DC 11.');
+  });
   it('leaves plain text alone and has no raw tags left', () => {
     const plain = 'Melee Attack Roll: +4, reach 5 ft. Hit: 5 (1d6 + 2) Slashing damage.';
     expect(cleanActionText(plain)).toBe(plain);
@@ -72,6 +97,36 @@ describe('parseMonsterAction with the compact book format', () => {
       desc: 'dex 12, each creature in a 10-foot Emanation. {@actSaveFail} 14 (4d6) Fire damage. {@actSaveSuccess} Half damage.',
     });
     expect(a?.parsed).toMatchObject({ kind: 'save', ability: 'dex', dc: 12, halfOnSuccess: true, damage: [{ dice: '4d6', type: 'fire' }] });
+  });
+  it('reads the compact spell attacks and the combined weapon line', () => {
+    const ms = parseMonsterAction({ name: 'Paralyzing Touch', desc: 'ms 15 to hit, reach 5 ft., one creature. {@h}10 (3d6) cold damage.' });
+    expect(ms?.parsed).toMatchObject({ kind: 'attack', toHit: 15, damage: [{ dice: '3d6', type: 'cold' }] });
+    expect(monsterActionRange('ms 15 to hit, reach 5 ft., one creature. {@h}10 (3d6) cold damage.')).toBe('melee');
+    const rs = parseMonsterAction({ name: 'Arcane Bolt', desc: 'rs 8 to hit, range 120 ft., one target. {@h}28 (8d6) force damage.' });
+    expect(rs?.parsed).toMatchObject({ kind: 'attack', toHit: 8, damage: [{ dice: '8d6', type: 'force' }] });
+    expect(monsterActionRange('rs 8 to hit, range 120 ft., one target. {@h}28 (8d6) force damage.')).toBe('ranged');
+    const msrs = parseMonsterAction({
+      name: 'Psychic Rend',
+      desc: 'ms,rs 7 to hit, reach 15 ft. or range 120 ft., one target. {@h}14 (3d6 + 4) psychic damage.',
+    });
+    expect(msrs?.parsed).toMatchObject({ kind: 'attack', toHit: 7, damage: [{ dice: '3d6+4', type: 'psychic' }] });
+    const mwrw = parseMonsterAction({
+      name: 'Handaxe',
+      desc: 'mw,rw 3 to hit, reach 5 ft. or range 20/60 ft., one target. {@h}4 (1d6 + 1) slashing damage.',
+    });
+    expect(mwrw?.parsed).toMatchObject({ kind: 'attack', toHit: 3, damage: [{ dice: '1d6+1', type: 'slashing' }] });
+  });
+  it('reads a compact save without a Failure: branch', () => {
+    const a = parseMonsterAction({
+      name: 'Deathly Grasp',
+      desc: 'dex 20, each creature in a 30-foot Emanation. 1 39 (6d12) Force damage and the target has the Restrained condition.',
+    });
+    expect(a?.parsed).toMatchObject({ kind: 'save', ability: 'dex', dc: 20, damage: [{ dice: '6d12', type: 'force' }] });
+    const breath = parseMonsterAction({
+      name: 'Paralyzing Breath',
+      desc: 'con 20, each creature in a 60-foot Cone. 1 The target has the Incapacitated condition until the end of its next turn.',
+    });
+    expect(breath?.parsed).toMatchObject({ kind: 'save', ability: 'con', dc: 20, damage: [] });
   });
   it('stays other for text without an attack', () => {
     expect(parseMonsterAction({ name: 'Nimble Escape', desc: 'The goblin takes the Disengage or Hide action.' })?.parsed).toEqual({ kind: 'other' });

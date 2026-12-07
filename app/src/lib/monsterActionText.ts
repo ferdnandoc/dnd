@@ -29,6 +29,10 @@ const COMPACT_ATTACK_WORD: Record<string, string> = {
   mr: 'Melee or Ranged Attack Roll',
   mw: 'Melee Weapon Attack',
   rw: 'Ranged Weapon Attack',
+  ms: 'Melee Spell Attack Roll',
+  rs: 'Ranged Spell Attack Roll',
+  'ms,rs': 'Melee or Ranged Spell Attack Roll',
+  'mw,rw': 'Melee or Ranged Weapon Attack Roll',
 };
 
 const SIMPLE_TAGS: Record<string, string> = {
@@ -65,18 +69,18 @@ function tagText(name: string, arg: string): string {
 /** Replaces the import tags and compact attack and save lines with plain text. Plain text passes through unchanged. */
 export function cleanActionText(text: string): string {
   let out = text.replace(/\{@([A-Za-z]+)([^}]*)\}/g, (_m, name: string, arg: string) => tagText(name, arg.trim()));
-  // "m 4, reach 5 ft." / "mw 4 to hit, reach 5 ft." / "m,r 5, reach 5 ft. or range 120 ft."
+  // "m 4, reach 5 ft." / "mw 4 to hit, reach 5 ft." / "ms 4, reach 5 ft." / "ms,rs 7 to hit, reach 5 ft. or range 120 ft."
   out = out.replace(
-    /(?<![\w,])(m,r|mr|mw|rw|m|r)\s+([+-]?\d+)(?=\s*,\s*(?:reach|range)\b|\s+to hit\b)/gi,
+    /(?<![\w,])(ms,rs|mw,rw|m,r|mr|mw|rw|ms|rs|m|r)\s+([+-]?\d+)(?=\s*,\s*(?:reach|range)\b|\s+to hit\b)/gi,
     (_m, kind: string, n: string) => `${COMPACT_ATTACK_WORD[kind.toLowerCase()]}: ${/^[+-]/.test(n) ? n : `+${n}`}`,
   );
-  // "dex 20, each creature ... Failure: ..." (only where a failure branch follows)
-  if (/Failure: /.test(out)) {
-    out = out.replace(
-      /(?<![\w])(str|dex|con|int|wis|cha)\s+(\d+)(?=\s*[,.])/gi,
-      (_m, ab: string, dc: string) => `${ABILITY_WORD[ab.toLowerCase()]} Saving Throw: DC ${dc}`,
-    );
-  }
+  // "dex 20, each creature ... Failure: ..." - compact save lines start with the ability and DC.
+  // The Failure: branch is the usual case, but some saves spell the failure out as numbered
+  // outcomes ("1 The target has the Incapacitated condition...") instead, so it is not required.
+  out = out.replace(
+    /(?<![\w])(str|dex|con|int|wis|cha)\s+(\d+)(?=\s*[,.])/gi,
+    (_m, ab: string, dc: string) => `${ABILITY_WORD[ab.toLowerCase()]} Saving Throw: DC ${dc}`,
+  );
   return out.replace(/[ \t]{2,}/g, ' ');
 }
 
