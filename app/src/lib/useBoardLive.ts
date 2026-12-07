@@ -83,7 +83,7 @@ export function useBoardLive({
       setPings((prev) => addPing(prev, ping, Date.now()));
       expire();
       const status = await channelRef.current.send({ type: 'broadcast', event: 'ping', payload: ping });
-      return status === 'ok' || status === 'timed out' || status === 'error' ? status : 'error';
+      return (status === 'ok' || status === 'timed out' ? status : 'error') as 'ok' | 'timed out' | 'error';
     },
     [userId, expire],
   );
