@@ -2,6 +2,7 @@
 import { planProjectiles, projectileDice } from './projectiles';
 import { castTargetIds } from './spellArea';
 import { castDamageDice, castHealing, validateRollConfig, type RollConfig } from './spells';
+import type { DeclareCastInput } from './useCombatAttacks';
 
 export type CastStep = 'attack' | 'damage' | 'heal';
 
@@ -75,4 +76,41 @@ export function castRoute(args: { kind: 'attack' | 'save' | 'auto'; area: boolea
   if (targetIds.length === 0) return { route: 'each' };
   if (args.area || targetIds.length > 1) return { route: 'cast', targetIds };
   return { route: 'each' };
+}
+
+/**
+ * The one call a monster area cast makes: combat_declare_cast rolls the damage once for the whole
+ * cast and the server makes one card per target, each with its own save to roll later. This is the
+ * same call the player path makes for area spells. The shape mirrors the old per-target
+ * declareSpell loop, minus the per-target cover tag: declare_cast takes no reasons, so the cover
+ * suggestion stays in the panel list (and the player path has the same shape). A condition with no
+ * rounds lasts 10 rounds, as before.
+ */
+export function areaCastInput(args: {
+  casterId: string;
+  targetIds: readonly string[];
+  label: string;
+  saveAbility: string;
+  saveDc: number;
+  halfOnSave: boolean;
+  damage: { type: string; dice: string; bonus: number }[];
+  slotLevel: number | null;
+  condition: string | null;
+  conditionRounds: number | null;
+  secret: boolean;
+}): DeclareCastInput {
+  return {
+    casterId: args.casterId,
+    targetIds: [...args.targetIds],
+    label: args.label,
+    kind: 'save',
+    saveAbility: args.saveAbility,
+    saveDc: args.saveDc,
+    halfOnSave: args.halfOnSave,
+    damage: args.damage,
+    slotLevel: args.slotLevel,
+    condition: args.condition,
+    conditionRounds: args.condition ? args.conditionRounds ?? 10 : null,
+    secret: args.secret,
+  };
 }

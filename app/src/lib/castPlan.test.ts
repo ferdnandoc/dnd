@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { castRoute, planCast } from './castPlan';
+import { areaCastInput, castRoute, planCast } from './castPlan';
 
 const base = { slotLevel: 3, hasSpellAttack: true, saveDc: 15, currentConcentration: null as string | null };
 
@@ -75,5 +75,51 @@ describe('castRoute', () => {
   });
   it('an empty list has nothing to cast', () => {
     expect(castRoute({ ...b, area: true, targetIds: [] })).toEqual({ route: 'each' });
+  });
+});
+
+describe('areaCastInput', () => {
+  const base = {
+    casterId: 'caster',
+    targetIds: ['a', 'b'],
+    label: 'Fireball',
+    saveAbility: 'dex',
+    saveDc: 15,
+    halfOnSave: true,
+    damage: [{ type: 'fire', dice: '8d6', bonus: 0 }],
+    slotLevel: 3,
+    condition: null as string | null,
+    conditionRounds: null as number | null,
+    secret: false,
+  };
+  it('sends one shared save cast for every target', () => {
+    const input = areaCastInput(base);
+    expect(input).toEqual({
+      casterId: 'caster',
+      targetIds: ['a', 'b'],
+      label: 'Fireball',
+      kind: 'save',
+      saveAbility: 'dex',
+      saveDc: 15,
+      halfOnSave: true,
+      damage: [{ type: 'fire', dice: '8d6', bonus: 0 }],
+      slotLevel: 3,
+      condition: null,
+      conditionRounds: null,
+      secret: false,
+    });
+  });
+  it('keeps the condition and defaults its rounds to 10', () => {
+    expect(areaCastInput({ ...base, condition: 'prone', conditionRounds: null }).conditionRounds).toBe(10);
+    expect(areaCastInput({ ...base, condition: 'prone', conditionRounds: 3 }).conditionRounds).toBe(3);
+  });
+  it('drops the rounds without a condition', () => {
+    expect(areaCastInput({ ...base, condition: null, conditionRounds: 3 }).conditionRounds).toBeNull();
+  });
+  it('copies the target list', () => {
+    const ids = ['a', 'b'];
+    const input = areaCastInput({ ...base, targetIds: ids });
+    ids.push('c');
+    expect(input.targetIds).toEqual(['a', 'b']);
   });
 });
