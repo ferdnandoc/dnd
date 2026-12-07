@@ -8,12 +8,12 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 
 | Source | Total | automated | automated_no_damage | multiattack | healing_or_temp_hp | other_with_dice | no_dice |
 |---|---|---|---|---|---|---|---|
-| SRD local (331 monsters) | 989 | 528 | 66 | 178 | 3 | 4 | 210 |
-| Books (1434 monsters) | 4781 | 2048 | 136 | 968 | 70 | 583 | 976 |
+| SRD local (331 monsters) | 989 | 546 | 50 | 178 | 3 | 3 | 209 |
+| Books (1434 monsters) | 4781 | 2074 | 110 | 968 | 70 | 583 | 976 |
 
 ### SRD local: actions to review
 
-#### automated_no_damage (66)
+#### automated_no_damage (50)
 
 - aboleth: Dominate Mind
 - adult-brass-dragon: Sleep Breath
@@ -26,54 +26,39 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - ancient-copper-dragon: Slowing Breath
 - ancient-gold-dragon: Weakening Breath
 - ancient-silver-dragon: Paralyzing Breath
-- awakened-shrub: Rake
-- badger: Bite
 - basilisk: Petrifying Gaze (Recharge 4-6) [bonus_actions]
-- bat: Bite
 - brass-dragon-wyrmling: Sleep Breath
 - bronze-dragon-wyrmling: Repulsion Breath
 - bugbear-stalker: Quick Grapple [bonus_actions]
-- cat: Scratch
+- chain-devil: Unnerving Gaze [reactions]
 - chuul: Paralyzing Tentacles
 - cloaker: Moan [bonus_actions]
 - copper-dragon-wyrmling: Slowing Breath
-- crab: Claw
 - doppelganger: Unsettling Visage
 - dretch: Fetid Cloud
 - dust-mephit: Blinding Breath
 - ettercap: Web Strand
-- frog: Bite
 - ghost: Possession
-- giant-fire-beetle: Bite
 - giant-spider: Web
 - gold-dragon-wyrmling: Weakening Breath
 - gorgon: Petrifying Breath
 - half-dragon: Dragon's Breath
 - harpy: Luring Song
-- hawk: Talons
-- homunculus: Bite
 - kraken: Toxic Ink [legendary_actions]
 - lion: Roar
-- lizard: Bite
 - medusa: Petrifying Gaze [bonus_actions]
 - mummy: Dreadful Glare
-- octopus: Tentacles
-- owl: Talons
-- piranha: Bite
 - pirate: Enthralling Panache
 - pirate-captain: Captain's Charm [bonus_actions]
 - quasit: Scare
-- rat: Bite
-- raven: Beak
 - roper: Tentacle
 - rust-monster: Antennae
 - silver-dragon-wyrmling: Paralyzing Breath
 - solar: Blinding Gaze [legendary_actions]
 - sphinx-of-lore: Weight of Years [legendary_actions]
 - sphinx-of-valor: Weight of Years [legendary_actions]
-- sprite: Enchanting Bow; Heart Sight
+- sprite: Heart Sight
 - swarm-of-ravens: Cacophony
-- weasel: Bite
 - will-o-wisp: Consume Life [bonus_actions]
 - young-brass-dragon: Sleep Breath
 - young-bronze-dragon: Repulsion Breath
@@ -87,16 +72,15 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - frost-giant: War Cry [bonus_actions]
 - unicorn: Shimmering Shield [legendary_actions]
 
-#### other_with_dice (4)
+#### other_with_dice (3)
 
 - giant-frog: Swallow
 - giant-toad: Swallow
 - lich: Deathly Teleport [legendary_actions]
-- stone-giant: Deflect Missile [reactions]
 
 ### Books: actions to review
 
-#### automated_no_damage (136)
+#### automated_no_damage (110)
 
 - bk_aboleth: Dominate Mind (2/Day)
 - bk_abveku: Mesmerizing Dance 5
@@ -110,11 +94,7 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_ancient-copper-dragon: Slowing Breath
 - bk_ancient-gold-dragon: Weakening Breath
 - bk_ancient-spirit-dragon: Time-Warping Breath
-- bk_awakened-rat: Bite
-- bk_awakened-shrub: Rake
-- bk_badger: Bite
 - bk_banshee: Horrify
-- bk_bat: Bite
 - bk_bodytaker-plant: Entrapping Pod
 - bk_boneless: Unraveling Flesh (1/Day) [bonus_actions]
 - bk_brass-dragon-wyrmling: Sleep Breath
@@ -122,22 +102,16 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_bugbear-stalker: Quick Grapple [bonus_actions]
 - bk_carrion-crawler: Paralyzing Tentacles
 - bk_carrionette: Soul Swap 5
-- bk_cat: Scratch
 - bk_chasme: Drone [bonus_actions]
 - bk_choldrith: Web 5
 - bk_chuul: Paralyzing Tentacles
 - bk_cloaker: Moan [bonus_actions]
 - bk_copper-dragon-wyrmling: Slowing Breath
-- bk_corrupted-rat: Bite
-- bk_crab: Claw
-- bk_cranium-rat: Bite
-- bk_crawling-claw: Slam
 - bk_dardew: Silver Tongue [bonus_actions]
 - bk_demilich: Energy Drain [legendary_actions]; Grave-Dust Flight [legendary_actions]
 - bk_doppelganger: Unsettling Visage {@recharge}
 - bk_dretch: Fetid Cloud (1/Day)
 - bk_drow-arachnomancer: Web (Spider Form Only; 5)
-- bk_duke-thalamra-vanthampur: Unarmed Strike
 - bk_dust-mephit: Blinding Breath {@recharge}
 - bk_ebonbane: Runic Flare [legendary_actions]
 - bk_elemental-cataclysm: Elemental Burst; Rumbling Movement [legendary_actions]
@@ -151,10 +125,7 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_female-steeder: Sticky Leg
 - bk_female-steeder-oota: Sticky Leg (Recharges when the Steeder Has No Creatures Grappled)
 - bk_flumph: Stench Spray (1/Day)
-- bk_frog: Bite
-- bk_gazer: Bite
 - bk_ghost: Possession {@recharge}
-- bk_giant-fire-beetle: Bite
 - bk_giant-spider: Web 5
 - bk_glaive: Spiked Glaive
 - bk_gold-dragon-wyrmling: Weakening Breath
@@ -164,9 +135,7 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_harkon-lukas: Enthralling Performance (Humanoid Form Only)
 - bk_harpy: Luring Song
 - bk_haunting-revenant: Invitation
-- bk_hawk: Talons
 - bk_hlam: Unarmed Strike
-- bk_homunculus: Bite
 - bk_inquisitor-of-the-mind-fire: Inquisitor's Command 5
 - bk_intellect-devourer: Steal Body
 - bk_ivana-boritsi: Toxin Wave [legendary_actions]
@@ -176,8 +145,6 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_kraken: Toxic Ink [legendary_actions]
 - bk_kuo-toa: Sticky Net (1/Day)
 - bk_lion: Roar
-- bk_living-unseen-servant: Slam
-- bk_lizard: Bite
 - bk_male-steeder: Sticky Leg
 - bk_male-steeder-oota: Sticky Leg (Recharges when the Steeder Has No Creatures Grappled)
 - bk_mist-horror: Instill Dread 4 [bonus_actions]
@@ -188,14 +155,9 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_necrichor: Blood Puppeteering {@recharge}
 - bk_nightgaunt: Tickle [bonus_actions]
 - bk_nothic: Weird Insight {@recharge} [bonus_actions]
-- bk_octopus: Tentacles
-- bk_owl: Talons
 - bk_pirate: Enthralling Panache
 - bk_pirate-captain: Captain's Charm [bonus_actions]
-- bk_pixie: Faerie Dust
 - bk_quasit: Scare (1/Day)
-- bk_rat: Bite
-- bk_raven: Beak
 - bk_revenant: Vengeful Glare
 - bk_roper: Tentacle
 - bk_ruin-spider: Web 5
@@ -208,17 +170,15 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 - bk_sphinx-of-lore: Weight of Years [legendary_actions]
 - bk_sphinx-of-valor: Weight of Years [legendary_actions]
 - bk_spirit-dragon-wyrmling: Time-Warping Breath
-- bk_sprite: Enchanting Bow; Heart Sight
-- bk_sprite-skirmisher: Enchanting Bow; Heart Sight
+- bk_sprite: Heart Sight
+- bk_sprite-skirmisher: Heart Sight
 - bk_swarm-of-ravens: Cacophony {@recharge}
-- bk_sylgar: Bite
 - bk_umber-hulk: Confusing Gaze 5 [bonus_actions]
 - bk_unspeakable-horror: Phantasmic Assault
 - bk_vampire-mind-flayer: Mind Burst 5
 - bk_venger: Magic-Binding Chains [legendary_actions]
 - bk_violet-fungus-necrohulk: Absorb Body [bonus_actions]
 - bk_vladeska-drakov: Dreadful Impaling [legendary_actions]
-- bk_weasel: Bite
 - bk_will-o-wisp: Consume Life [bonus_actions]
 - bk_winged-kobold: Chromatic Spittle
 - bk_yithian: Mind Swap {@recharge} [bonus_actions]
@@ -723,19 +683,19 @@ Categories: `automated` (attack or save with damage; for spells also suggested d
 
 | Source | Total | automated | automated_no_damage | multiattack | healing_or_temp_hp | other_with_dice | no_dice |
 |---|---|---|---|---|---|---|---|
-| SRD local | 339 | 91 | 73 | 0 | 14 | 11 | 150 |
-| Books | 550 | 196 | 112 | 0 | 26 | 15 | 201 |
+| SRD local | 339 | 99 | 65 | 0 | 14 | 11 | 150 |
+| Books | 550 | 206 | 102 | 0 | 26 | 15 | 201 |
 
 | Source | Attack | Save | Suggested damage dice | Nothing suggested |
 |---|---|---|---|---|
-| SRD local | 21 | 132 | 91 | 175 |
-| Books | 39 | 250 | 196 | 242 |
+| SRD local | 21 | 132 | 99 | 175 |
+| Books | 39 | 250 | 206 | 242 |
 
 ### SRD local: spells to review
 
-#### automated_no_damage (73)
+#### automated_no_damage (65)
 
-animal-friendship, animal-messenger, antipathysympathy, arcane-sword, bane, banishment, beacon-of-hope, blindnessdeafness, calm-emotions, charm-monster, charm-person, chromatic-orb, color-spray, command, compulsion, confusion, conjure-elemental, conjure-fey, counterspell, delayed-blast-fireball, detect-thoughts, divine-word, dominate-beast, dominate-monster, dominate-person, dragons-breath, enlargereduce, entangle, enthrall, eyebite, faerie-fire, fear, flame-blade, flesh-to-stone, forcecage, gaseous-form, glyph-of-warding, grease, guardian-of-faith, gust-of-wind, haste, hideous-laughter, hold-monster, hold-person, holy-aura, hypnotic-pattern, imprisonment, irresistible-dance, levitate, magic-circle, magic-jar, mass-suggestion, modify-memory, planar-binding, polymorph, power-word-stun, ray-of-enfeeblement, resilient-sphere, reverse-gravity, sanctuary, scrying, seeming, sleep, sleet-storm, slow, sorcerous-burst, spiritual-weapon, stinking-cloud, suggestion, telekinesis, true-polymorph, wall-of-stone, zone-of-truth
+animal-friendship, animal-messenger, antipathysympathy, bane, banishment, beacon-of-hope, blindnessdeafness, calm-emotions, charm-monster, charm-person, color-spray, command, compulsion, confusion, counterspell, delayed-blast-fireball, detect-thoughts, divine-word, dominate-beast, dominate-monster, dominate-person, enlargereduce, entangle, enthrall, eyebite, faerie-fire, fear, flesh-to-stone, forcecage, gaseous-form, glyph-of-warding, grease, guardian-of-faith, gust-of-wind, haste, hideous-laughter, hold-monster, hold-person, holy-aura, hypnotic-pattern, imprisonment, irresistible-dance, levitate, magic-circle, magic-jar, mass-suggestion, modify-memory, planar-binding, polymorph, power-word-stun, ray-of-enfeeblement, resilient-sphere, reverse-gravity, sanctuary, scrying, seeming, sleep, sleet-storm, slow, stinking-cloud, suggestion, telekinesis, true-polymorph, wall-of-stone, zone-of-truth
 
 #### healing_or_temp_hp (14)
 
@@ -747,9 +707,9 @@ alter-self, bless, blink, conjure-minor-elementals, control-weather, forbiddance
 
 ### Books: spells to review
 
-#### automated_no_damage (112)
+#### automated_no_damage (102)
 
-bk_animal-friendship, bk_animal-messenger, bk_antipathy-sympathy, bk_aura-of-evasion, bk_bane, bk_banishment, bk_beacon-of-hope, bk_blindness-deafness, bk_calm-emotions, bk_cause-fear, bk_chaos-bolt, bk_charm-monster, bk_charm-person, bk_chromatic-orb, bk_color-spray, bk_command, bk_compelled-duel, bk_compulsion, bk_confusion, bk_conjure-elemental, bk_conjure-fey, bk_control-winds, bk_counterspell, bk_crown-of-madness, bk_delayed-blast-fireball, bk_detect-thoughts, bk_dispel-evil-and-good, bk_disruptive-tune, bk_divine-word, bk_dominate-beast, bk_dominate-monster, bk_dominate-person, bk_dragon-s-breath, bk_earthbind, bk_elemental-bane, bk_elminster-s-effulgent-spheres, bk_enemies-abound, bk_enlarge-reduce, bk_entangle, bk_enthrall, bk_eyebite, bk_faerie-fire, bk_fast-friends, bk_fear, bk_flame-blade, bk_flesh-to-stone, bk_forcecage, bk_friends, bk_gaseous-form, bk_glyph-of-warding, bk_grease, bk_guardian-of-faith, bk_gust, bk_gust-of-wind, bk_haste, bk_hold-monster, bk_hold-person, bk_holy-aura, bk_holy-star-of-mystra, bk_hypnotic-pattern, bk_illusory-dragon, bk_illusory-dragon-xge, bk_imprisonment, bk_incite-greed, bk_inflict-doubt, bk_intellect-fortress, bk_investiture-of-stone, bk_jim-s-glowing-coin, bk_levitate, bk_magic-circle, bk_magic-jar, bk_magic-stone, bk_mass-polymorph, bk_mass-suggestion, bk_modify-memory, bk_mordenkainen-s-sword, bk_motivational-speech, bk_otiluke-s-resilient-sphere, bk_otto-s-irresistible-dance, bk_planar-binding, bk_polymorph, bk_power-word-pain-xge, bk_power-word-stun, bk_prismatic-spray, bk_prismatic-wall, bk_pyrotechnics, bk_ray-of-enfeeblement, bk_reverse-gravity, bk_sanctuary, bk_scatter, bk_scrying, bk_seeming, bk_sleep, bk_sleet-storm, bk_slow, bk_snare, bk_songal-s-elemental-suffusion, bk_sorcerous-burst, bk_spirit-lantern, bk_spiritual-weapon, bk_stinking-cloud, bk_suggestion, bk_summon-greater-demon, bk_tasha-s-hideous-laughter, bk_telekinesis, bk_temple-of-the-gods, bk_true-polymorph, bk_uncertain-footing, bk_wall-of-stone, bk_watery-sphere, bk_waves-of-exhaustion, bk_zone-of-truth
+bk_animal-friendship, bk_animal-messenger, bk_antipathy-sympathy, bk_aura-of-evasion, bk_bane, bk_banishment, bk_beacon-of-hope, bk_blindness-deafness, bk_calm-emotions, bk_cause-fear, bk_chaos-bolt, bk_charm-monster, bk_charm-person, bk_color-spray, bk_command, bk_compelled-duel, bk_compulsion, bk_confusion, bk_control-winds, bk_counterspell, bk_crown-of-madness, bk_delayed-blast-fireball, bk_detect-thoughts, bk_dispel-evil-and-good, bk_disruptive-tune, bk_divine-word, bk_dominate-beast, bk_dominate-monster, bk_dominate-person, bk_earthbind, bk_elemental-bane, bk_elminster-s-effulgent-spheres, bk_enemies-abound, bk_enlarge-reduce, bk_entangle, bk_enthrall, bk_eyebite, bk_faerie-fire, bk_fast-friends, bk_fear, bk_flesh-to-stone, bk_forcecage, bk_friends, bk_gaseous-form, bk_glyph-of-warding, bk_grease, bk_guardian-of-faith, bk_gust, bk_gust-of-wind, bk_haste, bk_hold-monster, bk_hold-person, bk_holy-aura, bk_holy-star-of-mystra, bk_hypnotic-pattern, bk_illusory-dragon, bk_illusory-dragon-xge, bk_imprisonment, bk_incite-greed, bk_inflict-doubt, bk_intellect-fortress, bk_investiture-of-stone, bk_jim-s-glowing-coin, bk_levitate, bk_magic-circle, bk_magic-jar, bk_mass-polymorph, bk_mass-suggestion, bk_modify-memory, bk_motivational-speech, bk_otiluke-s-resilient-sphere, bk_otto-s-irresistible-dance, bk_planar-binding, bk_polymorph, bk_power-word-pain-xge, bk_power-word-stun, bk_prismatic-spray, bk_prismatic-wall, bk_pyrotechnics, bk_ray-of-enfeeblement, bk_reverse-gravity, bk_sanctuary, bk_scatter, bk_scrying, bk_seeming, bk_sleep, bk_sleet-storm, bk_slow, bk_snare, bk_songal-s-elemental-suffusion, bk_stinking-cloud, bk_suggestion, bk_summon-greater-demon, bk_tasha-s-hideous-laughter, bk_telekinesis, bk_temple-of-the-gods, bk_true-polymorph, bk_uncertain-footing, bk_wall-of-stone, bk_watery-sphere, bk_waves-of-exhaustion, bk_zone-of-truth
 
 #### healing_or_temp_hp (26)
 
@@ -761,10 +721,10 @@ bk_absorb-elements, bk_alter-self, bk_blade-ward, bk_bless, bk_blink, bk_conjure
 
 ## Spells that mention dice in the text but get no suggested dice
 
-#### SRD local (32)
+#### SRD local (24)
 
-alter-self, arcane-sword, bane, bless, blink, chromatic-orb, confusion, conjure-elemental, conjure-fey, conjure-minor-elementals, control-weather, cure-wounds, delayed-blast-fireball, dragons-breath, enlargereduce, false-life, flame-blade, forbiddance, glyph-of-warding, guidance, healing-word, heroes-feast, mass-cure-wounds, mass-healing-word, prayer-of-healing, ray-of-enfeeblement, regenerate, reincarnate, resistance, sorcerous-burst, spiritual-weapon, time-stop
+alter-self, bane, bless, blink, confusion, conjure-minor-elementals, control-weather, cure-wounds, delayed-blast-fireball, enlargereduce, false-life, forbiddance, glyph-of-warding, guidance, healing-word, heroes-feast, mass-cure-wounds, mass-healing-word, prayer-of-healing, ray-of-enfeeblement, regenerate, reincarnate, resistance, time-stop
 
-#### Books (53)
+#### Books (43)
 
-bk_absorb-elements, bk_alter-self, bk_alustriel-s-mooncloak, bk_aura-of-vitality, bk_bane, bk_blade-ward, bk_bless, bk_blink, bk_chaos-bolt, bk_chromatic-orb, bk_confusion, bk_conjure-elemental, bk_conjure-fey, bk_conjure-minor-elementals, bk_control-weather, bk_cure-wounds, bk_delayed-blast-fireball, bk_dragon-s-breath, bk_elemental-bane, bk_elemental-weapon, bk_elminster-s-effulgent-spheres, bk_enlarge-reduce, bk_false-life, bk_flame-blade, bk_forbiddance, bk_glyph-of-warding, bk_guidance, bk_healing-spirit, bk_healing-word, bk_heroes-feast, bk_holy-star-of-mystra, bk_illusory-dragon, bk_illusory-dragon-xge, bk_infernal-calling, bk_magic-stone, bk_mass-cure-wounds, bk_mass-healing-word, bk_mordenkainen-s-sword, bk_prayer-of-healing, bk_prismatic-spray, bk_ray-of-enfeeblement, bk_regenerate, bk_reincarnate, bk_resistance, bk_reweave-fate, bk_songal-s-elemental-suffusion, bk_sorcerous-burst, bk_soul-cage, bk_spirit-lantern, bk_spirit-shroud, bk_spiritual-weapon, bk_summon-greater-demon, bk_time-stop
+bk_absorb-elements, bk_alter-self, bk_alustriel-s-mooncloak, bk_aura-of-vitality, bk_bane, bk_blade-ward, bk_bless, bk_blink, bk_chaos-bolt, bk_confusion, bk_conjure-minor-elementals, bk_control-weather, bk_cure-wounds, bk_delayed-blast-fireball, bk_elemental-bane, bk_elemental-weapon, bk_elminster-s-effulgent-spheres, bk_enlarge-reduce, bk_false-life, bk_forbiddance, bk_glyph-of-warding, bk_guidance, bk_healing-spirit, bk_healing-word, bk_heroes-feast, bk_holy-star-of-mystra, bk_illusory-dragon, bk_illusory-dragon-xge, bk_infernal-calling, bk_mass-cure-wounds, bk_mass-healing-word, bk_prayer-of-healing, bk_prismatic-spray, bk_ray-of-enfeeblement, bk_regenerate, bk_reincarnate, bk_resistance, bk_reweave-fate, bk_songal-s-elemental-suffusion, bk_soul-cage, bk_spirit-shroud, bk_summon-greater-demon, bk_time-stop
