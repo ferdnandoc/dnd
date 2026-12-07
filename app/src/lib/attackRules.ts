@@ -157,6 +157,6 @@ export function statusText(c: Pick<CardLike, 'hit' | 'resolved_at'>, isDm: boole
 /** Range of a monster action from its text: "Ranged Attack Roll" is ranged, "Melee or Ranged" counts as melee. */
 export function monsterActionRange(desc: string): RangeKind {
   const text = cleanActionText(desc).toLowerCase();
-  if (/melee or ranged/.test(text) || /melee (weapon )?attack/.test(text)) return 'melee';
-  return /ranged (weapon )?attack/.test(text) ? 'ranged' : 'melee';
+  if (/melee or ranged/.test(text) || /melee (weapon |spell )?attack/.test(text)) return 'melee';
+  return /ranged (weapon |spell )?attack/.test(text) ? 'ranged' : 'melee';
 }
