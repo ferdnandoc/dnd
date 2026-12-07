@@ -1,10 +1,10 @@
 # Compêndio Completo — 34 Livros (24 Categorias)
 
-Total de registros validados: **4.501** em **24 arquivos JSON** (todos com prefixo `bk_`).
+Total de registros validados: **4.516** em **24 arquivos JSON** (todos com prefixo `bk_`).
 
 | Arquivo | Categoria (`kind`) | Registros | Tamanho |
 | :--- | :--- | ---: | ---: |
-| `monsters.json` | `monster` | 1434 | 3252.2 KB |
+| `monsters.json` | `monster` | 1449 | 3299.7 KB |
 | `items.json` | `item` | 1350 | 1245.3 KB |
 | `spells.json` | `spell` | 550 | 674.7 KB |
 | `classes.json` | `class` | 13 | 221.6 KB |
@@ -30,3 +30,7 @@ Total de registros validados: **4.501** em **24 arquivos JSON** (todos com prefi
 | `vehicles.json` | `vehicle` | 8 | 4.8 KB |
 
 As categorias `boon`, `psionic` e `table` não possuem entradas raiz nos 34 livros selecionados.
+
+## Adição 2026-12-07: 15 monstros dos tokens órfãos
+
+15 dos 18 tokens sem monstro ganharam entrada em `monsters.json` (1449 monstros, 4.516 registros), convertidos dos dados do 5e.tools com o mesmo formato das entradas existentes (validação por round-trip: 101/103 entradas de PaBTSO/WDH/CoS reproduzidas byte a byte; as 2 restantes são exceções conhecidas fora do escopo: sufixo de slug em nome duplicado e 1 quickref). Fontes: PaBTSO (2), WDH (1), CoS (1), BAM (4), FTD (1), ERLW (3), SKT (1), BGDIA (1, duplicata), BGFoE (1, aventura DMsGuild). Detalhes em `CORRECOES.md`. Restam 3 tokens sem monstro: goblin-boss-archer, hobgoblin-bouncer e psionic-shambling-mound.
