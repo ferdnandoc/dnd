@@ -82,7 +82,8 @@ export function useBoardLive({
       const ping: Ping = { id: crypto.randomUUID(), userId, name: nameRef.current, x, y, at: Date.now() };
       setPings((prev) => addPing(prev, ping, Date.now()));
       expire();
-      return channelRef.current.send({ type: 'broadcast', event: 'ping', payload: ping });
+      const status = await channelRef.current.send({ type: 'broadcast', event: 'ping', payload: ping });
+      return status === 'ok' || status === 'timed out' || status === 'error' ? status : 'error';
     },
     [userId, expire],
   );
