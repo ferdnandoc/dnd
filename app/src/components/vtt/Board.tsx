@@ -634,7 +634,10 @@ export function Board({
     onSelect(null);
     const point = pointFromEvent(e);
     if (measureMode === 'ping') {
-      live.sendPing(point.x, point.y);
+      void live.sendPing(point.x, point.y).then((s) => {
+        if (s !== 'ok') setNotice('Ping não enviado: canal ao vivo ainda não conectado. Aguarde alguns segundos e tente de novo.');
+        else setNotice(null);
+      });
       return;
     }
     if (measureMode) {

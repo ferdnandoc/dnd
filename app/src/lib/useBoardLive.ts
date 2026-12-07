@@ -21,9 +21,11 @@ export function useBoardLive({
 }) {
   const [pings, setPings] = useState<Ping[]>([]);
   const [online, setOnline] = useState<Presence[]>([]);
+  const [isLive, setIsLive] = useState(false);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const nameRef = useRef('Player');
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const subscribedRef = useRef(false);
 
   // Expiry is shared by received pings and the sender's own ping: the
   // sender never receives its own broadcast back, so without this the
@@ -53,6 +55,8 @@ export function useBoardLive({
         setOnline(presenceList(channel.presenceState() as unknown as Record<string, Presence[]>));
       })
       .subscribe(async (status) => {
+        subscribedRef.current = status === 'SUBSCRIBED';
+        setIsLive(status === 'SUBSCRIBED');
         if (status !== 'SUBSCRIBED' || cancelled) return;
         const { data } = await supabase.from('profiles').select('display_name').eq('id', userId).maybeSingle();
         if (cancelled) return;
@@ -61,6 +65,8 @@ export function useBoardLive({
       });
     return () => {
       cancelled = true;
+      subscribedRef.current = false;
+      setIsLive(false);
       if (timerRef.current) clearTimeout(timerRef.current);
       channelRef.current = null;
       void supabase.removeChannel(channel);
@@ -68,14 +74,19 @@ export function useBoardLive({
   }, [supabase, mapId, userId, expire]);
 
   const sendPing = useCallback(
-    (x: number, y: number) => {
+    async (x: number, y: number): Promise<'ok' | 'timed out' | 'error' | 'not-subscribed'> => {
+      // Before SUBSCRIBED a send would fall back to HTTP and be lost in
+      // silence; presence keeps working in that state, so the sender
+      // would never know. Mirror useBoardSync's guard and report it.
+      if (!subscribedRef.current || !channelRef.current) return 'not-subscribed';
       const ping: Ping = { id: crypto.randomUUID(), userId, name: nameRef.current, x, y, at: Date.now() };
       setPings((prev) => addPing(prev, ping, Date.now()));
       expire();
-      void channelRef.current?.send({ type: 'broadcast', event: 'ping', payload: ping });
+      const status = await channelRef.current.send({ type: 'broadcast', event: 'ping', payload: ping });
+      return (status === 'ok' || status === 'timed out' ? status : 'error') as 'ok' | 'timed out' | 'error';
     },
     [userId, expire],
   );
 
-  return { pings, online, sendPing };
+  return { pings, online, sendPing, isLive };
 }
