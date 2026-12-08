@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/Button';
 import type { Targeting } from './AttackTargeting';
 import { HealSpellRow, healEntries } from './HealCards';
 import { useSpellWalls } from './SpellWallsContext';
+import { targetLabel } from '@/lib/targetOrder';
 
 type Encounter = ReturnType<typeof useEncounter>;
 
@@ -331,7 +332,7 @@ function SpellRow({ entry, encounter, c, targeting, inventory, sheet, casterLeve
                     value={id}
                     onChange={(e) => setDartPicks((prev) => Array.from({ length: projectilePlan.count }, (_, k) => (k === i ? e.target.value : prev[k])))}
                   >
-                    {targeting.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+                    {targeting.options.map((o) => <option key={o.id} value={o.id}>{targetLabel(o)}</option>)}
                   </select>
                 </label>
               </li>
@@ -357,7 +358,7 @@ function SpellRow({ entry, encounter, c, targeting, inventory, sheet, casterLeve
                       setPicks({ key: pickKey, ids: e.target.checked ? [...chosenIds, o.id] : chosenIds.filter((id) => id !== o.id) })
                     }
                   />
-                  {o.label}
+                  {targetLabel(o)}
                   {reach.blocked.includes(o.id) && <span className="text-mist"> (behind a wall)</span>}
                 </label>
               </li>

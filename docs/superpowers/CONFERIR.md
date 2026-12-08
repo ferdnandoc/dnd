@@ -142,3 +142,13 @@ Miniatura redonda (32 px) antes do nome de cada monstro na lista do compêndio, 
 - Monstros de livros importados (slug com prefixo como bk_ ou phb24_) devem achar a arte pelo nome sem prefixo. Nenhuma requisição de imagem deve dar 404 (aba Network).
 - Painel do compêndio na mesa: o token do detalhe é menor (80 px). Conferir se não aperta o título em painel estreito.
 - A busca da imagem fica em uma função só por categoria (src/lib/compendium/entryImage.ts); itens e outros tipos entram ali no futuro sem mexer na tela.
+## Lista de alvos por proximidade, nada visto na tela
+
+A lista "Target" do ataque (e as listas de alvos de magias, magias de área, dardos e cura) agora vem ordenada: personagens de jogadores primeiro, depois monstros e NPCs, e em cada grupo do mais perto ao mais longe de quem ataca. Empate desempata pelo nome. Cada opção mostra a distância, por exemplo "Bandit B - 10 ft". Não foi possível abrir a mesa em navegador aqui, então conferir com dois navegadores (mestre e jogador) num mapa com tokens:
+
+- Como mestre, escolher um token e abrir Attack: a lista deve mostrar os jogadores primeiro, depois os monstros, cada grupo do mais perto ao mais longe. Mover um token alvo e reabrir: a ordem e os "ft" mudam. Adjacente (inclusive na diagonal) = 5 ft.
+- Criatura grande (2x2): a distância conta a partir da borda do token, então encostada nele = 5 ft.
+- Token que não está no mapa: vai para o fim do seu grupo, sem distância. Se o próprio atacante não está no mapa, não aparece distância e cada grupo fica em ordem alfabética (jogadores primeiro).
+- Como jogador (outro navegador): a lista continua só com monstros e NPCs (quem pode ser alvo não mudou), na mesma ordem por distância.
+- Magias de área, dardos e cura: as caixas de marcar e os seletores seguem a mesma ordem. Na cura a ordem vale mas a distância não é escrita.
+- Limite: o seletor de alvo de efeitos recorrentes (RecurringDamage) não foi alterado, pois não é escolha de alvo de ataque.
