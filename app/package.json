@@ -8,7 +8,8 @@
     "start": "next start",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "adventure:validate": "tsx scripts/validate-adventure.ts"
+    "adventure:validate": "tsx scripts/validate-adventure.ts",
+    "migration:new": "tsx scripts/new-migration.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

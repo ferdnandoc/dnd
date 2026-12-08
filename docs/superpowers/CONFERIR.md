@@ -64,8 +64,8 @@ Migrações já aplicadas em produção: 270000 carta que acerta sozinha, 280000
 
 ## Riscos apontados pelo Opus, ainda abertos
 
-- Migrações com data futura, até 20261231. `supabase migration new` gera versões anteriores e `db push` pode recusar.
-- A visão dinâmica não é imposta pelo banco: o jogador pode consultar tokens no escuro.
+- Migrações com data futura (até 20270102). Tratado em 2026-12-08: `npm run migration:new` gera sempre uma versão depois da última, um teste barra versões repetidas e `app/supabase/MIGRATIONS.md` explica como aplicar em produção sem o histórico divergir. Falta rodar `app/supabase/maintenance/2026-12-08-align-migration-history.sql` em produção, com a sua autorização.
+- A visão dinâmica não é imposta pelo banco: o jogador pode consultar tokens no escuro. Aceito pela decisão D1 (a névoa manual é a única fonte da RLS); impor a visão no banco exigiria calcular linha de visão no servidor.
 - Falta testar no celular, em vídeo grande no iOS e após queda de rede.
 - Domínio de produção e URLs de redirecionamento do Supabase ainda não confirmados.
 
