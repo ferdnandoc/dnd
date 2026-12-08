@@ -887,8 +887,7 @@ export function Board({
   }, [calibrationDrag]);
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-col gap-2 lg:h-full">
-      <BoardToolbar
+    <BoardToolbar
         online={live.online.map((u) => ({ ...u, color: colorForUser(u.userId) }))}
         isDm={isDm}
         isLive={isLive}
@@ -962,7 +961,7 @@ export function Board({
           },
           onSize: setMeasureSize,
         }}
-      />
+    >
 
       {notice && (
         <p role="alert" className="text-sm text-danger-soft">
@@ -1259,6 +1258,6 @@ export function Board({
           )}
         </div>
       )}
-    </div>
+    </BoardToolbar>
   );
 }
