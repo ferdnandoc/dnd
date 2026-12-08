@@ -91,8 +91,11 @@ export function PickBrowser<R extends { slug: string }>({
   onBooks: (books: string[]) => void;
   /** The edition control. */
   edition?: ReactNode;
-  /** Extra buttons for the toolbar (roll a random one). */
-  actions?: ReactNode;
+  /**
+   * Extra buttons for the toolbar (roll a random one). They get the browser's pick, so a roll opens
+   * the detail of what it picked, exactly like a tile.
+   */
+  actions?: (pick: (v: string) => void) => ReactNode;
 }) {
   const [query, setQuery] = useState('');
   const [customOpen, setCustomOpen] = useState(false);
@@ -187,7 +190,7 @@ export function PickBrowser<R extends { slug: string }>({
                 className={inputClasses}
               />
             </div>
-            {actions}
+            {actions?.(pick)}
           </div>
           <BookFilter codes={codes} chosen={activeBooks} onChange={onBooks} />
         </div>

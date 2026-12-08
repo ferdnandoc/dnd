@@ -123,7 +123,7 @@ export function SpeciesStep({
       books={books}
       onBooks={onBooks}
       edition={edition}
-      actions={<RollButton options={options} current={name} onPick={onName} what="species" />}
+      actions={(pick) => <RollButton options={options} current={name} onPick={pick} what="species" />}
       custom={
         name.trim() !== '' && !ref_ ? (
             <>
@@ -222,7 +222,7 @@ export function BackgroundStep({
       books={books}
       onBooks={onBooks}
       edition={edition}
-      actions={<RollButton options={options} current={name} onPick={onName} what="background" />}
+      actions={(pick) => <RollButton options={options} current={name} onPick={pick} what="background" />}
       custom={
         name.trim() !== '' && !ref_ ? (
             <>
@@ -300,7 +300,7 @@ export function ClassStep({
       books={books}
       onBooks={onBooks}
       edition={edition}
-      actions={<RollButton options={options} current={name} onPick={onName} what="class" />}
+      actions={(pick) => <RollButton options={options} current={name} onPick={pick} what="class" />}
       quickBuild={quickBuild}
       custom={
         name.trim() !== '' && !ref_ ? (
