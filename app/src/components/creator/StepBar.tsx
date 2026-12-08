@@ -57,7 +57,7 @@ export function StepBar<S extends string>({
                     onClick={() => onGo(s)}
                     disabled={!ok}
                     aria-current={isCurrent ? 'step' : undefined}
-                    aria-label={labels[s]}
+                    aria-label={`${labels[s]}${!ok ? ' (locked)' : done && !isCurrent ? ' (done)' : warn ? ' (needs attention)' : ''}`}
                     className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-aux focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
                       isCurrent ? 'bg-slate font-semibold text-bone ring-1 ring-teal' : ok ? 'text-bone hover:bg-slate-hover' : 'text-mist opacity-60'
                     }`}
@@ -66,9 +66,6 @@ export function StepBar<S extends string>({
                       {isCurrent ? '' : warn ? '!' : done ? '✓' : i + 1}
                     </span>
                     {isCurrent && <span aria-hidden>{labels[s]}</span>}
-                    {done && !isCurrent && <span className="sr-only"> (done)</span>}
-                    {warn && <span className="sr-only"> (needs attention)</span>}
-                    {!ok && <span className="sr-only"> (locked)</span>}
                   </button>
                 </li>
               );
