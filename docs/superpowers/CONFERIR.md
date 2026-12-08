@@ -132,3 +132,14 @@ As faixas de ferramentas acima do mapa viraram um trilho vertical à esquerda do
 - Recolher: o botão « no topo do trilho esconde os nomes e deixa só os ícones; » traz de volta. A escolha é lembrada em "dnd.rail.collapsed". Abaixo de md o trilho mostra só ícones, sempre.
 - Teclado: o trilho é uma barra de ferramentas vertical (Tab entra, setas cima e baixo, Home e End movem). Nenhum atalho novo foi criado; E, Delete, A, D, Shift+A e Esc seguem como estavam. O único atalho que aparece nas dicas é Esc.
 - Limites: Walls e Overlays não foram movidos para submenus (as ferramentas são grandes e carregam estado do mapa), só ganharam um botão no trilho que abre a seção existente. O tracker de combate continua no painel lateral (passo 3). Ícones são desenhos simples feitos à mão, sem biblioteca; vale dizer se algum não se entende. O celular não foi tratado: o trilho vira uma coluna de ícones e o mapa ao lado pode ficar estreito. Se o estado salvo atrapalhar, apagar "dnd.rail.collapsed" do navegador.
+
+## Lista de alvos por proximidade, nada visto na tela
+
+A lista "Target" do ataque (e as listas de alvos de magias, magias de área, dardos e cura) agora vem ordenada: personagens de jogadores primeiro, depois monstros e NPCs, e em cada grupo do mais perto ao mais longe de quem ataca. Empate desempata pelo nome. Cada opção mostra a distância, por exemplo "Bandit B - 10 ft". Não foi possível abrir a mesa em navegador aqui, então conferir com dois navegadores (mestre e jogador) num mapa com tokens:
+
+- Como mestre, escolher um token e abrir Attack: a lista deve mostrar os jogadores primeiro, depois os monstros, cada grupo do mais perto ao mais longe. Mover um token alvo e reabrir: a ordem e os "ft" mudam. Adjacente (inclusive na diagonal) = 5 ft.
+- Criatura grande (2x2): a distância conta a partir da borda do token, então encostada nele = 5 ft.
+- Token que não está no mapa: vai para o fim do seu grupo, sem distância. Se o próprio atacante não está no mapa, não aparece distância e cada grupo fica em ordem alfabética (jogadores primeiro).
+- Como jogador (outro navegador): a lista continua só com monstros e NPCs (quem pode ser alvo não mudou), na mesma ordem por distância.
+- Magias de área, dardos e cura: as caixas de marcar e os seletores seguem a mesma ordem. Na cura a ordem vale mas a distância não é escrita.
+- Limite: o seletor de alvo de efeitos recorrentes (RecurringDamage) não foi alterado, pois não é escolha de alvo de ataque.
