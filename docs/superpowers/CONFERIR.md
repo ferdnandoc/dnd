@@ -115,3 +115,20 @@ Só CSS e estado de interface. Conferir como mestre, num mapa com combate:
 - Combate já começado: os botões de preparação (Add selected, Build encounter e a rolagem parcial de iniciativa) somem atrás de uma linha "Setup tools", e os painéis "My encounters" e "Prepared encounters" começam fechados. Antes do combate (rodada 0) tudo aparece como antes. Decidir se faltou algo recolhido que você usa durante a luta.
 - Seções do painel lateral com cabeçalho que recolhe: Walls, Overlays, Combat (ou Round N), Scene notes, My encounters e Prepared encounters. Recarregar a página lembra cada uma (localStorage, chave por seção). Combate e Walls abrem por padrão. Se o estado salvo atrapalhar, apagar as chaves "dnd.side.*" do navegador.
 - Limites: as seções Vision, Lights, Token e Map settings ainda não recolhem desse jeito. A coluna de ferramentas à esquerda e o chat recolhível vêm nos passos 2 e 3.
+
+## Organização da tela, passo 2 (trilho de ferramentas), nada visto na tela
+
+As faixas de ferramentas acima do mapa viraram um trilho vertical à esquerda do mapa. Só layout, sem migração e sem mudar o comportamento de nenhuma ferramenta. Não foi possível abrir a mesa em navegador (sem login nem Supabase aqui), então conferir tudo como mestre num mapa Dynamic com combate, e depois como jogador:
+
+- Acima do mapa sobra uma linha fina: ponto "Live", quem está online, a dica do modo ativo (ex.: "Click the second point"), o "?" de ajuda e o botão Stop. A altura da linha é fixa, o mapa não deve pular ao ligar um modo.
+- Trilho do mestre, de cima para baixo: Select, Fog, Combat, Measure, Vision, Grid, Walls, Overlays, e Zoom (+, -, Fit) embaixo. Jogador vê só Select, Measure e Zoom.
+- Select desliga qualquer modo (igual a Esc e ao Stop). Fica marcado quando nada está ativo.
+- Fog abre um submenu ao lado: chave Fog On/Off, Reveal area, Hide area, Brush, Circle, Reveal all, Hide all, Undo. Reveal all e Hide all continuam perguntando na linha de cima (Reveal/Hide e Cancel); Esc cancela e o foco volta ao botão Fog. O botão Fog fica laranja (ember) enquanto Reveal ou Hide area está ativo.
+- Measure abre Ruler, Ping, Cone, Sphere, Line, Cube e o campo Size. Escolher um molde mantém o submenu aberto para ajustar o tamanho; Ruler e Ping devolvem o mapa.
+- Vision abre View as, Preview vision, Show lighting, Lights e a contagem de tokens com visão. Em mapa Manual mostra o Lights desabilitado e o texto de como ligar o Dynamic.
+- Grid é um botão direto (Calibrate grid), marcado enquanto calibra.
+- Combat, Walls e Overlays não têm submenu: abrem a seção correspondente do painel lateral (mesmo estado lembrado em "dnd.side.combat", "dnd.side.walls" e "dnd.side.overlays"), rolam até ela e põem o foco no cabeçalho. Se a seção não existe na tela (ex.: Walls num mapa Manual, ou aba sem o tracker), aparece uma frase curta na linha de cima.
+- Os submenus fecham ao clicar fora e com Esc (o foco volta ao botão do trilho). Com um submenu aberto, o primeiro Esc só fecha o submenu; o segundo para a ferramenta ativa.
+- Recolher: o botão « no topo do trilho esconde os nomes e deixa só os ícones; » traz de volta. A escolha é lembrada em "dnd.rail.collapsed". Abaixo de md o trilho mostra só ícones, sempre.
+- Teclado: o trilho é uma barra de ferramentas vertical (Tab entra, setas cima e baixo, Home e End movem). Nenhum atalho novo foi criado; E, Delete, A, D, Shift+A e Esc seguem como estavam. O único atalho que aparece nas dicas é Esc.
+- Limites: Walls e Overlays não foram movidos para submenus (as ferramentas são grandes e carregam estado do mapa), só ganharam um botão no trilho que abre a seção existente. O tracker de combate continua no painel lateral (passo 3). Ícones são desenhos simples feitos à mão, sem biblioteca; vale dizer se algum não se entende. O celular não foi tratado: o trilho vira uma coluna de ícones e o mapa ao lado pode ficar estreito. Se o estado salvo atrapalhar, apagar "dnd.rail.collapsed" do navegador.

@@ -42,3 +42,6 @@ export function browserStorage(): StorageLike | null {
     return null;
   }
 }
+
+/** Window event that asks a collapsible side section to open (used by the tool rail). detail: the section name. */
+export const OPEN_SECTION_EVENT = 'dnd:open-section';

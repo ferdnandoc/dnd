@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { browserStorage, readOpen, writeOpen } from '@/lib/collapsedSections';
+import { OPEN_SECTION_EVENT, browserStorage, readOpen, writeOpen } from '@/lib/collapsedSections';
 
 /**
  * Open/closed state of a side panel section, remembered in localStorage under its own key.
@@ -12,6 +12,16 @@ export function useCollapsed(section: string, defaultOpen: boolean) {
   useEffect(() => {
     setOpenState(readOpen(browserStorage(), section, defaultOpen));
   }, [section, defaultOpen]);
+  // The tool rail can ask a section to open (and remember it) without owning its state.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      if ((e as CustomEvent<string>).detail !== section) return;
+      setOpenState(true);
+      writeOpen(browserStorage(), section, true);
+    };
+    window.addEventListener(OPEN_SECTION_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_SECTION_EVENT, onOpen);
+  }, [section]);
   const setOpen = useCallback(
     (next: boolean) => {
       setOpenState(next);
