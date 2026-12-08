@@ -69,6 +69,14 @@ O que faria falhar mesmo funcionando:
 - As opções são uma por nome, como hoje: o criador já junta as listas por nome e o filtro de edição decide qual versão entra. Não há quadro repetido.
 - Clicar numa sugestão escolhe aquela opção, trocando a anterior, igual a clicar no quadro.
 
+### 5.1.1 Filtros por edição e por livro (pedido do dono em 2026-12-08)
+
+- **Edição: All, 5e (2014) e 5.5e (2024).** Hoje o `RulesetFilter` separa por pacote do compêndio, e como todas as opções vêm de um pacote só, que mistura as duas edições, o filtro fica escondido. Ele passa a separar pelo campo `edition` de cada opção (2014 é 5e, 2024 é 5.5e, e o SRD continua como hoje) e aparece sempre que houver opções das duas edições. A escolha continua lembrada como hoje (`rulesetPref`).
+- **Livro de origem:** um segundo filtro com os livros presentes na lista atual, já filtrada pela edição, em botões que ligam e desligam, mais "All books". O código do livro vira nome legível numa tabela nova (`lib/compendium/sourceBooks.ts`): XPHB Player's Handbook (2024), MPMM Mordenkainen Presents: Monsters of the Multiverse, TCE Tasha's Cauldron of Everything, SCAG Sword Coast Adventurer's Guide, BGDIA Baldur's Gate: Descent into Avernus, FRHoF Forgotten Realms: Heroes of Faerun, e os demais que estiverem no compêndio. Código sem nome conhecido aparece como o próprio código.
+- O quadro e a linha mostram o nome curto do livro junto do selo da edição. O painel de detalhe mostra o nome completo.
+- Os filtros valem para espécie, classe e antecedente. A escolha do livro é lembrada no navegador, como a da edição.
+- Se a opção escolhida sair da lista por causa de um filtro, ela continua escolhida, e o painel avisa "Hidden by the filters".
+
 ### 5.2 Navegação das etapas
 
 A coluna de etapas à esquerda sai, para a grade e o painel ganharem largura, e todas as etapas passam a usar a largura toda (o conteúdo das etapas de atributos, perícias, magias, equipamento e nome não muda). No lugar da coluna entra uma barra presa ao pé da janela (sticky) em todas as etapas com "Previous", as etapas em pílulas (a atual com o nome, as outras numeradas, um "!" onde falta algo) e "Next". O comportamento continua o de hoje: etapa travada não abre, "Next" avisa o que falta. Isto é decisão minha, para seguir o Roll20. Se o dono preferir manter a coluna à esquerda, é uma troca pequena.
