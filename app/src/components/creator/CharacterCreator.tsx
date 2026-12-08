@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SheetPaper } from '@/components/print/SheetPaper';
@@ -51,13 +50,17 @@ import {
 import { RULESETS } from '@/lib/compendium/kinds';
 import type { CreatorData, CreatorView } from '@/lib/creatorData';
 import type { CompendiumItemInput } from '@/lib/inventory';
+import type { PickOption } from '@/lib/characterOptions';
 import { buildPrintSheet } from '@/lib/print/sheetPrint';
 import { createClient } from '@/lib/supabase/client';
 import { AbilitiesStep } from './AbilitiesStep';
 import { DetailsStep, EquipmentStep, SkillsStep, SpellsStep } from './ChoiceSteps';
 import { BackgroundStep, ClassStep, SpeciesStep } from './PickSteps';
+import { StepBar } from './StepBar';
+import { lookupPicked, optionPicked } from '@/lib/creator/pickPanel';
 import { RulesetFilter, type RulesetChoice } from './RulesetFilter';
 import { RULESET_PREF_KEY, parseRulesetPref } from '@/lib/creator/rulesetPref';
+import { BOOKS_PREF_KEY, booksIn, parseBooksPref } from '@/lib/creator/gridFilter';
 
 type Step = CreatorStep | 'review';
 
@@ -125,12 +128,25 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
       // Storage blocked: the choice just lasts for this visit.
     }
   };
+  // The source books chosen in the grid filter (none = all books). One choice for the three pick
+  // steps; a step ignores the books it has nothing from.
+  const [books, setBooks] = useState<string[]>([]);
+  const chooseBooks = (v: string[]) => {
+    setBooks(v);
+    try {
+      window.localStorage.setItem(BOOKS_PREF_KEY, JSON.stringify(v));
+    } catch {
+      // Storage blocked: the choice just lasts for this visit.
+    }
+  };
   useEffect(() => {
     try {
       const have = RULESETS.filter((r) => data.views[r]);
       setRuleset(parseRulesetPref(window.localStorage.getItem(RULESET_PREF_KEY), have));
+      const allBooks = booksIn([...data.lists.race, ...data.lists.class, ...data.lists.background]);
+      setBooks(parseBooksPref(window.localStorage.getItem(BOOKS_PREF_KEY), allBooks));
     } catch {
-      // Storage blocked: keep "all".
+      // Storage blocked: keep "all" and all books.
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -205,10 +221,14 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
 
   // ---- the refs behind the three names ------------------------------------------------------
   const viewOf = (r: RulesetChoice): CreatorView => (r === 'all' ? data : (data.views[r] ?? data));
-  const speciesListed = names.species ? (viewOf(pickedIn.species).species[names.species] ?? null) : null;
-  const classListed = names.cls ? (viewOf(pickedIn.cls).classes[names.cls] ?? null) : null;
-  const bgListed = names.bg ? (viewOf(pickedIn.bg).backgrounds[names.bg] ?? null) : null;
+  const speciesListed = lookupPicked(names.species, viewOf(pickedIn.species).species, data.species);
+  const classListed = lookupPicked(names.cls, viewOf(pickedIn.cls).classes, data.classes);
+  const bgListed = lookupPicked(names.bg, viewOf(pickedIn.bg).backgrounds, data.backgrounds);
   const shown = viewOf(ruleset);
+  // The option behind each picked name, from the edition it was picked in (for the side panel).
+  const speciesOption = optionPicked(names.species, viewOf(pickedIn.species).lists.race, data.lists.race);
+  const classOption = optionPicked(names.cls, viewOf(pickedIn.cls).lists.class, data.lists.class);
+  const bgOption = optionPicked(names.bg, viewOf(pickedIn.bg).lists.background, data.lists.background);
   const availableRulesets = RULESETS.filter((r) => data.views[r]);
   const species: SpeciesRef | null = speciesListed ?? (names.species.trim() ? manualSpeciesRef(names.species, manualSpecies) : null);
   const cls: ClassRef | null = classListed ?? (names.cls.trim() ? manualClassRef(names.cls, manualClass) : null);
@@ -365,48 +385,18 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
     setStep(s);
   };
 
+  const browserProps = {
+    books,
+    onBooks: chooseBooks,
+    intro: INTRO[step],
+    edition: <RulesetFilter available={availableRulesets} value={ruleset} onChange={chooseRuleset} />,
+  };
+
   const nameError = tried && step === 'name' && !draft.name.trim() ? 'Give the character a name.' : null;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[14rem_1fr]">
-      <nav aria-label="Creator steps" className="lg:sticky lg:top-6 lg:self-start">
-        <ol className="flex flex-wrap gap-x-1 gap-y-1 lg:flex-col">
-          {steps.map((s, i) => {
-            const isCurrent = s === step;
-            const done = s !== 'review' && complete(s);
-            const ok = available(s);
-            return (
-              <li key={s}>
-                <button
-                  type="button"
-                  onClick={() => goTo(s)}
-                  disabled={!ok}
-                  aria-current={isCurrent ? 'step' : undefined}
-                  className={`flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-aux ${
-                    isCurrent ? 'bg-slate font-semibold text-bone ring-1 ring-teal' : ok ? 'text-bone hover:bg-slate-hover' : 'text-mist opacity-60'
-                  }`}
-                >
-                  <span
-                    aria-hidden
-                    className={`num flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-aux ${
-                      done ? 'border-teal bg-teal text-ink' : 'border-line-strong'
-                    }`}
-                  >
-                    {done ? '\u2713' : i + 1}
-                  </span>
-                  <span>
-                    {LABELS[s]}
-                    {done && !isCurrent && <span className="sr-only"> (done)</span>}
-                    {!ok && <span className="sr-only"> (locked)</span>}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
-
-      <section aria-labelledby="step-heading" className="min-w-0">
+    <div className="flex min-h-[calc(100dvh-9rem)] flex-col">
+      <section aria-labelledby="step-heading" className="min-w-0 flex-1">
         {resumable && (
           <Notice tone="info">
             <p className="font-semibold">You have an unsaved character from {savedAgo(resumable.savedAt, Date.now())}.</p>
@@ -424,11 +414,13 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
         <h2 id="step-heading" ref={headingRef} tabIndex={-1} className="text-title outline-none">
           {LABELS[step]}
         </h2>
-        <p className="mb-5 max-w-measure text-body text-mist">{INTRO[step]}</p>
-
-        {(step === 'species' || step === 'background' || step === 'class') && (
-          <RulesetFilter available={availableRulesets} value={ruleset} onChange={chooseRuleset} />
+        {/* The pick steps show their intro in the side panel. */}
+        {step !== 'species' && step !== 'background' && step !== 'class' ? (
+          <p className="mb-5 max-w-measure text-body text-mist">{INTRO[step]}</p>
+        ) : (
+          <div className="mb-4" />
         )}
+
         {step === 'species' && (
           <SpeciesStep
             name={names.species}
@@ -438,6 +430,8 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
             ref_={speciesListed}
             manual={manualSpecies}
             onManual={setManualSpecies}
+            chosenOption={speciesOption}
+            {...browserProps}
           />
         )}
         {step === 'background' && (
@@ -449,6 +443,8 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
             ref_={bgListed}
             manual={manualBg}
             onManual={setManualBg}
+            chosenOption={bgOption}
+            {...browserProps}
           />
         )}
         {step === 'class' && (
@@ -460,9 +456,21 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
             ref_={classListed}
             manual={manualClass}
             onManual={setManualClass}
+            chosenOption={classOption}
+            quickBuild={
+              suggest ? (
+                <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
+                  <Button variant="secondary" size="sm" onClick={suggest.apply}>
+                    {suggest.label}
+                  </Button>
+                  <p className="text-aux text-mist">Suggested for a {cls?.name}. You can change every choice afterwards.</p>
+                </div>
+              ) : undefined
+            }
+            {...browserProps}
           />
         )}
-        {suggest && (
+        {suggest && step !== 'class' && (
           <div className="mb-5 flex flex-wrap items-center gap-3 rounded-md border border-line bg-slate p-3">
             <Button variant="secondary" size="sm" onClick={suggest.apply}>
               {suggest.label}
@@ -498,33 +506,28 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
             {saveError && <Notice tone="error">{saveError}</Notice>}
           </div>
         )}
+      </section>
 
-        <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-line pt-4">
-          {prev && (
-            <Button variant="secondary" onClick={() => goTo(prev)}>
-              Back
-            </Button>
-          )}
-          {step !== 'review' && next && (
-            <Button onClick={goNext} aria-disabled={!canNext || undefined} className={!canNext ? 'opacity-60' : ''}>
-              Next: {LABELS[next]}
-            </Button>
-          )}
-          {step === 'review' && (
+      <StepBar
+        steps={steps}
+        current={step}
+        labels={LABELS}
+        isDone={complete}
+        isAvailable={available}
+        onGo={goTo}
+        onPrev={prev ? () => goTo(prev) : null}
+        onNext={step !== 'review' && next ? goNext : null}
+        canNext={canNext}
+        nextLabel={next ? `Next: ${LABELS[next]}` : 'Next'}
+        missingText={tried && !canNext && step !== 'review' ? missing(step) : null}
+        saveButton={
+          step === 'review' ? (
             <Button onClick={save} loading={saving} disabled={!built || !built.ok}>
               {saving ? 'Saving...' : 'Save character'}
             </Button>
-          )}
-          <Link href="/characters" className="ml-auto inline-flex min-h-11 items-center text-aux text-mist hover:text-bone">
-            Cancel
-          </Link>
-          {tried && !canNext && step !== 'review' && (
-            <p role="alert" className="w-full text-aux text-danger-soft">
-              {missing(step)}
-            </p>
-          )}
-        </div>
-      </section>
+          ) : undefined
+        }
+      />
     </div>
   );
 }

@@ -86,3 +86,31 @@ describe('rulesets', () => {
     expect(data.views['5e']!.lists.background).toEqual([]);
   });
 });
+
+describe('rulesets per entry', () => {
+  const bookPacks = [
+    { id: 'srd', name: 'SRD', edition: '2024', visibility: 'public', license: 'cc-by-4.0' },
+    { id: 'books', name: 'Books', edition: '2024', visibility: 'public', license: 'personal-copy' },
+  ];
+  const withSource = (e: CategorizedEntry, source: string): CategorizedEntry => ({ ...e, source });
+  const rows: CategorizedEntry[] = [
+    withSource(entry('species', 'dwarf-old', 'Dwarf', 'books', { speed: { walk: 25 } }, '2014'), 'PHB'),
+    withSource(entry('species', 'owl', 'Owlfolk', 'books', { speed: { walk: 30 } }), 'XPHB'),
+    entry('species', 'elf', 'Elf', 'srd', { speed: { walk: 30 } }),
+  ];
+  const data = buildCreatorData(bookPacks, rows, []);
+
+  it('splits one mixed pack into 5e and 5.5e by entry edition', () => {
+    expect(data.views['5e']!.lists.race.map((o) => o.value)).toEqual(['Dwarf']);
+    expect(data.views['5.5e']!.lists.race.map((o) => o.value)).toEqual(['Owlfolk']);
+  });
+
+  it('carries ruleset and source on each option', () => {
+    expect(data.views['5e']!.lists.race[0]).toMatchObject({ ruleset: '5e', source: 'PHB' });
+    expect(data.views['5.5e']!.lists.race[0]).toMatchObject({ ruleset: '5.5e', source: 'XPHB' });
+  });
+
+  it('still yields an srd view for the SRD-license pack', () => {
+    expect(data.views.srd!.lists.race).toMatchObject([{ value: 'Elf', ruleset: 'srd' }]);
+  });
+});
