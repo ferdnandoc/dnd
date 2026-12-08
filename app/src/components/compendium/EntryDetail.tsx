@@ -17,6 +17,7 @@ import {
   type Edition,
   type EntryCategory,
 } from '@/lib/compendium/kinds';
+import { entryImageUrl } from '@/lib/compendium/entryImage';
 import { SCHEMAS, parseEntryData } from '@/lib/compendium/registry';
 import { ClassDetail } from './details/ClassDetail';
 import { DeckDetail } from './details/DeckDetail';
@@ -61,6 +62,8 @@ export function EntryDetail({
   const isSrd = (pack?.id ?? packId) === SRD_PACK_ID;
   const namePt = text(row.name_pt);
   const summary = text(row.summary);
+  const img = entryImageUrl(kind, text(row.slug));
+  const imgSize = compact ? 80 : 112;
 
   let body: ReactNode;
   if (invalid) {
@@ -103,8 +106,19 @@ export function EntryDetail({
   return (
     <article className="min-w-0" aria-labelledby="entry-title">
       <header className="mb-3 border-b border-zinc-800 pb-3">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="min-w-0">
+        <div className="flex flex-wrap items-start gap-3">
+          {img && (
+            <img
+              src={img}
+              alt={`Token of ${text(row.name)}`}
+              width={imgSize}
+              height={imgSize}
+              loading="lazy"
+              className="shrink-0 rounded-full bg-zinc-900 object-cover"
+              style={{ width: imgSize, height: imgSize }}
+            />
+          )}
+          <div className="min-w-0 flex-1">
             <h2
               id="entry-title"
               ref={headingRef}
@@ -115,7 +129,7 @@ export function EntryDetail({
             </h2>
             {namePt && <p className="text-sm italic text-zinc-400">{namePt}</p>}
           </div>
-          {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
+          {actions && <div className="ml-auto flex shrink-0 flex-wrap gap-2">{actions}</div>}
         </div>
         <p className="mt-1 text-xs text-zinc-400">
           {[KIND_LABEL[kind], EDITION_LABEL[edition] ?? null, pack?.name ?? null].filter(Boolean).join(' - ')}

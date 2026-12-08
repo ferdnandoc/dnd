@@ -9,6 +9,7 @@ import { coverLabel } from '@/lib/spellCover';
 import type { useEncounter } from '@/lib/useEncounter';
 import type { Targeting } from './AttackTargeting';
 import { useSpellWalls } from './SpellWallsContext';
+import { targetLabel } from '@/lib/targetOrder';
 
 type Encounter = ReturnType<typeof useEncounter>;
 
@@ -120,7 +121,7 @@ export function AreaCastPanel({
                   checked={chosen.includes(o.id)}
                   onChange={(e) => setPicks({ key, ids: e.target.checked ? [...chosen, o.id] : chosen.filter((id) => id !== o.id) })}
                 />
-                {o.label}
+                {targetLabel(o)}
                 {shielded && <span className="text-mist"> (behind a wall, not reached)</span>}
                 {cover && spec.ability === 'dex' && <span className="text-ember"> ({coverLabel(cover)}, suggest +{cover === 'half' ? 2 : 5} to the save)</span>}
               </label>

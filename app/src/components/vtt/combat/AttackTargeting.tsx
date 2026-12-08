@@ -7,6 +7,7 @@ import type { useEncounter } from '@/lib/useEncounter';
 import type { RollMode } from '@/lib/sheetRolls';
 import { formatModifier } from '@/lib/dnd';
 import { critReason } from '@/lib/critRange';
+import { orderTargets, targetLabel } from '@/lib/targetOrder';
 
 export type AttackSpec = {
   name: string;
@@ -46,9 +47,10 @@ export function useAttackTargeting({
   const [error, setError] = useState<string | null>(null);
 
   // A player can only aim at monsters or NPCs they can see; the GM at anyone else in the fight.
+  // Listed player characters first, then monsters, nearest to the attacker first (see targetOrder).
   const options = useMemo(
-    () => encounter.combatants.filter((c) => c.id !== attacker.id && (isDm || !c.isPc)),
-    [encounter.combatants, attacker.id, isDm],
+    () => orderTargets(attacker, encounter.combatants.filter((c) => c.id !== attacker.id && (isDm || !c.isPc))),
+    [encounter.combatants, attacker, isDm],
   );
   const target = options.find((c) => c.id === targetId) ?? null;
 
@@ -113,7 +115,7 @@ export function TargetPicker({ targeting, id, allowNone }: { targeting: Targetin
         <option value="">{allowNone ? 'No target (free roll)' : 'Choose a target'}</option>
         {targeting.options.map((c) => (
           <option key={c.id} value={c.id}>
-            {c.label}
+            {targetLabel(c)}
           </option>
         ))}
       </select>
