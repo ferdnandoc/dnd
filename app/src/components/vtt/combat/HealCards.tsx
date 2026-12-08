@@ -10,6 +10,7 @@ import { castHealing, type RollConfig } from '@/lib/spells';
 import { healSummary, suggestHealing, type HealEffect, type HealKind } from '@/lib/healing';
 import { useCharacterInventory, type SpellEntry } from '@/lib/useCharacterInventory';
 import { Button } from '@/components/ui/Button';
+import { orderTargets } from '@/lib/targetOrder';
 
 type Encounter = ReturnType<typeof useEncounter>;
 type Roller = ReturnType<typeof useSheetRoller>;
@@ -219,7 +220,7 @@ export function HealSpellRow({
   const temp = cfg.heal_temp === true;
   const max = cfg.heal_targets ?? 1;
   // Players see their party: other characters can be named as targets, only the owner can apply.
-  const options = encounter.combatants.filter((o) => o.isPc);
+  const options = orderTargets(c, encounter.combatants.filter((o) => o.isPc));
   const chosen = options.filter((o) => picked.includes(o.id));
   const noun = temp ? 'temporary hit points' : 'healing';
 
@@ -314,7 +315,7 @@ export function MonsterHealAction({
   rollKey: string;
 }) {
   const heal = useHealRoll(roller, rollKey);
-  const options = effect.selfOnly ? [context.self] : context.options;
+  const options = effect.selfOnly ? [context.self] : orderTargets(context.self, context.options);
   const [picked, setPicked] = useState<string[]>([context.self.id]);
   const chosen = options.filter((o) => picked.includes(o.id));
   const noun = effect.kind === 'temp' ? 'temporary hit points' : 'healing';
