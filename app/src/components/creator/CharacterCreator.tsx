@@ -51,6 +51,7 @@ import {
 import { RULESETS } from '@/lib/compendium/kinds';
 import type { CreatorData, CreatorView } from '@/lib/creatorData';
 import type { CompendiumItemInput } from '@/lib/inventory';
+import type { PickOption } from '@/lib/characterOptions';
 import { buildPrintSheet } from '@/lib/print/sheetPrint';
 import { createClient } from '@/lib/supabase/client';
 import { AbilitiesStep } from './AbilitiesStep';
@@ -58,6 +59,7 @@ import { DetailsStep, EquipmentStep, SkillsStep, SpellsStep } from './ChoiceStep
 import { BackgroundStep, ClassStep, SpeciesStep } from './PickSteps';
 import { RulesetFilter, type RulesetChoice } from './RulesetFilter';
 import { RULESET_PREF_KEY, parseRulesetPref } from '@/lib/creator/rulesetPref';
+import { BOOKS_PREF_KEY, booksIn, parseBooksPref } from '@/lib/creator/gridFilter';
 
 type Step = CreatorStep | 'review';
 
@@ -125,12 +127,25 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
       // Storage blocked: the choice just lasts for this visit.
     }
   };
+  // The source books chosen in the grid filter (none = all books). One choice for the three pick
+  // steps; a step ignores the books it has nothing from.
+  const [books, setBooks] = useState<string[]>([]);
+  const chooseBooks = (v: string[]) => {
+    setBooks(v);
+    try {
+      window.localStorage.setItem(BOOKS_PREF_KEY, JSON.stringify(v));
+    } catch {
+      // Storage blocked: the choice just lasts for this visit.
+    }
+  };
   useEffect(() => {
     try {
       const have = RULESETS.filter((r) => data.views[r]);
       setRuleset(parseRulesetPref(window.localStorage.getItem(RULESET_PREF_KEY), have));
+      const allBooks = booksIn([...data.lists.race, ...data.lists.class, ...data.lists.background]);
+      setBooks(parseBooksPref(window.localStorage.getItem(BOOKS_PREF_KEY), allBooks));
     } catch {
-      // Storage blocked: keep "all".
+      // Storage blocked: keep "all" and all books.
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -209,6 +224,11 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
   const classListed = names.cls ? (viewOf(pickedIn.cls).classes[names.cls] ?? null) : null;
   const bgListed = names.bg ? (viewOf(pickedIn.bg).backgrounds[names.bg] ?? null) : null;
   const shown = viewOf(ruleset);
+  // The option behind each picked name, from the edition it was picked in (for the side panel).
+  const optionOf = (list: PickOption[], name: string) => (name ? (list.find((o) => o.value === name) ?? null) : null);
+  const speciesOption = optionOf(viewOf(pickedIn.species).lists.race, names.species);
+  const classOption = optionOf(viewOf(pickedIn.cls).lists.class, names.cls);
+  const bgOption = optionOf(viewOf(pickedIn.bg).lists.background, names.bg);
   const availableRulesets = RULESETS.filter((r) => data.views[r]);
   const species: SpeciesRef | null = speciesListed ?? (names.species.trim() ? manualSpeciesRef(names.species, manualSpecies) : null);
   const cls: ClassRef | null = classListed ?? (names.cls.trim() ? manualClassRef(names.cls, manualClass) : null);
@@ -365,6 +385,13 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
     setStep(s);
   };
 
+  const browserProps = {
+    books,
+    onBooks: chooseBooks,
+    intro: INTRO[step],
+    edition: <RulesetFilter available={availableRulesets} value={ruleset} onChange={chooseRuleset} />,
+  };
+
   const nameError = tried && step === 'name' && !draft.name.trim() ? 'Give the character a name.' : null;
 
   return (
@@ -424,11 +451,13 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
         <h2 id="step-heading" ref={headingRef} tabIndex={-1} className="text-title outline-none">
           {LABELS[step]}
         </h2>
-        <p className="mb-5 max-w-measure text-body text-mist">{INTRO[step]}</p>
-
-        {(step === 'species' || step === 'background' || step === 'class') && (
-          <RulesetFilter available={availableRulesets} value={ruleset} onChange={chooseRuleset} />
+        {/* The pick steps show their intro in the side panel. */}
+        {step !== 'species' && step !== 'background' && step !== 'class' ? (
+          <p className="mb-5 max-w-measure text-body text-mist">{INTRO[step]}</p>
+        ) : (
+          <div className="mb-4" />
         )}
+
         {step === 'species' && (
           <SpeciesStep
             name={names.species}
@@ -438,6 +467,8 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
             ref_={speciesListed}
             manual={manualSpecies}
             onManual={setManualSpecies}
+            chosenOption={speciesOption}
+            {...browserProps}
           />
         )}
         {step === 'background' && (
@@ -449,6 +480,8 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
             ref_={bgListed}
             manual={manualBg}
             onManual={setManualBg}
+            chosenOption={bgOption}
+            {...browserProps}
           />
         )}
         {step === 'class' && (
@@ -460,9 +493,21 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
             ref_={classListed}
             manual={manualClass}
             onManual={setManualClass}
+            chosenOption={classOption}
+            quickBuild={
+              suggest ? (
+                <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
+                  <Button variant="secondary" size="sm" onClick={suggest.apply}>
+                    {suggest.label}
+                  </Button>
+                  <p className="text-aux text-mist">Suggested for a {cls?.name}. You can change every choice afterwards.</p>
+                </div>
+              ) : undefined
+            }
+            {...browserProps}
           />
         )}
-        {suggest && (
+        {suggest && step !== 'class' && (
           <div className="mb-5 flex flex-wrap items-center gap-3 rounded-md border border-line bg-slate p-3">
             <Button variant="secondary" size="sm" onClick={suggest.apply}>
               {suggest.label}
