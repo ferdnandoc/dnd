@@ -417,6 +417,7 @@ export function useEncounter({
       applyCondition: attackData.applyCondition,
       resolve: resolveAttack,
       showResult: attackData.showResult,
+      publish: attackData.publish,
     },
     ...actions,
   };

@@ -133,6 +133,17 @@ As faixas de ferramentas acima do mapa viraram um trilho vertical à esquerda do
 - Teclado: o trilho é uma barra de ferramentas vertical (Tab entra, setas cima e baixo, Home e End movem). Nenhum atalho novo foi criado; E, Delete, A, D, Shift+A e Esc seguem como estavam. O único atalho que aparece nas dicas é Esc.
 - Limites: Walls e Overlays não foram movidos para submenus (as ferramentas são grandes e carregam estado do mapa), só ganharam um botão no trilho que abre a seção existente. O tracker de combate continua no painel lateral (passo 3). Ícones são desenhos simples feitos à mão, sem biblioteca; vale dizer se algum não se entende. O celular não foi tratado: o trilho vira uma coluna de ícones e o mapa ao lado pode ficar estreito. Se o estado salvo atrapalhar, apagar "dnd.rail.collapsed" do navegador.
 
+## Confirmação do mestre no log e rolagem pública, nada visto na tela
+
+Antes de mesclar o código: aplicar em produção a migração 20270102130000_combat_attack_publish (função `combat_attack_publish`). Sem ela, "Make roll public" dá erro. Depois de aplicar, conferir com `list_migrations` que a versão é a do arquivo (ver `app/supabase/MIGRATIONS.md`). O pgTAP `combat_attack_publish.test.sql` roda no CI.
+
+- Mestre, com combate ativo no mapa: no Table log, o cartão de ataque ganha os mesmos controles da seção Combat (rolar o teste de resistência, cobertura, o painel de confirmação, aplicar condição, "Save succeeded: end ..."). Confirmar em um lugar atualiza o outro. Sem combate ativo, ou fora da tela do mapa (página da campanha, ficha), o cartão fica como antes, sem botões.
+- Jogador não vê nada novo no log.
+- Cartão secreto (tag "GM roll (only you see this)"): no painel de confirmação aparece a caixa "Make this roll public" (desmarcada) com a nota de que revela os nomes. Marcada, ao aplicar, o cartão e as rolagens de ataque e dano viram públicos: o jogador vê o cartão e as rolagens aparecerem na hora, e a tag some para o mestre.
+- Cartão secreto já confirmado: o resumo "GM only: applied ..." ganha o botão "Make roll public" que faz o mesmo depois.
+- A rolagem do teste de resistência de magia continua só do mestre (não é revelada).
+- Em magia de área (um cartão por alvo), as rolagens de dano são compartilhadas entre os cartões: tornar um cartão público revela essas rolagens de dano, mesmo que os outros cartões do mesmo lançamento continuem secretos.
+- Um jogador chamar a função direto recebe erro e nada muda (coberto no pgTAP).
 ## Tokens de monstro no compêndio, nada visto na tela
 
 Miniatura redonda (32 px) antes do nome de cada monstro na lista do compêndio, e token maior (112 px na página, 80 px no painel da mesa) ao lado do nome no detalhe do monstro. Só front, sem migração. Não foi possível abrir o app em navegador aqui, então conferir como membro da campanha:

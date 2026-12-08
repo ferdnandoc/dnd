@@ -76,4 +76,13 @@ describe('mergeMessages', () => {
     const t = '2026-01-01T00:00:00Z';
     expect(mergeMessages([m('z', t)], [m('y', t)]).map((x) => x.id)).toEqual(['y', 'z']);
   });
+
+  it('replaces the stored row with the incoming one for the same id (an UPDATE), keeping the order', () => {
+    const row = (id: string, created_at: string, visibility: string) => ({ id, created_at, visibility });
+    const merged = mergeMessages(
+      [row('a', '2026-01-01T00:00:01Z', 'public'), row('b', '2026-01-01T00:00:02Z', 'gm'), row('c', '2026-01-01T00:00:03Z', 'public')],
+      [row('b', '2026-01-01T00:00:02Z', 'public')],
+    );
+    expect(merged.map((x) => `${x.id}:${x.visibility}`)).toEqual(['a:public', 'b:public', 'c:public']);
+  });
 });

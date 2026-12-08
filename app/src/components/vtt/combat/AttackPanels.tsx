@@ -29,7 +29,7 @@ function CardConcentration({ encounter, card }: { encounter: ReturnType<typeof u
 }
 
 /** GM only: the flags of the weapon behind each player attack, read from the attacker's sheet (never stored on the card). */
-function useWeaponSources(encounter: ReturnType<typeof useEncounter>, isDm: boolean, cards: AttackCardRow[]): Record<string, AttackSource | undefined> {
+export function useWeaponSources(encounter: ReturnType<typeof useEncounter>, isDm: boolean, cards: AttackCardRow[]): Record<string, AttackSource | undefined> {
   const supabase = useMemo(() => createClient(), []);
   const [byCharacter, setByCharacter] = useState<Record<string, AttackOption[]>>({});
   const wanted = isDm ? [...new Set(cards.flatMap((c) => (c.kind !== 'save' && c.attacker_character_id ? [c.attacker_character_id] : [])))] : [];
@@ -58,6 +58,52 @@ function useWeaponSources(encounter: ReturnType<typeof useEncounter>, isDm: bool
   return out;
 }
 
+/** The GM's controls under an attack card (save roll, cover, confirmation, condition). Shared by the Combat section and the Table log. */
+export function AttackCardGmControls({
+  encounter,
+  card,
+  source,
+}: {
+  encounter: ReturnType<typeof useEncounter>;
+  card: AttackCardRow;
+  source: AttackSource | undefined;
+}) {
+  const target = encounter.combatants.find((c) => c.id === card.target_combatant_id);
+  const ready = card.hit !== false && (card.kind !== 'save' || card.save_success !== null);
+  return (
+    <>
+      {card.kind === 'save' && (
+        <SaveRollPanel
+          card={card}
+          target={target}
+          saveRoll={encounter.attacks.saveRolls[card.id]}
+          pcBonus={pcSaveBonus(encounter, card)}
+          onRoll={(bonus, mode) => encounter.attacks.rollSave(card.id, bonus, mode)}
+        />
+      )}
+      {card.kind === 'save' && <CoverHint card={card} saveRoll={encounter.attacks.saveRolls[card.id]} />}
+      {ready && (
+        <ResolvePanel
+          card={card}
+          sourceHint={source}
+          target={target}
+          resolution={encounter.attacks.resolutions[card.id]}
+          onResolve={(input) => encounter.attacks.resolve(card.id, input)}
+          onShow={(kind, amount) => encounter.attacks.showResult(card.id, kind, amount)}
+          onPublish={() => encounter.attacks.publish(card.id)}
+        />
+      )}
+      {ready && <ApplyConditionButton card={card} onApply={() => encounter.attacks.applyCondition(card.id)} />}
+      {card.save_success === true && card.recurring_effect_id && encounter.recurring.effects.some((e) => e.id === card.recurring_effect_id && e.save_ends) && (
+        <Button variant="secondary" onClick={() => void encounter.recurring.end(card.recurring_effect_id!)}>
+          Save succeeded: end {card.label}
+        </Button>
+      )}
+      <CardConcentration encounter={encounter} card={card} />
+    </>
+  );
+}
+
 /** The latest attacks of this fight. Everyone reads the public card; only the GM gets the confirmation. */
 export function AttackFeed({
   encounter,
@@ -81,35 +127,7 @@ export function AttackFeed({
         {cards.map((card) => (
           <li key={card.id}>
             <AttackCardView card={card} campaignId={campaignId} isDm={isDm} tokenOf={tokenOf} onSelectToken={onSelectToken}>
-              {isDm && card.kind === 'save' && (
-                <SaveRollPanel
-                  card={card}
-                  target={encounter.combatants.find((c) => c.id === card.target_combatant_id)}
-                  saveRoll={encounter.attacks.saveRolls[card.id]}
-                  pcBonus={pcSaveBonus(encounter, card)}
-                  onRoll={(bonus, mode) => encounter.attacks.rollSave(card.id, bonus, mode)}
-                />
-              )}
-              {isDm && card.kind === 'save' && <CoverHint card={card} saveRoll={encounter.attacks.saveRolls[card.id]} />}
-              {isDm && card.hit !== false && (card.kind !== 'save' || card.save_success !== null) && (
-                <ResolvePanel
-                  card={card}
-                  sourceHint={sources[card.id]}
-                  target={encounter.combatants.find((c) => c.id === card.target_combatant_id)}
-                  resolution={encounter.attacks.resolutions[card.id]}
-                  onResolve={(input) => encounter.attacks.resolve(card.id, input)}
-                  onShow={(kind, amount) => encounter.attacks.showResult(card.id, kind, amount)}
-                />
-              )}
-              {isDm && card.hit !== false && (card.kind !== 'save' || card.save_success !== null) && (
-                <ApplyConditionButton card={card} onApply={() => encounter.attacks.applyCondition(card.id)} />
-              )}
-              {isDm && card.save_success === true && card.recurring_effect_id && encounter.recurring.effects.some((e) => e.id === card.recurring_effect_id && e.save_ends) && (
-                <Button variant="secondary" onClick={() => void encounter.recurring.end(card.recurring_effect_id!)}>
-                  Save succeeded: end {card.label}
-                </Button>
-              )}
-              {isDm && <CardConcentration encounter={encounter} card={card} />}
+              {isDm && <AttackCardGmControls encounter={encounter} card={card} source={sources[card.id]} />}
             </AttackCardView>
           </li>
         ))}

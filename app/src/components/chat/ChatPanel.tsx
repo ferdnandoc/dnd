@@ -7,11 +7,26 @@ import { useCampaignChat } from '@/lib/useCampaignChat';
 import { useCombatAttacks } from '@/lib/useCombatAttacks';
 import { createClient } from '@/lib/supabase/client';
 import { AttackCardView } from '@/components/vtt/combat/AttackCard';
+import { AttackCardGmControls, useWeaponSources } from '@/components/vtt/combat/AttackPanels';
+import { useBridgedEncounter } from '@/components/vtt/combat/EncounterBridge';
+import type { AttackCardRow } from '@/lib/useCombatAttacks';
+import type { useEncounter } from '@/lib/useEncounter';
 import { ConfirmInline } from '@/components/ui/ConfirmInline';
 import { ChatMessageRow } from './ChatMessageRow';
 
 const DICE = [4, 6, 8, 10, 12, 20, 100];
 const STORAGE_KEY = 'chat-open';
+
+/** An attack card in the Table log with the GM's controls under it: the same ones as in the Combat section. */
+function GmAttackCard({ card, campaignId, encounter }: { card: AttackCardRow; campaignId: string; encounter: ReturnType<typeof useEncounter> }) {
+  // The weapon flags are only needed while the card is waiting for its confirmation.
+  const sources = useWeaponSources(encounter, true, card.resolved_at ? [] : [card]);
+  return (
+    <AttackCardView card={card} campaignId={campaignId} isDm>
+      <AttackCardGmControls encounter={encounter} card={card} source={sources[card.id]} />
+    </AttackCardView>
+  );
+}
 
 export function ChatPanel({
   campaignId,
@@ -29,16 +44,27 @@ export function ChatPanel({
 }) {
   const { messages, status, hasMore, loadError, loadOlder, send, clear } = useCampaignChat(campaignId, userId);
   const bridge = useCompendiumBridge();
-  // Attack cards are read-only here (the GM confirms them on the map); no resolution data is loaded.
+  // Without a map open the cards are read-only here and no resolution data is loaded. On the map the GM
+  // gets the confirmation controls too, driven by the map's own encounter state (the bridge).
   const supabase = useMemo(() => createClient(), []);
   const attacks = useCombatAttacks({ supabase, campaignId, isDm, withResolutions: false });
+  const bridged = useBridgedEncounter();
+  const gmEncounter = isDm ? bridged : null;
+  // A card of the current fight is read from the map's state (so a confirmation there shows here at once);
+  // older cards of the campaign come from this panel's own list, read-only.
+  const attackCards = useMemo(() => {
+    if (!gmEncounter) return attacks.cards;
+    const live = new Map(gmEncounter.attacks.cards.map((c) => [c.id, c]));
+    return attacks.cards.map((c) => live.get(c.id) ?? c);
+  }, [gmEncounter, attacks.cards]);
+  const liveIds = useMemo(() => new Set(gmEncounter?.attacks.cards.map((c) => c.id)), [gmEncounter]);
   const items = useMemo(() => {
     const all = [
       ...messages.map((m) => ({ at: m.created_at, order: 0, id: m.id, message: m, card: null })),
-      ...attacks.cards.map((c) => ({ at: c.created_at, order: 1, id: c.id, message: null, card: c })),
+      ...attackCards.map((c) => ({ at: c.created_at, order: 1, id: c.id, message: null, card: c })),
     ];
     return all.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.order - b.order || (a.id < b.id ? -1 : 1)));
-  }, [messages, attacks.cards]);
+  }, [messages, attackCards]);
   const [open, setOpen] = useState(true);
   // False until mounted: below xl the drawer must start closed, but the server
   // cannot know the screen size, so it stays hidden by CSS (not flashed) until
@@ -243,7 +269,11 @@ export function ChatPanel({
               <ChatMessageRow key={it.id} message={it.message} members={members} userId={userId} onOpenEntry={openInPanel ? openEntry : undefined} />
             ) : (
               <li key={it.id} className="px-3 py-2">
-                <AttackCardView card={it.card!} campaignId={campaignId} isDm={isDm} />
+                {gmEncounter && liveIds.has(it.card!.id) ? (
+                  <GmAttackCard card={it.card!} campaignId={campaignId} encounter={gmEncounter} />
+                ) : (
+                  <AttackCardView card={it.card!} campaignId={campaignId} isDm={isDm} />
+                )}
               </li>
             ),
           )}
