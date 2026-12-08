@@ -29,3 +29,19 @@ export function editionBadge(ruleset: Ruleset | undefined): string | null {
   if (ruleset === 'srd') return 'SRD';
   return null;
 }
+
+/**
+ * Looks a picked name up in the edition it was picked in, then in the merged list. Drafts saved
+ * before editions were split per entry stored a whole pack there, so a name can be missing from
+ * its view while still being a real compendium entry.
+ */
+export function lookupPicked<T>(name: string, inView: Record<string, T>, merged: Record<string, T>): T | null {
+  if (!name) return null;
+  return inView[name] ?? merged[name] ?? null;
+}
+
+/** The option behind a picked name: from the picked edition's list, else from the merged list. */
+export function optionPicked(name: string, inView: PickOption[], merged: PickOption[]): PickOption | null {
+  if (!name) return null;
+  return inView.find((o) => o.value === name) ?? merged.find((o) => o.value === name) ?? null;
+}

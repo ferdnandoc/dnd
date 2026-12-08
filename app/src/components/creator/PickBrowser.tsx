@@ -95,7 +95,7 @@ export function PickBrowser<R extends { slug: string }>({
    * Extra buttons for the toolbar (roll a random one). They get the browser's pick, so a roll opens
    * the detail of what it picked, exactly like a tile.
    */
-  actions?: (pick: (v: string) => void) => ReactNode;
+  actions?: (pick: (v: string) => void, shown: PickOption[]) => ReactNode;
 }) {
   const [query, setQuery] = useState('');
   const [customOpen, setCustomOpen] = useState(false);
@@ -190,7 +190,7 @@ export function PickBrowser<R extends { slug: string }>({
                 className={inputClasses}
               />
             </div>
-            {actions?.(pick)}
+            {actions?.(pick, shown)}
           </div>
           <BookFilter codes={codes} chosen={activeBooks} onChange={onBooks} />
         </div>

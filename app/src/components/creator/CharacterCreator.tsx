@@ -57,6 +57,7 @@ import { AbilitiesStep } from './AbilitiesStep';
 import { DetailsStep, EquipmentStep, SkillsStep, SpellsStep } from './ChoiceSteps';
 import { BackgroundStep, ClassStep, SpeciesStep } from './PickSteps';
 import { StepBar } from './StepBar';
+import { lookupPicked, optionPicked } from '@/lib/creator/pickPanel';
 import { RulesetFilter, type RulesetChoice } from './RulesetFilter';
 import { RULESET_PREF_KEY, parseRulesetPref } from '@/lib/creator/rulesetPref';
 import { BOOKS_PREF_KEY, booksIn, parseBooksPref } from '@/lib/creator/gridFilter';
@@ -220,15 +221,14 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
 
   // ---- the refs behind the three names ------------------------------------------------------
   const viewOf = (r: RulesetChoice): CreatorView => (r === 'all' ? data : (data.views[r] ?? data));
-  const speciesListed = names.species ? (viewOf(pickedIn.species).species[names.species] ?? null) : null;
-  const classListed = names.cls ? (viewOf(pickedIn.cls).classes[names.cls] ?? null) : null;
-  const bgListed = names.bg ? (viewOf(pickedIn.bg).backgrounds[names.bg] ?? null) : null;
+  const speciesListed = lookupPicked(names.species, viewOf(pickedIn.species).species, data.species);
+  const classListed = lookupPicked(names.cls, viewOf(pickedIn.cls).classes, data.classes);
+  const bgListed = lookupPicked(names.bg, viewOf(pickedIn.bg).backgrounds, data.backgrounds);
   const shown = viewOf(ruleset);
   // The option behind each picked name, from the edition it was picked in (for the side panel).
-  const optionOf = (list: PickOption[], name: string) => (name ? (list.find((o) => o.value === name) ?? null) : null);
-  const speciesOption = optionOf(viewOf(pickedIn.species).lists.race, names.species);
-  const classOption = optionOf(viewOf(pickedIn.cls).lists.class, names.cls);
-  const bgOption = optionOf(viewOf(pickedIn.bg).lists.background, names.bg);
+  const speciesOption = optionPicked(names.species, viewOf(pickedIn.species).lists.race, data.lists.race);
+  const classOption = optionPicked(names.cls, viewOf(pickedIn.cls).lists.class, data.lists.class);
+  const bgOption = optionPicked(names.bg, viewOf(pickedIn.bg).lists.background, data.lists.background);
   const availableRulesets = RULESETS.filter((r) => data.views[r]);
   const species: SpeciesRef | null = speciesListed ?? (names.species.trim() ? manualSpeciesRef(names.species, manualSpecies) : null);
   const cls: ClassRef | null = classListed ?? (names.cls.trim() ? manualClassRef(names.cls, manualClass) : null);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PickOption } from '../characterOptions';
-import { editionBadge, isHidden, panelMode } from './pickPanel';
+import { editionBadge, isHidden, lookupPicked, optionPicked, panelMode } from './pickPanel';
 
 describe('panelMode', () => {
   it('shows the suggestions when nothing is chosen', () => {
@@ -45,5 +45,30 @@ describe('editionBadge', () => {
     expect(editionBadge('5e')).toBe('2014');
     expect(editionBadge('srd')).toBe('SRD');
     expect(editionBadge(undefined)).toBeNull();
+  });
+});
+
+describe('lookupPicked and optionPicked', () => {
+  const merged = { Elf: { n: 'elf' }, Tabaxi: { n: 'tabaxi-2014' } };
+  const view = { Elf: { n: 'elf' } };
+
+  it('finds the name in the picked view first', () => {
+    expect(lookupPicked('Elf', view, merged)).toEqual({ n: 'elf' });
+  });
+
+  it('falls back to the merged list for a 2014-only name in an old draft view', () => {
+    expect(lookupPicked('Tabaxi', view, merged)).toEqual({ n: 'tabaxi-2014' });
+  });
+
+  it('is null for an empty or unknown name', () => {
+    expect(lookupPicked('', view, merged)).toBeNull();
+    expect(lookupPicked('Moon Folk', view, merged)).toBeNull();
+  });
+
+  it('does the same for options', () => {
+    const all: PickOption[] = [{ value: 'Elf' }, { value: 'Tabaxi' }];
+    expect(optionPicked('Tabaxi', [{ value: 'Elf' }], all)).toEqual({ value: 'Tabaxi' });
+    expect(optionPicked('', all, all)).toBeNull();
+    expect(optionPicked('Nope', all, all)).toBeNull();
   });
 });
