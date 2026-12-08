@@ -132,3 +132,13 @@ As faixas de ferramentas acima do mapa viraram um trilho vertical à esquerda do
 - Recolher: o botão « no topo do trilho esconde os nomes e deixa só os ícones; » traz de volta. A escolha é lembrada em "dnd.rail.collapsed". Abaixo de md o trilho mostra só ícones, sempre.
 - Teclado: o trilho é uma barra de ferramentas vertical (Tab entra, setas cima e baixo, Home e End movem). Nenhum atalho novo foi criado; E, Delete, A, D, Shift+A e Esc seguem como estavam. O único atalho que aparece nas dicas é Esc.
 - Limites: Walls e Overlays não foram movidos para submenus (as ferramentas são grandes e carregam estado do mapa), só ganharam um botão no trilho que abre a seção existente. O tracker de combate continua no painel lateral (passo 3). Ícones são desenhos simples feitos à mão, sem biblioteca; vale dizer se algum não se entende. O celular não foi tratado: o trilho vira uma coluna de ícones e o mapa ao lado pode ficar estreito. Se o estado salvo atrapalhar, apagar "dnd.rail.collapsed" do navegador.
+
+## Tokens de monstro no compêndio, nada visto na tela
+
+Miniatura redonda (32 px) antes do nome de cada monstro na lista do compêndio, e token maior (112 px na página, 80 px no painel da mesa) ao lado do nome no detalhe do monstro. Só front, sem migração. Não foi possível abrir o app em navegador aqui, então conferir como membro da campanha:
+
+- Lista de monstros: cada linha tem um círculo de 32 px antes do nome. Monstro sem arte mostra um círculo neutro vazio (o espaço é reservado só em listas de monstros, o texto não pula). Itens, magias e outras categorias não mudaram.
+- Detalhe de monstro com arte (ex.: Beholder): token redondo ao lado do título, com os botões de ação alinhados à direita. Sem arte, o cabeçalho fica como antes.
+- Monstros de livros importados (slug com prefixo como bk_ ou phb24_) devem achar a arte pelo nome sem prefixo. Nenhuma requisição de imagem deve dar 404 (aba Network).
+- Painel do compêndio na mesa: o token do detalhe é menor (80 px). Conferir se não aperta o título em painel estreito.
+- A busca da imagem fica em uma função só por categoria (src/lib/compendium/entryImage.ts); itens e outros tipos entram ali no futuro sem mexer na tela.
