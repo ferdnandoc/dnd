@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SheetPaper } from '@/components/print/SheetPaper';
@@ -57,6 +56,7 @@ import { createClient } from '@/lib/supabase/client';
 import { AbilitiesStep } from './AbilitiesStep';
 import { DetailsStep, EquipmentStep, SkillsStep, SpellsStep } from './ChoiceSteps';
 import { BackgroundStep, ClassStep, SpeciesStep } from './PickSteps';
+import { StepBar } from './StepBar';
 import { RulesetFilter, type RulesetChoice } from './RulesetFilter';
 import { RULESET_PREF_KEY, parseRulesetPref } from '@/lib/creator/rulesetPref';
 import { BOOKS_PREF_KEY, booksIn, parseBooksPref } from '@/lib/creator/gridFilter';
@@ -395,45 +395,8 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
   const nameError = tried && step === 'name' && !draft.name.trim() ? 'Give the character a name.' : null;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[14rem_1fr]">
-      <nav aria-label="Creator steps" className="lg:sticky lg:top-6 lg:self-start">
-        <ol className="flex flex-wrap gap-x-1 gap-y-1 lg:flex-col">
-          {steps.map((s, i) => {
-            const isCurrent = s === step;
-            const done = s !== 'review' && complete(s);
-            const ok = available(s);
-            return (
-              <li key={s}>
-                <button
-                  type="button"
-                  onClick={() => goTo(s)}
-                  disabled={!ok}
-                  aria-current={isCurrent ? 'step' : undefined}
-                  className={`flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-aux ${
-                    isCurrent ? 'bg-slate font-semibold text-bone ring-1 ring-teal' : ok ? 'text-bone hover:bg-slate-hover' : 'text-mist opacity-60'
-                  }`}
-                >
-                  <span
-                    aria-hidden
-                    className={`num flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-aux ${
-                      done ? 'border-teal bg-teal text-ink' : 'border-line-strong'
-                    }`}
-                  >
-                    {done ? '\u2713' : i + 1}
-                  </span>
-                  <span>
-                    {LABELS[s]}
-                    {done && !isCurrent && <span className="sr-only"> (done)</span>}
-                    {!ok && <span className="sr-only"> (locked)</span>}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
-
-      <section aria-labelledby="step-heading" className="min-w-0">
+    <div className="flex min-h-[calc(100dvh-9rem)] flex-col">
+      <section aria-labelledby="step-heading" className="min-w-0 flex-1">
         {resumable && (
           <Notice tone="info">
             <p className="font-semibold">You have an unsaved character from {savedAgo(resumable.savedAt, Date.now())}.</p>
@@ -543,33 +506,28 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
             {saveError && <Notice tone="error">{saveError}</Notice>}
           </div>
         )}
+      </section>
 
-        <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-line pt-4">
-          {prev && (
-            <Button variant="secondary" onClick={() => goTo(prev)}>
-              Back
-            </Button>
-          )}
-          {step !== 'review' && next && (
-            <Button onClick={goNext} aria-disabled={!canNext || undefined} className={!canNext ? 'opacity-60' : ''}>
-              Next: {LABELS[next]}
-            </Button>
-          )}
-          {step === 'review' && (
+      <StepBar
+        steps={steps}
+        current={step}
+        labels={LABELS}
+        isDone={complete}
+        isAvailable={available}
+        onGo={goTo}
+        onPrev={prev ? () => goTo(prev) : null}
+        onNext={step !== 'review' && next ? goNext : null}
+        canNext={canNext}
+        nextLabel={next ? `Next: ${LABELS[next]}` : 'Next'}
+        missingText={tried && !canNext && step !== 'review' ? missing(step) : null}
+        saveButton={
+          step === 'review' ? (
             <Button onClick={save} loading={saving} disabled={!built || !built.ok}>
               {saving ? 'Saving...' : 'Save character'}
             </Button>
-          )}
-          <Link href="/characters" className="ml-auto inline-flex min-h-11 items-center text-aux text-mist hover:text-bone">
-            Cancel
-          </Link>
-          {tried && !canNext && step !== 'review' && (
-            <p role="alert" className="w-full text-aux text-danger-soft">
-              {missing(step)}
-            </p>
-          )}
-        </div>
-      </section>
+          ) : undefined
+        }
+      />
     </div>
   );
 }
