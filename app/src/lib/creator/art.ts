@@ -8,19 +8,24 @@ import index from './creatorArt.json';
 
 export type ArtCategory = 'class' | 'species' | 'background';
 
-const ART: Record<ArtCategory, Set<string>> = {
-  class: new Set(index.class),
-  species: new Set(index.species),
-  background: new Set(index.background),
-};
-
 /** Art file name for a compendium slug: without the pack prefix (`bk_`, `xphb_`) and the `-2014` suffix. */
 export function artBaseName(slug: string): string {
   return slug.replace(/^[a-z0-9]+_/, '').replace(/-2014$/, '');
 }
 
-/** Public URL of the portrait, or null when there is no art for this slug yet. */
-export function creatorArtUrl(category: ArtCategory, slug: string): string | null {
-  const base = artBaseName(slug);
-  return ART[category].has(base) ? `/creator-art/${category}/${base}.webp` : null;
+export type CreatorArtIndex = Record<ArtCategory, readonly string[]>;
+
+/** Builds the url lookup for an index of existing files. Public URL, or null when there is no art for the slug yet. */
+export function makeCreatorArtUrl(art: CreatorArtIndex): (category: ArtCategory, slug: string) => string | null {
+  const sets: Record<ArtCategory, Set<string>> = {
+    class: new Set(art.class),
+    species: new Set(art.species),
+    background: new Set(art.background),
+  };
+  return (category, slug) => {
+    const base = artBaseName(slug);
+    return sets[category].has(base) ? `/creator-art/${category}/${base}.webp` : null;
+  };
 }
+
+export const creatorArtUrl = makeCreatorArtUrl(index);
