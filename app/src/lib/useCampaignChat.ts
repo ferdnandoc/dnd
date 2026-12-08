@@ -88,6 +88,16 @@ export function useCampaignChat(campaignId: string, userId: string) {
           setMessages((prev) => mergeMessages(prev, [inserted]));
         },
       )
+      // A roll the GM made public (combat_attack_publish) arrives as an UPDATE: upsert by id.
+      // For a player it is new; for the GM it replaces the row and the "GM roll" tag goes away.
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'chat_messages', filter: `campaign_id=eq.${campaignId}` },
+        (payload) => {
+          const updated = payload.new as unknown as ChatMessage;
+          setMessages((prev) => mergeMessages(prev, [updated]));
+        },
+      )
       // DELETE events carry only the primary key, so they cannot be filtered by campaign.
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'chat_messages' }, (payload) => {
         const removedId = (payload.old as { id?: string } | null)?.id;

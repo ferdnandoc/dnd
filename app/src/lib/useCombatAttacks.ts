@@ -385,6 +385,17 @@ export function useCombatAttacks({
     [supabase],
   );
 
+  // The GM makes a secret card and its dice rolls public (the server flips the chat messages too).
+  const publish = useCallback(
+    async (attackId: string): Promise<{ error: string | null }> => {
+      const { error } = await supabase.rpc('combat_attack_publish', { p_attack_id: attackId });
+      if (error) return { error: 'Could not make the roll public. Try again.' };
+      setCards((prev) => prev.map((c) => (c.id === attackId ? { ...c, visibility: 'public' } : c)));
+      return { error: null };
+    },
+    [supabase],
+  );
+
   // "Clear log": the GM's delete is the only one RLS lets through.
   const clearCards = useCallback(async () => {
     const { error } = await supabase.from('combat_attacks').delete().eq('campaign_id', campaignId);
@@ -398,5 +409,5 @@ export function useCombatAttacks({
   // A card made by a database function the client called (recurring damage): show it at once.
   const pushCard = useCallback((card: AttackCardRow) => setCards((prev) => mergeCard(prev, card)), []);
 
-  return { cards, pushCard, resolutions, saveRolls, declare, declareSpell, declareCast, rollSave, applyCondition, resolve, showResult, clearCards, isDm };
+  return { cards, pushCard, resolutions, saveRolls, declare, declareSpell, declareCast, rollSave, applyCondition, resolve, showResult, publish, clearCards, isDm };
 }

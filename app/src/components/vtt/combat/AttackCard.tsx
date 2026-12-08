@@ -173,6 +173,7 @@ export function ResolvePanel({
   resolution,
   onResolve,
   onShow,
+  onPublish,
   sourceHint,
 }: {
   card: AttackCardRow;
@@ -181,7 +182,10 @@ export function ResolvePanel({
   resolution: ResolutionRow | undefined;
   onResolve: (input: ResolveInput) => Promise<{ error: string | null }>;
   onShow: (kind: 'none' | 'hit' | 'damage', amount: number | null) => Promise<{ error: string | null }>;
+  /** Makes a GM card and its dice rolls public. */
+  onPublish?: () => Promise<{ error: string | null }>;
 }) {
+  const [makePublic, setMakePublic] = useState(false);
   const parts = useMemo(() => parseDamageParts(card.damage), [card.damage]);
   const [overrides, setOverrides] = useState<(DamageOverride | undefined)[]>([]);
   const [mode, setMode] = useState<ApplyMode>(card.kind === 'save' ? suggestSaveOutcome(card.save_success, card.half_on_save) : defaultApplyMode(card.hit));
@@ -248,6 +252,14 @@ export function ResolvePanel({
             </button>
           ))}
         </div>
+        {card.visibility === 'gm' && onPublish && (
+          <div>
+            <Button variant="secondary" disabled={busy} onClick={() => void run(onPublish)}>
+              Make roll public
+            </Button>
+            <p className="text-mist">Reveals the names on the card to the table.</p>
+          </div>
+        )}
         {error && (
           <p role="alert" className="text-danger-soft">
             {error}
@@ -338,19 +350,30 @@ export function ResolvePanel({
           {card.target_character_id !== null && <option value="damage">{card.target_label} takes {amount} damage</option>}
         </select>
       </label>
+      {card.visibility === 'gm' && onPublish && (
+        <div>
+          <label className="flex items-center gap-2 text-bone">
+            <input type="checkbox" checked={makePublic} onChange={(e) => setMakePublic(e.target.checked)} className="h-5 w-5" />
+            <span>Make this roll public</span>
+          </label>
+          <p className="text-mist">Reveals the names on the card to the table.</p>
+        </div>
+      )}
       <div className="flex flex-wrap gap-2">
         <Button
           variant={amount > 0 ? 'danger' : 'secondary'}
           disabled={busy || (!target && amount > 0)}
           onClick={() =>
-            void run(() =>
-              onResolve({
+            void run(async () => {
+              const r = await onResolve({
                 mode,
                 amount,
                 breakdown: suggestion.parts.map((p) => ({ type: p.type, raw: p.raw, applied: p.applied, amount: p.amount })),
                 show,
-              }),
-            )
+              });
+              if (r.error || !makePublic || !onPublish) return r;
+              return onPublish();
+            })
           }
         >
           {amount > 0 ? `Apply ${amount} damage` : 'Apply nothing'}

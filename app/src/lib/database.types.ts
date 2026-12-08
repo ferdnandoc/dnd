@@ -2512,6 +2512,7 @@ export type Database = {
       install_adventure: { Args: { p_adventure: Json; p_assets: Json; p_book: Json; p_campaign_id: string }; Returns: Json };
       add_encounter_monsters: { Args: { p_map_id: string; p_monsters: Json }; Returns: string[] };
       clear_chat_log: { Args: { p_campaign_id: string }; Returns: undefined };
+      combat_attack_publish: { Args: { p_attack_id: string }; Returns: undefined };
       combat_attack_show_result: { Args: { p_amount?: number; p_attack_id: string; p_kind: string }; Returns: undefined };
       combat_declare_attack: {
         Args: {

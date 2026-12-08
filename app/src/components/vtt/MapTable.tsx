@@ -44,6 +44,7 @@ import { tokenCellsForSize } from '@/lib/compendium';
 import { mapBanners } from '@/lib/firstSession';
 import { Board } from './Board';
 import type { TokenCombatOverlay } from './TokenView';
+import { usePublishEncounter } from './combat/EncounterBridge';
 import { InitiativeTracker } from './combat/InitiativeTracker';
 import { CombatantPanel } from './combat/CombatantPanel';
 import { SpellWallsProvider } from './combat/SpellWallsContext';
@@ -211,6 +212,8 @@ export function MapTable({
   }
 
   const encounter = useEncounter({ supabase, mapId: map.id, campaignId, userId, isDm, tokens });
+  // The Table log shows the GM's attack controls from this same state (only the GM, only in a fight).
+  usePublishEncounter(encounter, isDm && encounter.encounter !== null);
   useEffect(() => {
     if (!pendingReinforcements) return;
     const present = new Set(encounter.combatants.map((c) => c.id));

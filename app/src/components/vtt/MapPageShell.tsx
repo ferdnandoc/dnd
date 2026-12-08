@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ChatPanel } from '@/components/chat/ChatPanel';
 import { CompendiumBridgeProvider } from '@/components/compendium/CompendiumBridge';
+import { EncounterBridgeProvider } from '@/components/vtt/combat/EncounterBridge';
 import type { ChatMember } from '@/lib/chat';
 
 /**
@@ -31,6 +32,7 @@ export function MapPageShell({
   const [docked, setDocked] = useState(true);
   return (
     <CompendiumBridgeProvider>
+    <EncounterBridgeProvider>
     <main
       className={`flex min-h-dvh min-w-0 flex-col gap-2 p-3 max-lg:pb-20 lg:h-dvh lg:overflow-hidden ${docked ? 'xl:mr-80' : ''}`}
     >
@@ -46,6 +48,7 @@ export function MapPageShell({
       {children}
       <ChatPanel campaignId={campaignId} userId={userId} isDm={isDm} members={members} onDockChange={setDocked} />
     </main>
+    </EncounterBridgeProvider>
     </CompendiumBridgeProvider>
   );
 }
