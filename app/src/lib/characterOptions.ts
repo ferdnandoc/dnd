@@ -16,6 +16,10 @@ export type PickOption = {
   summary?: string;
   /** True for the value already on the sheet when it is not in the list. */
   current?: boolean;
+  /** SRD, 5e or 5.5e: the ruleset of the entry behind this option (set by the creator loader). */
+  ruleset?: Ruleset;
+  /** Source book code of the entry, such as XPHB (set by the creator loader). */
+  source?: string;
 };
 
 /** The nine alignments of the 5.5e Player's Handbook, in the usual order. */

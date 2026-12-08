@@ -49,16 +49,28 @@ export type CategorizedEntry = EntryRow & { category: string };
  */
 export function buildCreatorData(packs: PackInfo[], entries: CategorizedEntry[], spells: SpellOption[]): CreatorData {
   const allowed = allowedPackIds(packs, [], false);
-  const rulesetOfPack = new Map(packs.map((p) => [p.id, packRuleset(p)]));
+  const packById = new Map(packs.map((p) => [p.id, p]));
+  /** SRD-license packs are `srd`; any other pack is split per entry by its own edition. */
+  const rulesetOfEntry = (e: EntryRow): Ruleset | undefined => {
+    const pack = packById.get(e.pack_id);
+    if (!pack) return undefined;
+    if (packRuleset(pack) === 'srd') return 'srd';
+    return e.edition === '2014' ? '5e' : '5.5e';
+  };
 
   /** The lists and refs for the entries of the readable packs that pass `keep`. */
-  const slice = (keep: (packId: string) => boolean): CreatorView => {
+  const slice = (keep: (entry: EntryRow) => boolean): CreatorView => {
     const of = <T>(category: string, toRef: (row: EntryRow) => T | null) => {
-      const rows = entries.filter((e) => e.category === category && keep(e.pack_id));
+      const rows = entries.filter((e) => e.category === category && keep(e));
       const options = buildOptions(rows, packs, allowed);
       const refs: Record<string, T> = {};
       for (const o of options) {
         const row = findEntryByName(rows, o.value, allowed);
+        if (row) {
+          const ruleset = rulesetOfEntry(row);
+          if (ruleset) o.ruleset = ruleset;
+          if (row.source) o.source = row.source;
+        }
         const ref = row ? toRef(row) : null;
         if (ref) refs[o.value] = ref;
       }
@@ -78,7 +90,7 @@ export function buildCreatorData(packs: PackInfo[], entries: CategorizedEntry[],
   const all = slice(() => true);
   const views: Partial<Record<Ruleset, CreatorView>> = {};
   for (const ruleset of RULESETS) {
-    const view = slice((packId) => rulesetOfPack.get(packId) === ruleset);
+    const view = slice((entry) => rulesetOfEntry(entry) === ruleset);
     const any = view.lists.race.length + view.lists.class.length + view.lists.background.length > 0;
     if (any) views[ruleset] = view;
   }
@@ -103,7 +115,7 @@ export async function loadCreatorData(supabase: SupabaseClient<Database>): Promi
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await supabase
       .from('compendium_entries')
-      .select('slug, name, edition, pack_id, category, data, summary, description_md')
+      .select('slug, name, edition, pack_id, source, category, data, summary, description_md')
       .in('category', [...CREATOR_PICK_CATEGORIES])
       .order('category')
       .order('slug')
