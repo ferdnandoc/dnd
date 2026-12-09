@@ -1,7 +1,7 @@
 'use client';
 
 import { rowSubtitle } from '@/lib/compendium/detail';
-import { entryImageUrl } from '@/lib/compendium/entryImage';
+import { categoryHasImages, entryImageUrl } from '@/lib/compendium/entryImage';
 import type { CompendiumKind } from '@/lib/compendium/kinds';
 
 type Row = Record<string, unknown>;
@@ -32,7 +32,7 @@ export function ResultList({
               aria-current={selected ? 'true' : undefined}
               className={`flex min-h-11 w-full items-center gap-2 px-3 py-2 text-left ${selected ? 'bg-indigo-950' : 'hover:bg-zinc-900'}`}
             >
-              {kind === 'monster' && (
+              {categoryHasImages(kind) && (
                 <span className="h-8 w-8 shrink-0 overflow-hidden rounded-full bg-zinc-900">
                   {img && <img src={img} alt="" width={32} height={32} loading="lazy" className="h-8 w-8 object-cover" />}
                 </span>

@@ -179,3 +179,14 @@ O criador de personagem (`/characters/new`) trocou as listas de escolha por uma 
 - Barra de etapas, em todas as etapas: presa ao pé da janela, com Cancel, Previous e Next: nome da próxima. As etapas são pílulas: a atual mostra o nome, as outras o número, "!" onde a etapa está liberada mas falta algo, marca de feito nas completas; etapa travada fica apagada e não abre. Next sem completar a etapa mostra o que falta ("Choose a class to continue."). Na etapa Review o Next vira "Save character". A barra não cobre o conteúdo: rolar até o fim da página deve deixar tudo acessível. Em 390 px as pílulas rolam na horizontal e a página não ganha rolagem lateral. Tab alcança todas as pílulas com foco visível.
 - Rascunho antigo: quem tinha um rascunho salvo no navegador antes desta mudança vê o aviso "You have an unsaved character", e "Resume draft" restaura espécie, antecedente, classe (inclusive as personalizadas, com o nome e os números) e volta para a primeira etapa. "Discard draft" apaga.
 - Retratos: pasta `app/public/creator-art/<categoria>/<nome>.webp`, com categoria `class`, `species` ou `background`, nome do compêndio sem prefixo de livro e sem `-2014` (`bk_elf` vira `elf`). Tamanho sugerido 480x600, webp, uns 80 KB. Depois de colocar imagens na pasta, rodar `npm run creator-art:index` (em `app/`) para atualizar `creator-art.json` e commitar as imagens junto com a lista; um teste falha se a lista e a pasta divergirem. Os prompts sugeridos, um por classe e espécie, estão em `docs/creator-art-prompts.md`. Sem a imagem o quadro mostra uma silhueta neutra, e nenhuma requisição a `/creator-art/` deve dar 404 (aba Network).
+
+## Tokens do compêndio e retratos do criador (pasta do Drive), nada visto na tela
+
+3002 tokens (todas as categorias com arte: magias, itens, talentos, classes, subclasses, espécies, antecedentes, divindades e as demais) e 143 retratos do criador (13 classes, 44 espécies, 86 antecedentes).
+
+- Compêndio, qualquer categoria com arte (ex.: Spells, Items, Feats): cada linha tem a miniatura redonda de 32 px; o detalhe mostra o token maior ao lado do título.
+- Categorias sem arte (Conditions, Languages, Gifts, Cults, Decks, Item properties): a lista continua sem a coluna da miniatura.
+- Entradas de livro (slug com bk_) e versões 2014 acham a arte pelo nome sem prefixo e sem -2014.
+- Os tokens só abrem logado e membro de uma campanha (rota /compendium-token/<categoria>/<nome>, mesma regra dos monstros).
+- Criador: os quadros de classe e espécie e as linhas de antecedente mostram o retrato no lugar da silhueta.
+- Para trocar ou acrescentar imagens: tokens em app/private/compendium-tokens/<categoria>/<nome>.webp e rodar `npm run compendium-tokens:index`; retratos em app/public/creator-art/<categoria>/<nome>.webp e rodar `npm run creator-art:index` (os dois em app/).
