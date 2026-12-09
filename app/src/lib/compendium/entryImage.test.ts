@@ -11,9 +11,12 @@ describe('entryImageUrl', () => {
   it('finds the art through a pack prefix', () => {
     expect(entryImageUrl('monster', 'bk_beholder')).toBe('/monster-token/beholder');
   });
-  it('returns null for other categories, even with a matching slug', () => {
+  it('does not use monster art for other categories', () => {
     expect(entryImageUrl('item', 'beholder')).toBeNull();
     expect(entryImageUrl('spell', 'beholder')).toBeNull();
+  });
+  it('returns null for a category with no art at all', () => {
+    expect(entryImageUrl('condition', 'blinded')).toBeNull();
   });
   it('returns null without a slug', () => {
     expect(entryImageUrl('monster', null)).toBeNull();

@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "adventure:validate": "tsx scripts/validate-adventure.ts",
     "migration:new": "tsx scripts/new-migration.ts",
-    "creator-art:index": "tsx scripts/creator-art-index.ts"
+    "creator-art:index": "tsx scripts/creator-art-index.ts",
+    "compendium-tokens:index": "tsx scripts/compendium-tokens-index.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
