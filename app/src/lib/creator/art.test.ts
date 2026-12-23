@@ -13,7 +13,7 @@ function filesOf(category: ArtCategory): string[] {
 }
 
 describe('creator art files', () => {
-  for (const category of ['class', 'species', 'background'] as const) {
+  for (const category of ['class', 'species', 'background', 'subclass'] as const) {
     it(`lists exactly the files in public/creator-art/${category}`, () => {
       expect([...index[category]].sort()).toEqual(filesOf(category));
     });
@@ -30,7 +30,7 @@ describe('artBaseName', () => {
 });
 
 describe('makeCreatorArtUrl', () => {
-  const url = makeCreatorArtUrl({ class: ['wizard'], species: ['elf', 'sea-elf'], background: [] });
+  const url = makeCreatorArtUrl({ class: ['wizard'], species: ['elf', 'sea-elf'], background: [], subclass: ['wizard-evoker'] });
   it('returns the public path for a slug with art', () => {
     expect(url('species', 'elf')).toBe('/creator-art/species/elf.webp');
     expect(url('class', 'wizard')).toBe('/creator-art/class/wizard.webp');
@@ -43,5 +43,9 @@ describe('makeCreatorArtUrl', () => {
     expect(url('species', 'bk_dwarf')).toBeNull();
     expect(url('class', 'elf')).toBeNull();
     expect(url('background', 'wizard')).toBeNull();
+  });
+  it('finds subclass portraits', () => {
+    expect(url('subclass', 'bk_wizard-evoker')).toBe('/creator-art/subclass/wizard-evoker.webp');
+    expect(url('class', 'bk_wizard-evoker')).toBeNull();
   });
 });

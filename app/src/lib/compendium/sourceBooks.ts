@@ -2,6 +2,7 @@
 export const SOURCE_BOOKS: Record<string, { short: string; full: string }> = {
   XPHB: { short: 'PHB 2024', full: "Player's Handbook (2024)" },
   MPMM: { short: 'Multiverse', full: 'Mordenkainen Presents: Monsters of the Multiverse' },
+  XGE: { short: "Xanathar's", full: "Xanathar's Guide to Everything" },
   TCE: { short: "Tasha's", full: "Tasha's Cauldron of Everything" },
   SCAG: { short: 'Sword Coast', full: "Sword Coast Adventurer's Guide" },
   BGDIA: { short: 'Descent into Avernus', full: "Baldur's Gate: Descent into Avernus" },

@@ -16,8 +16,8 @@ const NOW = 1_800_000_000_000;
 
 const snap = (over: Partial<CreatorSnapshot> = {}): CreatorSnapshot => ({
   draft: emptyDraft(),
-  names: { species: '', cls: '', bg: '' },
-  pickedIn: { species: 'all', cls: 'all', bg: 'all' },
+  names: { species: '', cls: '', bg: '', sub: '' },
+  pickedIn: { species: 'all', cls: 'all', bg: 'all', sub: 'all' },
   manualSpecies: { ...EMPTY_MANUAL_SPECIES },
   manualClass: { ...EMPTY_MANUAL_CLASS },
   manualBg: { ...EMPTY_MANUAL_BACKGROUND },
@@ -25,11 +25,12 @@ const snap = (over: Partial<CreatorSnapshot> = {}): CreatorSnapshot => ({
 });
 const filled = () =>
   snap({
-    names: { species: 'Elf', cls: 'Wizard', bg: 'Sage' },
+    names: { species: 'Elf', cls: 'Wizard', bg: 'Sage', sub: 'Evoker' },
     draft: {
       ...emptyDraft(),
       name: 'Mira',
       classSlug: 'srd_wizard',
+      subclassSlug: 'srd_evoker',
       abilityMethod: 'standard',
       baseScores: { str: 8, dex: 13, con: 14, int: 15, wis: 12, cha: 10 },
       bonusPlan: { mode: 'two-one', plusTwo: 'int', plusOne: 'con' },
@@ -60,6 +61,16 @@ describe('serializeSnapshot and parseSnapshot', () => {
     const back = parseSnapshot(text, NOW + 60_000)!;
     expect(back.savedAt).toBe(NOW);
     expect(back.snapshot).toEqual(filled());
+  });
+  it('reads a draft saved before the subclass step existed', () => {
+    const old = JSON.parse(serializeSnapshot(filled(), NOW)!);
+    delete old.names.sub;
+    delete old.pickedIn.sub;
+    delete old.draft.subclassSlug;
+    const { snapshot } = parseSnapshot(JSON.stringify(old), NOW)!;
+    expect(snapshot.names).toEqual({ species: 'Elf', cls: 'Wizard', bg: 'Sage', sub: '' });
+    expect(snapshot.pickedIn.sub).toBe('all');
+    expect(snapshot.draft.subclassSlug).toBeNull();
   });
   it('drops a draft that is too old, from the future, or from another version', () => {
     const text = serializeSnapshot(filled(), NOW)!;
@@ -106,8 +117,8 @@ describe('serializeSnapshot and parseSnapshot', () => {
       manualBg: { abilities: 'str', skills: ['a', 1] },
     });
     const { snapshot } = parseSnapshot(evil, NOW)!;
-    expect(snapshot.names).toEqual({ species: '', cls: 'Wizard', bg: '' });
-    expect(snapshot.pickedIn).toEqual({ species: 'all', cls: 'all', bg: 'all' });
+    expect(snapshot.names).toEqual({ species: '', cls: 'Wizard', bg: '', sub: '' });
+    expect(snapshot.pickedIn).toEqual({ species: 'all', cls: 'all', bg: 'all', sub: 'all' });
     expect(snapshot.draft.name).toHaveLength(80);
     expect(snapshot.draft.speciesSlug).toBeNull();
     expect(snapshot.draft.abilityMethod).toBe('point-buy');

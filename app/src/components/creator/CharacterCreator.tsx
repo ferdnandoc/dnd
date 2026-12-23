@@ -16,7 +16,8 @@ import {
   type CreatorStep,
   type StepRefs,
 } from '@/lib/creator/steps';
-import type { BackgroundRef, ClassRef, CreatorDraft, SpeciesRef } from '@/lib/creator/build';
+import { subclassLevel, type BackgroundRef, type ClassRef, type CreatorDraft, type SpeciesRef, type SubclassRef } from '@/lib/creator/build';
+import { classKey } from '@/lib/creator/refs';
 import {
   suggestAbilities,
   suggestDraft,
@@ -55,7 +56,7 @@ import { buildPrintSheet } from '@/lib/print/sheetPrint';
 import { createClient } from '@/lib/supabase/client';
 import { AbilitiesStep } from './AbilitiesStep';
 import { DetailsStep, EquipmentStep, SkillsStep, SpellsStep } from './ChoiceSteps';
-import { BackgroundStep, ClassStep, SpeciesStep } from './PickSteps';
+import { BackgroundStep, ClassStep, SpeciesStep, SubclassStep } from './PickSteps';
 import { StepBar } from './StepBar';
 import { lookupPicked, optionPicked } from '@/lib/creator/pickPanel';
 import { RulesetFilter, type RulesetChoice } from './RulesetFilter';
@@ -68,6 +69,7 @@ const LABELS: Record<Step, string> = {
   species: 'Species',
   background: 'Background',
   class: 'Class',
+  subclass: 'Subclass',
   abilities: 'Abilities',
   skills: 'Skills',
   spells: 'Spells',
@@ -80,6 +82,7 @@ const INTRO: Record<Step, string> = {
   species: 'Where your character comes from. It sets your speed.',
   background: 'What they did before adventuring. It gives two skills, an origin feat and your ability bonus.',
   class: 'What they do best. It sets hit points, saving throws, skills and spells.',
+  subclass: 'Optional. The path your class takes later on.',
   abilities: 'Set your six scores, then apply your background bonus.',
   skills: 'Pick the skills your class trains.',
   spells: 'Choose your starting spells.',
@@ -115,11 +118,16 @@ function missing(step: Step): string {
 export function CharacterCreator({ userId, data }: { userId: string; data: CreatorData }) {
   const router = useRouter();
   const [draft, setDraft] = useState<CreatorDraft>(emptyDraft);
-  const [names, setNames] = useState({ species: '', cls: '', bg: '' });
+  const [names, setNames] = useState({ species: '', cls: '', bg: '', sub: '' });
   // The ruleset filter on screen, and the one in force when each name was picked: a pick keeps the
   // entry it was made from even if the filter changes afterwards.
   const [ruleset, setRuleset] = useState<RulesetChoice>('all');
-  const [pickedIn, setPickedIn] = useState<{ species: RulesetChoice; cls: RulesetChoice; bg: RulesetChoice }>({ species: 'all', cls: 'all', bg: 'all' });
+  const [pickedIn, setPickedIn] = useState<{ species: RulesetChoice; cls: RulesetChoice; bg: RulesetChoice; sub: RulesetChoice }>({
+    species: 'all',
+    cls: 'all',
+    bg: 'all',
+    sub: 'all',
+  });
   const chooseRuleset = (v: RulesetChoice) => {
     setRuleset(v);
     try {
@@ -143,7 +151,7 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
     try {
       const have = RULESETS.filter((r) => data.views[r]);
       setRuleset(parseRulesetPref(window.localStorage.getItem(RULESET_PREF_KEY), have));
-      const allBooks = booksIn([...data.lists.race, ...data.lists.class, ...data.lists.background]);
+      const allBooks = booksIn([...data.lists.race, ...data.lists.class, ...data.lists.background, ...Object.values(data.subclasses).flatMap((s) => s.options)]);
       setBooks(parseBooksPref(window.localStorage.getItem(BOOKS_PREF_KEY), allBooks));
     } catch {
       // Storage blocked: keep "all" and all books.
@@ -229,10 +237,21 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
   const speciesOption = optionPicked(names.species, viewOf(pickedIn.species).lists.race, data.lists.race);
   const classOption = optionPicked(names.cls, viewOf(pickedIn.cls).lists.class, data.lists.class);
   const bgOption = optionPicked(names.bg, viewOf(pickedIn.bg).lists.background, data.lists.background);
+  // Subclasses of the chosen class only: the 5e list of a 5.5e Wizard is the 5e subclasses of Wizard.
+  const subclassKey = classListed ? classKey(classListed.slug) : '';
+  const subclassesOf = (view: { subclasses: CreatorView['subclasses'] }) => view.subclasses[subclassKey] ?? { options: [], refs: {} };
+  const subclassShown = subclassesOf(shown);
+  const subclassPicked = subclassesOf(viewOf(pickedIn.sub));
+  const subclassListed = lookupPicked(names.sub, subclassPicked.refs, subclassesOf(data).refs);
+  const subclassOption = optionPicked(names.sub, subclassPicked.options, subclassesOf(data).options);
   const availableRulesets = RULESETS.filter((r) => data.views[r]);
   const species: SpeciesRef | null = speciesListed ?? (names.species.trim() ? manualSpeciesRef(names.species, manualSpecies) : null);
   const cls: ClassRef | null = classListed ?? (names.cls.trim() ? manualClassRef(names.cls, manualClass) : null);
   const bg: BackgroundRef | null = bgListed ?? (names.bg.trim() ? manualBackgroundRef(names.bg, manualBg) : null);
+
+  const subclass: SubclassRef | null =
+    subclassListed ?? (names.sub.trim() ? { slug: `${MANUAL_SLUG}:${names.sub.trim()}`, name: names.sub.trim(), level: null, features: [] } : null);
+  const gainedAt = subclassLevel(cls, subclassListed);
 
   const manualOk = {
     species: !names.species.trim() || speciesListed !== null || manualSpeciesProblem(manualSpecies) === null,
@@ -243,12 +262,14 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
   const refs: StepRefs = { cls, bg, species, spellOptions: data.spells };
   // The draft keeps a slug per choice so the rules code can clear what depended on an old choice.
   const slugFor = (ref: { slug: string } | null, name: string) => (ref ? ref.slug : name.trim() ? `${MANUAL_SLUG}:${name.trim()}` : null);
-  const changeName = (which: 'species' | 'cls' | 'bg', value: string) => {
-    setNames((n) => ({ ...n, [which]: value }));
+  const changeName = (which: 'species' | 'cls' | 'bg' | 'sub', value: string) => {
+    const newClass = which === 'cls' && slugFor(viewOf(ruleset).classes[value] ?? null, value) !== draft.classSlug;
+    setNames((n) => ({ ...n, [which]: value, ...(newClass ? { sub: '' } : {}) }));
     setPickedIn((p) => ({ ...p, [which]: ruleset }));
     const view = viewOf(ruleset);
     if (which === 'species') update({ speciesSlug: slugFor(view.species[value] ?? null, value) });
     if (which === 'cls') update({ classSlug: slugFor(view.classes[value] ?? null, value) });
+    if (which === 'sub') update({ subclassSlug: slugFor(subclassesOf(view).refs[value] ?? null, value) });
     if (which === 'bg') update({ backgroundSlug: slugFor(view.backgrounds[value] ?? null, value) });
   };
   const effective = draft;
@@ -339,7 +360,7 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
   // ---- review ---------------------------------------------------------------------------------
   const built =
     step === 'review' && cls && bg && species
-      ? buildLibraryInsert({ draft, refs: { cls, bg, species }, ownerId: userId, itemDetails, spellOptions: data.spells })
+      ? buildLibraryInsert({ draft, refs: { cls, bg, species, subclass }, ownerId: userId, itemDetails, spellOptions: data.spells })
       : null;
   let sheet = null;
   if (built && built.ok) {
@@ -415,7 +436,7 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
           {LABELS[step]}
         </h2>
         {/* The pick steps show their intro in the side panel. */}
-        {step !== 'species' && step !== 'background' && step !== 'class' ? (
+        {step !== 'species' && step !== 'background' && step !== 'class' && step !== 'subclass' ? (
           <p className="mb-5 max-w-measure text-body text-mist">{INTRO[step]}</p>
         ) : (
           <div className="mb-4" />
@@ -470,6 +491,21 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
             {...browserProps}
           />
         )}
+        {step === 'subclass' && cls && (
+          <SubclassStep
+            name={names.sub}
+            onName={(v) => changeName('sub', v)}
+            options={subclassShown.options}
+            refs={subclassShown.refs}
+            ref_={subclassListed}
+            level={gainedAt}
+            chosenOption={subclassOption}
+            {...browserProps}
+            intro={`${INTRO.subclass}${
+              gainedAt !== null && gainedAt > 1 ? ` Your class (${cls.name}) gets it at level ${gainedAt}, so for now it is only a plan.` : ''
+            } It is noted on the sheet under Features & Traits, and no feature is added. Press Next to skip it.`}
+          />
+        )}
         {suggest && step !== 'class' && (
           <div className="mb-5 flex flex-wrap items-center gap-3 rounded-md border border-line bg-slate p-3">
             <Button variant="secondary" size="sm" onClick={suggest.apply}>
@@ -512,7 +548,8 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
         steps={steps}
         current={step}
         labels={LABELS}
-        isDone={complete}
+        isDone={(s) => (s === 'subclass' ? names.sub.trim() !== '' : complete(s))}
+        isOptional={(s) => s === 'subclass'}
         isAvailable={available}
         onGo={goTo}
         onPrev={prev ? () => goTo(prev) : null}

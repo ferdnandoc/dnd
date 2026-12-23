@@ -146,7 +146,7 @@ export function PickPanel({
   onShowChoice,
 }: {
   category: ArtCategory;
-  /** "species", "class" or "background", for the copy. */
+  /** The step name, for the copy. */
   what: string;
   mode: PanelMode;
   intro: string;
@@ -184,7 +184,9 @@ export function PickPanel({
         <>
           <h3 className="text-section">Custom {what}</h3>
           <p className="mt-2 text-aux text-mist">
-            Have something else in mind? Give it a name, then fill in the few numbers the sheet needs.
+            {category === 'subclass'
+              ? 'Have something else in mind? Give it a name. It is only noted on the sheet.'
+              : 'Have something else in mind? Give it a name, then fill in the few numbers the sheet needs.'}
           </p>
           <div className="mt-3">
             <label htmlFor={nameId} className="mb-1 block text-aux font-semibold text-bone">
@@ -206,7 +208,7 @@ export function PickPanel({
       {mode !== 'suggestions' && (
         <div className="mt-3 border-t border-line pt-2">
           <button type="button" onClick={onBack} className={linkClasses}>
-            Back to suggestions
+            {category === 'subclass' ? 'Back to the introduction' : 'Back to suggestions'}
           </button>
         </div>
       )}

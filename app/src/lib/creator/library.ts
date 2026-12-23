@@ -2,7 +2,7 @@ import { abilityModifier } from '@/lib/dnd';
 import type { Database, Json } from '@/lib/database.types';
 import type { CompendiumItemInput, ItemRowInput } from '@/lib/inventory';
 import type { PrintSource, PrintSpellInfo } from '@/lib/print/sheetPrint';
-import { buildCharacter, type BackgroundRef, type ClassRef, type CreatorDraft, type SpeciesRef } from './build';
+import { buildCharacter, subclassLine, type BackgroundRef, type ClassRef, type CreatorDraft, type SpeciesRef, type SubclassRef } from './build';
 import { startingSlotRows, startingSpellRows, validateSpellPicks, type SpellOption } from './spells';
 
 /**
@@ -81,7 +81,7 @@ export type LibraryBuild = { ok: true; insert: LibraryInsert } | { ok: false; er
 
 export function buildLibraryInsert(args: {
   draft: CreatorDraft;
-  refs: { cls: ClassRef; bg: BackgroundRef; species: SpeciesRef };
+  refs: { cls: ClassRef; bg: BackgroundRef; species: SpeciesRef; subclass?: SubclassRef | null };
   ownerId: string;
   itemDetails: Map<string, CompendiumItemInput>;
   spellOptions: SpellOption[];
@@ -121,7 +121,7 @@ export function buildLibraryInsert(args: {
     bonds: c.bonds,
     flaws: c.flaws,
     equipment: c.equipment,
-    features_traits: featName ? `Origin feat: ${featName}` : c.features_traits,
+    features_traits: [featName ? `Origin feat: ${featName}` : '', subclassLine(refs.cls, refs.subclass)].filter(Boolean).join('\n'),
     spellcasting_ability: c.spellcasting_ability,
     items: items as unknown as Json,
     spells: startingSpellRows(picks) as unknown as Json,

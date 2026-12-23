@@ -33,8 +33,8 @@ type PickedIn = 'all' | string;
 
 export type CreatorSnapshot = {
   draft: CreatorDraft;
-  names: { species: string; cls: string; bg: string };
-  pickedIn: { species: PickedIn; cls: PickedIn; bg: PickedIn };
+  names: { species: string; cls: string; bg: string; sub: string };
+  pickedIn: { species: PickedIn; cls: PickedIn; bg: PickedIn; sub: PickedIn };
   manualSpecies: ManualSpecies;
   manualClass: ManualClass;
   manualBg: ManualBackground;
@@ -83,6 +83,7 @@ function cleanDraft(v: unknown): CreatorDraft {
     speciesSlug: strOrNull(v.speciesSlug, 200),
     backgroundSlug: strOrNull(v.backgroundSlug, 200),
     classSlug: strOrNull(v.classSlug, 200),
+    subclassSlug: strOrNull(v.subclassSlug, 200),
     abilityMethod: method,
     baseScores: cleanScores(v.baseScores),
     rolledPool: Array.isArray(v.rolledPool)
@@ -162,8 +163,8 @@ export function parseSnapshot(raw: string | null | undefined, now: number): { sn
   const picked = isObj(v.pickedIn) ? v.pickedIn : {};
   const snapshot: CreatorSnapshot = {
     draft: cleanDraft(v.draft),
-    names: { species: str(names.species, 120), cls: str(names.cls, 120), bg: str(names.bg, 120) },
-    pickedIn: { species: str(picked.species, 20) || 'all', cls: str(picked.cls, 20) || 'all', bg: str(picked.bg, 20) || 'all' },
+    names: { species: str(names.species, 120), cls: str(names.cls, 120), bg: str(names.bg, 120), sub: str(names.sub, 120) },
+    pickedIn: { species: str(picked.species, 20) || 'all', cls: str(picked.cls, 20) || 'all', bg: str(picked.bg, 20) || 'all', sub: str(picked.sub, 20) || 'all' },
     manualSpecies: cleanManualSpecies(v.manualSpecies),
     manualClass: cleanManualClass(v.manualClass),
     manualBg: cleanManualBg(v.manualBg),

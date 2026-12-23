@@ -16,7 +16,7 @@ export function Silhouette({ category, className = '' }: { category: ArtCategory
           {/* Head and shoulders. */}
           <circle cx="40" cy="34" r="13" />
           <path d="M14 96c0-18 11-32 26-32s26 14 26 32z" />
-          {category === 'class' && <path d="M64 40h3v34h-3zM59 70h13v3H59z" />}
+          {(category === 'class' || category === 'subclass') && <path d="M64 40h3v34h-3zM59 70h13v3H59z" />}
           {category === 'custom' && <path d="M58 14h4v8h8v4h-8v8h-4v-8h-8v-4h8z" />}
         </>
       )}

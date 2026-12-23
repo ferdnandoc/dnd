@@ -190,3 +190,23 @@ O criador de personagem (`/characters/new`) trocou as listas de escolha por uma 
 - Os tokens só abrem logado e membro de uma campanha (rota /compendium-token/<categoria>/<nome>, mesma regra dos monstros).
 - Criador: os quadros de classe e espécie e as linhas de antecedente mostram o retrato no lugar da silhueta.
 - Para trocar ou acrescentar imagens: tokens em app/private/compendium-tokens/<categoria>/<nome>.webp e rodar `npm run compendium-tokens:index`; retratos em app/public/creator-art/<categoria>/<nome>.webp e rodar `npm run creator-art:index` (os dois em app/).
+
+## Subclasse planejada no criador, vista só com dados dos livros em ambiente local
+
+A etapa foi percorrida num navegador com os dados de `seed-data/books`, sem login nem banco. Salvar de verdade ainda não foi visto. Sem migração.
+
+- Em `/characters/new`, depois de Class vem a etapa Subclass. Antes de escolher a classe ela fica travada.
+- Só aparecem as subclasses da classe escolhida, com retrato, edição e livro. No filtro 5e aparecem as de 2014, mesmo que a classe seja de 2024.
+- É opcional: Next segue sem escolha e a pílula mostra o número, sem "!". "Clear choice" desfaz a escolha.
+- O painel mostra o nível em que chega (3 em todas as classes de hoje) e os nomes das características.
+- "Custom subclass" aceita um nome digitado. Trocar de classe apaga a subclasse escolhida.
+- Na revisão e na ficha salva, Features & Traits traz "Planned subclass: Evoker (level 3)" abaixo do talento de origem. Sem escolha, não há essa linha.
+- Rascunho: escolher uma subclasse, fechar a aba, voltar e usar "Resume draft" traz a escolha de volta.
+- Retratos: 151 arquivos em `app/public/creator-art/subclass/`, da pasta `subclass/cards` do Drive. Alguns têm o nome escrito errado dentro da própria imagem, e o quadro mostra o nome certo na faixa de baixo. Para corrigir, basta trocar o arquivo de mesmo nome:
+  - Artificer: alchemist ("Alchmist"), reanimator ("Reanamator").
+  - Bard: college-of-swords ("Swoards"). Barbarian: path-of-the-world-tree ("Treee").
+  - Cleric: arcana-domain e arcana-domain-scag ("Domaid"), knowledge-domain e war-domain ("Domaind"). Druid: circle-of-wildfire ("Wildfre").
+  - Ranger: gloom-stalker e gloom-stalker-xge ("Staller"). Rogue: soulknife ("Soulkife").
+  - Sorcerer: aberrant-mind e aberrant-sorcery ("Abbrant"), clockwork-sorcery ("Sorthery"), spellfire-sorcery ("Sorchery").
+  - Warlock: celestial-patron e the-celestial ("Celestia"), the-fathomless ("Fathımless").
+  - Wizard: abjurer ("Abjuter"), order-of-scribes ("Scripes").

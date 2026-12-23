@@ -8,6 +8,8 @@ type Props<S extends string> = {
   labels: Record<S, string>;
   isDone: (s: S) => boolean;
   isAvailable: (s: S) => boolean;
+  /** A step that can be left empty: it never asks for attention. */
+  isOptional?: (s: S) => boolean;
   onGo: (s: S) => void;
   /** Null on the first step. */
   onPrev: (() => void) | null;
@@ -27,6 +29,7 @@ export function StepBar<S extends string>({
   labels,
   isDone,
   isAvailable,
+  isOptional,
   onGo,
   onPrev,
   onNext,
@@ -49,7 +52,8 @@ export function StepBar<S extends string>({
               const isCurrent = s === current;
               const ok = isAvailable(s);
               const done = s !== 'review' && isDone(s);
-              const warn = ok && !done && !isCurrent && s !== 'review';
+              const optional = isOptional?.(s) ?? false;
+              const warn = ok && !done && !isCurrent && !optional && s !== 'review';
               return (
                 <li key={s} className="shrink-0">
                   <button
@@ -57,7 +61,7 @@ export function StepBar<S extends string>({
                     onClick={() => onGo(s)}
                     disabled={!ok}
                     aria-current={isCurrent ? 'step' : undefined}
-                    aria-label={`${labels[s]}${!ok ? ' (locked)' : done && !isCurrent ? ' (done)' : warn ? ' (needs attention)' : ''}`}
+                    aria-label={`${labels[s]}${!ok ? ' (locked)' : done && !isCurrent ? ' (done)' : warn ? ' (needs attention)' : optional && !done ? ' (optional)' : ''}`}
                     className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-aux focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal ${
                       isCurrent ? 'bg-slate font-semibold text-bone ring-1 ring-teal' : ok ? 'text-bone hover:bg-slate-hover' : 'text-mist opacity-60'
                     }`}
