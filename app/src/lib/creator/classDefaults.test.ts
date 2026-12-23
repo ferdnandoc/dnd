@@ -145,6 +145,10 @@ describe('suggestSpells', () => {
     expect(s.spells).toEqual(['srd_magic-missile']);
     expect(s.spells).not.toContain('srd_cure-wounds');
   });
+  it('suggests nothing when the list has no spell for the class, so earlier picks are not wiped', () => {
+    expect(suggestSpells(wizard, [])).toBeNull();
+    expect(suggestDraft(wizard, sage, [])).not.toHaveProperty('spells');
+  });
   it('matches names with a curly apostrophe', () => {
     const ranger: ClassRef = { ...wizard, slug: 'srd_ranger', name: 'Ranger', spellcasting: { ability: 'wis', spells: 1, slots: 2 } };
     const list: SpellOption[] = [

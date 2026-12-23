@@ -125,13 +125,14 @@ export function suggestEquipmentOption(options: StartingOption[] | undefined): s
 /**
  * Starting spells: the class's favourites that exist in the compendium first, then the rest of the
  * list by name, up to the same budget that `validateSpellPicks` asks for. Null for a class that
- * picks nothing at level 1.
+ * picks nothing at level 1, or when `all` has no spell for it.
  */
 export function suggestSpells(cls: ClassRef, all: SpellOption[]): { cantrips: string[]; spells: string[] } | null {
   if (!needsSpellPicks(cls)) return null;
   const budget = spellBudget(cls);
   if (!budget) return null;
   const lists = spellsForClass(cls, all);
+  if (lists.cantrips.length === 0 && lists.level1.length === 0) return null;
   const take = (pool: SpellOption[], favourites: string[], want: number): string[] => {
     const wanted = Math.min(want, pool.length);
     const picked: string[] = [];
