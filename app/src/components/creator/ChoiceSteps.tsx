@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Combobox } from '@/components/ui/Combobox';
 import { suggestNames } from '@/lib/creator/random';
@@ -10,7 +10,8 @@ import { checkBoxClasses, checkRowClasses, inputClasses } from '@/components/ui/
 import type { PickOption } from '@/lib/characterOptions';
 import { SKILLS } from '@/lib/dnd';
 import type { BackgroundRef, ClassRef, CreatorDraft, StartingOption } from '@/lib/creator/build';
-import { spellBudget, spellsForClass, type SpellOption } from '@/lib/creator/spells';
+import { editionBadge } from '@/lib/creator/pickPanel';
+import { hiddenPicks, spellBudget, spellsForClass, type SpellOption } from '@/lib/creator/spells';
 
 const skillLabel = (k: string) => SKILLS.find((s) => s.key === k)?.label ?? k;
 const radioRow = 'flex min-h-11 cursor-pointer items-start gap-3 rounded-md border border-line bg-slate p-3 has-[:checked]:border-teal';
@@ -72,14 +73,29 @@ export function SkillsStep({
   );
 }
 
+/** The name with its edition, since the same spell can exist in more than one. */
+function SpellName({ spell }: { spell: SpellOption }) {
+  const badge = editionBadge(spell.ruleset);
+  return (
+    <span>
+      {spell.name}
+      {badge && <span className="text-mist"> ({badge})</span>}
+    </span>
+  );
+}
+
 function SpellPicker({
   title,
+  all,
   options,
   chosen,
   want,
   onChange,
 }: {
   title: string;
+  /** The whole class list: how many picks are required comes from it. */
+  all: SpellOption[];
+  /** The part of it the edition filter shows. */
   options: SpellOption[];
   chosen: string[];
   want: number;
@@ -90,7 +106,8 @@ function SpellPicker({
     const q = query.trim().toLowerCase();
     return q ? options.filter((o) => o.name.toLowerCase().includes(q)) : options;
   }, [options, query]);
-  const need = Math.min(want, options.length);
+  const need = Math.min(want, all.length);
+  const hidden = hiddenPicks(chosen, all, options);
   const searchId = useId();
   return (
     <section aria-labelledby={`${searchId}-h`} className="panel p-4">
@@ -107,8 +124,23 @@ function SpellPicker({
         Search {title.toLowerCase()}
       </label>
       <input id={searchId} value={query} onChange={(e) => setQuery(e.target.value)} className={`${inputClasses} mb-2`} autoComplete="off" />
+      {hidden.length > 0 && (
+        <Notice tone="info" className="mb-2">
+          <p>Hidden by the edition filter. They stay chosen; uncheck one to remove it.</p>
+          {hidden.map((o) => (
+            <label key={o.slug} className={checkRowClasses}>
+              <input type="checkbox" className={checkBoxClasses} checked onChange={() => onChange(chosen.filter((s) => s !== o.slug))} />
+              <SpellName spell={o} />
+            </label>
+          ))}
+        </Notice>
+      )}
       <div className="max-h-72 overflow-y-auto pr-1">
-        {shown.length === 0 && <p className="text-aux text-mist">No spell matches that search.</p>}
+        {shown.length === 0 && (
+          <p className="text-aux text-mist">
+            {options.length === 0 ? `The compendium has no ${title.toLowerCase()} for this class in this edition.` : 'No spell matches that search.'}
+          </p>
+        )}
         {shown.map((o) => {
           const on = chosen.includes(o.slug);
           return (
@@ -120,7 +152,7 @@ function SpellPicker({
                 disabled={!on && chosen.length >= need}
                 onChange={() => onChange(on ? chosen.filter((s) => s !== o.slug) : [...chosen, o.slug])}
               />
-              {o.name}
+              <SpellName spell={o} />
             </label>
           );
         })}
@@ -132,16 +164,23 @@ function SpellPicker({
 export function SpellsStep({
   cls,
   spells,
+  shownSpells,
+  edition,
   draft,
   onChange,
 }: {
   cls: ClassRef;
+  /** Every spell, and the ones the edition filter shows. */
   spells: SpellOption[];
+  shownSpells: SpellOption[];
+  /** The edition control. */
+  edition: ReactNode;
   draft: CreatorDraft;
   onChange: (patch: Partial<CreatorDraft>) => void;
 }) {
   const budget = spellBudget(cls);
   const lists = spellsForClass(cls, spells);
+  const shown = spellsForClass(cls, shownSpells);
   if (!budget || (budget.cantrips === 0 && budget.spells === 0)) {
     return (
       <Notice tone="info">
@@ -163,12 +202,13 @@ export function SpellsStep({
         At level 1 a {cls.name} has {budget.cantrips} {budget.cantrips === 1 ? 'cantrip' : 'cantrips'} and {budget.spells} prepared level 1{' '}
         {budget.spells === 1 ? 'spell' : 'spells'}, with {budget.slots} {budget.slots === 1 ? 'slot' : 'slots'}.
       </p>
+      {edition}
       <div className="grid gap-4 lg:grid-cols-2">
         {budget.cantrips > 0 && (
-          <SpellPicker title="Cantrips" options={lists.cantrips} chosen={draft.cantrips ?? []} want={budget.cantrips} onChange={(cantrips) => onChange({ cantrips })} />
+          <SpellPicker title="Cantrips" all={lists.cantrips} options={shown.cantrips} chosen={draft.cantrips ?? []} want={budget.cantrips} onChange={(cantrips) => onChange({ cantrips })} />
         )}
         {budget.spells > 0 && (
-          <SpellPicker title="Level 1 spells" options={lists.level1} chosen={draft.spells ?? []} want={budget.spells} onChange={(spells2) => onChange({ spells: spells2 })} />
+          <SpellPicker title="Level 1 spells" all={lists.level1} options={shown.level1} chosen={draft.spells ?? []} want={budget.spells} onChange={(spells2) => onChange({ spells: spells2 })} />
         )}
       </div>
     </div>

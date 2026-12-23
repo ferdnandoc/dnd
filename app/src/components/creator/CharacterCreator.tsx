@@ -49,6 +49,7 @@ import {
   type ManualSpecies,
 } from '@/lib/creator/manual';
 import { RULESETS } from '@/lib/compendium/kinds';
+import { spellsInRuleset } from '@/lib/creator/spells';
 import type { CreatorData, CreatorView } from '@/lib/creatorData';
 import type { CompendiumItemInput } from '@/lib/inventory';
 import type { PickOption } from '@/lib/characterOptions';
@@ -245,6 +246,10 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
   const subclassListed = lookupPicked(names.sub, subclassPicked.refs, subclassesOf(data).refs);
   const subclassOption = optionPicked(names.sub, subclassPicked.options, subclassesOf(data).options);
   const availableRulesets = RULESETS.filter((r) => data.views[r]);
+  // The spells step offers (and suggests) the edition on screen, but the picks are always checked
+  // against every spell: changing the edition never drops or invalidates one. With fewer than two
+  // editions the control is not drawn, so nothing is filtered.
+  const shownSpells = spellsInRuleset(data.spells, availableRulesets.length < 2 ? 'all' : ruleset);
   const species: SpeciesRef | null = speciesListed ?? (names.species.trim() ? manualSpeciesRef(names.species, manualSpecies) : null);
   const cls: ClassRef | null = classListed ?? (names.cls.trim() ? manualClassRef(names.cls, manualClass) : null);
   const bg: BackgroundRef | null = bgListed ?? (names.bg.trim() ? manualBackgroundRef(names.bg, manualBg) : null);
@@ -332,14 +337,14 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
   // Each button only fills choices; the steps still validate everything and stay editable.
   let suggest: { label: string; apply: () => void } | null = null;
   if (cls && bg) {
-    if (step === 'class') suggest = { label: 'Quick build: fill the next steps', apply: () => update(suggestDraft(cls, bg, data.spells)) };
+    if (step === 'class') suggest = { label: 'Quick build: fill the next steps', apply: () => update(suggestDraft(cls, bg, shownSpells)) };
     if (step === 'abilities') {
       const s = suggestAbilities(cls, bg);
       if (s) suggest = { label: 'Use suggested scores', apply: () => update(s) };
     }
     if (step === 'skills') suggest = { label: 'Use suggested skills', apply: () => update({ skillChoices: suggestSkills(cls, bg) }) };
     if (step === 'spells') {
-      const s = suggestSpells(cls, data.spells);
+      const s = suggestSpells(cls, shownSpells);
       if (s) suggest = { label: 'Use suggested spells', apply: () => update({ cantrips: s.cantrips, spells: s.spells }) };
     }
     if (step === 'equipment') {
@@ -518,7 +523,9 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
         )}
         {step === 'abilities' && bg && <AbilitiesStep draft={draft} bg={bg} onChange={update} />}
         {step === 'skills' && cls && bg && <SkillsStep cls={cls} bg={bg} chosen={draft.skillChoices} onChange={(skillChoices) => update({ skillChoices })} />}
-        {step === 'spells' && cls && <SpellsStep cls={cls} spells={data.spells} draft={draft} onChange={update} />}
+        {step === 'spells' && cls && (
+          <SpellsStep cls={cls} spells={data.spells} shownSpells={shownSpells} edition={browserProps.edition} draft={draft} onChange={update} />
+        )}
         {step === 'equipment' && cls && bg && <EquipmentStep cls={cls} bg={bg} draft={draft} names={names2} onChange={update} />}
         {step === 'name' && <DetailsStep draft={draft} speciesName={names.species} alignments={data.lists.alignment} nameError={nameError} onChange={update} />}
 

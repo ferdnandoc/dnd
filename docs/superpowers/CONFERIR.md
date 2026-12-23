@@ -210,3 +210,13 @@ A etapa foi percorrida num navegador com os dados de `seed-data/books`, sem logi
   - Sorcerer: aberrant-mind e aberrant-sorcery ("Abbrant"), clockwork-sorcery ("Sorthery"), spellfire-sorcery ("Sorchery").
   - Warlock: celestial-patron e the-celestial ("Celestia"), the-fathomless ("Fathımless").
   - Wizard: abjurer ("Abjuter"), order-of-scribes ("Scripes").
+
+## Filtro de edição nas magias do criador, visto só com dados de teste
+
+A etapa Spells do criador (`/characters/new`) passa a respeitar o filtro Edition (All, SRD, 5e, 5.5e) que já valia para espécie, antecedente e classe. Só front, sem migração. Conferir logado, com o compêndio de verdade:
+
+- Escolher 5.5e (2024) na etapa Class, pegar um conjurador e ir até Spells: o controle Edition aparece no topo, já em 5.5e, e as duas listas mostram só magias dessa edição. Trocar ali muda as listas e a preferência das outras etapas, e continua valendo ao recarregar.
+- Cada magia mostra a edição ao lado do nome (2024, 2014 ou SRD). Em All, a mesma magia pode aparecer uma vez por edição, como já acontecia, agora com a etiqueta que as diferencia.
+- Marcar magias em 5e e trocar para 5.5e: nenhuma some. Elas aparecem em "Hidden by the edition filter", acima da lista, continuam na contagem e no personagem, e dá para desmarcar ali mesmo.
+- "Use suggested spells" e "Quick build" sugerem só magias da edição escolhida. Se a edição não tem nenhuma magia para a classe, o botão de magias não aparece e o Quick build deixa as magias como estavam.
+- Se a edição tem menos magias do que a classe pede, a etapa continua pedindo o total: é preciso trocar a edição para completar.

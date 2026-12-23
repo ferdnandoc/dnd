@@ -50,16 +50,19 @@ export type CreatorData = {
 
 export type CategorizedEntry = EntryRow & { category: string };
 
+/** A `compendium_spells` row, before its edition and pack are reduced to a ruleset. */
+export type SpellRow = Omit<SpellOption, 'ruleset'> & { edition: string | null; pack_id: string };
+
 /**
  * Pure part of the loader. Outside a campaign there are no pack links, so the packs offered are
  * the ones the database lets the reader read (public ones, and campaign packs of campaigns the
  * reader belongs to): the same rule a player gets on the campaign sheet form.
  */
-export function buildCreatorData(packs: PackInfo[], entries: CategorizedEntry[], spells: SpellOption[]): CreatorData {
+export function buildCreatorData(packs: PackInfo[], entries: CategorizedEntry[], spells: SpellRow[]): CreatorData {
   const allowed = allowedPackIds(packs, [], false);
   const packById = new Map(packs.map((p) => [p.id, p]));
-  /** SRD-license packs are `srd`; any other pack is split per entry by its own edition. */
-  const rulesetOfEntry = (e: EntryRow): Ruleset | undefined => {
+  /** SRD-license packs are `srd`; any other pack is split per entry (or spell) by its own edition. */
+  const rulesetOfEntry = (e: Pick<EntryRow, 'pack_id' | 'edition'>): Ruleset | undefined => {
     const pack = packById.get(e.pack_id);
     if (!pack) return undefined;
     if (packRuleset(pack) === 'srd') return 'srd';
@@ -116,7 +119,7 @@ export function buildCreatorData(packs: PackInfo[], entries: CategorizedEntry[],
     classes: all.classes,
     backgrounds: all.backgrounds,
     subclasses: all.subclasses,
-    spells,
+    spells: spells.map(({ edition, pack_id, ...spell }) => ({ ...spell, ruleset: rulesetOfEntry({ edition, pack_id }) })),
     views,
   };
 }
@@ -145,11 +148,11 @@ export async function loadCreatorData(supabase: SupabaseClient<Database>): Promi
     if (data.length < PAGE) break;
   }
 
-  const spells: SpellOption[] = [];
+  const spells: SpellRow[] = [];
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await supabase
       .from('compendium_spells')
-      .select('slug, name, level, classes')
+      .select('slug, name, level, classes, edition, pack_id')
       .lte('level', 1)
       .order('slug')
       .range(from, from + PAGE - 1);
