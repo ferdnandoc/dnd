@@ -694,7 +694,7 @@ on the local stack:
 ```bash
 npx supabase start -x studio,mailpit,logflare,vector,supavisor,edge-runtime,imgproxy
 npx playwright install chromium   # once
-npm run test:e2e
+npm run test:e2e                  # Node 22 or later
 ```
 
 They reset a test campaign (`e2e/seed.ts`, two users, two maps, the SRD
