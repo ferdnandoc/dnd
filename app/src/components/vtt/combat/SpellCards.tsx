@@ -11,7 +11,8 @@ import { computeSheet, type SheetInput } from '@/lib/sheet';
 import { formatModifier, type AbilityKey } from '@/lib/dnd';
 import { useCharacterInventory, type SpellEntry } from '@/lib/useCharacterInventory';
 import { castRoute } from '@/lib/castPlan';
-import { areaLabel, areaTargetIds, parseSpellArea } from '@/lib/spellArea';
+import { areaLabel, areaTargetIds } from '@/lib/spellArea';
+import { spellAreaOf } from '@/lib/spellAreaText';
 import { areaReach } from '@/lib/spellLineOfSight';
 import { coverTag } from '@/lib/spellCover';
 import { withCantripScale } from '@/lib/spells';
@@ -166,7 +167,7 @@ function SpellRow({ entry, encounter, c, targeting, inventory, sheet, casterLeve
   // Spells with darts, rays or beams: the target chosen for each one (empty entry = the aimed target).
   const [dartPicks, setDartPicks] = useState<(string | undefined)[]>([]);
   const [picks, setPicks] = useState<{ key: string; ids: string[] } | null>(null);
-  const area = spell ? parseSpellArea(spell.data) : null;
+  const area = spell ? spellAreaOf(spell) : null;
   const aimTarget = targeting.target;
   const { walls, isDm: viewerIsDm } = useSpellWalls();
   // Line of effect: walls and closed doors cut the template, partial cover is kept for the GM panel.

@@ -96,6 +96,9 @@ export function useEncounter({
       }
       if (slugs.length > 0) {
         const found = await fetchMonstersBySlugs(supabase, slugs);
+        // The ref is written now, not after the next render: addToken reads the monster right after this call
+        // to give the combatant its hit points and armor class.
+        monstersRef.current = { ...monstersRef.current, ...Object.fromEntries(slugs.map((slug) => [slug, found.get(slug) ?? null])) };
         setMonsters((prev) => {
           const next = { ...prev };
           for (const s of slugs) next[s] = found.get(s) ?? null;

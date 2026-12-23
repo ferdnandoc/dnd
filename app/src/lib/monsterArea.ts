@@ -8,7 +8,7 @@ import { parseSpellArea, type SpellArea } from '@/lib/spellArea';
 
 const SHAPES = 'cone|sphere|cube|cylinder|emanation|line';
 const LONG_LINE = /(\d+)-foot-long[^.]{0,30}?\bline\b/i;
-const SHAPE_AFTER_SIZE = new RegExp(`(\\d+)[- ]foot(?:[- ]radius)?(?:,\\s*\\d+-foot-(?:high|tall))?[ -]+(${SHAPES})\\b`, 'i');
+const SHAPE_AFTER_SIZE = new RegExp(`(\\d+)[- ]foot(?:[- ]radius)?(?:,\\s*\\d+[- ]foot[- ]?(?:high|tall))?[ -]+(${SHAPES})\\b`, 'i');
 
 /** The area of an action description, or null when it names none. */
 export function parseActionArea(desc: string): SpellArea | null {

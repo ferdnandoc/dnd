@@ -688,9 +688,23 @@ npx supabase db reset
 npx supabase test db
 ```
 
-CI (`.github/workflows/ci.yml`) runs `npm run typecheck` and `npm test` only.
-The database tests are not run in CI. Google login does not work on the local
-stack, so manual checks against it need another way to sign in.
+Browser tests (Playwright, `e2e/`) open the real app as game master and as player
+on the local stack:
+
+```bash
+npx supabase start -x studio,mailpit,logflare,vector,supavisor,edge-runtime,imgproxy
+npx playwright install chromium   # once
+npm run test:e2e                  # Node 22 or later
+```
+
+They reset a test campaign (`e2e/seed.ts`, two users, two maps, the SRD
+compendium) and build the app with the addresses of the local stack, whatever
+`.env.local` says, so they never reach production. Google login does not work on
+the local stack; `e2e/session.ts` signs the test users in. To look around by hand,
+run `npx tsx e2e/seed.ts --books` and see `e2e/ids.ts`.
+
+CI (`.github/workflows/ci.yml`) runs the type check, the unit tests, the pgTAP
+tests and the browser tests.
 
 ## Adventure package validator (phase A1)
 

@@ -4,7 +4,7 @@
 
 import { actionKindOf, type ActionKind } from '@/lib/actionKind';
 import { ABILITIES, formatModifier } from '@/lib/dnd';
-import { castDamageDice, validateRollConfig, type RollConfig } from '@/lib/spells';
+import { castDamageDice, validateRollConfig, withCantripScale, type RollConfig } from '@/lib/spells';
 import type { Computed, ComputedSheet } from '@/lib/sheet';
 
 /** Attacks and weapons are the Attack action; spells use their casting time. */
@@ -64,6 +64,8 @@ export type SpellInput = {
     range_text: string | null;
     concentration: boolean;
     ritual: boolean;
+    description?: string | null;
+    higher_levels?: string | null;
   } | null;
 };
 
@@ -91,6 +93,8 @@ export function buildActionRows(input: {
   weapons: WeaponInput[];
   spells: SpellInput[];
   spellcasting: ComputedSheet['spellcasting'];
+  /** Total character level, so cantrips show the dice they roll at 5th, 11th and 17th. */
+  characterLevel?: number;
 }): ActionRow[] {
   const rows: ActionRow[] = [];
 
@@ -131,8 +135,8 @@ export function buildActionRows(input: {
   for (const e of input.spells) {
     const spell = e.spell;
     if (!spell) continue;
-    const cfg = e.roll_config;
-    const dice = validateRollConfig(cfg) ? null : castDamageDice(cfg, spell.level, spell.level);
+    const cfg = withCantripScale(e.roll_config, { level: spell.level, description: spell.description ?? null, higher_levels: spell.higher_levels ?? null });
+    const dice = validateRollConfig(cfg) ? null : castDamageDice(cfg, spell.level, spell.level, input.characterLevel);
     const hasAttack = !!cfg.attack && !!sc;
     if (!hasAttack && !dice) continue;
     const saveName = cfg.save ? ABILITIES.find((a) => a.key === cfg.save)?.label : null;

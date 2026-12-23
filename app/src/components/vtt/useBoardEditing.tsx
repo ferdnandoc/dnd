@@ -347,8 +347,9 @@ export function useBoardEditing({
   };
 
   const actions = useRef({ undo, copy, paste, remove });
+  // data-no-pan: without it the map captures the pointer and the click never reaches the buttons.
   const confirmUi = confirmDelete ? (
-    <div className="absolute bottom-3 left-3 z-30 max-w-sm" data-testid="delete-confirm">
+    <div data-no-pan className="absolute bottom-3 left-3 z-30 max-w-sm" data-testid="delete-confirm">
       <ConfirmInline message={confirmDelete} confirmLabel="Delete" onConfirm={() => void doRemove()} onCancel={() => setConfirmDelete(null)} />
     </div>
   ) : null;

@@ -6,17 +6,37 @@ Lista mantida pelo Claude. Cada linha é uma PR ou decisão que ficou para você
 
 Tudo o que está abaixo como "nada visto na tela" foi reunido em `roteiro-de-teste.md`, em seis sessões com checklist. Comece por lá. Em 2026-12-08 conferi no Supabase: todas as migrações do repositório, até `20270102120000_combat_health_bands_six`, estão aplicadas em produção.
 
-## PRs abertas, aguardando você
+## Teste no navegador de 2026-12-23 (PR 152, aguardando você)
 
-Nenhuma. Tudo o que foi aberto até agora está mergeado.
+O Claude fez as sessões A (mesa e tempo real), D (ataques e magias) e E (ficha e criador) do roteiro no Chromium, com mestre e jogador lado a lado e um Supabase local. Produção não foi tocada. O item a item está marcado em `roteiro-de-teste.md`; as seções abaixo que diziam "nada visto na tela" e foram cobertas agora dizem "visto em 2026-12-23".
+
+Defeitos corrigidos:
+
+- Aviso "The table is on X. Go there" nunca chegava ao vivo: a faixa escutava `map_folders`, que não estava publicada, e o Realtime recusava o canal inteiro.
+- O botão "Delete" do aviso sobre o mapa não apagava os tokens: o mapa capturava o clique.
+- Nenhuma magia do catálogo tinha área: bola de fogo saía num alvo só, e o mestre não achava magias em "Cast an area spell". A área agora é lida do texto da magia.
+- Magias de personagem importado do criador chegavam sem ataque, dano nem salvaguarda.
+- "Add selected token" às vezes punha o monstro no combate sem PV e sem CA.
+- No Table log, o dano aparecia às vezes antes do ataque.
+- "Roll all" pedia confirmação para trocar valores que ainda não existiam.
+- A lista de ações mostra o dado do truque no nível do personagem.
+- Ajustes de tela: seta por cima do texto em seletores, espaço no aviso de rascunho, ponto de perícia desalinhado.
+- Dados: Shortsword causa dano perfurante, e dois "Holy Symbol" perderam um parêntese sobrando.
+
+Depende de você:
+
+- [ ] Aplicar em produção as migrações `20270103120000_map_folders_realtime.sql` e `20270103130000_table_log_order.sql`. O aviso de mapa ativo funciona sem elas; a troca de nome de pasta ao vivo e a ordem do log precisam delas.
+- [ ] Reimportar `app/supabase/seed-data/items.json` em `/admin/compendium` (Shortsword e Holy Symbol).
+- [ ] Sessões B (visão, luz e paredes), C (encontros e iniciativa) e F (celular, rede e produção).
+- [ ] As partes que não vi estão nas notas de A9, A10, D10 e D13.
 
 ## Já mergeado, vale olhar em uso
 
 - PR 79: paredes, portas e janelas que bloqueiam a visão. Desenhar no modo dinâmico. O movimento do jogador é bloqueado no cliente desde o PR 84 e no banco desde o PR 97. Parede e porta fechada bloqueiam a luz desde o PR 95, e a janela ainda bloqueia a luz por decisão do dono.
 - PR 80: magia com alvo (ataque e salvaguarda contra monstro, mestre confirma dano, condição com rodadas). Testar de ponta a ponta com dois navegadores. Sem área, sem vários alvos, sem concentração de monstro.
 - PR 65: mapas novos nascem no modo dinâmico. A luz ambiente continua "bright", então o raio só aparece com mapa escuro ou com luz e visão no escuro configuradas.
-- PR 66 e 75: sorteio, nomes sugeridos e cartões no criador. Não vi na tela.
-- PR 67 e 77: filtros e tabela única de ações. Não vi na tela.
+- PR 66 e 75: sorteio, nomes sugeridos e cartões no criador. Visto em 2026-12-23.
+- PR 67 e 77: filtros e tabela única de ações. Visto em 2026-12-23.
 - PR 76: topo da ficha e espaços de magia por classe. Testar o botão "Use class table" e o botão após subir de nível. Cavaleiro Místico e Trapaceiro Arcano só pelo nome exato da classe.
 - PR 78: seleção múltipla, copiar, colar, desfazer e apagar tokens. Tempo real pode sobrescrever tokens do grupo durante o arrasto.
 - PR 71: rotação do token e cone de visão. Testar E com a roda e campo de visão 120 em mapa escuro.
@@ -41,13 +61,13 @@ Migrações já aplicadas em produção: 160000 paredes bloqueiam movimento, 170
 - Iniciativa própria: o banco recusa bônus diferente da ficha e total fora de d20 mais bônus. A face do d20 ainda vem do cliente.
 - Tokens de monstro: 253 arquivos em `public/` baixáveis por qualquer pessoa. Decidir origem, direitos e opção em `specs/2026-12-06-fluxo-g-endurecimento.md`.
 
-## Automação de ataques e magias (PRs 106 a 114), nada visto na tela
+## Automação de ataques e magias (PRs 106 a 114), visto em 2026-12-23
 
 Migrações já aplicadas em produção: 270000 carta que acerta sozinha, 280000 cura e PV temporário, 290000 dano recorrente.
 
 - PR 106 (R0): auditoria de cobertura. Rodar `cd app && npx tsx scripts/audit-automation.ts` e ler `docs/superpowers/auditoria-automacao.md`. O banco de produção com 650 magias não foi auditado.
 - PR 107 (R6): botões "(two hands)" e "(thrown)" nos ataques de arma da ficha. Decisões abertas: crítico no 19, dano extra por característica como Sneak Attack, ataques manuais da ficha sempre corpo a corpo.
-- PR 108 (R3): truques crescem por nível do personagem (5, 11 e 17). Conferir a lista de ações, que ainda mostra o dado base.
+- PR 108 (R3): truques crescem por nível do personagem (5, 11 e 17). A lista de ações passou a mostrar o dado do nível em 2026-12-23.
 - PR 109 (R1): botão de Multiattack no statblock do monstro. Hidra, kraken e planetar não geram sequência.
 - PR 110 (R8): seletor "Attack source" no painel de resolução, só para o mestre. Resistência a "nonmagical" com origem desconhecida deixou de ser aplicada em silêncio. Decisão aberta: resistência mais vulnerabilidade hoje divide e depois dobra arredondando para baixo (7 vira 6), e a regra literal é cancelar.
 - PR 111 (R2): Mísseis Mágicos, Raios Ardentes e Rajada Mística com uma carta por projétil. Testar com dois navegadores.
@@ -77,7 +97,7 @@ Migrações já aplicadas em produção: 270000 carta que acerta sozinha, 280000
 4. Magia com alvo adotou as recomendações do desenho. Confirmar ou mudar.
 5. Texto da wiki de macros da Roll20, que bloqueou o leitor automático.
 
-## Fase 2, fluxo F: pastas de mapas, mapa ativo, primeiro plano e efeitos (mergeado, migração 310000 aplicada em produção), nada visto na tela
+## Fase 2, fluxo F: pastas de mapas, mapa ativo, primeiro plano e efeitos (mergeado, migração 310000 aplicada em produção), visto em 2026-12-23
 
 Migração `20261231310000_map_folders_overlays.sql` (aplicada em produção, rollback no cabeçalho) e teste `map_folders_overlays.test.sql`, que só roda no CI.
 
@@ -85,12 +105,12 @@ Migração `20261231310000_map_folders_overlays.sql` (aplicada em produção, ro
 - Mapa ativo: faixa de abas acima do mapa (`MapStrip`). O mestre usa "Make active" na lista da campanha ou "Make this the active map" na faixa, e isso também exibe o mapa aos jogadores. O jogador vê um aviso "The table is on X. Go there", a tela dele nunca troca sozinha. Conferir a troca ao vivo e o ponto verde na aba ativa. Com um único mapa o jogador não vê faixa nenhuma.
 - Primeiro plano e efeitos: painel "Overlays" na aba Table, só do mestre, fechado por padrão. Camada "Foreground" fica acima dos tokens, "Effect" abaixo. Formas: círculo, caixa ou imagem PNG/JPG. Novos nascem escondidos dos jogadores (contorno laranja tracejado para o mestre). Conferir: mostrar e esconder ao vivo para o jogador, "Place on map" (clique no centro desejado), opacidade, cor, rotação e fim automático do efeito em 1 minuto. Efeito e primeiro plano ficam acima da névoa e do tom de visão, então o mestre decide o que mostrar. O primeiro plano não captura cliques, os tokens continuam arrastáveis.
 - Limites conhecidos: imagem de primeiro plano vai para o bucket público `maps` (caminho com UUID, mesma exposição de um mapa escondido). Apagar um mapa não apaga os arquivos de primeiro plano dele. Sem arrastar nem redimensionar com o mouse, só números. Sem confirmação em linha ao remover um overlay. Pasta e faixa não reorganizam a ordem dos mapas, a ordem é a das pastas e depois a criação.
-## Fluxo E, ficha e criador (migração 300000 aplicada em produção), nada visto na tela
+## Fluxo E, ficha e criador (migração 300000 aplicada em produção), visto em 2026-12-23
 
 - Copiar personagem entre campanhas: na ficha da campanha, o dono vê "Copy to another campaign" (só aparece se ele é membro de outra campanha). Conferir: a cópia aparece na campanha de destino com os itens, magias, espaços e macros; começa com PV cheios, sem condição, sem concentração e sem espaços gastos; a original não muda; o mestre não vê o botão em ficha de jogador. Decisão aberta: a cópia começa "descansada". Se preferir manter o PV atual, é uma linha na função.
 - Padrões por classe no criador: botão "Quick build: fill the next steps" na etapa Class (depois de escolher antecedente e classe) e "Use suggested ..." nas etapas Abilities, Skills, Spells e Equipment. Conferir se as escolhas fazem sentido para cada classe (vetor padrão, bônus do antecedente, perícias, equipamento com itens e magias iniciais) e se tudo continua editável. Classe digitada ("Other...") usa só os dados dela. Tabelas em `lib/creator/classDefaults.ts`.
 - Rascunho local do criador: criar metade de um personagem, recarregar a página e ver o aviso "Resume draft". Testar também "Discard draft", salvar (o rascunho some) e outro usuário no mesmo navegador (não vê o rascunho). Criar sem conta de verdade não foi feito: leia `specs/2026-12-06-fluxo-e-criar-sem-conta.md` e decida a opção.
-## Área com paredes, cobertura e monstro conjurador (fluxo C), nada visto na tela
+## Área com paredes, cobertura e monstro conjurador (fluxo C), visto em parte em 2026-12-23 (falta a cobertura do mestre)
 
 - Parede, porta fechada e janela cortam a área de magia: quem está atrás não vem marcado na lista ("behind a wall"). Jogador não consegue marcar de volta, o mestre consegue.
 - Cobertura parcial (1 ou 2 cantos escondidos: meia, +2; 3 ou 4: três quartos, +5) só aparece para o mestre, na lista do monstro e no painel da salvaguarda de Destreza. É sugestão: nada é somado sozinho. A etiqueta viaja em `reasons` da carta e é escondida da mesa.
@@ -106,7 +126,7 @@ Migração `20261231310000_map_folders_overlays.sql` (aplicada em produção, ro
 - Ataque de monstro com dano fixo (ex.: "Hit: 1 piercing damage", Awakened Shrub): o ataque com alvo mostra o 1 como dano, sem dado, e a resistência aplica normalmente (1 de fogo contra resistência vira 0). O botão sem alvo rola o valor fixo no chat.
 - Imagens de monstros fora de `public/`: abrir um mapa com token de monstro (ex.: Beholder) logado e ver a arte; abrir `/monster-token/beholder` deslogado deve mandar ao login; o endereço antigo `/monster-tokens/beholder.webp` deve dar 404. Conferir também em produção (Vercel) que as imagens saem, pois dependem de `outputFileTracingIncludes`.
 
-## Organização da tela, passo 1 (ganhos rápidos, sem migração), nada visto na tela
+## Organização da tela, passo 1 (ganhos rápidos, sem migração), visto em parte em 2026-12-23 (barra única, "?", Setup tools e seções)
 
 Só CSS e estado de interface. Conferir como mestre, num mapa com combate:
 
@@ -133,7 +153,7 @@ As faixas de ferramentas acima do mapa viraram um trilho vertical à esquerda do
 - Teclado: o trilho é uma barra de ferramentas vertical (Tab entra, setas cima e baixo, Home e End movem). Nenhum atalho novo foi criado; E, Delete, A, D, Shift+A e Esc seguem como estavam. O único atalho que aparece nas dicas é Esc.
 - Limites: Walls e Overlays não foram movidos para submenus (as ferramentas são grandes e carregam estado do mapa), só ganharam um botão no trilho que abre a seção existente. O tracker de combate continua no painel lateral (passo 3). Ícones são desenhos simples feitos à mão, sem biblioteca; vale dizer se algum não se entende. O celular não foi tratado: o trilho vira uma coluna de ícones e o mapa ao lado pode ficar estreito. Se o estado salvo atrapalhar, apagar "dnd.rail.collapsed" do navegador.
 
-## Confirmação do mestre no log e rolagem pública, nada visto na tela
+## Confirmação do mestre no log e rolagem pública, visto em 2026-12-23
 
 Antes de mesclar o código: aplicar em produção a migração 20270102130000_combat_attack_publish (função `combat_attack_publish`). Sem ela, "Make roll public" dá erro. Depois de aplicar, conferir com `list_migrations` que a versão é a do arquivo (ver `app/supabase/MIGRATIONS.md`). O pgTAP `combat_attack_publish.test.sql` roda no CI.
 
@@ -153,7 +173,7 @@ Miniatura redonda (32 px) antes do nome de cada monstro na lista do compêndio, 
 - Monstros de livros importados (slug com prefixo como bk_ ou phb24_) devem achar a arte pelo nome sem prefixo. Nenhuma requisição de imagem deve dar 404 (aba Network).
 - Painel do compêndio na mesa: o token do detalhe é menor (80 px). Conferir se não aperta o título em painel estreito.
 - A busca da imagem fica em uma função só por categoria (src/lib/compendium/entryImage.ts); itens e outros tipos entram ali no futuro sem mexer na tela.
-## Lista de alvos por proximidade, nada visto na tela
+## Lista de alvos por proximidade, visto em 2026-12-23
 
 A lista "Target" do ataque (e as listas de alvos de magias, magias de área, dardos e cura) agora vem ordenada: personagens de jogadores primeiro, depois monstros e NPCs, e em cada grupo do mais perto ao mais longe de quem ataca. Empate desempata pelo nome. Cada opção mostra a distância, por exemplo "Bandit B - 10 ft". Não foi possível abrir a mesa em navegador aqui, então conferir com dois navegadores (mestre e jogador) num mapa com tokens:
 
@@ -164,7 +184,7 @@ A lista "Target" do ataque (e as listas de alvos de magias, magias de área, dar
 - Magias de área, dardos e cura: as caixas de marcar e os seletores seguem a mesma ordem. Na cura a ordem vale mas a distância não é escrita.
 - Limite: o seletor de alvo de efeitos recorrentes (RecurringDamage) não foi alterado, pois não é escolha de alvo de ataque.
 
-## Criador em quadros com retrato, nada visto na tela
+## Criador em quadros com retrato, visto em 2026-12-23
 
 O criador de personagem (`/characters/new`) trocou as listas de escolha por uma grade de quadros com retrato, ganhou um painel lateral e uma barra de etapas presa ao pé da janela. Só front, sem migração. Verificado aqui apenas com dados de teste (a rota exige login); conferir logado, com o compêndio de verdade:
 

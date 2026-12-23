@@ -16,12 +16,14 @@ export function ActionsTable({
   showMath,
   weaponAttacks,
   inventory,
+  characterLevel,
 }: {
   sheet: ComputedSheet;
   roller: Roller;
   showMath: boolean;
   weaponAttacks: WeaponAttackEntry[];
   inventory: ReturnType<typeof useCharacterInventory>;
+  characterLevel: number;
 }) {
   const [filter, setFilter] = useState<RowFilter>('all');
   const rows = useMemo(
@@ -34,8 +36,9 @@ export function ActionsTable({
         })),
         spells: inventory.spells,
         spellcasting: sheet.spellcasting,
+        characterLevel,
       }),
-    [sheet, weaponAttacks, inventory.items, inventory.spells],
+    [sheet, weaponAttacks, inventory.items, inventory.spells, characterLevel],
   );
   const shown = filterActionRows(rows, filter);
 

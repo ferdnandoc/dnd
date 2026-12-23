@@ -41,6 +41,14 @@ describe('buildActionRows', () => {
     expect(rows[5].hit).toBeNull();
     expect(rows[5].dc).toBe(`DC ${sheet.spellcasting!.saveDc.total} Dexterity`);
   });
+  it('shows the cantrip dice of the character level, and leaves other spells alone', () => {
+    const at = (characterLevel: number) => {
+      const scaled = [spell('c', 'Fire Bolt', 'action', { attack: true, damage_dice: '1d10', cantrip_scale: true }, 0), spells[0]];
+      return buildActionRows({ attacks: [], weapons: [], spells: scaled, spellcasting: sheet.spellcasting, characterLevel }).map((r) => r.damage?.text);
+    };
+    expect(at(1)).toEqual(['1d10', '4d6']);
+    expect(at(5)).toEqual(['2d10', '4d6']);
+  });
   it('skips utility spells and spells still loading', () => {
     expect(rows.some((r) => r.name === 'Shield')).toBe(false);
     expect(rows).toHaveLength(6);

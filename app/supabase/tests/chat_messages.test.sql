@@ -369,9 +369,9 @@ select throws_ok(
   'clients cannot choose a message id'
 );
 
-select is(
-  (select created_at from t_rolls where tag = 'original'),
-  now(),
+-- The default is clock_timestamp(): the time of the insert, between the start of this transaction and now.
+select ok(
+  (select created_at between now() and clock_timestamp() from t_rolls where tag = 'original'),
   'a normal insert gets the server timestamp'
 );
 
