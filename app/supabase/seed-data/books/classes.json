@@ -4,7 +4,6 @@
   "name": "Artificer",
   "hit_die": 8,
   "primary_abilities": [
-   "con",
    "int"
   ],
   "saving_throw_proficiencies": [
@@ -481,8 +480,7 @@
   "name": "Barbarian",
   "hit_die": 12,
   "primary_abilities": [
-   "str",
-   "con"
+   "str"
   ],
   "saving_throw_proficiencies": [
    "str",
@@ -992,7 +990,6 @@
   "name": "Bard",
   "hit_die": 8,
   "primary_abilities": [
-   "dex",
    "cha"
   ],
   "saving_throw_proficiencies": [
@@ -1465,8 +1462,7 @@
   "name": "Cleric",
   "hit_die": 8,
   "primary_abilities": [
-   "wis",
-   "cha"
+   "wis"
   ],
   "saving_throw_proficiencies": [
    "wis",
@@ -1906,7 +1902,6 @@
   "name": "Druid",
   "hit_die": 8,
   "primary_abilities": [
-   "int",
    "wis"
   ],
   "saving_throw_proficiencies": [
@@ -2376,7 +2371,7 @@
   "hit_die": 10,
   "primary_abilities": [
    "str",
-   "con"
+   "dex"
   ],
   "saving_throw_proficiencies": [
    "str",
@@ -2914,8 +2909,8 @@
   "name": "Monk",
   "hit_die": 8,
   "primary_abilities": [
-   "str",
-   "dex"
+   "dex",
+   "wis"
   ],
   "saving_throw_proficiencies": [
    "str",
@@ -3462,7 +3457,7 @@
   "name": "Paladin",
   "hit_die": 10,
   "primary_abilities": [
-   "wis",
+   "str",
    "cha"
   ],
   "saving_throw_proficiencies": [
@@ -3939,8 +3934,8 @@
   "name": "Ranger",
   "hit_die": 10,
   "primary_abilities": [
-   "str",
-   "dex"
+   "dex",
+   "wis"
   ],
   "saving_throw_proficiencies": [
    "str",
@@ -4435,8 +4430,7 @@
   "name": "Rogue",
   "hit_die": 8,
   "primary_abilities": [
-   "dex",
-   "int"
+   "dex"
   ],
   "saving_throw_proficiencies": [
    "dex",
@@ -4927,7 +4921,6 @@
   "name": "Sorcerer",
   "hit_die": 6,
   "primary_abilities": [
-   "con",
    "cha"
   ],
   "saving_throw_proficiencies": [
@@ -5382,7 +5375,6 @@
   "name": "Warlock",
   "hit_die": 8,
   "primary_abilities": [
-   "wis",
    "cha"
   ],
   "saving_throw_proficiencies": [
@@ -5888,8 +5880,7 @@
   "name": "Wizard",
   "hit_die": 6,
   "primary_abilities": [
-   "int",
-   "wis"
+   "int"
   ],
   "saving_throw_proficiencies": [
    "int",
