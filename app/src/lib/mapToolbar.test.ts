@@ -47,6 +47,7 @@ describe('toolHint', () => {
     expect(toolHint({ ...base, fogMode: 'reveal' }).text).toBe('Drag over the map to reveal an area to players. Esc to stop.');
     expect(toolHint({ ...base, fogMode: 'hide' }).text).toBe('Drag over the map to hide an area from players. Esc to stop.');
     expect(toolHint({ ...base, fogMode: 'reveal', fogTool: 'brush' }).text).toBe('Paint over the map to reveal cells to players. Esc to stop.');
+    expect(toolHint({ ...base, fogMode: 'hide', fogTool: 'polygon' }).text).toBe('Click the corners of a shape to hide it from players. Esc to stop.');
   });
 
   it('marks fog modes ember and active, calibration teal and active', () => {

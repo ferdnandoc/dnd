@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
+import { createClient } from '@supabase/supabase-js';
 import { BRIGHT_MAP, CAMPAIGN, DARK_MAP, DM, PLAYER, WIZARD } from './ids';
+import { localStack } from './local';
 import { signedIn } from './session';
 
 const map = (id: string) => `/campaigns/${CAMPAIGN}/maps/${id}`;
@@ -36,6 +38,12 @@ function subscribed(page: Page, channel: string): Promise<void> {
 async function square(page: Page, name: string, col: number, row: number) {
   const box = (await page.getByRole('img', { name, exact: true }).boundingBox())!;
   return [box.x + ((col + 0.5) * box.width) / 20, box.y + ((row + 0.5) * box.height) / 14] as const;
+}
+
+/** The local database without RLS, to prepare a map and to read what was really saved. */
+function admin() {
+  const { url, serviceKey } = localStack();
+  return createClient(url, serviceKey, { auth: { persistSession: false } });
 }
 
 /** The game master opens the map, rolls everyone's initiative and starts the first round. */
@@ -124,4 +132,52 @@ test('a web lands on the point chosen on the map', async () => {
   await expect(spell.getByLabel('Miralda')).toBeChecked();
   await expect(spell.getByLabel('Tobin')).toBeChecked();
   await expect(spell.getByRole('button', { name: 'Slow at 2 targets' })).toBeEnabled();
+});
+
+test('the game master reveals and hides a polygon of fog', async () => {
+  const db = admin();
+  const saved = async () => {
+    const { data } = await db.from('maps').select('fog_revealed_cells').eq('id', BRIGHT_MAP).single();
+    return (data!.fog_revealed_cells as [number, number][]).map(([c, r]) => `${c},${r}`);
+  };
+  await db.from('maps').update({ fog_enabled: true, fog_revealed_cells: [] }).eq('id', BRIGHT_MAP);
+  await Promise.all([dm.goto(map(BRIGHT_MAP)), player.goto(map(BRIGHT_MAP))]);
+  const click = async (col: number, row: number) => dm.mouse.click(...(await square(dm, 'Patio claro', col, row)));
+
+  await dm.getByRole('button', { name: 'Fog', exact: true }).click();
+  await dm.getByRole('button', { name: 'Polygon' }).click();
+  await dm.getByRole('button', { name: 'Reveal area' }).click();
+
+  // A triangle, closed on its first corner. Esc drops a shape in progress and keeps the tool.
+  await click(15, 2);
+  await expect(dm.getByTestId('fog-polygon')).toBeVisible();
+  await dm.keyboard.press('Escape');
+  await expect(dm.getByTestId('fog-polygon')).toHaveCount(0);
+  await click(2, 2);
+  await click(8, 2);
+  await click(2, 8);
+  await expect(dm.getByText('Click the first corner or press Enter to reveal', { exact: false })).toBeVisible();
+  await click(2, 2);
+  await expect(dm.getByTestId('fog-polygon')).toHaveCount(0);
+  await expect.poll(saved).toContain('3,3');
+  const cells = await saved();
+  expect(cells).not.toContain('7,7');
+  expect(cells).not.toContain('15,2');
+
+  // The same tool hides, here finished with Enter.
+  await dm.getByRole('button', { name: 'Fog', exact: true }).click();
+  await dm.getByRole('button', { name: 'Hide area' }).click();
+  await click(1, 1);
+  await click(5, 1);
+  await click(5, 5);
+  await click(1, 5);
+  await dm.keyboard.press('Enter');
+  await expect.poll(saved).not.toContain('3,3');
+  expect(await saved()).toContain('6,2');
+
+  await dm.getByRole('button', { name: 'Fog', exact: true }).click();
+  await dm.getByRole('button', { name: 'Undo fog change' }).click();
+  await expect.poll(saved).toContain('3,3');
+
+  await db.from('maps').update({ fog_enabled: false, fog_revealed_cells: [] }).eq('id', BRIGHT_MAP);
 });

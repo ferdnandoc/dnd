@@ -46,6 +46,7 @@ export type BoardToolbarProps = {
   onFogMode: (mode: 'reveal' | 'hide') => void;
   onToggleBrush: () => void;
   onToggleCircle: () => void;
+  onTogglePolygon: () => void;
   onToggleFog: () => void;
   onWholeMap: (kind: 'reveal' | 'hide') => void;
   onUndo: () => void;
