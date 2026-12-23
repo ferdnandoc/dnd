@@ -32,6 +32,9 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: latest
+      # The local Supabase ports sit in the range Linux hands to outgoing connections: without this, one of
+      # the image downloads can be holding 54322 when the database starts.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: supabase start -x realtime,storage-api,imgproxy,edge-runtime,studio,mailpit,logflare,vector,supavisor
       - run: supabase test db
 
@@ -51,6 +54,9 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      # The local Supabase ports sit in the range Linux hands to outgoing connections: without this, one of
+      # the image downloads can be holding 54322 when the database starts.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: npx --yes supabase start -x imgproxy,edge-runtime,studio,mailpit,logflare,vector,supavisor
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
