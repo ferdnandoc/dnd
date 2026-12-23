@@ -32,6 +32,8 @@ export type ClassRef = {
   spellcasting?: SpellcastingRef | null;
   /** The level at which the class gives its subclass, when the record says so. */
   subclass_level?: number;
+  /** Names of the level 1 features (display only). */
+  first_features?: string[];
 };
 
 /** A subclass picked ahead of time. A typed one has no level and no features. */
@@ -68,7 +70,13 @@ export type BackgroundRef = {
   bonus_free?: boolean;
 };
 
-export type SpeciesRef = { slug: string; name: string; speed: { walk: number } };
+export type SpeciesRef = {
+  slug: string;
+  name: string;
+  speed: { walk: number };
+  /** Trait names (display only). */
+  traits?: string[];
+};
 
 export type AbilityMethod = 'manual' | 'standard' | 'point-buy' | 'rolled';
 

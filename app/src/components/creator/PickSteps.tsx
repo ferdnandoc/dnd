@@ -82,6 +82,7 @@ function classPanelFacts(ref: ClassRef): CardFact[] {
     { label: 'Saving throws', value: ref.saving_throw_proficiencies.map(abilityLabel).join(', ') },
     { label: 'Skills', value: `Choose ${ref.skill_choices.count}` },
     { label: 'Spellcasting', value: ref.spellcasting ? abilityLabel(ref.spellcasting.ability) : 'None' },
+    ...(ref.first_features?.length ? [{ label: 'At level 1', value: ref.first_features.join(', ') }] : []),
   ];
 }
 
