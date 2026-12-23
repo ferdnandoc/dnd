@@ -5,6 +5,7 @@ import { confirmQuestion, type FogMode, type FogTool, type ToolHint } from '@/li
 import { HelpButton } from '@/components/ui/HelpToggle';
 import type { TemplateShape } from '@/lib/measure';
 import { ToolRail } from './ToolRail';
+import type { DrawControls } from './useDrawTool';
 import { btn, idle } from './RailFlyouts';
 
 /**
@@ -55,6 +56,8 @@ export type BoardToolbarProps = {
   online?: { userId: string; name: string; color: string }[];
   /** Ruler and area templates; open to every player. */
   measure?: { mode: 'ruler' | 'ping' | TemplateShape | null; size: number; onMode: (m: 'ruler' | 'ping' | TemplateShape | null) => void; onSize: (n: number) => void } | null;
+  /** Freehand drawing; open to every player. */
+  draw: DrawControls;
   /** The map area (and anything shown above it), placed to the right of the rail. */
   children?: ReactNode;
 };

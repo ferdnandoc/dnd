@@ -1893,6 +1893,57 @@ export type Database = {
           },
         ];
       };
+      map_drawings: {
+        Row: {
+          author_user_id: string;
+          campaign_id: string;
+          color: string;
+          created_at: string;
+          id: string;
+          map_id: string;
+          points: number[];
+          visible_to_players: boolean;
+          width: number;
+        };
+        Insert: {
+          author_user_id?: string;
+          campaign_id?: string;
+          color: string;
+          created_at?: string;
+          id?: string;
+          map_id: string;
+          points: number[];
+          visible_to_players?: boolean;
+          width: number;
+        };
+        Update: {
+          author_user_id?: string;
+          campaign_id?: string;
+          color?: string;
+          created_at?: string;
+          id?: string;
+          map_id?: string;
+          points?: number[];
+          visible_to_players?: boolean;
+          width?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'map_drawings_campaign_id_fkey';
+            columns: ['campaign_id'];
+            isOneToOne: false;
+            referencedRelation: 'campaigns';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'map_drawings_map_id_fkey';
+            columns: ['map_id'];
+            isOneToOne: false;
+            referencedRelation: 'maps';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       map_folders: {
         Row: {
           campaign_id: string;

@@ -51,6 +51,7 @@ import type { VisionTool } from '@/lib/mapToolbar';
 import type { VisionToolbarProps } from './BoardToolbar';
 import type { BoardMoveApproval } from './useMoveApproval';
 import { useBoardEditing } from './useBoardEditing';
+import { useDrawTool } from './useDrawTool';
 import { useFogPolygon } from './useFogPolygon';
 
 export type BoardPlacement = {
@@ -147,11 +148,28 @@ export function Board({
 }) {
   const supabase = useMemo(() => createClient(), []);
   const live = useBoardLive({ supabase, mapId: map.id, userId });
+  const [notice, setNotice] = useState<string | null>(null);
+  const [view, setView] = useState<View>({ scale: 1, tx: 0, ty: 0 });
+  const draw = useDrawTool({
+    supabase,
+    mapId: map.id,
+    userId,
+    isDm,
+    scale: view.scale,
+    cellSize: map.grid_cell_size_px,
+    offsetX: map.grid_offset_x_px,
+    offsetY: map.grid_offset_y_px,
+    setNotice,
+  });
+  const setDrawTool = draw.setTool;
   const [fogMode, setFogMode] = useState<FogMode>(null);
   const [fogTool, setFogTool] = useState<FogTool>('area');
   useEffect(() => {
-    if (isDm && fogRequest > 0) setFogMode('reveal');
-  }, [fogRequest, isDm]);
+    if (isDm && fogRequest > 0) {
+      setFogMode('reveal');
+      setDrawTool(null);
+    }
+  }, [fogRequest, isDm, setDrawTool]);
   const [areaDrag, setAreaDrag] = useState<{ start: CellPos; current: CellPos } | null>(null);
   const areaDragRef = useRef<{ id: number; start: CellPos; current: CellPos } | null>(null);
   // Undo history: the revealed list as it was before each of the last fog operations (up to 10).
@@ -167,9 +185,6 @@ export function Board({
   const [measureDrag, setMeasureDrag] = useState<{ start: Point; current: Point } | null>(null);
   const [calibrationDrag, setCalibrationDrag] = useState<{ start: Point; current: Point } | null>(null);
   const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(null);
-
-  const [notice, setNotice] = useState<string | null>(null);
-  const [view, setView] = useState<View>({ scale: 1, tx: 0, ty: 0 });
 
   const viewportRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef(view);
@@ -249,14 +264,14 @@ export function Board({
   // Escape, one step at a time: first the drag in progress (rectangle or calibration box),
   // then the active tool. A confirmation in the toolbar handles its own Escape (it calls preventDefault).
   const visionActive = visionHint?.active ?? false;
-  const toolActive = calibrating || fogMode !== null || visionActive || measureMode !== null;
+  const toolActive = calibrating || fogMode !== null || visionActive || measureMode !== null || draw.tool !== null;
   const escapeRef = useRef<() => void>(() => {});
   escapeRef.current = () => {
     if (measureDrag) {
       setMeasureDrag(null);
       return;
     }
-    if (areaDragRef.current || calibrationDrag || polygon.drawing) {
+    if (areaDragRef.current || calibrationDrag || polygon.drawing || draw.stroking) {
       cancelToolStroke();
       return;
     }
@@ -419,6 +434,7 @@ export function Board({
   const cancelToolStroke = (keepPolygon = false) => {
     if (keepPolygon) polygon.abortPress();
     else polygon.cancel();
+    draw.cancelStroke();
     paintingRef.current = false;
     areaDragRef.current = null;
     setAreaDrag(null);
@@ -443,7 +459,7 @@ export function Board({
     if (placementRef.current && !onControl && pointersRef.current.size === 1 && e.button === 0) {
       tapRef.current = { id: e.pointerId, start: p, moved: false };
     }
-    const toolActive = (calibrating || !!fogMode || measureMode !== null) && !placementRef.current;
+    const toolActive = (calibrating || !!fogMode || measureMode !== null || draw.tool !== null) && !placementRef.current;
     // Shift + drag on empty board with no tool active: selection rectangle (a plain drag still pans).
     if (!onControl && !toolActive && !placementRef.current && !visionActive && sel.beginMarquee(e, true)) return;
     if (!onControl && (middleButton || !toolActive) && (e.button === 0 || middleButton)) {
@@ -582,6 +598,7 @@ export function Board({
   };
 
   const stopTool = () => {
+    draw.setTool(null);
     setMeasureMode(null);
     setMeasureDrag(null);
     onVisionStop?.();
@@ -593,6 +610,7 @@ export function Board({
   // Only one tool at a time: turning a vision tool on turns the fog tools and calibration off.
   const withExclusive = (v: VisionToolbarProps): VisionToolbarProps => {
     const clear = () => {
+      draw.setTool(null);
       setFogMode(null);
       setCalibrating(false);
       cancelToolStroke();
@@ -684,6 +702,15 @@ export function Board({
       (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
       return;
     }
+    if (draw.tool) {
+      draw.down(e, point);
+      try {
+        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      } catch {
+        /* capture is a nicety */
+      }
+      return;
+    }
     if (isDm && calibrating) {
       setCalibrationDrag({ start: point, current: point });
       return;
@@ -736,6 +763,7 @@ export function Board({
       setCalibrationDrag((prev) => (prev ? { ...prev, current: point } : prev));
       return;
     }
+    draw.move(e, point);
     polygon.move(point);
     const ad = areaDragRef.current;
     if (ad && ad.id === e.pointerId) {
@@ -766,6 +794,7 @@ export function Board({
       await finishCalibration(calibrationDrag.start, pointFromEvent(e));
       return;
     }
+    draw.up(e);
     polygon.up(e, pointFromEvent(e));
     const ad = areaDragRef.current;
     if (ad && ad.id === e.pointerId) {
@@ -859,7 +888,7 @@ export function Board({
   };
 
   const handleTokenPointerDown = (token: TokenRow) => (e: React.PointerEvent) => {
-    if (calibrating || fogMode || measureMode || pinching() || placementRef.current) return; // those modes own the board while active
+    if (calibrating || fogMode || measureMode || draw.tool || pinching() || placementRef.current) return; // those modes own the board while active
     e.stopPropagation();
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
     dragOriginRef.current = { id: token.id, col: token.grid_col, row: token.grid_row };
@@ -959,6 +988,7 @@ export function Board({
           calibrating,
           fogMode,
           fogTool,
+          drawTool: draw.tool,
           fogEnabled: map.fog_enabled,
           visionTool: visionHint?.tool ?? null,
           previewLabel: visionHint?.previewLabel ?? null,
@@ -976,6 +1006,7 @@ export function Board({
         onToggleCalibrate={() => {
           onVisionStop?.();
           setCalibrating((v) => !v);
+          draw.setTool(null);
           setMeasureMode(null);
           setMeasureDrag(null);
           setFogMode(null);
@@ -984,6 +1015,7 @@ export function Board({
         onFogMode={(kind) => {
           onVisionStop?.();
           setFogMode(fogMode === kind ? null : kind);
+          draw.setTool(null);
           setMeasureMode(null);
           setMeasureDrag(null);
           setCalibrating(false);
@@ -1005,6 +1037,13 @@ export function Board({
         onWholeMap={(kind) => commitFog(kind === 'reveal' ? revealAll(gridDims.cols, gridDims.rows) : hideAll())}
         onUndo={undoFog}
         onStop={stopTool}
+        draw={{
+          ...draw.controls,
+          onTool: (t) => {
+            stopTool();
+            draw.setTool(t);
+          },
+        }}
         measure={{
           mode: measureMode,
           size: measureSize,
@@ -1013,6 +1052,7 @@ export function Board({
             setMeasureMode(m);
             setMeasureDrag(null);
             if (m) {
+              draw.setTool(null);
               setFogMode(null);
               setCalibrating(false);
               cancelToolStroke();
@@ -1050,7 +1090,7 @@ export function Board({
             style={{
               width: boardWidth,
               height: boardHeight,
-              cursor: calibrating || placing || measureMode || (fogMode && fogTool !== 'brush') ? 'crosshair' : undefined,
+              cursor: calibrating || placing || measureMode || draw.tool || (fogMode && fogTool !== 'brush') ? 'crosshair' : undefined,
               touchAction: 'none',
               transform: `translate(${view.tx}px, ${view.ty}px) scale(${view.scale})`,
               transformOrigin: '0 0',
@@ -1062,6 +1102,7 @@ export function Board({
               areaDragRef.current = null;
               setAreaDrag(null);
               polygon.abortPress();
+              draw.cancelStroke();
               cancelTokenDrag();
             }}
             onPointerLeave={() => {
@@ -1101,6 +1142,8 @@ export function Board({
                 <line key={`h${y}`} x1={0} y1={y} x2={boardWidth} y2={y} stroke="rgba(255,255,255,0.15)" />
               ))}
             </svg>
+
+            {draw.layer({ width: boardWidth, height: boardHeight, showPrivate: !vision?.asPlayer })}
 
             {/* fog of war: one SVG layer, below the tokens */}
             <VisionLayer

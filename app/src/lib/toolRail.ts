@@ -5,7 +5,7 @@
 import type { StorageLike } from './collapsedSections';
 import type { FogMode } from './mapToolbar';
 
-export type RailId = 'select' | 'fog' | 'combat' | 'measure' | 'vision' | 'grid' | 'walls' | 'overlays';
+export type RailId = 'select' | 'fog' | 'combat' | 'measure' | 'draw' | 'vision' | 'grid' | 'walls' | 'overlays';
 
 /** action: acts at once. flyout: opens a submenu beside the rail. section: opens a side panel section. */
 export type RailKind = 'action' | 'flyout' | 'section';
@@ -17,6 +17,7 @@ const META: Record<RailId, Meta> = {
   fog: { label: 'Fog', title: 'Fog of war: reveal or hide areas of the map for players', kind: 'flyout' },
   combat: { label: 'Combat', title: 'Open the Combat section of the side panel', kind: 'section' },
   measure: { label: 'Measure', title: 'Ruler, ping and area templates', kind: 'flyout' },
+  draw: { label: 'Draw', title: 'Draw on the map by hand, for everyone at the table', kind: 'flyout' },
   vision: { label: 'Vision', title: 'View as a player, preview vision and lights', kind: 'flyout' },
   grid: { label: 'Grid', title: 'Calibrate the grid: drag across 3 by 3 squares of the map', kind: 'action', shortcut: 'Esc to stop' },
   walls: { label: 'Walls', title: 'Open the Walls section of the side panel', kind: 'section' },
@@ -38,6 +39,7 @@ export function railEntries(o: { isDm: boolean; hasVision: boolean; hasMeasure: 
   const ids: RailId[] = ['select'];
   if (o.isDm) ids.push('fog', 'combat');
   if (o.hasMeasure) ids.push('measure');
+  ids.push('draw');
   if (o.isDm) {
     if (o.hasVision) ids.push('vision');
     ids.push('grid', 'walls', 'overlays');
@@ -49,6 +51,7 @@ export type RailState = {
   calibrating: boolean;
   fogMode: FogMode;
   measureMode: string | null;
+  drawTool: string | null;
   previewActive: boolean;
   lightsOpen: boolean;
   viewAs: boolean;
@@ -59,12 +62,14 @@ export type RailState = {
 export function railActive(s: RailState): Record<RailId, boolean> {
   const fog = s.fogMode !== null;
   const measure = s.measureMode !== null;
+  const draw = s.drawTool !== null;
   const vision = s.previewActive || s.lightsOpen || s.viewAs || s.showLighting;
   return {
-    select: !(s.calibrating || fog || measure || vision),
+    select: !(s.calibrating || fog || measure || draw || vision),
     fog,
     combat: false,
     measure,
+    draw,
     vision,
     grid: s.calibrating,
     walls: false,

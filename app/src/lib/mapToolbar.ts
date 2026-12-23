@@ -3,6 +3,8 @@
  * and the mode rules can be tested without a browser.
  */
 
+import type { DrawTool } from './mapDrawings';
+
 export type FogMode = 'reveal' | 'hide' | null;
 export type FogTool = 'area' | 'brush' | 'circle' | 'polygon';
 /** Vision tools of the DM; lights and walls arrive in later phases. */
@@ -24,6 +26,7 @@ export function toolHint(s: {
   calibrating: boolean;
   fogMode: FogMode;
   fogTool: FogTool;
+  drawTool?: DrawTool;
   fogEnabled: boolean;
   visionTool?: VisionTool;
   previewLabel?: string | null;
@@ -31,6 +34,10 @@ export function toolHint(s: {
 }): ToolHint {
   if (s.placementMessage) return { text: s.placementMessage, tone: 'teal', active: false };
   if (s.calibrating) return { text: CALIBRATE_HINT, tone: 'teal', active: true };
+  if (s.drawTool) {
+    const text = s.drawTool === 'pen' ? 'Drag to draw on the map. Esc to stop.' : 'Drag over a drawing to erase it. Esc to stop.';
+    return { text, tone: 'teal', active: true };
+  }
   if (s.fogMode) {
     const verb = s.fogMode === 'reveal' ? 'reveal' : 'hide';
     const effect = s.fogMode === 'reveal' ? 'to players' : 'from players';
