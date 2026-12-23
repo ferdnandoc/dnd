@@ -62,6 +62,12 @@ describe('compendium seed passes the schemas', () => {
       expect(failures).toEqual([])
     })
 
+    it(`${file}: the text carries no broken line breaks or hyphens`, () => {
+      // A written-out "\n", carriage returns, and the soft and non-breaking hyphens of text copied from a PDF.
+      const broken = records.filter((r) => /\\n|\r|[\u00ad\u2010\u2011]/.test(String(r.description ?? r.description_md ?? '')))
+      expect(broken.map((r) => r.slug)).toEqual([])
+    })
+
     it(`${file}: slugs are unique`, () => {
       const slugs = records.map((r) => r.slug)
       expect(new Set(slugs).size).toBe(slugs.length)
