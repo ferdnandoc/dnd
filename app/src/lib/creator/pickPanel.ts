@@ -30,6 +30,11 @@ export function editionBadge(ruleset: Ruleset | undefined): string | null {
   return null;
 }
 
+/** The edition to print next to a book name on a tile: null when the name already says it ("PHB 2024"). */
+export function tileEdition(badge: string | null, book: string | null): string | null {
+  return badge && book?.includes(badge) ? null : badge;
+}
+
 /**
  * Looks a picked name up in the edition it was picked in, then in the merged list. Drafts saved
  * before editions were split per entry stored a whole pack there, so a name can be missing from
