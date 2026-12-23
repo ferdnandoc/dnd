@@ -6,7 +6,7 @@ import index from './creatorArt.json';
  * missing image is never requested.
  */
 
-export type ArtCategory = 'class' | 'species' | 'background';
+export type ArtCategory = 'class' | 'species' | 'background' | 'subclass';
 
 /** Art file name for a compendium slug: without the pack prefix (`bk_`, `xphb_`) and the `-2014` suffix. */
 export function artBaseName(slug: string): string {
@@ -21,6 +21,7 @@ export function makeCreatorArtUrl(art: CreatorArtIndex): (category: ArtCategory,
     class: new Set(art.class),
     species: new Set(art.species),
     background: new Set(art.background),
+    subclass: new Set(art.subclass),
   };
   return (category, slug) => {
     const base = artBaseName(slug);

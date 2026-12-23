@@ -11,7 +11,7 @@ import { visibleSuggestions } from '@/lib/creator/suggestions';
 import { PickPanel, type PanelDetail } from './PickPanel';
 import { PickRow, PickTile } from './PickTile';
 
-type PickStepName = 'species' | 'class' | 'background';
+type PickStepName = 'species' | 'class' | 'background' | 'subclass';
 
 const toggleClasses =
   'min-h-11 rounded border px-3 text-aux focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal';
@@ -50,7 +50,7 @@ function BookFilter({ codes, chosen, onChange }: { codes: string[]; chosen: stri
 }
 
 /**
- * The species, class and background picker: search and filters on top, a grid of portrait tiles
+ * The species, class, subclass and background picker: search and filters on top, a grid of portrait tiles
  * (or rows, for backgrounds) with "Custom" first, and a side panel with the suggestions, the
  * detail of the choice or the custom form. Under `lg` the panel sits below the grid.
  */
@@ -109,11 +109,11 @@ export function PickBrowser<R extends { slug: string }>({
   const activeBooks = useMemo(() => books.filter((b) => codes.includes(b)), [books, codes]);
   const inBooks = useMemo(() => filterGrid(options, { query: '', books: activeBooks }), [options, activeBooks]);
   const shown = useMemo(() => filterGrid(options, { query, books: activeBooks }), [options, query, activeBooks]);
-  const suggestions = useMemo(() => visibleSuggestions(step, inBooks.map((o) => o.value)), [step, inBooks]);
+  const suggestions = useMemo(() => step === 'subclass' ? [] : visibleSuggestions(step, inBooks.map((o) => o.value)), [step, inBooks]);
 
   const mode = back ? 'suggestions' : panelMode(value, listed, customOpen);
   const hidden = isHidden(value, shown);
-  const what = step === 'class' ? 'class' : step;
+  const what = step;
 
   const detail = useMemo((): PanelDetail | null => {
     if (!chosen.ref || value.trim() === '') return null;

@@ -2,12 +2,15 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/database.types';
 import { CREATOR_PICK_CATEGORIES, alignmentOptions, allowedPackIds, buildOptions, packRuleset, type PackInfo, type PickLists, type PickOption } from '@/lib/characterOptions';
 import { RULESETS, type Ruleset } from '@/lib/compendium/kinds';
-import type { BackgroundRef, ClassRef, SpeciesRef } from '@/lib/creator/build';
+import type { BackgroundRef, ClassRef, SpeciesRef, SubclassRef } from '@/lib/creator/build';
 import {
   backgroundRefFromEntry,
   classRefFromEntry,
   findEntryByName,
   speciesRefFromEntry,
+  subclassClassKey,
+  subclassIntro,
+  subclassRefFromEntry,
   type EntryRow,
 } from '@/lib/creator/refs';
 import { cardSummary } from '@/lib/creator/cards';
@@ -19,11 +22,15 @@ import type { SpellOption } from '@/lib/creator/spells';
  * list shows to the entry behind it; a name that is not there is a typed ("Other...") value and
  * the creator asks for its numbers by hand.
  */
+export type SubclassList = { options: PickOption[]; refs: Record<string, SubclassRef> };
+
 export type CreatorView = {
   lists: { race: PickOption[]; class: PickOption[]; background: PickOption[] };
   species: Record<string, SpeciesRef>;
   classes: Record<string, ClassRef>;
   backgrounds: Record<string, BackgroundRef>;
+  /** Subclasses by class (`classKey` of the class slug). Subclass names repeat across classes. */
+  subclasses: Record<string, SubclassList>;
 };
 
 export type CreatorData = {
@@ -31,6 +38,7 @@ export type CreatorData = {
   species: Record<string, SpeciesRef>;
   classes: Record<string, ClassRef>;
   backgrounds: Record<string, BackgroundRef>;
+  subclasses: Record<string, SubclassList>;
   spells: SpellOption[];
   /**
    * The same lists narrowed to one ruleset (SRD, 5e or 5.5e), only for rulesets that have something
@@ -63,8 +71,8 @@ export function buildCreatorData(packs: PackInfo[], entries: CategorizedEntry[],
 
   /** The lists and refs for the entries of the readable packs that pass `keep`. */
   const slice = (keep: (entry: EntryRow) => boolean): CreatorView => {
-    const of = <T>(category: string, toRef: (row: EntryRow) => T | null) => {
-      const rows = entries.filter((e) => e.category === category && keep(e));
+    const of = <T>(category: string, toRef: (row: EntryRow) => T | null, only: (row: EntryRow) => boolean = () => true) => {
+      const rows = entries.filter((e) => e.category === category && keep(e) && only(e));
       const options = buildOptions(rows, packs, allowed);
       const refs: Record<string, T> = {};
       for (const o of options) {
@@ -82,11 +90,19 @@ export function buildCreatorData(packs: PackInfo[], entries: CategorizedEntry[],
     const species = of('species', speciesRefFromEntry);
     const classes = of('class', classRefFromEntry);
     const backgrounds = of('background', backgroundRefFromEntry);
+    const subclasses: Record<string, SubclassList> = {};
+    const classKeys = new Set(entries.filter((e) => e.category === 'subclass' && keep(e)).map(subclassClassKey));
+    for (const key of classKeys) {
+      if (key === null) continue;
+      const list = of('subclass', subclassRefFromEntry, (row) => subclassClassKey(row) === key);
+      if (list.options.length > 0) subclasses[key] = list;
+    }
     return {
       lists: { race: species.options, class: classes.options, background: backgrounds.options },
       species: species.refs,
       classes: classes.refs,
       backgrounds: backgrounds.refs,
+      subclasses,
     };
   };
 
@@ -102,6 +118,7 @@ export function buildCreatorData(packs: PackInfo[], entries: CategorizedEntry[],
     species: all.species,
     classes: all.classes,
     backgrounds: all.backgrounds,
+    subclasses: all.subclasses,
     spells: spells.map(({ edition, pack_id, ...spell }) => ({ ...spell, ruleset: rulesetOfEntry({ edition, pack_id }) })),
     views,
   };
@@ -119,12 +136,15 @@ export async function loadCreatorData(supabase: SupabaseClient<Database>): Promi
     const { data, error } = await supabase
       .from('compendium_entries')
       .select('slug, name, edition, pack_id, source, category, data, summary, description_md')
-      .in('category', [...CREATOR_PICK_CATEGORIES])
+      .in('category', [...CREATOR_PICK_CATEGORIES, 'subclass'])
       .order('category')
       .order('slug')
       .range(from, from + PAGE - 1);
     if (error || !data) break;
-    for (const { description_md, summary, ...row } of data) entries.push({ ...row, summary: cardSummary(summary, description_md) });
+    for (const { description_md, summary, ...row } of data) {
+      const text = description_md || (row.category === 'subclass' ? subclassIntro(row) : '');
+      entries.push({ ...row, summary: cardSummary(summary, text) });
+    }
     if (data.length < PAGE) break;
   }
 

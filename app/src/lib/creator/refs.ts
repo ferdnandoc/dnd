@@ -1,6 +1,6 @@
 import { ABILITIES, SKILLS, type AbilityKey } from '@/lib/dnd';
 import { normalizeName } from '@/lib/characterOptions';
-import type { BackgroundRef, ClassRef, SpeciesRef, StartingOption } from './build';
+import type { BackgroundRef, ClassRef, SpeciesRef, StartingOption, SubclassRef } from './build';
 
 /**
  * Turns compendium rows (`compendium_entries`: slug, name, edition, pack_id and the record in
@@ -55,6 +55,7 @@ export function classRefFromEntry(row: EntryRow): ClassRef | null {
     saving_throw_proficiencies: saves,
     skill_choices: { count: typeof sk.count === 'number' ? sk.count : 0, from: skillList(sk.from) },
     starting_equipment: startingEquipment(d.starting_equipment),
+    ...(typeof d.subclass_level === 'number' ? { subclass_level: d.subclass_level } : {}),
     spellcasting: ability
       ? {
           ability,
@@ -87,6 +88,42 @@ export function speciesRefFromEntry(row: EntryRow): SpeciesRef | null {
   const d = obj(row.data);
   const walk = obj(d.speed).walk;
   return { slug: row.slug, name: row.name, speed: { walk: typeof walk === 'number' ? walk : 30 } };
+}
+
+/** A class slug without its pack prefix and edition suffix: `bk_wizard` and `wizard` are the same class. */
+export function classKey(slug: string): string {
+  return slug.replace(/^[a-z0-9]+_/, '').replace(/-2014$/, '');
+}
+
+/** The class a subclass row belongs to (see `classKey`), or null when the record does not say. */
+export function subclassClassKey(row: EntryRow): string | null {
+  const slug = obj(row.data).class_slug;
+  return typeof slug === 'string' && slug ? classKey(slug) : null;
+}
+
+const subclassFeatures = (row: EntryRow) => {
+  const list = obj(row.data).features;
+  return (Array.isArray(list) ? list : []).map(obj);
+};
+
+export function subclassRefFromEntry(row: EntryRow): SubclassRef {
+  const features = subclassFeatures(row);
+  const levels = features.map((f) => f.level).filter((l): l is number => typeof l === 'number');
+  const at = (f: Record<string, unknown>) => (typeof f.level === 'number' ? f.level : 99);
+  const names = [...features].sort((a, b) => at(a) - at(b)).map((f) => f.name);
+  return {
+    slug: row.slug,
+    name: row.name,
+    level: levels.length > 0 ? Math.min(...levels) : null,
+    // Book records open with an entry named like the subclass itself: that one is its description.
+    features: [...new Set(names.filter((n): n is string => typeof n === 'string' && normalizeName(n) !== normalizeName(row.name)))],
+  };
+}
+
+/** Text of the first feature: the description when a subclass row brings no summary of its own. */
+export function subclassIntro(row: EntryRow): string {
+  const desc = subclassFeatures(row)[0]?.desc;
+  return typeof desc === 'string' ? desc : '';
 }
 
 const editionRank = (e: string | null) => (e === '2024' ? 0 : e === '2014' ? 1 : 2);

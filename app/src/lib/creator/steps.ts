@@ -16,7 +16,7 @@ import {
  * what to clear when an earlier choice changes. Pure: the screen only reflects this.
  */
 
-export const CREATOR_STEPS = ['species', 'background', 'class', 'abilities', 'skills', 'spells', 'equipment', 'name'] as const;
+export const CREATOR_STEPS = ['species', 'background', 'class', 'subclass', 'abilities', 'skills', 'spells', 'equipment', 'name'] as const;
 export type CreatorStep = (typeof CREATOR_STEPS)[number];
 export type StepState = 'done' | 'current' | 'todo' | 'locked';
 
@@ -35,6 +35,7 @@ export function emptyDraft(): CreatorDraft {
     speciesSlug: null,
     backgroundSlug: null,
     classSlug: null,
+    subclassSlug: null,
     abilityMethod: 'point-buy',
     baseScores: defaultPointBuy(),
     rolledPool: [],
@@ -55,6 +56,8 @@ export function isStepAvailable(step: CreatorStep, draft: CreatorDraft): boolean
   switch (step) {
     case 'abilities':
       return draft.backgroundSlug !== null;
+    case 'subclass':
+      return draft.classSlug !== null;
     case 'skills':
     case 'spells':
     case 'equipment':
@@ -72,6 +75,9 @@ export function isStepComplete(step: CreatorStep, draft: CreatorDraft, refs: Ste
     case 'background':
       return draft.backgroundSlug !== null;
     case 'class':
+      return draft.classSlug !== null;
+    // Optional: with a class chosen there is never anything missing here.
+    case 'subclass':
       return draft.classSlug !== null;
     case 'abilities':
       return (
@@ -122,13 +128,14 @@ export function canFinish(draft: CreatorDraft, refs: StepRefs): boolean {
 }
 
 /**
- * Applies a change and clears whatever depended on the old choice: a new class drops the skills
- * and class equipment, a new background drops the bonus, skills and background equipment, and a
+ * Applies a change and clears whatever depended on the old choice: a new class drops the subclass, the
+ * skills and class equipment, a new background drops the bonus, skills and background equipment, and a
  * new scoring method restarts the scores. Values in `patch` always win. Returns a new draft.
  */
 export function applyChoice(draft: CreatorDraft, patch: Partial<CreatorDraft>): CreatorDraft {
   const next: CreatorDraft = { ...draft };
   if (patch.classSlug !== undefined && patch.classSlug !== draft.classSlug) {
+    next.subclassSlug = null;
     next.skillChoices = [];
     next.classEquipment = null;
     next.cantrips = [];

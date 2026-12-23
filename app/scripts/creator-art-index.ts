@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 // Lists public/creator-art/<category>/*.webp and rewrites src/lib/creator/creatorArt.json.
 // A category folder that does not exist counts as empty.
-const categories = ['class', 'species', 'background'] as const;
+const categories = ['class', 'species', 'background', 'subclass'] as const;
 const root = join(__dirname, '../public/creator-art');
 
 const index: Record<string, string[]> = {};

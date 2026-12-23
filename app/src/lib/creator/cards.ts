@@ -2,7 +2,7 @@
 
 import { ABILITIES, SKILLS } from '@/lib/dnd';
 import type { PickOption } from '@/lib/characterOptions';
-import type { BackgroundRef, ClassRef, SpeciesRef } from './build';
+import type { BackgroundRef, ClassRef, SpeciesRef, SubclassRef } from './build';
 
 /** Longest text a card shows before "Learn more". */
 export const CARD_SUMMARY_MAX = 140;
@@ -75,6 +75,10 @@ export function backgroundFacts(ref: BackgroundRef): CardFact[] {
 
 export function speciesFacts(ref: SpeciesRef): CardFact[] {
   return [{ label: 'Speed', value: `${ref.speed.walk} ft` }];
+}
+
+export function subclassFacts(ref: SubclassRef): CardFact[] {
+  return ref.features.length > 0 ? [{ label: 'Features', value: ref.features.join(', ') }] : [];
 }
 
 /** Card data for each option; `refs` is keyed by option value and `facts` turns a ref into its facts. */

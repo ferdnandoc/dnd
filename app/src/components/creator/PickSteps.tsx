@@ -3,13 +3,13 @@
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { PickBrowser } from './PickBrowser';
-import { backgroundFacts, classFacts, speciesFacts, type CardFact } from '@/lib/creator/cards';
+import { backgroundFacts, classFacts, speciesFacts, subclassFacts, type CardFact } from '@/lib/creator/cards';
 import { pickRandomOption } from '@/lib/creator/random';
 import { Notice } from '@/components/ui/Notice';
 import { checkBoxClasses, checkRowClasses, inputClasses, selectClasses } from '@/components/ui/styles';
 import type { PickOption } from '@/lib/characterOptions';
 import { ABILITIES, SKILLS, type AbilityKey } from '@/lib/dnd';
-import type { BackgroundRef, ClassRef, SpeciesRef } from '@/lib/creator/build';
+import type { BackgroundRef, ClassRef, SpeciesRef, SubclassRef } from '@/lib/creator/build';
 import {
   manualBackgroundProblem,
   manualClassProblem,
@@ -55,7 +55,7 @@ function Problem({ text }: { text: string | null }) {
   ) : null;
 }
 
-/** What the three pick steps share with the browser. */
+/** What the pick steps share with the browser. */
 type BrowserProps = {
   /** The entry behind the name, from the edition it was picked in (summary, edition, book). */
   chosenOption: PickOption | null;
@@ -363,6 +363,61 @@ export function ClassStep({
             </>
         ) : null
       }
+    />
+  );
+}
+
+/** The optional subclass step: only the subclasses of the chosen class, and a way to take the choice back. */
+export function SubclassStep({
+  name,
+  onName,
+  options,
+  refs,
+  ref_,
+  level,
+  chosenOption,
+  books,
+  onBooks,
+  edition,
+  intro,
+}: {
+  name: string;
+  onName: (v: string) => void;
+  options: PickOption[];
+  refs: Record<string, SubclassRef>;
+  ref_: SubclassRef | null;
+  /** The level at which the class gives it, when known. */
+  level: number | null;
+} & BrowserProps) {
+  const facts = (ref: SubclassRef): CardFact[] => [
+    ...(level !== null ? [{ label: 'Gained at', value: `level ${level}` }] : []),
+    ...subclassFacts(ref),
+  ];
+  return (
+    <PickBrowser
+      step="subclass"
+      layout="tiles"
+      options={options}
+      refs={refs}
+      facts={facts}
+      value={name}
+      onSelect={onName}
+      chosen={{ option: chosenOption, ref: ref_ }}
+      intro={intro}
+      books={books}
+      onBooks={onBooks}
+      edition={edition}
+      actions={(pick, shown) => (
+        <>
+          <RollButton options={shown} current={name} onPick={pick} what="subclass" />
+          {name.trim() !== '' && (
+            <Button variant="secondary" onClick={() => pick('')}>
+              Clear choice
+            </Button>
+          )}
+        </>
+      )}
+      custom={null}
     />
   );
 }

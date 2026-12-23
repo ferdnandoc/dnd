@@ -30,6 +30,18 @@ export type ClassRef = {
   skill_choices: { count: number; from: string[] };
   starting_equipment: StartingOption[];
   spellcasting?: SpellcastingRef | null;
+  /** The level at which the class gives its subclass, when the record says so. */
+  subclass_level?: number;
+};
+
+/** A subclass picked ahead of time. A typed one has no level and no features. */
+export type SubclassRef = {
+  slug: string;
+  name: string;
+  /** The level of its first feature, or null when unknown. */
+  level: number | null;
+  /** Feature names, in level order (display only). */
+  features: string[];
 };
 
 /** What the creator needs of a class's level 1 spellcasting. Missing numbers mean "not in the data". */
@@ -65,6 +77,8 @@ export type CreatorDraft = {
   speciesSlug: string | null;
   backgroundSlug: string | null;
   classSlug: string | null;
+  /** Optional: the subclass the player plans to take. Most classes only give it at level 3. */
+  subclassSlug?: string | null;
   abilityMethod: AbilityMethod;
   /** Scores before the background bonus. Partial while the player is still choosing. */
   baseScores: Partial<Record<AbilityKey, number>>;
@@ -161,9 +175,26 @@ export function validateScores(draft: CreatorDraft): Result {
   return { ok: true };
 }
 
+/**
+ * The level at which this class gives the subclass. The class decides: a 2014 subclass whose first
+ * feature is at level 1 still arrives at level 3 on a 2024 class. Null when neither says.
+ */
+export function subclassLevel(cls: Pick<ClassRef, 'subclass_level'> | null, sub: Pick<SubclassRef, 'level'> | null): number | null {
+  return cls?.subclass_level ?? sub?.level ?? null;
+}
+
+/** The line for "Features & Traits", or '' without a subclass. It is a plan until the class gives it. */
+export function subclassLine(cls: Pick<ClassRef, 'subclass_level'>, sub: SubclassRef | null | undefined): string {
+  const name = sub?.name.trim();
+  if (!sub || !name) return '';
+  const level = subclassLevel(cls, sub);
+  if (level === 1) return `Subclass: ${name}`;
+  return `Planned subclass: ${name}${level === null ? '' : ` (level ${level})`}`;
+}
+
 export function buildCharacter(
   draft: CreatorDraft,
-  refs: { cls: ClassRef; bg: BackgroundRef; species: SpeciesRef },
+  refs: { cls: ClassRef; bg: BackgroundRef; species: SpeciesRef; subclass?: SubclassRef | null },
 ): BuildResult {
   const { cls, bg, species } = refs;
   const errors: string[] = [];
@@ -227,7 +258,7 @@ export function buildCharacter(
       skill_proficiencies: skills,
       spellcasting_ability: cls.spellcasting?.ability ?? null,
       equipment: [goldGp > 0 ? `Gold: ${goldGp} gp` : '', (draft.extraEquipment ?? '').trim()].filter(Boolean).join('\n'),
-      features_traits: bg.origin_feat_slug ? `Origin feat: ${bg.origin_feat_slug}` : '',
+      features_traits: [bg.origin_feat_slug ? `Origin feat: ${bg.origin_feat_slug}` : '', subclassLine(cls, refs.subclass)].filter(Boolean).join('\n'),
       alignment: (draft.alignment ?? '').trim() || null,
       personality_traits: (draft.personality?.traits ?? '').trim(),
       ideals: (draft.personality?.ideals ?? '').trim(),
