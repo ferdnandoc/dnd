@@ -26,7 +26,7 @@ const entries: CategorizedEntry[] = [
 ];
 
 describe('buildCreatorData', () => {
-  const data = buildCreatorData(packs, entries, [{ slug: 'light', name: 'Light', level: 0, classes: ['Cleric'] }]);
+  const data = buildCreatorData(packs, entries, [{ slug: 'light', name: 'Light', level: 0, classes: ['Cleric'], edition: '2024', pack_id: 'srd' }]);
 
   it('offers the readable packs only and keeps the spells', () => {
     expect(data.lists.class.map((o) => o.value)).toEqual(['Broken', 'Fighter']);
@@ -112,5 +112,28 @@ describe('rulesets per entry', () => {
 
   it('still yields an srd view for the SRD-license pack', () => {
     expect(data.views.srd!.lists.race).toMatchObject([{ value: 'Elf', ruleset: 'srd' }]);
+  });
+});
+
+describe('ruleset of each spell', () => {
+  const packsOf = [
+    { id: 'srd', name: 'SRD', edition: '2024', visibility: 'public', license: 'cc-by-4.0' },
+    { id: 'books', name: 'Books', edition: '2024', visibility: 'public', license: 'personal-copy' },
+  ];
+  const row = (slug: string, edition: string, pack_id: string) => ({ slug, name: slug, level: 0, classes: ['Wizard'], edition, pack_id });
+
+  it('follows the same rule as the entries: SRD by license, the rest by its own edition', () => {
+    const data = buildCreatorData(packsOf, [], [row('a', '2024', 'srd'), row('b', '2014', 'books'), row('c', '2024', 'books')]);
+    expect(data.spells.map((s) => [s.slug, s.ruleset])).toEqual([
+      ['a', 'srd'],
+      ['b', '5e'],
+      ['c', '5.5e'],
+    ]);
+  });
+
+  it('keeps a spell of an unknown pack, without a ruleset', () => {
+    const data = buildCreatorData(packsOf, [], [row('x', '2024', 'gone')]);
+    expect(data.spells).toHaveLength(1);
+    expect(data.spells[0].ruleset).toBeUndefined();
   });
 });

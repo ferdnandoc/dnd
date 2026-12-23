@@ -190,3 +190,13 @@ O criador de personagem (`/characters/new`) trocou as listas de escolha por uma 
 - Os tokens só abrem logado e membro de uma campanha (rota /compendium-token/<categoria>/<nome>, mesma regra dos monstros).
 - Criador: os quadros de classe e espécie e as linhas de antecedente mostram o retrato no lugar da silhueta.
 - Para trocar ou acrescentar imagens: tokens em app/private/compendium-tokens/<categoria>/<nome>.webp e rodar `npm run compendium-tokens:index`; retratos em app/public/creator-art/<categoria>/<nome>.webp e rodar `npm run creator-art:index` (os dois em app/).
+
+## Filtro de edição nas magias do criador, visto só com dados de teste
+
+A etapa Spells do criador (`/characters/new`) passa a respeitar o filtro Edition (All, SRD, 5e, 5.5e) que já valia para espécie, antecedente e classe. Só front, sem migração. Conferir logado, com o compêndio de verdade:
+
+- Escolher 5.5e (2024) na etapa Class, pegar um conjurador e ir até Spells: o controle Edition aparece no topo, já em 5.5e, e as duas listas mostram só magias dessa edição. Trocar ali muda as listas e a preferência das outras etapas, e continua valendo ao recarregar.
+- Cada magia mostra a edição ao lado do nome (2024, 2014 ou SRD). Em All, a mesma magia pode aparecer uma vez por edição, como já acontecia, agora com a etiqueta que as diferencia.
+- Marcar magias em 5e e trocar para 5.5e: nenhuma some. Elas aparecem em "Hidden by the edition filter", acima da lista, continuam na contagem e no personagem, e dá para desmarcar ali mesmo.
+- "Use suggested spells" e "Quick build" sugerem só magias da edição escolhida. Se a edição não tem nenhuma magia para a classe, o botão de magias não aparece e o Quick build deixa as magias como estavam.
+- Se a edição tem menos magias do que a classe pede, a etapa continua pedindo o total: é preciso trocar a edição para completar.

@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import type { ClassRef } from './build';
 import {
   classSpellList,
+  hiddenPicks,
   needsSpellPicks,
   spellBudget,
   spellsForClass,
+  spellsInRuleset,
   startingSlotRows,
   startingSpellRows,
   validateSpellPicks,
@@ -62,6 +64,28 @@ describe('spellsForClass', () => {
   it('uses the class name when the record has no spell list', () => {
     const c = { ...wizard, spellcasting: { ability: 'int' as const } };
     expect(classSpellList(c)).toBe('Wizard');
+  });
+});
+
+describe('edition filter', () => {
+  const old: SpellOption = { ...spell('fire-bolt-2014', 0, ['Wizard']), ruleset: '5e' };
+  const current: SpellOption = { ...spell('fire-bolt', 0, ['Wizard']), ruleset: '5.5e' };
+  const srd: SpellOption = { ...spell('light', 0, ['Wizard']), ruleset: 'srd' };
+  const untagged = spell('odd', 0, ['Wizard']);
+  const mixed = [old, current, srd, untagged];
+
+  it('keeps only the spells of the chosen edition', () => {
+    expect(spellsInRuleset(mixed, '5e')).toEqual([old]);
+    expect(spellsInRuleset(mixed, '5.5e')).toEqual([current]);
+    expect(spellsInRuleset(mixed, 'srd')).toEqual([srd]);
+  });
+  it('keeps every spell when the choice is All', () => {
+    expect(spellsInRuleset(mixed, 'all')).toEqual(mixed);
+  });
+  it('names the picks the filter leaves out, so they can still be seen and removed', () => {
+    const chosen = ['fire-bolt-2014', 'fire-bolt'];
+    expect(hiddenPicks(chosen, mixed, spellsInRuleset(mixed, '5.5e'))).toEqual([old]);
+    expect(hiddenPicks(chosen, mixed, mixed)).toEqual([]);
   });
 });
 
