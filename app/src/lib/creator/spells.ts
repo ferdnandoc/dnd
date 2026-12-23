@@ -1,5 +1,7 @@
 import type { Result } from './abilities';
+import type { Ruleset } from '../compendium/kinds';
 import type { ClassRef } from './build';
+import type { RulesetChoice } from './rulesetPref';
 
 /**
  * Starting spells of the character creator (level 1). Pure. The budget comes from the class's
@@ -24,7 +26,25 @@ export function needsSpellPicks(cls: ClassRef | null): boolean {
 }
 
 /** A spell as the picker needs it. */
-export type SpellOption = { slug: string; name: string; level: number; classes: string[] };
+export type SpellOption = {
+  slug: string;
+  name: string;
+  level: number;
+  classes: string[];
+  /** The edition group of the spell; missing when its pack is unknown (then only "All" shows it). */
+  ruleset?: Ruleset;
+};
+
+/** The spells the edition filter shows. */
+export function spellsInRuleset(all: SpellOption[], choice: RulesetChoice): SpellOption[] {
+  return choice === 'all' ? all : all.filter((s) => s.ruleset === choice);
+}
+
+/** Chosen spells of the class list (`all`) that the edition filter leaves out of `shown`. They stay chosen. */
+export function hiddenPicks(chosen: string[], all: SpellOption[], shown: SpellOption[]): SpellOption[] {
+  const visible = new Set(shown.map((s) => s.slug));
+  return all.filter((s) => chosen.includes(s.slug) && !visible.has(s.slug));
+}
 
 /** The class list the spells come from: the record's `spell_list` or the class name. */
 export function classSpellList(cls: ClassRef): string {
