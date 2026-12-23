@@ -21,6 +21,7 @@ import { assignProjectileTargets, planProjectiles } from '@/lib/projectiles';
 import { Button } from '@/components/ui/Button';
 import type { Targeting } from './AttackTargeting';
 import { HealSpellRow, healEntries } from './HealCards';
+import { CubePointControl, useCubePoint } from './CubePoint';
 import { useSpellWalls } from './SpellWallsContext';
 import { targetLabel } from '@/lib/targetOrder';
 
@@ -170,24 +171,26 @@ function SpellRow({ entry, encounter, c, targeting, inventory, sheet, casterLeve
   const area = spell ? spellAreaOf(spell) : null;
   const aimTarget = targeting.target;
   const { walls, isDm: viewerIsDm } = useSpellWalls();
+  const cube = useCubePoint(area, spell?.slug ?? '');
+  const aimCell = area?.placed ? cube.aimAt : aimTarget?.cell ?? null;
   // Line of effect: walls and closed doors cut the template, partial cover is kept for the GM panel.
   const reach = useMemo(
     () =>
-      area && aimTarget && c.cell && aimTarget.cell
+      area && c.cell && aimCell
         ? areaReach({
             area,
             caster: c.cell,
-            aimAt: aimTarget.cell,
+            aimAt: aimCell,
             candidates: targeting.options.flatMap((o) => (o.cell ? [{ id: o.id, at: o.cell }] : [])),
             cols: 1000,
             rows: 1000,
             walls,
           })
         : { ids: [] as string[], blocked: [] as string[], cover: {} as Record<string, 'half' | 'three_quarters'> },
-    [area, aimTarget, c.cell, targeting.options, walls],
+    [area, aimCell, c.cell, targeting.options, walls],
   );
   const computedIds = reach.ids;
-  const pickKey = `${aimTarget?.id ?? ''}|${computedIds.join(',')}`;
+  const pickKey = `${area?.placed ? `${cube.point?.col},${cube.point?.row}` : aimTarget?.id ?? ''}|${computedIds.join(',')}`;
   const chosenIds = picks && picks.key === pickKey ? picks.ids : computedIds;
   if (!spell || !kind || !sc) return null;
   const level = spell.level === 0 ? 0 : slot ?? eligible[0] ?? null;
@@ -223,9 +226,12 @@ function SpellRow({ entry, encounter, c, targeting, inventory, sheet, casterLeve
       });
       if (r.error) {
         setError(r.error);
-      } else if (spell.level >= 1) {
-        const spent = await inventory.spendSlot(level);
-        if (spent.error) setError('The spell was cast, but the slot could not be spent. Update your slots on the sheet.');
+      } else {
+        cube.clear();
+        if (spell.level >= 1) {
+          const spent = await inventory.spendSlot(level);
+          if (spent.error) setError('The spell was cast, but the slot could not be spent. Update your slots on the sheet.');
+        }
       }
       setBusy(false);
       return;
@@ -344,8 +350,9 @@ function SpellRow({ entry, encounter, c, targeting, inventory, sheet, casterLeve
       {area && (
         <div className="w-full space-y-1" data-testid="area-targets">
           <p className="text-mist">
-            {areaLabel(area)}, aimed at {aimTarget?.label ?? 'the target chosen above'}. Creatures in the area are ticked; adjust the list before you cast.
+            {areaLabel(area)}, {area.placed ? 'put at a point you choose on the map' : `aimed at ${aimTarget?.label ?? 'the target chosen above'}`}. Creatures in the area are ticked; adjust the list before you cast.
           </p>
+          {area.placed && <CubePointControl area={area} caster={c.cell} cube={cube} />}
           {!c.cell && <p className="text-danger-soft">Your token is not on the map, so the area cannot be placed.</p>}
           <ul className="flex flex-wrap gap-x-4 gap-y-1">
             {targeting.options.map((o) => (

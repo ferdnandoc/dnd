@@ -7,7 +7,7 @@ import { colorForUser } from '@/lib/boardLive';
 import { useBoardLive } from '@/lib/useBoardLive';
 import { isVideoPath } from '@/lib/mapMedia';
 import { tokenArtUrl } from '@/lib/monsterTokens';
-import { formatDistance, rulerDistance, snapPoint, templateCells, type Pt, type TemplateShape } from '@/lib/measure';
+import { formatDistance, rulerDistance, snapPoint, templateCells, type CellRef, type Pt, type TemplateShape } from '@/lib/measure';
 import { gridDimsFor } from '@/lib/gridDims';
 import { shouldPersistTokenMove, type DragOrigin } from '@/lib/tokenDrag';
 import {
@@ -52,6 +52,14 @@ import type { VisionToolbarProps } from './BoardToolbar';
 import type { BoardMoveApproval } from './useMoveApproval';
 import { useBoardEditing } from './useBoardEditing';
 
+export type BoardPlacement = {
+  onCell: (col: number, row: number) => void;
+  onCancel: () => void;
+  message?: string;
+  /** Cells to paint under the pointer while the cell is being chosen. */
+  footprint?: (col: number, row: number) => CellRef[];
+};
+
 type CellPos = { col: number; row: number };
 
 type Point = { x: number; y: number };
@@ -81,6 +89,7 @@ export function Board({
   tokenImageUrls,
   combatOverlay,
   placement,
+  areaPreview = null,
   onGridDims,
   fogRequest = 0,
   vision = null,
@@ -109,7 +118,9 @@ export function Board({
   tokenImageUrls: Record<string, string>;
   combatOverlay?: Record<string, TokenCombatOverlay>;
   /** While set, a tap on the board (not a pan) calls onCell and no other mode reacts. */
-  placement?: { onCell: (col: number, row: number) => void; onCancel: () => void; message?: string } | null;
+  placement?: BoardPlacement | null;
+  /** Cells of the area spell being prepared by this user (nothing is saved or sent). */
+  areaPreview?: CellRef[] | null;
   onGridDims?: (dims: { cols: number; rows: number }) => void;
   /** Increments when the page asks the board to start painting reveal (the tips strip). */
   fogRequest?: number;
@@ -221,6 +232,10 @@ export function Board({
   placementRef.current = placement ?? null;
   const tapRef = useRef<{ id: number; start: Point; moved: boolean } | null>(null);
   const placing = !!placement;
+  const [hoverCell, setHoverCell] = useState<CellPos | null>(null);
+  useEffect(() => {
+    if (!placing) setHoverCell(null);
+  }, [placing]);
   useEffect(() => {
     if (!placing) return;
     const onKey = (e: KeyboardEvent) => {
@@ -433,8 +448,9 @@ export function Board({
       gestureRef.current = { kind: 'pan', id: e.pointerId, last: p };
       viewportRef.current?.setPointerCapture(e.pointerId);
       // The viewport owns this pointer now (the board never sees its moves),
-      // so a tap on the background clears the token selection here.
-      onSelect(null);
+      // so a tap on the background clears the token selection here. A cell being picked keeps it:
+      // the panel of the selected monster is the one that asked for the point.
+      if (!placementRef.current) onSelect(null);
     }
   };
 
@@ -675,6 +691,12 @@ export function Board({
   const handleBoardPointerMove = (e: React.PointerEvent) => {
     if (pinching()) return;
     const point = pointFromEvent(e);
+    if (placementRef.current?.footprint) {
+      const c = cellFromPoint(point);
+      const cell = clampToGrid(c.col, c.row);
+      setHoverCell((prev) => (prev?.col === cell.col && prev.row === cell.row ? prev : cell));
+      return;
+    }
     if (measuringRef.current) {
       setMeasureDrag((prev) => (prev ? { ...prev, current: point } : prev));
       return;
@@ -1112,6 +1134,20 @@ export function Board({
             })}
 
 
+
+            {/* area of the spell being prepared: under the pointer while its point is chosen, then where it was put */}
+            {(() => {
+              const cells = (hoverCell && placement?.footprint ? placement.footprint(hoverCell.col, hoverCell.row) : areaPreview) ?? [];
+              if (cells.length === 0) return null;
+              return (
+                <svg className="pointer-events-none absolute inset-0 z-[21]" width={boardWidth} height={boardHeight} data-testid="spell-area">
+                  {cells.map((c) => {
+                    const tl = pixelOfCell(c.col, c.row);
+                    return <rect key={`${c.col},${c.row}`} x={tl.x} y={tl.y} width={cellSize} height={cellSize} fill="#E8873A" fillOpacity={0.3} stroke="#E8873A" strokeWidth={1 / view.scale} />;
+                  })}
+                </svg>
+              );
+            })()}
 
             {/* pings from anyone on the map, gone after three seconds */}
             {live.pings.length > 0 && (

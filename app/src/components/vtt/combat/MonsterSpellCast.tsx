@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { applySpellOverride } from '@/lib/automationOverrides';
 import type { CompendiumMonsterRow, CompendiumSpellRow } from '@/lib/compendium';
 import { searchSpells } from '@/lib/compendiumLookup';
 import { createClient } from '@/lib/supabase/client';
@@ -54,7 +55,7 @@ export function MonsterSpellCast({
   }
 
   const area = spell ? spellAreaOf(spell) : null;
-  const cfg = spell ? parseRollConfig(suggestSpellRolls(spell)) : null;
+  const cfg = spell ? parseRollConfig(applySpellOverride(spell.slug, suggestSpellRolls(spell))) : null;
   const dc = Number(dcText || statedDc || 13);
   const level = spell ? Math.min(9, Math.max(spell.level, Number(slot) || spell.level)) : 0;
 

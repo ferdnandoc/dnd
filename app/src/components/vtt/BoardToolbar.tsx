@@ -121,7 +121,7 @@ export function BoardToolbar(p: BoardToolbarProps) {
                 confirm || note ? 'text-ember' : p.hint.tone === 'ember' ? 'text-ember' : p.hint.tone === 'teal' ? 'text-teal' : 'text-mist'
               }`}
             >
-              {confirm ? confirmQuestion(confirm) : note ? note : p.hint.active || helpOpen ? p.hint.text : ''}
+              {confirm ? confirmQuestion(confirm) : note ? note : p.hint.active || p.hint.tone === 'teal' || helpOpen ? p.hint.text : ''}
             </p>
             {!confirm && !p.hint.active && (
               <HelpButton open={helpOpen} onToggle={() => setHelpOpen((o) => !o)} controls="board-hint" label="Help: fog" />

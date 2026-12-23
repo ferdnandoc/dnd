@@ -21,6 +21,7 @@ describe('spellAreaOf', () => {
     expect(spellAreaOf({ range_text: '60 feet', description: 'Each creature in a 20-foot-radius Sphere makes a saving throw.', data: { area: { shape: 'cube', size_ft: 10 } } })).toEqual({
       shape: 'cube',
       size_ft: 10,
+      placed: { range_ft: 60 },
     });
   });
 
@@ -30,9 +31,20 @@ describe('spellAreaOf', () => {
     }
   });
 
-  it('skips a cube placed at a distance: the template of a cube starts at the caster', () => {
-    expect(area('hypnotic-pattern')).toBeNull();
-    expect(area('web')).toBeNull();
+  it('marks a cube cast at a distance as placed, with the range of the spell', () => {
+    expect(area('hypnotic-pattern')).toEqual({ shape: 'cube', size_ft: 30, placed: { range_ft: 120 } });
+    expect(area('slow')).toEqual({ shape: 'cube', size_ft: 40, placed: { range_ft: 120 } });
+    expect(area('web')).toEqual({ shape: 'cube', size_ft: 20, placed: { range_ft: 60 } });
+  });
+
+  it('keeps at the caster a cube whose size is printed as the range', () => {
+    const description = 'Each creature in a 15-foot Cube originating from you makes a saving throw.';
+    expect(spellAreaOf({ range_text: '15 feet', description, data: {} })).toEqual({ shape: 'cube', size_ft: 15 });
+  });
+
+  it('does not take the limit of a chosen object for an area', () => {
+    const description = 'Choose a flame that fits within a 5-foot cube within range. Each creature within 10 feet of it makes a saving throw.';
+    expect(spellAreaOf({ range_text: '60 feet', description, data: {} })).toBeNull();
   });
 
   it('accepts an empty description', () => {

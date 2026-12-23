@@ -19,6 +19,9 @@ export const SPELL_ROLL_OVERRIDES: Readonly<Record<string, RollConfig>> = {
   'delayed-blast-fireball': { save: 'dex', damage_dice: '12d6', damage_type: 'fire', per_slot_dice: '1d6' },
   // Explosive Rune: 5d8 of Acid, Cold, Fire, Lightning or Thunder, chosen when the glyph is made.
   'glyph-of-warding': { save: 'dex', damage_dice: '5d8', per_slot_dice: '1d8' },
+  // The 2d4 Fire is what burning webs deal, not the spell itself: being caught costs no hit points.
+  web: { save: 'dex', damage_dice: '', damage_type: '' },
+  bk_web: { save: 'dex', damage_dice: '', damage_type: '' },
   // The imported 2024 book data wrote the first scaled value as the increment ("increases by 3d8").
   // The printed spells add one die of the base size per slot level.
   'bk_chromatic-orb': { per_slot_dice: '1d8' },

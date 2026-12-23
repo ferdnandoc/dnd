@@ -38,6 +38,16 @@ async function square(page: Page, name: string, col: number, row: number) {
   return [box.x + ((col + 0.5) * box.width) / 20, box.y + ((row + 0.5) * box.height) / 14] as const;
 }
 
+/** The game master opens the map, rolls everyone's initiative and starts the first round. */
+async function startFight(id: string) {
+  await dm.goto(map(id));
+  await dm.getByRole('button', { name: 'Set up combat' }).click();
+  await dm.getByRole('button', { name: 'Roll all' }).click();
+  await expect(dm.getByText('Everyone has initiative', { exact: false })).toBeVisible();
+  await dm.getByRole('button', { name: 'Start round 1' }).click();
+  await expect(dm.getByRole('button', { name: 'Next turn' })).toBeVisible();
+}
+
 test('the sheet shows the rolls of spells saved without a configuration', async () => {
   await player.goto(`/campaigns/${CAMPAIGN}/characters/${WIZARD}`);
   await expect(player.getByText('2d10').first()).toBeVisible(); // Fire Bolt at level 5
@@ -70,18 +80,48 @@ test('the game master deletes a token from the confirmation over the map', async
 });
 
 test('a fireball hits the three goblins with one damage roll', async () => {
-  await dm.goto(map(DARK_MAP));
-  await dm.getByRole('button', { name: 'Set up combat' }).click();
-  await dm.getByRole('button', { name: 'Roll all' }).click();
-  await expect(dm.getByText('Everyone has initiative', { exact: false })).toBeVisible();
-  await dm.getByRole('button', { name: 'Start round 1' }).click();
-  await expect(dm.getByRole('button', { name: 'Next turn' })).toBeVisible();
+  await startFight(DARK_MAP);
 
   await player.goto(map(DARK_MAP));
   // Both characters belong to this player, and their panels follow the initiative that was just rolled.
   const miralda = player.getByRole('region', { name: 'Attack with Miralda' });
   await miralda.getByLabel('Target').first().selectOption({ label: 'Goblin A - 25 ft' });
   await miralda.getByRole('button', { name: 'Cast at 3 targets' }).click();
-  await expect(player.getByText('DC 15 DEX save')).toHaveCount(4); // the spell row and one card per goblin
+  await expect(player.getByText('DC 15 DEX save')).toHaveCount(5); // the Fireball and Web rows and one card per goblin
   await expect(player.getByText('Miralda: Fireball damage (fire)')).toHaveCount(1);
+});
+
+test('a web lands on the point chosen on the map', async () => {
+  await startFight(BRIGHT_MAP);
+  await player.goto(map(BRIGHT_MAP));
+  const web = player.getByRole('region', { name: 'Attack with Miralda' }).getByRole('listitem').filter({ has: player.getByLabel('Slot level for Web') });
+  await expect(web.getByRole('button', { name: 'Cast at 0 targets' })).toBeDisabled();
+
+  await web.getByRole('button', { name: 'Choose the point on the map' }).click();
+  await player.mouse.move(...(await square(player, 'Patio claro', 8, 4)));
+  await expect(player.getByTestId('spell-area').locator('rect')).toHaveCount(16);
+  await player.mouse.click(...(await square(player, 'Patio claro', 8, 4)));
+  await expect(web.getByRole('button', { name: 'Cast at 1 target' })).toBeVisible();
+
+  await web.getByRole('button', { name: 'Move the cube' }).click();
+  await player.mouse.click(...(await square(player, 'Patio claro', 9, 5)));
+  await expect(web.getByLabel('Goblin A')).toBeChecked();
+  await expect(web.getByLabel('Goblin B')).toBeChecked();
+  await web.getByRole('button', { name: 'Cast at 2 targets' }).click();
+  await expect(player.getByTestId('spell-area')).toHaveCount(0);
+  await expect(player.getByText('casts Web at').filter({ visible: true }).first()).toBeVisible();
+  await expect(player.getByText('Miralda: Web damage')).toHaveCount(0); // only burning webs hurt
+
+  // The game master does the same with a monster, whose panel has to stay open while the map is clicked.
+  await dm.mouse.click(...(await square(dm, 'Patio claro', 9, 6)));
+  const spell = dm.getByTestId('monster-spell-cast');
+  await spell.locator('summary').click();
+  await spell.getByLabel('Spell name').fill('Slow');
+  await spell.getByRole('button', { name: 'Search spells' }).click();
+  await spell.getByRole('button', { name: /^Slow/ }).first().click();
+  await spell.getByRole('button', { name: 'Choose the point on the map' }).click();
+  await dm.mouse.click(...(await square(dm, 'Patio claro', 4, 7)));
+  await expect(spell.getByLabel('Miralda')).toBeChecked();
+  await expect(spell.getByLabel('Tobin')).toBeChecked();
+  await expect(spell.getByRole('button', { name: 'Slow at 2 targets' })).toBeEnabled();
 });

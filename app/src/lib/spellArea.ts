@@ -1,11 +1,16 @@
 // Pure geometry for area spells: which combatants stand inside the template of a spell.
 // Reuses the ruler templates of lib/measure.ts, so the cells match what the table sees when the
 // GM drags a gabarito. Everything is in CELL units (1 cell = 5 ft). No I/O, no authority.
-import { templateCells, type CellRef, type Pt, type Template, type TemplateShape } from '@/lib/measure';
+import { cellDistance, templateCells, type CellRef, type Pt, type Template, type TemplateShape } from '@/lib/measure';
 
 export const FEET_PER_CELL = 5;
 
-export type SpellArea = { shape: string; size_ft: number };
+export type SpellArea = {
+  shape: string;
+  size_ft: number;
+  /** A cube put at a point of the map (Web, Slow) instead of starting at the caster. The range is null when the spell states none in feet. */
+  placed?: { range_ft: number | null };
+};
 export type AreaShape = 'cone' | 'cube' | 'cylinder' | 'emanation' | 'line' | 'sphere';
 export type Footprint = { col: number; row: number; sizeCells: number };
 
@@ -31,6 +36,24 @@ export function areaTemplate(area: SpellArea, origin: Pt, aim: Pt): Template | n
   return { shape, origin, aim, size, width: shape === 'line' ? 1 : undefined };
 }
 
+/**
+ * The space of a cube put on the map by choosing one cell: centred on that cell when its side is an odd
+ * number of cells; with an even side the extra column and row go right and down.
+ */
+export function placedCube(area: SpellArea, point: CellRef): Footprint {
+  const side = Math.max(1, Math.round(area.size_ft / FEET_PER_CELL));
+  const back = Math.floor((side - 1) / 2);
+  return { col: point.col - back, row: point.row - back, sizeCells: side };
+}
+
+/** True when the nearest cell of the cube is farther from the caster than the range of the spell. */
+export function placedCubeOutOfRange(area: SpellArea, caster: Footprint, point: CellRef): boolean {
+  const range = area.placed?.range_ft;
+  if (range == null) return false;
+  const cube = footprintCells(placedCube(area, point));
+  return Math.min(...footprintCells(caster).flatMap((a) => cube.map((b) => cellDistance(a, b)))) * FEET_PER_CELL > range;
+}
+
 /** Centre of the cell of a footprint, in fractional cells (a large token's centre is its middle). */
 export function footprintCentre(f: Footprint): Pt {
   const side = Math.max(1, Math.ceil(f.sizeCells));
@@ -54,7 +77,7 @@ export function tokenInArea(cells: CellRef[], f: Footprint): boolean {
 /**
  * Ids of the candidates that stand inside the spell area. `caster` is the origin of cones, cubes, lines
  * and emanations; `aimAt` is the point the spell is aimed at (the centre of a sphere or cylinder, the
- * direction of the others). The caster is never in the result: the caller may add them back by hand.
+ * direction of the others, the chosen cell of a placed cube). The caster is never in the result: the caller may add them back by hand.
  */
 export function areaTargetIds(args: {
   area: SpellArea;
@@ -68,9 +91,9 @@ export function areaTargetIds(args: {
   const casterCentre = footprintCentre(caster);
   const aim = footprintCentre(aimAt);
   const pointArea = area.shape === 'sphere' || area.shape === 'cylinder';
-  const tpl = areaTemplate(area, pointArea ? aim : casterCentre, aim);
-  if (!tpl) return [];
-  const cells = templateCells(tpl, cols, rows);
+  const tpl = area.placed ? null : areaTemplate(area, pointArea ? aim : casterCentre, aim);
+  if (!tpl && !area.placed) return [];
+  const cells = tpl ? templateCells(tpl, cols, rows) : footprintCells(placedCube(area, aimAt));
   const casterCells = new Set(footprintCells(caster).map((c) => `${c.col},${c.row}`));
   return candidates
     .filter((c) => !footprintCells(c.at).every((x) => casterCells.has(`${x.col},${x.row}`)))

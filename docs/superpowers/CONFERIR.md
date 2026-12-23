@@ -6,7 +6,7 @@ Lista mantida pelo Claude. Cada linha é uma PR ou decisão que ficou para você
 
 Tudo o que está abaixo como "nada visto na tela" foi reunido em `roteiro-de-teste.md`, em seis sessões com checklist. Comece por lá. Em 2026-12-08 conferi no Supabase: todas as migrações do repositório, até `20270102120000_combat_health_bands_six`, estão aplicadas em produção.
 
-## Teste no navegador de 2026-12-23 (PR 152, aguardando você)
+## Teste no navegador de 2026-12-23 (PR 152, mergeado)
 
 O Claude fez as sessões A (mesa e tempo real), D (ataques e magias) e E (ficha e criador) do roteiro no Chromium, com mestre e jogador lado a lado e um Supabase local. Produção não foi tocada. O item a item está marcado em `roteiro-de-teste.md`; as seções abaixo que diziam "nada visto na tela" e foram cobertas agora dizem "visto em 2026-12-23".
 
@@ -25,10 +25,24 @@ Defeitos corrigidos:
 
 Depende de você:
 
-- [ ] Aplicar em produção as migrações `20270103120000_map_folders_realtime.sql` e `20270103130000_table_log_order.sql`. O aviso de mapa ativo funciona sem elas; a troca de nome de pasta ao vivo e a ordem do log precisam delas.
+- [x] As migrações `20270103120000_map_folders_realtime.sql` e `20270103130000_table_log_order.sql` estão em produção desde 2026-12-23.
 - [ ] Reimportar `app/supabase/seed-data/items.json` em `/admin/compendium` (Shortsword e Holy Symbol).
 - [ ] Sessões B (visão, luz e paredes), C (encontros e iniciativa) e F (celular, rede e produção).
 - [ ] As partes que não vi estão nas notas de A9, A10, D10 e D13.
+
+## Magias em cubo com ponto no mapa, visto no navegador em 2026-12-23 (aguardando você)
+
+Decisão sua: em Web, Slow, Hypnotic Pattern, Faerie Fire e outros cubos lançados à distância, quem conjura escolhe o ponto no mapa. Sem migração.
+
+- Jogador: na magia, "Choose the point on the map" mostra o cubo sob o ponteiro; o clique fixa e marca quem está dentro. "Move the cube" troca o ponto, Esc cancela. Só quem conjura vê o cubo.
+- Mestre: o mesmo em "Cast an area spell", no painel do monstro.
+- Cubo de lado par (20 ft são 4 casas): a casa clicada é a do meio, em cima à esquerda.
+- Fora do alcance a tela avisa, mas não impede. Paredes cortam o efeito a partir do centro do cubo.
+- Slow marca todos no cubo; o limite de seis criaturas fica com a mesa.
+- Web deixou de rolar 2d4 de fogo ao ser lançada: esse dano é só da teia em chamas. Quem já tem Web na ficha com a rolagem salva mantém a antiga até editar.
+- Thunderwave dos livros importados, com alcance impresso "15 feet", voltou a sair do conjurador em área.
+- As dicas de "clique numa casa" (tokens, luzes, efeitos) voltaram a aparecer para o mestre sem abrir a ajuda.
+- [ ] Falta ver no celular, com toque.
 
 ## Já mergeado, vale olhar em uso
 

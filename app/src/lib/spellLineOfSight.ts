@@ -4,7 +4,7 @@
 // lines from the origin to the four corners of the target's space: 1 or 2 blocked is half cover (+2 to
 // Dexterity saves), 3 or 4 blocked is three-quarters cover (+5). Creatures and furniture are not obstacles
 // here, only the walls of the map (lib/walls.ts).
-import { areaTargetIds, footprintCentre, type Footprint, type SpellArea } from '@/lib/spellArea';
+import { areaTargetIds, footprintCentre, placedCube, type Footprint, type SpellArea } from '@/lib/spellArea';
 import { blocksCover, blocksSight, type Point, type WallSegment } from '@/lib/walls';
 
 export type CoverLevel = 'none' | 'half' | 'three_quarters' | 'total';
@@ -12,8 +12,9 @@ export type CoverLevel = 'none' | 'half' | 'three_quarters' | 'total';
 /** Corners are pulled this far inside the space, so a wall along the edge of the token does not count as in the way. */
 const INSET = 0.08;
 
-/** Where the effect starts: the aimed point for spheres and cylinders, the caster for every other shape. */
+/** Where the effect starts: the aimed point for spheres and cylinders, the middle of a placed cube, the caster for every other shape. */
 export function areaOrigin(area: SpellArea, caster: Footprint, aimAt: Footprint): Point {
+  if (area.placed) return footprintCentre(placedCube(area, aimAt));
   const point = area.shape === 'sphere' || area.shape === 'cylinder';
   return footprintCentre(point ? aimAt : caster);
 }

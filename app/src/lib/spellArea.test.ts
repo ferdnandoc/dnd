@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { castTargetIds, MAX_CAST_TARGETS, areaTargetIds, areaTemplate, footprintCells, parseSpellArea, tokenInArea } from './spellArea';
+import { placedCube, placedCubeOutOfRange, castTargetIds, MAX_CAST_TARGETS, areaTargetIds, areaTemplate, footprintCells, parseSpellArea, tokenInArea } from './spellArea';
 
 const one = (col: number, row: number) => ({ col, row, sizeCells: 1 });
 
@@ -117,5 +117,30 @@ describe('castTargetIds', () => {
   it('drops repeats keeping the order and caps the list', () => {
     expect(castTargetIds(['b', 'a', 'b'])).toEqual(['b', 'a']);
     expect(castTargetIds(Array.from({ length: 40 }, (_, i) => `t${i}`))).toHaveLength(MAX_CAST_TARGETS);
+  });
+});
+
+describe('a cube put at a point of the map', () => {
+  const web = { shape: 'cube', size_ft: 20, placed: { range_ft: 60 } };
+
+  it('is centred on the chosen cell, with the extra cells of an even side right and down', () => {
+    expect(placedCube({ ...web, size_ft: 15 }, { col: 5, row: 5 })).toEqual({ col: 4, row: 4, sizeCells: 3 });
+    expect(placedCube(web, { col: 5, row: 5 })).toEqual({ col: 4, row: 4, sizeCells: 4 });
+  });
+
+  it('takes the creatures that touch it, wherever the caster stands', () => {
+    const candidates = [
+      { id: 'corner', at: one(4, 4) },
+      { id: 'far corner', at: one(7, 7) },
+      { id: 'outside', at: one(8, 7) },
+      { id: 'large, one cell in', at: { col: 7, row: 3, sizeCells: 2 } },
+    ];
+    expect(areaTargetIds({ area: web, caster: one(0, 5), aimAt: one(5, 5), candidates, cols: 20, rows: 20 })).toEqual(['corner', 'far corner', 'large, one cell in']);
+  });
+
+  it('measures the range to the nearest cell of the cube', () => {
+    expect(placedCubeOutOfRange(web, one(0, 5), { col: 13, row: 5 })).toBe(false);
+    expect(placedCubeOutOfRange(web, one(0, 5), { col: 14, row: 5 })).toBe(true);
+    expect(placedCubeOutOfRange({ ...web, placed: { range_ft: null } }, one(0, 5), { col: 99, row: 5 })).toBe(false);
   });
 });

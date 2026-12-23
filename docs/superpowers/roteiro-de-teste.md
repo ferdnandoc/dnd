@@ -111,4 +111,4 @@ Se der para decidir enquanto testa, anote junto:
 5. Mapas novos devem nascer escuros?
 6. Quais mods da Roll20 vocês usam?
 7. D3: depois de um ataque que erra, o botão Sneak Attack deve continuar ligado ou desligar como hoje?
-8. Magia de cubo lançada à distância (Web, Hypnotic Pattern, Slow): hoje sai num alvo só, porque o gabarito de cubo nasce no conjurador. Vale fazer o cubo centrado no alvo?
+8. Magia de cubo lançada à distância (Web, Hypnotic Pattern, Slow): hoje sai num alvo só, porque o gabarito de cubo nasce no conjurador. Vale fazer o cubo centrado no alvo? Decidido em 2026-12-23: o ponto é escolhido no mapa (ver CONFERIR.md).
