@@ -45,6 +45,12 @@ describe('creator against the imported books', () => {
     expect(bad).toEqual([]);
   });
 
+  it('gives each class the primary abilities of the SRD, not its saving throws', () => {
+    const srd = JSON.parse(readFileSync(join(dir, '../class.json'), 'utf8')) as { name: string; primary_abilities: string[] }[];
+    const expected = Object.fromEntries(srd.map((c) => [c.name, c.primary_abilities]));
+    expect(Object.fromEntries(classRefs.map((c) => [c!.name, c!.primary_abilities]))).toEqual({ ...expected, Artificer: ['int'] });
+  });
+
   it('reduces every background to a ref', () => {
     expect(bgRefs.every((r) => r !== null)).toBe(true);
   });

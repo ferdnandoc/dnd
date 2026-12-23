@@ -22,3 +22,7 @@ Resultado: 4501 registros validos nos schemas. Ficam 3 referencias soltas: `bk_c
 - Grupo D (variante/duplicata): `bk_black-gauntlet`, copia verbatim de `bk_black-gauntlet-of-bane` (os descs da base ja dizem "the black gauntlet"), criada so para o slug do token resolver. `goblin-boss-archer` e `psionic-shambling-mound` seguem sem entrada: nao ha stat block oficial com esses nomes; criar ficha exigiria inventar numeros.
 
 Resultado: 1449 monstros, 4516 registros validos nos schemas. `check_monster_tokens.py`: 0 tokens sem monstro alem dos 3 pendentes acima.
+
+# Atributo principal das classes (2026-12-23)
+
+- classes.json: `primary_abilities` repetia `saving_throw_proficiencies` nas 13 classes (Druid saia Int/Wis). Corrigido com os valores do SRD 5.2 (`class.json`); Artificer usa Intelligence. Em producao, so muda depois de reimportar `classes.json` em `/admin/compendium`.
