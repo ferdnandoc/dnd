@@ -26,8 +26,8 @@ Defeitos corrigidos:
 Depende de você:
 
 - [x] As migrações `20270103120000_map_folders_realtime.sql` e `20270103130000_table_log_order.sql` estão em produção desde 2026-12-23.
-- [ ] Reimportar `app/supabase/seed-data/items.json` em `/admin/compendium` (Shortsword e Holy Symbol).
-- [ ] Sessões B (visão, luz e paredes), C (encontros e iniciativa) e F (celular, rede e produção).
+- [x] Shortsword e Holy Symbol corrigidos em produção em 2026-12-23. As descrições completas dos itens foram limpas em `app/supabase/seed-data/items.json` e levadas para produção pelo Claude.
+- [ ] Sessões B (visão, luz e paredes), C (encontros e iniciativa) e F (celular, rede e produção): ficam para a versão final do app, por decisão sua.
 - [ ] As partes que não vi estão nas notas de A9, A10, D10 e D13.
 
 ## Magias em cubo com ponto no mapa, visto no navegador em 2026-12-23 (aguardando você)
