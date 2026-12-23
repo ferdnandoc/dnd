@@ -42,7 +42,8 @@ import { TOKEN_ERRORS } from '@/lib/tokenActions';
 import { findFreeCell } from '@/lib/tokenPlacement';
 import { tokenCellsForSize } from '@/lib/compendium';
 import { mapBanners } from '@/lib/firstSession';
-import { Board } from './Board';
+import type { CellRef } from '@/lib/measure';
+import { Board, type BoardPlacement } from './Board';
 import type { TokenCombatOverlay } from './TokenView';
 import { usePublishEncounter } from './combat/EncounterBridge';
 import { InitiativeTracker } from './combat/InitiativeTracker';
@@ -151,7 +152,13 @@ export function MapTable({
   const [reinforceMode, setReinforceMode] = useState(false);
   const [pendingReinforcements, setPendingReinforcements] = useState<string[] | null>(null);
   const characterLevels = useCampaignCharacterLevels(supabase, campaignId, isDm);
-  const [placement, setPlacement] = useState<{ onCell: (col: number, row: number) => void; onCancel: () => void; message?: string } | null>(null);
+  const [placement, setPlacement] = useState<BoardPlacement | null>(null);
+  // The area spell being prepared, painted on this screen only.
+  const [areaPreview, setAreaPreview] = useState<CellRef[] | null>(null);
+  const pickSpellPoint = useCallback((next: BoardPlacement | null) => {
+    setPlacement(next);
+    if (next) boardRef.current?.scrollIntoView({ block: 'nearest' });
+  }, []);
   const [gridDims, setGridDims] = useState({ cols: 0, rows: 0 });
   const [addOpen, setAddOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -561,7 +568,7 @@ export function MapTable({
   // full height left by the page header. Below lg: board first (a fixed share
   // of the window height), side content stacked under it.
   return (
-    <SpellWallsProvider walls={walls.walls} isDm={isDm}>
+    <SpellWallsProvider walls={walls.walls} isDm={isDm} setPlacement={pickSpellPoint} setAreaPreview={setAreaPreview}>
     <div
       className={`grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-3 lg:grid-rows-[minmax(0,1fr)] ${
         hasSide
@@ -609,7 +616,8 @@ export function MapTable({
           mapImageUrl={mapImageUrl}
           tokenImageUrls={tokenImageUrls}
           combatOverlay={combatOverlay}
-          placement={isDm ? placement : null}
+          placement={placement}
+          areaPreview={areaPreview}
           onGridDims={setGridDims}
           fogRequest={fogRequest}
           vision={vision}
@@ -625,6 +633,11 @@ export function MapTable({
             setPreviewId(null);
           }}
         />
+        {!isDm && placement?.message && (
+          <p role="status" className="pointer-events-none absolute inset-x-2 bottom-2 z-30 mx-auto w-fit rounded-md border border-teal bg-ink px-3 py-2 text-aux text-teal">
+            {placement.message}
+          </p>
+        )}
         {banners.playerBlank && <PlayerBlankNotice />}
         {move.status}
         </div>

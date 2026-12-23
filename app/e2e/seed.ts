@@ -75,7 +75,7 @@ async function main() {
   }
 
   const slots = (id: string, max: number[]) => max.map((n, i) => `('${id}', ${i + 1}, ${n}, 0)`).join(', ');
-  const spells = ['fire-bolt', 'magic-missile', 'scorching-ray', 'fireball', 'cure-wounds', 'false-life', 'hold-person', 'acid-arrow'];
+  const spells = ['fire-bolt', 'magic-missile', 'scorching-ray', 'fireball', 'cure-wounds', 'false-life', 'hold-person', 'acid-arrow', 'web'];
   sql(`
     insert into public.campaigns (id, name, dm_user_id) values
       ('${CAMPAIGN}', 'Mesa de teste', '${DM.id}'), ('${OTHER_CAMPAIGN}', 'Outra mesa', '${DM.id}');
