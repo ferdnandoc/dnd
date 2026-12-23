@@ -21,6 +21,15 @@ const abilityList = (v: unknown): AbilityKey[] => (Array.isArray(v) ? v.filter(i
 const skillList = (v: unknown): string[] => (Array.isArray(v) ? v.filter((s): s is string => typeof s === 'string' && SKILL_KEYS.includes(s)) : []);
 const level1 = (v: unknown): number | undefined => (Array.isArray(v) && typeof v[0] === 'number' ? v[0] : undefined);
 
+/** Names of the records in a `traits` or `features` list, without repeats. */
+function namesOf(v: unknown, keep: (o: Record<string, unknown>) => boolean = () => true): string[] {
+  const names = (Array.isArray(v) ? v : []).map(obj).filter(keep).map((o) => o.name);
+  return [...new Set(names.filter((n): n is string => typeof n === 'string' && n.trim() !== ''))];
+}
+
+/** Rows the 2014 species list as traits but that only restate the basics. */
+const BASIC_TRAITS = new Set(['age', 'alignment', 'creature type', 'language', 'languages', 'size', 'speed']);
+
 function startingEquipment(v: unknown): StartingOption[] {
   if (!Array.isArray(v)) return [];
   const out: StartingOption[] = [];
@@ -45,6 +54,7 @@ export function classRefFromEntry(row: EntryRow): ClassRef | null {
   const sk = obj(d.skill_choices);
   const sc = obj(d.spellcasting);
   const ability = isAbility(sc.ability) ? sc.ability : null;
+  const features = namesOf(d.features, (f) => f.level === 1);
   const slots1 = level1(obj(sc.slots)['1']);
   const pact = level1(sc.pact_slots);
   return {
@@ -56,6 +66,7 @@ export function classRefFromEntry(row: EntryRow): ClassRef | null {
     skill_choices: { count: typeof sk.count === 'number' ? sk.count : 0, from: skillList(sk.from) },
     starting_equipment: startingEquipment(d.starting_equipment),
     ...(typeof d.subclass_level === 'number' ? { subclass_level: d.subclass_level } : {}),
+    ...(features.length > 0 ? { first_features: features } : {}),
     spellcasting: ability
       ? {
           ability,
@@ -87,7 +98,13 @@ export function backgroundRefFromEntry(row: EntryRow): BackgroundRef | null {
 export function speciesRefFromEntry(row: EntryRow): SpeciesRef | null {
   const d = obj(row.data);
   const walk = obj(d.speed).walk;
-  return { slug: row.slug, name: row.name, speed: { walk: typeof walk === 'number' ? walk : 30 } };
+  const traits = namesOf(d.traits).filter((n) => !BASIC_TRAITS.has(normalizeName(n)));
+  return {
+    slug: row.slug,
+    name: row.name,
+    speed: { walk: typeof walk === 'number' ? walk : 30 },
+    ...(traits.length > 0 ? { traits } : {}),
+  };
 }
 
 /** A class slug without its pack prefix and edition suffix: `bk_wizard` and `wizard` are the same class. */

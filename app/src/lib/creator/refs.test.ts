@@ -91,3 +91,16 @@ describe('findEntryByName', () => {
     expect(findEntryByName(rows, '', allowed)).toBeUndefined();
   });
 });
+
+describe('names shown in the side panel', () => {
+  const row = (data: unknown) => ({ slug: 's', name: 'S', edition: null, pack_id: 'p', data });
+  it('lists the species traits without the basics', () => {
+    const ref = speciesRefFromEntry(row({ traits: [{ name: 'Creature Type' }, { name: 'Size' }, { name: 'Flight' }, { name: 'Flight' }, null] }));
+    expect(ref?.traits).toEqual(['Flight']);
+    expect(speciesRefFromEntry(row({}))).not.toHaveProperty('traits');
+  });
+  it('lists the level 1 class features', () => {
+    const data = { hit_die: 8, saving_throw_proficiencies: ['dex'], features: [{ name: 'Rage', level: 1 }, { name: 'Later', level: 2 }] };
+    expect(classRefFromEntry(row(data))?.first_features).toEqual(['Rage']);
+  });
+});

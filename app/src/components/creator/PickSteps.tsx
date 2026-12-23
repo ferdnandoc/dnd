@@ -82,6 +82,7 @@ function classPanelFacts(ref: ClassRef): CardFact[] {
     { label: 'Saving throws', value: ref.saving_throw_proficiencies.map(abilityLabel).join(', ') },
     { label: 'Skills', value: `Choose ${ref.skill_choices.count}` },
     { label: 'Spellcasting', value: ref.spellcasting ? abilityLabel(ref.spellcasting.ability) : 'None' },
+    ...(ref.first_features?.length ? [{ label: 'At level 1', value: ref.first_features.join(', ') }] : []),
   ];
 }
 
@@ -277,6 +278,7 @@ export function ClassStep({
   edition,
   intro,
   quickBuild,
+  paths,
 }: {
   name: string;
   onName: (v: string) => void;
@@ -285,7 +287,7 @@ export function ClassStep({
   ref_: ClassRef | null;
   manual: ManualClass;
   onManual: (m: ManualClass) => void;
-} & BrowserProps & { quickBuild?: ReactNode }) {
+} & BrowserProps & { quickBuild?: ReactNode; paths?: ReactNode }) {
   return (
     <PickBrowser
       step="class"
@@ -302,6 +304,7 @@ export function ClassStep({
       edition={edition}
       actions={(pick, shown) => <RollButton options={shown} current={name} onPick={pick} what="class" />}
       quickBuild={quickBuild}
+      paths={paths}
       custom={
         name.trim() !== '' && !ref_ ? (
             <>

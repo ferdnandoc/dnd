@@ -64,6 +64,7 @@ export function PickBrowser<R extends { slug: string }>({
   onSelect,
   chosen,
   custom,
+  paths,
   quickBuild,
   intro,
   books,
@@ -84,6 +85,8 @@ export function PickBrowser<R extends { slug: string }>({
   chosen: { option: PickOption | null; ref: R | null };
   /** The manual form, shown in the Custom panel. */
   custom: ReactNode;
+  /** Shown under the detail of the choice. */
+  paths?: ReactNode;
   quickBuild?: ReactNode;
   intro: string;
   /** Chosen book codes (may name books not in this list; those are ignored here). */
@@ -219,6 +222,7 @@ export function PickBrowser<R extends { slug: string }>({
           onSelect(v);
         }}
         custom={custom}
+        paths={paths}
         quickBuild={quickBuild}
         onBack={() => {
           setBack(true);

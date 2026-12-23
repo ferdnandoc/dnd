@@ -74,7 +74,9 @@ export function backgroundFacts(ref: BackgroundRef): CardFact[] {
 }
 
 export function speciesFacts(ref: SpeciesRef): CardFact[] {
-  return [{ label: 'Speed', value: `${ref.speed.walk} ft` }];
+  const facts: CardFact[] = [{ label: 'Speed', value: `${ref.speed.walk} ft` }];
+  if (ref.traits?.length) facts.push({ label: 'Traits', value: ref.traits.join(', ') });
+  return facts;
 }
 
 export function subclassFacts(ref: SubclassRef): CardFact[] {

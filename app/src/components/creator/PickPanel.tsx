@@ -5,6 +5,7 @@ import { Notice } from '@/components/ui/Notice';
 import { inputClasses } from '@/components/ui/styles';
 import { creatorArtUrl, type ArtCategory } from '@/lib/creator/art';
 import type { CardFact, PickCard } from '@/lib/creator/cards';
+import { loreFor } from '@/lib/creator/lore';
 import type { PanelMode } from '@/lib/creator/pickPanel';
 import type { Suggestion } from '@/lib/creator/suggestions';
 import { Silhouette } from './PickTile';
@@ -76,6 +77,9 @@ function Detail({ category, detail, hidden }: { category: ArtCategory; detail: P
   const [open, setOpen] = useState(false);
   const moreId = useId();
   const { card } = detail;
+  const lore = detail.slug ? loreFor(category, { slug: detail.slug, name: card.value }) : null;
+  // With a presentation on top, the compendium text moves whole under "Show more".
+  const more = lore ? (card.more ?? (card.short || undefined)) : card.more;
   const url = detail.slug ? creatorArtUrl(category, detail.slug) : null;
   const meta = [detail.badge, detail.book].filter(Boolean).join(' · ');
   return (
@@ -97,7 +101,14 @@ function Detail({ category, detail, hidden }: { category: ArtCategory; detail: P
           Hidden by the filters. It stays chosen; change the filters to see its tile again.
         </Notice>
       )}
-      {card.short && !open && <p className="mt-2 text-aux text-bone">{card.short}</p>}
+      {lore && (
+        <>
+          <p className="mt-2 font-semibold italic text-bone">{lore.tagline}</p>
+          <h4 className="mt-3 text-aux font-semibold text-mist">{category === 'class' ? 'How it feels to play' : `About ${card.value}`}</h4>
+          <p className="mt-1 text-aux text-bone">{lore.text}</p>
+        </>
+      )}
+      {!lore && card.short && !open && <p className="mt-2 text-aux text-bone">{card.short}</p>}
       {card.facts.length > 0 && (
         <dl className="mt-3 space-y-1 text-aux">
           {card.facts.map((f: CardFact) => (
@@ -108,11 +119,11 @@ function Detail({ category, detail, hidden }: { category: ArtCategory; detail: P
           ))}
         </dl>
       )}
-      {card.more && (
+      {more && (
         <>
           {open && (
             <p id={moreId} className="mt-3 whitespace-pre-line text-aux text-bone">
-              {card.more}
+              {more}
             </p>
           )}
           <button type="button" aria-expanded={open} aria-controls={moreId} onClick={() => setOpen((o) => !o)} className={linkClasses}>
@@ -141,6 +152,7 @@ export function PickPanel({
   customName,
   onCustomName,
   custom,
+  paths,
   quickBuild,
   onBack,
   onShowChoice,
@@ -158,6 +170,8 @@ export function PickPanel({
   customName: string;
   onCustomName: (v: string) => void;
   custom: ReactNode;
+  /** Shown under the detail of a choice (the subclasses of a class). */
+  paths?: ReactNode;
   quickBuild?: ReactNode;
   onBack: () => void;
   /** Present when something is chosen and the suggestions are shown: reopens its detail. */
@@ -180,6 +194,7 @@ export function PickPanel({
         </>
       )}
       {mode === 'detail' && detail && <Detail key={detail.card.value} category={category} detail={detail} hidden={hidden} />}
+      {mode === 'detail' && paths}
       {mode === 'custom' && (
         <>
           <h3 className="text-section">Custom {what}</h3>
