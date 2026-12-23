@@ -398,7 +398,7 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
     <div className="flex min-h-[calc(100dvh-9rem)] flex-col">
       <section aria-labelledby="step-heading" className="min-w-0 flex-1">
         {resumable && (
-          <Notice tone="info">
+          <Notice tone="info" className="mb-4">
             <p className="font-semibold">You have an unsaved character from {savedAgo(resumable.savedAt, Date.now())}.</p>
             <p className="mt-1 text-aux">It is kept only in this browser. Resume it, or discard it and start over.</p>
             <div className="mt-2 flex flex-wrap gap-2">

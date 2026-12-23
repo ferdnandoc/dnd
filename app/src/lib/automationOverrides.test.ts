@@ -5,6 +5,7 @@ import {
   applyMonsterOverrides,
   applySpellOverride,
   MONSTER_ACTION_OVERRIDES,
+  sheetRollConfig,
   SPELL_ROLL_OVERRIDES,
 } from '@/lib/automationOverrides';
 import { parseMonsterActions } from '@/lib/monsterActions';
@@ -66,4 +67,22 @@ describe('applying overrides', () => {
     expect(out.find((a) => a.name === 'Multiattack')?.parsed.kind).toBe('other');
     expect(applyMonsterOverrides('aboleth', out)).toBe(out);
   });
+});
+
+describe('sheetRollConfig', () => {
+  const fireBolt = {
+    slug: 'fire-bolt',
+    level: 0,
+    description: 'Make a ranged spell attack against the target. On a hit, the target takes 1d10 Fire damage.',
+    higher_levels: 'The damage increases by 1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10).',
+  };
+
+  it('suggests the rolls of a row that was never set (library import)', () => {
+    expect(sheetRollConfig({}, fireBolt)).toMatchObject({ attack: true, damage_dice: '1d10', damage_type: 'fire', confirmed: false });
+  });
+  it('keeps a stored setup, even one emptied on purpose', () => {
+    expect(sheetRollConfig({ confirmed: true }, fireBolt)).toEqual({ confirmed: true });
+    expect(sheetRollConfig({ damage_dice: '2d6', confirmed: true }, fireBolt)).toEqual({ damage_dice: '2d6', confirmed: true });
+  });
+  it('waits for the spell data', () => expect(sheetRollConfig({}, null)).toEqual({}));
 });

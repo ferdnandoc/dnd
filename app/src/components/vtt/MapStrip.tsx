@@ -51,7 +51,6 @@ export function MapStrip({
     const channel = supabase
       .channel(`map-strip-${campaignId}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'maps', filter: `campaign_id=eq.${campaignId}` }, () => void reload())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'map_folders', filter: `campaign_id=eq.${campaignId}` }, () => void reload())
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'campaigns', filter: `id=eq.${campaignId}` }, () => void reload())
       // DELETE events cannot be filtered, and a hidden map reaches a player only as a missing row.
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'maps' }, () => void reload())
@@ -61,8 +60,15 @@ export function MapStrip({
           if (subscribed > 1) void reload();
         }
       });
+    // Folders listen on a channel of their own. The server refuses a whole channel when one of its tables is
+    // not published, and folder names must not take the "table moved to another map" notice down with them.
+    const folderChannel = supabase
+      .channel(`map-strip-folders-${campaignId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'map_folders', filter: `campaign_id=eq.${campaignId}` }, () => void reload())
+      .subscribe();
     return () => {
       void supabase.removeChannel(channel);
+      void supabase.removeChannel(folderChannel);
     };
   }, [supabase, campaignId, reload]);
 

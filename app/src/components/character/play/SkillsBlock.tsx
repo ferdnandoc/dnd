@@ -14,7 +14,7 @@ export function SkillsBlock({ sheet, roller, showMath }: { sheet: ComputedSheet;
           const marker = s.proficiency === 'expertise' ? '●●' : s.proficiency === 'proficient' ? '●' : '';
           return (
             <li key={key} className="flex flex-wrap items-start gap-2">
-              <span className="w-8 text-aux text-teal" title={s.proficiency ?? undefined}>
+              <span className="flex min-h-11 w-8 items-center text-aux text-teal md:min-h-9" title={s.proficiency ?? undefined}>
                 {marker}
                 {s.proficiency && <span className="sr-only">{s.proficiency}</span>}
               </span>

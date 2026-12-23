@@ -191,7 +191,11 @@ export function InitiativeTracker({
           <Button variant="secondary" disabled={busy || rolling !== null} onClick={() => rollScope({ kind: 'missing' })}>
             Missing only
           </Button>
-          <Button variant="secondary" disabled={busy || rolling !== null} onClick={() => setConfirmReroll(true)}>
+          <Button
+            variant="secondary"
+            disabled={busy || rolling !== null}
+            onClick={() => (phase.rolled > 0 ? setConfirmReroll(true) : void run(() => encounter.rollInitiative('all')))}
+          >
             Roll all
           </Button>
         </div>

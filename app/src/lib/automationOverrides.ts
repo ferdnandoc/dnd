@@ -1,5 +1,5 @@
 import type { MonsterAction, ParsedAction } from '@/lib/monsterActions';
-import type { RollConfig } from '@/lib/spells';
+import { parseRollConfig, suggestSpellRolls, type RollConfig } from '@/lib/spells';
 
 /**
  * Curated automation data for the cases the book text cannot give the parsers (a damage type the
@@ -55,6 +55,21 @@ export const MONSTER_ACTION_OVERRIDES: Readonly<Record<string, Readonly<Record<s
 export function applySpellOverride(slug: string, suggested: RollConfig): RollConfig {
   const override = SPELL_ROLL_OVERRIDES[slug];
   return override ? { ...suggested, ...override } : suggested;
+}
+
+/** What a spell's text says it rolls. Marked as a suggestion until the player confirms it. */
+export function suggestedRollConfig(spell: { slug: string; level: number; description: string | null; higher_levels: string | null }): RollConfig {
+  return { ...applySpellOverride(spell.slug, suggestSpellRolls(spell)), confirmed: false };
+}
+
+/**
+ * The rolls of a spell on the sheet. A row that was never set up is `{}`: the spells of a character
+ * imported from the library arrive like that. It gets the same suggestion a spell added by hand
+ * does. Anything else was suggested or edited on the sheet and is kept as stored.
+ */
+export function sheetRollConfig(stored: unknown, spell: Parameters<typeof suggestedRollConfig>[0] | null): RollConfig {
+  const neverSet = typeof stored === 'object' && stored !== null && Object.keys(stored).length === 0;
+  return spell && neverSet ? suggestedRollConfig(spell) : parseRollConfig(stored);
 }
 
 export function applyMonsterOverrides(slug: string, actions: MonsterAction[]): MonsterAction[] {

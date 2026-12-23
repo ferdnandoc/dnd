@@ -6,7 +6,7 @@ import { searchSpells } from '@/lib/compendiumLookup';
 import { createClient } from '@/lib/supabase/client';
 import type { CombatantView } from '@/lib/encounterActions';
 import { monsterSpellSaveDc } from '@/lib/monsterArea';
-import { parseSpellArea } from '@/lib/spellArea';
+import { spellAreaOf } from '@/lib/spellAreaText';
 import { parseRollConfig, suggestSpellRolls } from '@/lib/spells';
 import { spellDamageParts } from '@/lib/spellTargeting';
 import type { useEncounter } from '@/lib/useEncounter';
@@ -46,14 +46,14 @@ export function MonsterSpellCast({
     setError(null);
     try {
       const rows = await searchSpells(supabase, { query, level: null, className: null });
-      setResults(rows.filter((r) => parseSpellArea(r.data) !== null && parseRollConfig(suggestSpellRolls(r)).save));
-      if (rows.length > 0 && rows.every((r) => parseSpellArea(r.data) === null)) setError('None of these spells has an area with a saving throw.');
+      setResults(rows.filter((r) => spellAreaOf(r) !== null && parseRollConfig(suggestSpellRolls(r)).save));
+      if (rows.length > 0 && rows.every((r) => spellAreaOf(r) === null)) setError('None of these spells has an area with a saving throw.');
     } catch {
       setError('Could not search the compendium. Try again.');
     }
   }
 
-  const area = spell ? parseSpellArea(spell.data) : null;
+  const area = spell ? spellAreaOf(spell) : null;
   const cfg = spell ? parseRollConfig(suggestSpellRolls(spell)) : null;
   const dc = Number(dcText || statedDc || 13);
   const level = spell ? Math.min(9, Math.max(spell.level, Number(slot) || spell.level)) : 0;

@@ -7,7 +7,8 @@ import { upsertById } from "@/lib/inventoryActions";
 import { fetchItemsBySlugs, fetchSpellsBySlugs } from "@/lib/compendiumLookup";
 import { toInventoryEntry, type InventoryEntry } from "@/lib/inventory";
 import { useInventoryActions } from "@/lib/inventoryActions";
-import { parseRollConfig, type RollConfig } from "@/lib/spells";
+import { sheetRollConfig } from "@/lib/automationOverrides";
+import type { RollConfig } from "@/lib/spells";
 import { createClient } from "@/lib/supabase/client";
 
 type Tables = Database["public"]["Tables"];
@@ -356,7 +357,10 @@ export function useCharacterInventory(args: {
       id: r.id,
       spell_slug: r.spell_slug,
       prepared: r.prepared,
-      roll_config: parseRollConfig(r.roll_config),
+      roll_config: sheetRollConfig(
+        r.roll_config,
+        spellMap.get(r.spell_slug) ?? null,
+      ),
       created_at: r.created_at,
       spell: spellMap.get(r.spell_slug) ?? null,
       loading: !spellLooked.has(r.spell_slug),
