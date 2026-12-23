@@ -57,6 +57,7 @@ import { buildPrintSheet } from '@/lib/print/sheetPrint';
 import { createClient } from '@/lib/supabase/client';
 import { AbilitiesStep } from './AbilitiesStep';
 import { DetailsStep, EquipmentStep, SkillsStep, SpellsStep } from './ChoiceSteps';
+import { ClassPaths } from './ClassPaths';
 import { BackgroundStep, ClassStep, SpeciesStep, SubclassStep } from './PickSteps';
 import { StepBar } from './StepBar';
 import { lookupPicked, optionPicked } from '@/lib/creator/pickPanel';
@@ -483,6 +484,23 @@ export function CharacterCreator({ userId, data }: { userId: string; data: Creat
             manual={manualClass}
             onManual={setManualClass}
             chosenOption={classOption}
+            paths={
+              classListed && (
+                <ClassPaths
+                  key={classListed.slug}
+                  className={classListed.name}
+                  level={subclassLevel(classListed, null)}
+                  options={subclassShown.options}
+                  refs={subclassShown.refs}
+                  books={books}
+                  value={names.sub}
+                  onOpen={(v) => {
+                    changeName('sub', v);
+                    goTo('subclass');
+                  }}
+                />
+              )
+            }
             quickBuild={
               suggest ? (
                 <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">

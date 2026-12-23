@@ -152,6 +152,7 @@ export function PickPanel({
   customName,
   onCustomName,
   custom,
+  paths,
   quickBuild,
   onBack,
   onShowChoice,
@@ -169,6 +170,8 @@ export function PickPanel({
   customName: string;
   onCustomName: (v: string) => void;
   custom: ReactNode;
+  /** Shown under the detail of a choice (the subclasses of a class). */
+  paths?: ReactNode;
   quickBuild?: ReactNode;
   onBack: () => void;
   /** Present when something is chosen and the suggestions are shown: reopens its detail. */
@@ -191,6 +194,7 @@ export function PickPanel({
         </>
       )}
       {mode === 'detail' && detail && <Detail key={detail.card.value} category={category} detail={detail} hidden={hidden} />}
+      {mode === 'detail' && paths}
       {mode === 'custom' && (
         <>
           <h3 className="text-section">Custom {what}</h3>

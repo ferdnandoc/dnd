@@ -278,6 +278,7 @@ export function ClassStep({
   edition,
   intro,
   quickBuild,
+  paths,
 }: {
   name: string;
   onName: (v: string) => void;
@@ -286,7 +287,7 @@ export function ClassStep({
   ref_: ClassRef | null;
   manual: ManualClass;
   onManual: (m: ManualClass) => void;
-} & BrowserProps & { quickBuild?: ReactNode }) {
+} & BrowserProps & { quickBuild?: ReactNode; paths?: ReactNode }) {
   return (
     <PickBrowser
       step="class"
@@ -303,6 +304,7 @@ export function ClassStep({
       edition={edition}
       actions={(pick, shown) => <RollButton options={shown} current={name} onPick={pick} what="class" />}
       quickBuild={quickBuild}
+      paths={paths}
       custom={
         name.trim() !== '' && !ref_ ? (
             <>

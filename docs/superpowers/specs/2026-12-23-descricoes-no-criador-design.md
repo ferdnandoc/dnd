@@ -26,4 +26,8 @@ Vídeo de conceito do novo criador do D&D Beyond (post 2135, março de 2026). A 
 
 ## Fora do escopo (ideias do vídeo)
 
-Página cheia por opção com arte grande, subclasses à mostra na página da classe, equipamento inicial ilustrado, frase curta nos quadros.
+Página cheia por opção com arte grande, equipamento inicial ilustrado, frase curta nos quadros.
+
+## Subclasses no painel da classe (escolha do dono no cartão, 2026-12-23)
+
+"Where will your story take you?" abaixo dos dados da classe: retratos das subclasses dela (4, depois "Show all"), com os mesmos filtros de edição e livro da etapa Subclass. Clicar em um retrato planeja a subclasse e abre a etapa com a descrição; "Clear choice" desfaz.
