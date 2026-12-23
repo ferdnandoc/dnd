@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PickOption } from '../characterOptions';
-import { editionBadge, isHidden, lookupPicked, optionPicked, panelMode } from './pickPanel';
+import { editionBadge, isHidden, lookupPicked, optionPicked, panelMode, tileEdition } from './pickPanel';
 
 describe('panelMode', () => {
   it('shows the suggestions when nothing is chosen', () => {
@@ -70,5 +70,17 @@ describe('lookupPicked and optionPicked', () => {
     expect(optionPicked('Tabaxi', [{ value: 'Elf' }], all)).toEqual({ value: 'Tabaxi' });
     expect(optionPicked('', all, all)).toBeNull();
     expect(optionPicked('Nope', all, all)).toBeNull();
+  });
+});
+
+describe('tileEdition', () => {
+  it('drops the edition when the book name already says it', () => {
+    expect(tileEdition('2024', 'PHB 2024')).toBeNull();
+  });
+
+  it('keeps the edition for other books and when there is no book', () => {
+    expect(tileEdition('2014', "Xanathar's")).toBe('2014');
+    expect(tileEdition('SRD', null)).toBe('SRD');
+    expect(tileEdition(null, 'RHW')).toBeNull();
   });
 });

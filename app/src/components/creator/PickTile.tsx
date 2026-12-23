@@ -1,6 +1,7 @@
 'use client';
 
 import { creatorArtUrl, type ArtCategory } from '@/lib/creator/art';
+import { tileEdition } from '@/lib/creator/pickPanel';
 
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal';
 
@@ -24,7 +25,7 @@ export function Silhouette({ category, className = '' }: { category: ArtCategory
   );
 }
 
-/** A portrait tile (4:5) with art or a silhouette, the name on a dark band and the edition in a corner. */
+/** A portrait (4:5, art or silhouette) with a caption under it: the name, then book and edition. Nothing covers the art. */
 export function PickTile({
   category,
   label,
@@ -45,29 +46,32 @@ export function PickTile({
   custom?: boolean;
 }) {
   const url = slug ? creatorArtUrl(category, slug) : null;
+  const edition = tileEdition(badge, book);
   return (
     <button
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`group relative block aspect-[4/5] w-full overflow-hidden rounded-md border bg-slate text-left ${focusRing} ${
+      className={`flex h-full w-full flex-col overflow-hidden rounded-md border bg-slate text-left ${focusRing} ${
         selected ? 'border-teal ring-2 ring-teal' : 'border-line hover:border-line-strong'
       }`}
     >
-      {url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-      ) : (
-        <Silhouette category={custom ? 'custom' : category} className="absolute inset-x-0 top-2 mx-auto h-3/4 text-line-strong" />
-      )}
-      {(badge || book) && (
-        <span className="absolute right-1 top-1 flex max-w-[calc(100%-0.5rem)] flex-col items-end gap-0.5">
-          {badge && <span className="rounded bg-ink/85 px-1.5 text-aux font-semibold text-bone">{badge}</span>}
-          {book && <span className="max-w-full truncate rounded bg-ink/85 px-1.5 text-aux text-mist">{book}</span>}
-        </span>
-      )}
-      <span className="absolute inset-x-0 bottom-0 bg-ink/85 px-2 py-1.5 text-center text-aux font-semibold text-bone">
-        <span className="line-clamp-2 break-words">{label}</span>
+      <span className="relative block aspect-[4/5] w-full shrink-0">
+        {url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        ) : (
+          <Silhouette category={custom ? 'custom' : category} className="absolute inset-x-0 bottom-0 mx-auto h-4/5 text-line-strong" />
+        )}
+      </span>
+      <span className="block w-full px-2 py-1.5 text-aux">
+        <span className="line-clamp-2 break-words font-semibold text-bone">{label}</span>
+        {(book || edition) && (
+          <span className="flex flex-wrap justify-between gap-x-2 text-mist">
+            {book && <span className="max-w-full truncate">{book}</span>}
+            {edition && <span>{edition}</span>}
+          </span>
+        )}
       </span>
     </button>
   );
