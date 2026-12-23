@@ -103,6 +103,7 @@ export function FogFlyout(p: {
   onFogMode: (mode: 'reveal' | 'hide') => void;
   onToggleBrush: () => void;
   onToggleCircle: () => void;
+  onTogglePolygon: () => void;
   onToggleFog: () => void;
   onAskWhole: (kind: 'reveal' | 'hide') => void;
   onUndo: () => void;
@@ -185,6 +186,15 @@ export function FogFlyout(p: {
           className={`${btn} ${tool(p.fogTool === 'circle')}`}
         >
           Circle
+        </button>
+        <button
+          type="button"
+          onClick={p.onTogglePolygon}
+          aria-pressed={p.fogTool === 'polygon'}
+          title="Click corner by corner around the area. Click the first corner or press Enter to finish."
+          className={`${btn} ${tool(p.fogTool === 'polygon')}`}
+        >
+          Polygon
         </button>
       </div>
       <div className={row}>

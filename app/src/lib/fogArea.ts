@@ -145,3 +145,45 @@ export function hideCells(revealed: ReadonlyArray<readonly number[]>, cells: Rea
   const gone = new Set(cells.map(([c, r]) => `${c},${r}`));
   return normalizeCells(revealed).filter(([c, r]) => !gone.has(`${c},${r}`));
 }
+
+/** A point in grid units: (0, 0) is the top left corner of the first cell, (0.5, 0.5) is its center. */
+export type GridPoint = { x: number; y: number };
+
+/**
+ * Cells whose centers lie inside a polygon (even-odd rule, so the crossed part of a figure eight stays
+ * out of it), clamped to the grid. The same "center decides" rule as the circle. Row by row.
+ */
+export function cellsInPolygon(points: ReadonlyArray<GridPoint>, cols: number, rows: number): FogCell[] {
+  if (cols <= 0 || rows <= 0 || points.length < 3) return [];
+  const out: FogCell[] = [];
+  const ys = points.map((p) => p.y);
+  const r0 = Math.max(0, Math.floor(Math.min(...ys)));
+  const r1 = Math.min(rows - 1, Math.ceil(Math.max(...ys)));
+  for (let row = r0; row <= r1; row++) {
+    // Where the row's center line crosses the outline: the cells between each pair of crossings are inside.
+    const y = row + 0.5;
+    const xs: number[] = [];
+    points.forEach((a, i) => {
+      const b = points[(i + 1) % points.length];
+      if (a.y > y !== b.y > y) xs.push(a.x + ((y - a.y) / (b.y - a.y)) * (b.x - a.x));
+    });
+    xs.sort((a, b) => a - b);
+    for (let i = 0; i + 1 < xs.length; i += 2) {
+      const c0 = Math.max(0, Math.ceil(xs[i] - 0.5));
+      const c1 = Math.min(cols - 1, Math.ceil(xs[i + 1] - 0.5) - 1);
+      for (let col = c0; col <= c1; col++) out.push([col, row]);
+    }
+  }
+  return out;
+}
+
+/**
+ * What a click does to the polygon being drawn: near the first corner (or again on the last one, a
+ * double click) it closes the shape, which needs three corners; otherwise it adds a corner.
+ */
+export function polygonClick(points: ReadonlyArray<GridPoint>, at: GridPoint, reach: number): 'add' | 'close' | 'ignore' {
+  if (points.length === 0) return 'add';
+  const near = (p: GridPoint) => Math.hypot(p.x - at.x, p.y - at.y) <= reach;
+  if (!near(points[0]) && !near(points[points.length - 1])) return 'add';
+  return points.length >= 3 ? 'close' : 'ignore';
+}

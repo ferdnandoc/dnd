@@ -51,6 +51,7 @@ import type { VisionTool } from '@/lib/mapToolbar';
 import type { VisionToolbarProps } from './BoardToolbar';
 import type { BoardMoveApproval } from './useMoveApproval';
 import { useBoardEditing } from './useBoardEditing';
+import { useFogPolygon } from './useFogPolygon';
 
 export type BoardPlacement = {
   onCell: (col: number, row: number) => void;
@@ -255,7 +256,7 @@ export function Board({
       setMeasureDrag(null);
       return;
     }
-    if (areaDragRef.current || calibrationDrag) {
+    if (areaDragRef.current || calibrationDrag || polygon.drawing) {
       cancelToolStroke();
       return;
     }
@@ -415,7 +416,9 @@ export function Board({
     return () => el.removeEventListener('wheel', onWheel);
   }, [applyView, naturalSize]);
 
-  const cancelToolStroke = () => {
+  const cancelToolStroke = (keepPolygon = false) => {
+    if (keepPolygon) polygon.abortPress();
+    else polygon.cancel();
     paintingRef.current = false;
     areaDragRef.current = null;
     setAreaDrag(null);
@@ -432,7 +435,7 @@ export function Board({
     if (pointersRef.current.size === 2 && !draggingIdRef.current) {
       const [a, b] = Array.from(pointersRef.current.entries());
       gestureRef.current = { kind: 'pinch', ids: [a[0], b[0]], startView: viewRef.current, startA: a[1], startB: b[1] };
-      cancelToolStroke();
+      cancelToolStroke(true);
       return;
     }
     if (pointersRef.current.size > 2) return;
@@ -535,6 +538,25 @@ export function Board({
     setMap((prev) => ({ ...prev, fog_revealed_cells: next }));
     void persistFogNow(next);
   };
+
+  const polygon = useFogPolygon({
+    mode: isDm && fogTool === 'polygon' ? fogMode : null,
+    cols: gridDims.cols,
+    rows: gridDims.rows,
+    cellSize,
+    offsetX,
+    offsetY,
+    width: boardWidth,
+    height: boardHeight,
+    scale: view.scale,
+    onClose: (cells) => {
+      if (cells.length === 0) {
+        setNotice('That area is too small: it does not cover the center of any square.');
+        return;
+      }
+      commitFog(fogMode === 'reveal' ? revealCells(map.fog_revealed_cells, cells) : hideCells(map.fog_revealed_cells, cells));
+    },
+  });
 
   const undoFog = () => {
     const popped = popFogHistory(fogHistory);
@@ -666,6 +688,15 @@ export function Board({
       setCalibrationDrag({ start: point, current: point });
       return;
     }
+    if (isDm && fogMode && fogTool === 'polygon') {
+      polygon.down(e);
+      try {
+        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      } catch {
+        /* capture is a nicety */
+      }
+      return;
+    }
     if (isDm && fogMode && fogTool !== 'brush') {
       if (e.button !== 0 || gridDims.cols <= 0) return;
       const c = cellFromPoint(point);
@@ -705,6 +736,7 @@ export function Board({
       setCalibrationDrag((prev) => (prev ? { ...prev, current: point } : prev));
       return;
     }
+    polygon.move(point);
     const ad = areaDragRef.current;
     if (ad && ad.id === e.pointerId) {
       const c = cellFromPoint(point);
@@ -734,6 +766,7 @@ export function Board({
       await finishCalibration(calibrationDrag.start, pointFromEvent(e));
       return;
     }
+    polygon.up(e, pointFromEvent(e));
     const ad = areaDragRef.current;
     if (ad && ad.id === e.pointerId) {
       areaDragRef.current = null;
@@ -960,6 +993,10 @@ export function Board({
           setFogTool((t) => (t === 'circle' ? 'area' : 'circle'));
           cancelToolStroke();
         }}
+        onTogglePolygon={() => {
+          setFogTool((t) => (t === 'polygon' ? 'area' : 'polygon'));
+          cancelToolStroke();
+        }}
         onToggleBrush={() => {
           setFogTool((t) => (t === 'brush' ? 'area' : 'brush'));
           cancelToolStroke();
@@ -1024,6 +1061,7 @@ export function Board({
             onPointerCancel={() => {
               areaDragRef.current = null;
               setAreaDrag(null);
+              polygon.abortPress();
               cancelTokenDrag();
             }}
             onPointerLeave={() => {
@@ -1213,6 +1251,8 @@ export function Board({
               );
             })()}
 
+            {polygon.overlay}
+
             {/* area fog preview: the rectangle and its cell count */}
             {areaDrag && fogMode && fogTool === 'circle' && (() => {
               const radius = Math.hypot(areaDrag.current.col - areaDrag.start.col, areaDrag.current.row - areaDrag.start.row);
@@ -1284,6 +1324,13 @@ export function Board({
           {sel.status}
 
           {/* Lives over the map, not in the toolbar, so a changing line never resizes the viewport mid-drag. */}
+          {polygon.drawing && (
+            <div role="status" className="pointer-events-none absolute left-2 top-2 rounded bg-ink/90 px-2 py-1 text-aux text-bone">
+              {polygon.canClose
+                ? `${polygon.cellCount} cells. Click the first corner or press Enter to ${fogMode}, Esc to cancel.`
+                : 'Click the next corner. Backspace takes the last one back, Esc cancels.'}
+            </div>
+          )}
           {areaDrag && fogMode && areaRect(areaDrag) && (
             <div
               role="status"

@@ -183,6 +183,7 @@ export function ToolRail({
             onFogMode={p.onFogMode}
             onToggleBrush={p.onToggleBrush}
             onToggleCircle={p.onToggleCircle}
+            onTogglePolygon={p.onTogglePolygon}
             onToggleFog={p.onToggleFog}
             onAskWhole={(kind) => {
               setOpenId(null);

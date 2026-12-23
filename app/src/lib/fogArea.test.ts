@@ -143,3 +143,48 @@ describe('circle fog', () => {
     expect(hideCells(rev, cells)).toEqual([]);
   });
 });
+
+import { cellsInPolygon, polygonClick } from './fogArea';
+
+describe('polygon fog', () => {
+  const pt = (x: number, y: number) => ({ x, y });
+  const keys = (cells: number[][]) => cells.map(([c, r]) => `${c},${r}`);
+
+  it('takes the cells whose centers are inside, in either drawing direction', () => {
+    const square = [pt(1, 1), pt(4, 1), pt(4, 3), pt(1, 3)];
+    const expected = ['1,1', '2,1', '3,1', '1,2', '2,2', '3,2'];
+    expect(keys(cellsInPolygon(square, 10, 10))).toEqual(expected);
+    expect(keys(cellsInPolygon([...square].reverse(), 10, 10))).toEqual(expected);
+  });
+  it('follows a concave outline: the notch of an L stays out', () => {
+    const cells = keys(cellsInPolygon([pt(0, 0), pt(4, 0), pt(4, 2), pt(2, 2), pt(2, 4), pt(0, 4)], 10, 10));
+    expect(cells).toHaveLength(12);
+    expect(cells).toContain('1,3');
+    expect(cells).not.toContain('3,3');
+  });
+  it('cuts diagonals by the cell center', () => {
+    expect(keys(cellsInPolygon([pt(0, 0), pt(3.2, 0), pt(0, 3.2)], 10, 10))).toEqual(['0,0', '1,0', '2,0', '0,1', '1,1', '0,2']);
+  });
+  it('gives cells on a shared edge to only one of two neighbours', () => {
+    const left = cellsInPolygon([pt(0, 0), pt(2.5, 0), pt(2.5, 2), pt(0, 2)], 6, 6);
+    const right = cellsInPolygon([pt(2.5, 0), pt(5, 0), pt(5, 2), pt(2.5, 2)], 6, 6);
+    const all = keys([...left, ...right]);
+    expect(all).toHaveLength(10);
+    expect(new Set(all).size).toBe(10);
+  });
+  it('clamps to the grid and is empty without an area', () => {
+    expect(cellsInPolygon([pt(-5, -5), pt(9, -5), pt(9, 9), pt(-5, 9)], 3, 2)).toHaveLength(6);
+    expect(cellsInPolygon([pt(0, 0), pt(5, 5)], 9, 9)).toEqual([]);
+    expect(cellsInPolygon([pt(1.1, 1.1), pt(1.3, 1.1), pt(1.2, 1.3)], 9, 9)).toEqual([]);
+    expect(cellsInPolygon([pt(0, 0), pt(3, 0), pt(3, 3)], 0, 0)).toEqual([]);
+  });
+
+  it('closes on the first corner or a double click, once there are three corners', () => {
+    const three = [pt(0, 0), pt(5, 0), pt(5, 5)];
+    expect(polygonClick([], pt(0, 0), 0.2)).toBe('add');
+    expect(polygonClick(three, pt(2, 5), 0.2)).toBe('add');
+    expect(polygonClick(three, pt(0.1, 0.1), 0.2)).toBe('close');
+    expect(polygonClick(three, pt(5, 5.1), 0.2)).toBe('close');
+    expect(polygonClick(three.slice(0, 2), pt(0, 0), 0.2)).toBe('ignore');
+  });
+});
