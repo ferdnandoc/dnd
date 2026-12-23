@@ -78,8 +78,10 @@ test('a fireball hits the three goblins with one damage roll', async () => {
   await expect(dm.getByRole('button', { name: 'Next turn' })).toBeVisible();
 
   await player.goto(map(DARK_MAP));
-  await player.getByLabel('Target', { exact: false }).first().selectOption({ label: 'Goblin A - 25 ft' });
-  await player.getByRole('button', { name: 'Cast at 3 targets' }).click();
+  // Both characters belong to this player, and their panels follow the initiative that was just rolled.
+  const miralda = player.getByRole('region', { name: 'Attack with Miralda' });
+  await miralda.getByLabel('Target').first().selectOption({ label: 'Goblin A - 25 ft' });
+  await miralda.getByRole('button', { name: 'Cast at 3 targets' }).click();
   await expect(player.getByText('DC 15 DEX save')).toHaveCount(4); // the spell row and one card per goblin
   await expect(player.getByText('Miralda: Fireball damage (fire)')).toHaveCount(1);
 });
