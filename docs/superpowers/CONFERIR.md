@@ -6,7 +6,7 @@ Lista mantida pelo Claude. Cada linha é uma PR ou decisão que ficou para você
 
 Tudo o que está abaixo como "nada visto na tela" foi reunido em `roteiro-de-teste.md`, em seis sessões com checklist. Comece por lá. Em 2026-12-08 conferi no Supabase: todas as migrações do repositório, até `20270102120000_combat_health_bands_six`, estão aplicadas em produção.
 
-## Teste no navegador de 2026-12-23 (PR aberta, aguardando você)
+## Teste no navegador de 2026-12-23 (PR 152, aguardando você)
 
 O Claude fez as sessões A (mesa e tempo real), D (ataques e magias) e E (ficha e criador) do roteiro no Chromium, com mestre e jogador lado a lado e um Supabase local. Produção não foi tocada. O item a item está marcado em `roteiro-de-teste.md`; as seções abaixo que diziam "nada visto na tela" e foram cobertas agora dizem "visto em 2026-12-23".
 
