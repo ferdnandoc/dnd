@@ -20,6 +20,7 @@ import { previewDamage } from '@/lib/combat';
 import { GM_ROLL_TAG } from '@/lib/combatFlow';
 import { conditionLine, saveHeadline, saveOutcomeText, suggestSaveOutcome } from '@/lib/spellTargeting';
 import type { AttackCardRow, ResolutionRow, ResolveInput } from '@/lib/useCombatAttacks';
+import { cardRollIds, useRollsHeld } from '@/lib/dice3d/rollStage';
 import type { CombatantView } from '@/lib/encounterActions';
 import { Button } from '@/components/ui/Button';
 
@@ -91,6 +92,7 @@ export function AttackCardView({
   onSelectToken?: (tokenId: string) => void;
   children?: React.ReactNode;
 }) {
+  const rolling = useRollsHeld(cardRollIds(card));
   const parts = parseDamageParts(card.damage);
   const shown = shownResultText({ shown_kind: card.shown_kind, shown_amount: card.shown_amount, target_label: card.target_label });
   const status = statusText({ hit: card.hit, resolved_at: card.resolved_at }, isDm);
@@ -124,44 +126,50 @@ export function AttackCardView({
           <Who label={card.target_label} characterId={card.target_character_id} campaignId={campaignId} onShow={showOn(card.target_combatant_id)} />
         </p>
       )}
-      {card.kind === 'recurring' ? null : isAuto ? (
-        <p className="text-teal" data-testid="auto-hit">Hits automatically</p>
-      ) : isSave ? (
-        <p className="num text-bone" data-testid="save-line">
-          {saveHeadline(card)}: <span className="text-teal" data-testid="save-outcome">{saveOutcomeText(card, isDm)}</span>
-        </p>
+      {rolling ? (
+        <p className="text-mist">Rolling...</p>
       ) : (
-        <p className="num text-bone">
-          {card.label}: <strong className="font-semibold">{card.attack_total}</strong>
-          <span className="text-mist"> (d20 {card.natural_roll}</span>
-          {card.mode !== 'normal' && <span className="text-mist">, {card.mode}</span>}
-          <span className="text-mist">)</span>
-          {' '}
-          <span className={outcomeTone} data-testid="attack-outcome">
-            {outcomeText({ hit: card.hit, crit: card.crit, natural_roll: card.natural_roll ?? 0 })}
-          </span>
-        </p>
+        <>
+          {card.kind === 'recurring' ? null : isAuto ? (
+            <p className="text-teal" data-testid="auto-hit">Hits automatically</p>
+          ) : isSave ? (
+            <p className="num text-bone" data-testid="save-line">
+              {saveHeadline(card)}: <span className="text-teal" data-testid="save-outcome">{saveOutcomeText(card, isDm)}</span>
+            </p>
+          ) : (
+            <p className="num text-bone">
+              {card.label}: <strong className="font-semibold">{card.attack_total}</strong>
+              <span className="text-mist"> (d20 {card.natural_roll}</span>
+              {card.mode !== 'normal' && <span className="text-mist">, {card.mode}</span>}
+              <span className="text-mist">)</span>
+              {' '}
+              <span className={outcomeTone} data-testid="attack-outcome">
+                {outcomeText({ hit: card.hit, crit: card.crit, natural_roll: card.natural_roll ?? 0 })}
+              </span>
+            </p>
+          )}
+          {condition && <p className="text-mist" data-testid="spell-condition">{condition}</p>}
+          {publicReasons(card.reasons).length > 0 && (
+            <ul className="text-mist">
+              {publicReasons(card.reasons).map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+          )}
+          {parts.length > 0 && (
+            <p className="num text-mist" data-testid="attack-damage-rolled">
+              Damage rolled: {parts.map((p) => `${p.total}${p.type ? ` ${p.type}` : ''}`).join(' + ')}
+            </p>
+          )}
+          {shown && (
+            <p className="text-bone" data-testid="attack-shown">
+              {shown}
+            </p>
+          )}
+          {status && <p className="text-mist">{status}</p>}
+          {children}
+        </>
       )}
-      {condition && <p className="text-mist" data-testid="spell-condition">{condition}</p>}
-      {publicReasons(card.reasons).length > 0 && (
-        <ul className="text-mist">
-          {publicReasons(card.reasons).map((r) => (
-            <li key={r}>{r}</li>
-          ))}
-        </ul>
-      )}
-      {parts.length > 0 && (
-        <p className="num text-mist" data-testid="attack-damage-rolled">
-          Damage rolled: {parts.map((p) => `${p.total}${p.type ? ` ${p.type}` : ''}`).join(' + ')}
-        </p>
-      )}
-      {shown && (
-        <p className="text-bone" data-testid="attack-shown">
-          {shown}
-        </p>
-      )}
-      {status && <p className="text-mist">{status}</p>}
-      {children}
     </article>
   );
 }

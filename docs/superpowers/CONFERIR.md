@@ -278,3 +278,17 @@ A etapa Spells do criador (`/characters/new`) passa a respeitar o filtro Edition
 - Marcar magias em 5e e trocar para 5.5e: nenhuma some. Elas aparecem em "Hidden by the edition filter", acima da lista, continuam na contagem e no personagem, e dá para desmarcar ali mesmo.
 - "Use suggested spells" e "Quick build" sugerem só magias da edição escolhida. Se a edição não tem nenhuma magia para a classe, o botão de magias não aparece e o Quick build deixa as magias como estavam.
 - Se a edição tem menos magias do que a classe pede, a etapa continua pedindo o total: é preciso trocar a edição para completar.
+
+## Dados 3D na mesa, vistos num navegador com banco local
+
+Toda rolagem do Table log, da ficha e dos ataques cai em 3D antes de o resultado aparecer. O servidor continua sorteando: a animação só termina no número sorteado. Sem migração. Falta ver num celular de verdade e com o grupo todo conectado:
+
+- No mapa, rolar `/r 1d20+5` no Table log: o dado cai sobre o mapa, o log mostra "Rolling..." e, quando o dado para, o total aparece no log e numa faixa embaixo. No celular os dados caem sobre a tela toda.
+- d4, d6, d8, d10, d12, d20 e d100 (dois d10). O d2 e o d3 usam um d6 com números repetidos. Outros dados (como d7) mostram só o resultado. No máximo 24 dados caem por vez.
+- Vantagem: caem dois d20 e o que não vale fica apagado.
+- Ataque com alvo: o d20 e o dano caem juntos; o cartão e o som do golpe esperam os dados pararem.
+- Rolagem secreta (`/gr`): só o mestre, ou quem a fez, vê os dados.
+- Botão Dice (ao lado de Music): 33 estilos em seis grupos. A escolha fica guardada no aparelho e os outros veem as suas rolagens com ela. "Try them" joga um dado de cada tipo só na sua tela.
+- "3D dice on this device" desliga a animação. Quem pediu menos movimento no sistema começa com ela desligada.
+- A iniciativa rolada pelo mestre entra na lista na hora, antes de os dados pararem.
+- Fora das páginas com Table log (Journal, por exemplo) os dados dos outros não aparecem.

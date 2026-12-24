@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Json } from '@/lib/database.types';
 import type { RollPayload, Term } from '@/lib/dice';
+import { rollStage } from '@/lib/dice3d/rollStage';
 import { createClient } from '@/lib/supabase/client';
+import type { ChatMessage } from '@/lib/types';
 import { attackDamageTerms, d20Terms, modeFromClick, rollLabel, type RollMode } from '@/lib/sheetRolls';
 
 export type RollOutcome = { key: string; roll: RollPayload } | { key: string; error: string };
@@ -61,12 +63,15 @@ export function useSheetRoller(
           p_label: rollLabel(characterName, what),
           p_visibility: secret || forceGm ? 'gm' : 'public',
         });
-        const roll = (data as unknown as { roll?: RollPayload | null } | null)?.roll;
-        if (error || !roll) {
+        const message = data as unknown as ChatMessage | null;
+        const roll = message?.roll;
+        if (error || !message || !roll) {
           show({ key, error: ERR_ROLL });
           return false;
         }
-        show({ key, roll });
+        // The number shows next to the button when the 3D dice stop.
+        rollStage.announce(message);
+        void rollStage.whenShown([message.id]).then(() => show({ key, roll }));
         return true;
       } catch {
         show({ key, error: ERR_ROLL });

@@ -1,3 +1,4 @@
+import { DiceProvider } from '@/components/dice/DiceProvider';
 import { FloatingControls } from '@/components/FloatingControls';
 import { SafetyProvider } from '@/components/safety/SafetyProvider';
 import { SoundtrackProvider } from '@/components/soundtrack/SoundtrackProvider';
@@ -22,8 +23,10 @@ export default async function CampaignLayout({ children, params }: { children: R
   return (
     <SafetyProvider key={id} campaignId={id} isDm={isDm} initial={safety}>
       <SoundtrackProvider campaignId={id} isDm={isDm} isAdmin={!!me?.is_site_admin}>
-        {children}
-        <FloatingControls />
+        <DiceProvider campaignId={id} userId={user.id}>
+          {children}
+          <FloatingControls />
+        </DiceProvider>
       </SoundtrackProvider>
     </SafetyProvider>
   );

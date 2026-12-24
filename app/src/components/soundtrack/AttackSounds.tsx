@@ -4,7 +4,8 @@ import { useEffect, useRef } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/database.types';
 import { AttackSoundQueue, SOUND_CARD_COLUMNS, type SoundCard } from '@/lib/attackSounds';
-import { CARDS_LIMIT } from '@/lib/useCombatAttacks';
+import { cardRollIds, rollStage } from '@/lib/dice3d/rollStage';
+import { CARDS_LIMIT, type AttackCardRow } from '@/lib/useCombatAttacks';
 
 /** An area spell makes one card per target at the same moment: the table hears it once. */
 const SAME_MOMENT_MS = 300;
@@ -58,8 +59,12 @@ export function AttackSounds({ supabase, campaignId, volume }: { supabase: Supab
       .channel(`attack-sounds-${campaignId}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'combat_attacks', filter: `campaign_id=eq.${campaignId}` }, (change) => {
         if (change.eventType === 'DELETE') return;
-        const url = queue.next(change.eventType, change.new as SoundCard);
-        if (url) void play(url);
+        const card = change.new as AttackCardRow;
+        const url = queue.next(change.eventType, card);
+        if (!url) return;
+        // The sword is heard when the 3D dice say that it hit, not before.
+        if (change.eventType === 'INSERT') rollStage.expect(cardRollIds(card));
+        void rollStage.whenShown(cardRollIds(card)).then(() => play(url));
       })
       .subscribe(async (status) => {
         if (status !== 'SUBSCRIBED') return;

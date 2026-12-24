@@ -5,6 +5,8 @@ import { parseChatInput, type ChatMember } from '@/lib/chat';
 import { useCompendiumBridge } from '@/components/compendium/CompendiumBridge';
 import { useCampaignChat } from '@/lib/useCampaignChat';
 import { useCombatAttacks } from '@/lib/useCombatAttacks';
+import { useDice } from '@/components/dice/DiceProvider';
+import { rollStage } from '@/lib/dice3d/rollStage';
 import { createClient } from '@/lib/supabase/client';
 import { AttackCardView } from '@/components/vtt/combat/AttackCard';
 import { AttackCardGmControls, useWeaponSources } from '@/components/vtt/combat/AttackPanels';
@@ -44,6 +46,8 @@ export function ChatPanel({
 }) {
   const { messages, status, hasMore, loadError, loadOlder, send, clear } = useCampaignChat(campaignId, userId);
   const bridge = useCompendiumBridge();
+  const setDiceMembers = useDice()?.setMembers;
+  useEffect(() => setDiceMembers?.(members), [setDiceMembers, members]);
   // Without a map open the cards are read-only here and no resolution data is loaded. On the map the GM
   // gets the confirmation controls too, driven by the map's own encounter state (the bridge).
   const supabase = useMemo(() => createClient(), []);
@@ -140,6 +144,18 @@ export function ChatPanel({
     const el = listRef.current;
     if (el && atBottomRef.current) el.scrollTop = el.scrollHeight;
   }, [items, open]);
+
+  // A result that shows when its dice stop makes the log taller.
+  useEffect(
+    () =>
+      rollStage.subscribe(() =>
+        requestAnimationFrame(() => {
+          const el = listRef.current;
+          if (el && atBottomRef.current) el.scrollTop = el.scrollHeight;
+        }),
+      ),
+    [],
+  );
 
   function onScroll() {
     const el = listRef.current;

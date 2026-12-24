@@ -441,3 +441,41 @@ test('a hit and a failed save are heard by the table over the music, a miss and 
   expect(heard.player).toEqual(['slash', 'fire', 'lightning']);
   await db.from('encounters').delete().eq('campaign_id', CAMPAIGN);
 });
+
+test('the 3D dice fall before the result shows, and a secret roll only for the game master', async ({ browser, baseURL }) => {
+  const motion = { reducedMotion: 'no-preference' } as const;
+  const gm = await (await signedIn(browser, DM.email, baseURL!, motion)).newPage();
+  const seat = await (await signedIn(browser, PLAYER.email, baseURL!, motion)).newPage();
+  await Promise.all([gm.goto(map(BRIGHT_MAP)), seat.goto(map(BRIGHT_MAP))]);
+  await expect(gm.getByText('Live').first()).toBeVisible();
+  await expect(seat.getByText('Live').first()).toBeVisible();
+  const caption = (page: Page) => page.getByTestId('dice-3d').getByRole('listitem', { includeHidden: true });
+  const log = (page: Page) => page.getByRole('listitem').filter({ hasText: '2d20kh1+7' });
+  const roll = async (text: string) => {
+    await gm.getByLabel('Chat message').fill(text);
+    await gm.getByLabel('Chat message').press('Enter');
+  };
+
+  await roll('/r 2d20kh1+7 # Longsword');
+  await expect(gm.getByText('Rolling...')).toBeVisible();
+  // The captions go away by themselves: both are read as soon as they come.
+  const [mine, theirs] = await Promise.all([caption(gm).textContent(), caption(seat).textContent()]);
+  expect(mine).toMatch(/^\d+mestreLongsword$/);
+  expect(theirs).toBe(mine);
+  const total = parseInt(mine!, 10);
+  await expect(log(gm).last()).toContainText(`${total}2d20kh1+7`);
+  await expect(log(seat).last()).toContainText(`${total}2d20kh1+7`);
+  await expect(caption(gm)).toHaveCount(0);
+
+  await roll('/gr 1d20 # Hidden');
+  expect(await caption(gm).textContent()).toContain('Hidden');
+  await expect(seat.getByText('Hidden')).toHaveCount(0);
+
+  // Turned off, the result is there at once and no dice are drawn.
+  await gm.getByRole('button', { name: 'Dice', exact: true }).click();
+  await gm.getByRole('switch', { name: '3D dice on this device' }).click();
+  await expect(gm.getByTestId('dice-3d')).toHaveCount(0);
+
+  await gm.context().close();
+  await seat.context().close();
+});
