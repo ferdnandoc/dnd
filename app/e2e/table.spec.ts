@@ -317,7 +317,7 @@ test('the music follows the map and the fight, in step on both screens', async (
   const mine = player.getByRole('region', { name: 'Music' });
   await expect(mine.getByText('The game master is playing music.')).toBeVisible();
   await expect(player.getByText('deep halls')).toHaveCount(0);
-  await mine.getByLabel('My volume').fill('50');
+  await mine.getByLabel('Music volume').fill('50');
   await expect.poll(async () => (await sound(player)).volume).toBeCloseTo(0.35, 2);
   expect((await sound(dm)).volume).toBeCloseTo(0.7, 2);
   await player.keyboard.press('Escape');
@@ -347,7 +347,7 @@ test('the music follows the map and the fight, in step on both screens', async (
   await panel.getByRole('button', { name: 'Resume' }).click();
   await expect(button(player)).toHaveText('Music playing');
   await panel.getByRole('button', { name: 'Stop' }).click();
-  await expect(button(player)).toHaveCount(0);
+  await expect(button(player)).toHaveText('Music off');
 
   // Without tracks of its own, the campaign gets the music that comes with the site.
   await db.from('soundtrack_tracks').delete().eq('campaign_id', CAMPAIGN);
@@ -359,4 +359,65 @@ test('the music follows the map and the fight, in step on both screens', async (
   await db.from('soundtrack_state').delete().eq('campaign_id', CAMPAIGN);
   await db.from('maps').update({ sound_theme: null }).eq('campaign_id', CAMPAIGN);
   await db.from('campaigns').update({ active_map_id: null }).eq('id', CAMPAIGN);
+});
+
+test('a hit and a failed save are heard by the table, a miss and a secret roll by nobody', async () => {
+  const db = admin();
+  await db.from('encounters').delete().eq('campaign_id', CAMPAIGN);
+  const { data: fight } = await db.from('encounters').insert({ campaign_id: CAMPAIGN, map_id: BRIGHT_MAP, created_by: DM.id }).select('id').single();
+  const attack = async (over: Record<string, unknown>) => {
+    const { data, error } = await db
+      .from('combat_attacks')
+      .insert({
+        campaign_id: CAMPAIGN,
+        encounter_id: fight!.id,
+        attacker_user_id: DM.id,
+        attacker_label: 'Goblin',
+        target_label: 'Mira',
+        label: 'Attack',
+        range_kind: 'melee',
+        mode: 'normal',
+        auto_mode: 'normal',
+        attack_total: 15,
+        natural_roll: 11,
+        ...over,
+      })
+      .select('id')
+      .single();
+    expect(error).toBeNull();
+    return data!.id as string;
+  };
+  const dealing = (type: string) => [{ type, total: 5 }];
+  const save = { kind: 'save', attack_total: null, natural_roll: null, hit: null, save_ability: 'dex', save_dc: 13 };
+
+  const heard: Record<string, string[]> = { dm: [], player: [] };
+  for (const [who, page] of [['dm', dm], ['player', player]] as const) {
+    page.on('request', (r) => {
+      const sound = /\/sounds\/([a-z]+)-\d+\.mp3$/.exec(r.url())?.[1];
+      if (sound) heard[who].push(sound);
+    });
+  }
+  const live = Promise.all([dm, player].map((page) => subscribed(page, `attack-sounds-${CAMPAIGN}`)));
+  await Promise.all([dm.goto(map(BRIGHT_MAP)), player.goto(map(BRIGHT_MAP))]);
+  await live;
+  for (const page of [dm, player]) await page.getByRole('heading', { level: 1 }).click();
+
+  // The last one is heard: when it arrives, the ones before it were already judged.
+  await attack({ hit: false, damage: dealing('piercing') });
+  const secret = await attack({ hit: true, visibility: 'gm', damage: dealing('necrotic') });
+  const fireball = await attack({ ...save, label: 'Fireball', damage: dealing('fire') });
+  await attack({ hit: true, damage: dealing('slashing') });
+  for (const who of ['dm', 'player']) await expect.poll(() => heard[who]).toEqual(['slash']);
+
+  await db.from('combat_attacks').update({ visibility: 'public' }).eq('id', secret);
+  await db.from('combat_attacks').update({ save_success: false, save_natural: 4 }).eq('id', fireball);
+  for (const who of ['dm', 'player']) await expect.poll(() => heard[who]).toEqual(['slash', 'fire']);
+
+  // Someone who turned the sounds off hears nothing, and the rest of the table still does.
+  await player.getByRole('button', { name: /^Music/ }).click();
+  await player.getByRole('region', { name: 'Music' }).getByLabel('Attack and spell sounds').fill('0');
+  await attack({ hit: true, damage: dealing('cold') });
+  await expect.poll(() => heard.dm).toEqual(['slash', 'fire', 'cold']);
+  expect(heard.player).toEqual(['slash', 'fire']);
+  await db.from('encounters').delete().eq('campaign_id', CAMPAIGN);
 });

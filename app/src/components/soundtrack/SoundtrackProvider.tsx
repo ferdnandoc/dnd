@@ -17,6 +17,7 @@ import {
   type SoundtrackNow,
 } from '@/lib/soundtrack';
 import { createClient } from '@/lib/supabase/client';
+import { AttackSounds } from './AttackSounds';
 
 // Long enough for a session: the browser asks for more of the file with the same address.
 const SIGNED_SECONDS = 12 * 60 * 60;
@@ -266,7 +267,7 @@ export function SoundtrackProvider({ campaignId, isDm, isAdmin, children }: { ca
     return () => setClaims((n) => n - 1);
   }, []);
 
-  const floats = mounted && claims === 0 && (isDm || now !== null);
+  const floats = mounted && claims === 0;
   const value = useMemo(
     () => ({ campaignId, isDm, isAdmin, now, auto, blocked, failed, own, setOwn, control, setTableVolume, claimControl, floats }),
     [campaignId, isDm, isAdmin, now, auto, blocked, failed, own, setOwn, control, setTableVolume, claimControl, floats],
@@ -276,6 +277,7 @@ export function SoundtrackProvider({ campaignId, isDm, isAdmin, children }: { ca
     <Context.Provider value={value}>
       {children}
       <audio ref={audioRef} preload="auto" onLoadedMetadata={follow} onError={onError} onEnded={() => void refresh()} data-testid="soundtrack-audio" />
+      <AttackSounds supabase={supabase} campaignId={campaignId} volume={own.muted ? 0 : own.effects} />
     </Context.Provider>
   );
 }
