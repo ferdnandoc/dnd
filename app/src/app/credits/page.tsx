@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ATTACK_SOUND_CREDITS } from '@/lib/attackSounds';
 import { catalogSource, SOUNDTRACK_CATALOG } from '@/lib/soundtrackCatalog';
 import { SRD_ATTRIBUTION } from '@/lib/compendium/kinds';
 
@@ -29,6 +30,18 @@ export default function CreditsPage() {
               {track.name}
             </a>
             , {track.author}
+          </li>
+        ))}
+      </ul>
+      <h2 className="mb-2 mt-6 text-section">Sounds of attacks and spells</h2>
+      <p className="mb-2 max-w-measure text-body text-bone">Also from OpenGameArt, under CC0 1.0. Length, volume and format were changed.</p>
+      <ul className="space-y-1 text-aux text-mist">
+        {ATTACK_SOUND_CREDITS.map((credit) => (
+          <li key={credit.slug}>
+            <a href={`https://opengameart.org/content/${credit.slug}`} className="text-bone underline">
+              {credit.name}
+            </a>
+            , {credit.author}: {credit.sounds}
           </li>
         ))}
       </ul>

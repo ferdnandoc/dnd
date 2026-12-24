@@ -17,6 +17,7 @@ import {
   type SoundtrackNow,
 } from '@/lib/soundtrack';
 import { createClient } from '@/lib/supabase/client';
+import { AttackSounds } from './AttackSounds';
 import { SoundtrackControl } from './SoundtrackControl';
 
 // Long enough for a session: the browser asks for more of the file with the same address.
@@ -274,7 +275,8 @@ export function SoundtrackProvider({ campaignId, isDm, isAdmin, children }: { ca
     <Context.Provider value={value}>
       {children}
       <audio ref={audioRef} preload="auto" onLoadedMetadata={follow} onError={onError} onEnded={() => void refresh()} data-testid="soundtrack-audio" />
-      {mounted && claims === 0 && (isDm || now) && (
+      <AttackSounds supabase={supabase} campaignId={campaignId} volume={own.muted ? 0 : own.effects} />
+      {mounted && claims === 0 && (
         <div className="fixed bottom-3 left-3 z-30 print:hidden">
           <SoundtrackControl opens="up" />
         </div>

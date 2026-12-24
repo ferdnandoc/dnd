@@ -92,13 +92,24 @@ export function SoundtrackControl({ opens }: { opens: 'up' | 'down' }) {
               {blocked && <Notice tone="info">Your browser waits for a click before it plays sound. Click anywhere on the page.</Notice>}
               {failed && <Notice tone="error">This device could not play the track. Check your connection, or ask the game master for an MP3.</Notice>}
               <label className="flex flex-col gap-1 text-aux text-mist">
-                My volume
+                Music volume
                 <input
                   type="range"
                   min={0}
                   max={100}
                   value={Math.round(own.volume * 100)}
-                  onChange={(e) => setOwn({ volume: Number(e.target.value) / 100, muted: false })}
+                  onChange={(e) => setOwn({ ...own, volume: Number(e.target.value) / 100, muted: false })}
+                  className="h-8 w-full accent-teal"
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-aux text-mist">
+                Attack and spell sounds
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={Math.round(own.effects * 100)}
+                  onChange={(e) => setOwn({ ...own, effects: Number(e.target.value) / 100, muted: false })}
                   className="h-8 w-full accent-teal"
                 />
               </label>

@@ -75,12 +75,15 @@ describe('own volume', () => {
     const data = new Map<string, string>();
     const storage = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
     expect(readOwnSound(storage)).toEqual(DEFAULT_OWN_SOUND);
-    writeOwnSound(storage, { volume: 0.4, muted: true });
-    expect(readOwnSound(storage)).toEqual({ volume: 0.4, muted: true });
+    writeOwnSound(storage, { volume: 0.4, effects: 0, muted: true });
+    expect(readOwnSound(storage)).toEqual({ volume: 0.4, effects: 0, muted: true });
+    // Saved before the effects existed.
+    storage.setItem(OWN_SOUND_KEY, '{"volume":0.4,"muted":false}');
+    expect(readOwnSound(storage)).toEqual({ volume: 0.4, effects: 0.8, muted: false });
     data.set(OWN_SOUND_KEY, '{oops');
     expect(readOwnSound(storage)).toEqual(DEFAULT_OWN_SOUND);
     expect(readOwnSound(null)).toEqual(DEFAULT_OWN_SOUND);
-    expect(outputVolume(0.5, { volume: 0.5, muted: false })).toBe(0.25);
+    expect(outputVolume(0.5, { volume: 0.5, effects: 1, muted: false })).toBe(0.25);
   });
 });
 

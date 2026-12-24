@@ -29,6 +29,15 @@ Data: 2026-12-24. Pedido do dono: trilha sonora no estilo do Pocket Bard, com o 
 - A troca automática é feita por gatilhos em `campaigns.active_map_id`, `maps.sound_theme` e `encounters`, então vale para qualquer jeito de iniciar ou terminar um combate.
 - O bucket é privado, e o jogador só abre o arquivo que está tocando.
 
+## Efeitos de ataques e magias
+
+- Um som curto por cima da música quando um ataque acerta ou uma magia funciona: espada, perfuração, flecha, impacto, mordida, fogo, frio, raio, trovão, ácido e veneno, necrótico, radiante e, para o resto, magia genérica. O tipo sai do dano e do nome no cartão de ataque (`app/src/lib/attackSounds.ts`).
+- Só toca o que o cartão público já mostra: acerto, resistência que falhou, dano automático, ou o resultado que o mestre escolheu mostrar. Erro, resistência bem sucedida e dano recorrente não tocam.
+- Rolagem secreta não toca para ninguém, nem para o mestre (a mesa pode estar na mesma sala), nem se for revelada depois.
+- Cada aparelho decide pelos eventos de `combat_attacks` que o RLS já entrega; não há tabela nem migração nova. Uma magia em área toca uma vez.
+- Cada pessoa tem o volume dos efeitos no painel Music; o mudo vale para os dois.
+- Rolagem feita direto da ficha, sem alvo, não toca: o sistema não sabe se acertou.
+
 ## Alternativas descartadas
 
 - Sincronizar por broadcast a partir do navegador do mestre: quem entra depois não ouve, e a música para se o mestre recarregar.
@@ -36,6 +45,6 @@ Data: 2026-12-24. Pedido do dono: trilha sonora no estilo do Pocket Bard, com o 
 
 ## Fica para depois
 
-- Efeitos curtos por cima da música quando um ataque acerta ou uma magia funciona, sem revelar as rolagens secretas do mestre.
+- Um botão do mestre que desligue os efeitos da mesa toda.
 - Níveis de intensidade, música de vitória e uma camada de ambiente (chuva, fogueira).
 - Apagar do bucket os arquivos de uma campanha excluída.

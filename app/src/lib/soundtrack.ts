@@ -94,9 +94,10 @@ export function shouldSeek(current: number, expected: number, duration: number, 
   return gap > MAX_DRIFT_S;
 }
 
-export type OwnSound = { volume: number; muted: boolean };
+/** `effects` is the volume of the sounds of attacks and spells; `muted` silences them too. */
+export type OwnSound = { volume: number; effects: number; muted: boolean };
 export const OWN_SOUND_KEY = 'dnd.soundtrack.own';
-export const DEFAULT_OWN_SOUND: OwnSound = { volume: 1, muted: false };
+export const DEFAULT_OWN_SOUND: OwnSound = { volume: 1, effects: 0.8, muted: false };
 
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 
@@ -104,7 +105,8 @@ export function readOwnSound(storage: StorageLike | null): OwnSound {
   try {
     const raw = JSON.parse(storage?.getItem(OWN_SOUND_KEY) ?? 'null') as Partial<OwnSound> | null;
     if (!raw || typeof raw.volume !== 'number' || !Number.isFinite(raw.volume)) return DEFAULT_OWN_SOUND;
-    return { volume: clamp01(raw.volume), muted: raw.muted === true };
+    const effects = typeof raw.effects === 'number' && Number.isFinite(raw.effects) ? clamp01(raw.effects) : DEFAULT_OWN_SOUND.effects;
+    return { volume: clamp01(raw.volume), effects, muted: raw.muted === true };
   } catch {
     return DEFAULT_OWN_SOUND;
   }
