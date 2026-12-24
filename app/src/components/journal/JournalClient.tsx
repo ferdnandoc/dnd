@@ -72,7 +72,7 @@ export function JournalClient({
       if (channelHasName(existing.topic, topic)) void supabase.removeChannel(existing);
     }
     const channel = supabase
-      .channel(topic)
+      .channel(topic, { config: { private: true } })
       .on('postgres_changes', changes, () => reload.schedule())
       .on('postgres_changes', deletes, (payload) => {
         if (deleteConcernsKnownEntry(payload, knownIdsRef.current)) reload.schedule();

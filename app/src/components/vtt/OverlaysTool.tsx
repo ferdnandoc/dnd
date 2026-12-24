@@ -136,7 +136,7 @@ export function useOverlaysTool({
       );
     let subscribed = 0;
     const channel = supabase
-      .channel(`map-overlays-${mapId}`)
+      .channel(`map-overlays-${mapId}`, { config: { private: true } })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'map_overlays', filter: `map_id=eq.${mapId}` }, handle)
       // DELETE events carry only the primary key, so they cannot be filtered by map.
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'map_overlays' }, handle)

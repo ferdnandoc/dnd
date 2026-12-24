@@ -2228,6 +2228,24 @@ export type Database = {
           },
         ];
       };
+      campaign_removals: {
+        Row: { campaign_id: string; user_id: string; removed_at: string };
+        Insert: { campaign_id: string; user_id: string; removed_at?: string };
+        Update: { campaign_id?: string; user_id?: string; removed_at?: string };
+        Relationships: [];
+      };
+      map_secret_doors: {
+        Row: { wall_id: string };
+        Insert: { wall_id: string };
+        Update: { wall_id?: string };
+        Relationships: [];
+      };
+      site_admin_emails: {
+        Row: { email: string };
+        Insert: { email: string };
+        Update: { email?: string };
+        Relationships: [];
+      };
       map_walls: {
         Row: {
           campaign_id: string;
@@ -2764,9 +2782,21 @@ export type Database = {
       combat_apply_damage: { Args: { p_amount: number; p_combatant_id: string }; Returns: Json };
       combat_apply_healing: { Args: { p_amount: number; p_combatant_id: string }; Returns: Json };
       combat_health_band: { Args: { p_hp: number; p_hp_max: number; p_is_pc?: boolean }; Returns: string };
-      combat_set_own_initiative: {
-        Args: { p_combatant_id: string; p_initiative: number; p_initiative_bonus?: number };
-        Returns: undefined;
+      combat_roll_own_initiative: {
+        Args: { p_combatant_id: string };
+        Returns: Database['public']['Tables']['encounter_combatants']['Row'];
+      };
+      can_use_realtime_topic: {
+        Args: { p_topic: string };
+        Returns: boolean;
+      };
+      map_wall_set_secret: {
+        Args: { p_wall: string; p_secret: boolean };
+        Returns: Database['public']['Tables']['map_walls']['Row'];
+      };
+      was_removed_from_campaign: {
+        Args: { p_campaign_id: string };
+        Returns: boolean;
       };
       combat_set_initiatives: { Args: { p_encounter_id: string; p_entries: Json }; Returns: undefined };
       combat_set_temp_hp: { Args: { p_combatant_id: string; p_value: number }; Returns: Json };
