@@ -100,6 +100,7 @@ export function Board({
   onVisionStop,
   moveApproval = null,
   lightMarkers = null,
+  pinMarkers = null,
   onOpenVisionSettings = null,
   overlay = null,
   layers = null,
@@ -136,6 +137,8 @@ export function Board({
   moveApproval?: BoardMoveApproval | null;
   /** Game master only, own view only: where the map lights are, as small icons. */
   lightMarkers?: { id: string; col: number; row: number; kind: 'light' | 'darkness'; label: string }[] | null;
+  /** Game master only, own view only: the numbered pins of an installed scene. */
+  pinMarkers?: { key: string; name: string; cell: [number, number] }[] | null;
   /** Manual map: lets the toolbar send the game master to the Vision setting. */
   onOpenVisionSettings?: (() => void) | null;
   /** Game master wall tool: draws inside the board (above the tokens), given the board pixel geometry. */
@@ -1214,7 +1217,24 @@ export function Board({
               );
             })}
 
-
+            {/* pins of an installed scene: the number is the one in the "Scene notes" panel */}
+            {pinMarkers?.map((p, i) => {
+              const { x, y } = pixelOfCell(p.cell[0], p.cell[1]);
+              const d = Math.max(16, Math.min(26, cellSize * 0.42 * view.scale)) / view.scale;
+              return (
+                <span
+                  key={p.key}
+                  data-testid="pin-marker"
+                  className="num pointer-events-none absolute flex items-center justify-center rounded-full border border-ink bg-teal font-semibold text-ink"
+                  style={{ left: x, top: y, width: d, height: d, fontSize: d * 0.6 }}
+                >
+                  <span aria-hidden>{i + 1}</span>
+                  <span className="sr-only">
+                    Pin {i + 1}: {p.name}
+                  </span>
+                </span>
+              );
+            })}
 
             {/* area of the spell being prepared: under the pointer while its point is chosen, then where it was put */}
             {(() => {

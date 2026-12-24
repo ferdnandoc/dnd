@@ -1,5 +1,6 @@
 import { gridDimsFor } from '../gridDims';
 import type { Adventure, Book } from './schemas';
+import { wallSegments } from './sceneGeometry';
 
 /**
  * Pure logic of the adventure installer (phase A2): what the preview shows, what is sent to
@@ -191,6 +192,12 @@ export interface ScenePreview {
   visibleTokens: number;
   hiddenTokens: number;
   mapAsset: string;
+  /** Segments, as the map stores them (a line of n points is n - 1 walls). */
+  walls: number;
+  doors: number;
+  windows: number;
+  lights: number;
+  ambient: 'bright' | 'dim' | 'dark';
 }
 
 export function previewScenes(adventure: Adventure): ScenePreview[] {
@@ -201,6 +208,8 @@ export function previewScenes(adventure: Adventure): ScenePreview[] {
       if (t.visible_to_players === true) visible += t.positions.length;
       else hidden += t.positions.length;
     }
+    const segments = wallSegments(sc.walls);
+    const count = (kind: string) => segments.filter((s) => s.kind === kind).length;
     return {
       key: sc.key,
       name: sc.name,
@@ -212,6 +221,11 @@ export function previewScenes(adventure: Adventure): ScenePreview[] {
       visibleTokens: visible,
       hiddenTokens: hidden,
       mapAsset: sc.map.asset,
+      walls: count('wall'),
+      doors: count('door'),
+      windows: count('window'),
+      lights: sc.lights?.length ?? 0,
+      ambient: sc.lighting?.ambient ?? 'bright',
     };
   });
 }
@@ -327,6 +341,8 @@ export function compareVersions(a: string, b: string): number {
 export interface InstallReport {
   install_id: string;
   starting_map_id: string | null;
+  /** Wall segments and lights drawn on the maps (absent in the reply of a database without them). */
+  placed?: { walls: number; lights: number };
   created: { scenes: number; tokens: number; encounters: number; sections: number };
   skipped: { scenes: number; tokens: number; encounters: number; deleted_by_dm: number };
   warnings: { code: string; path?: string; slug?: string; key?: string; from?: string; to?: string }[];
@@ -340,6 +356,10 @@ export function describeWarning(w: InstallReport['warnings'][number]): string {
       return `${w.slug} belongs to a pack that is not linked to this campaign. The token was installed without a sheet; link the pack in /admin/compendium.`;
     case 'scene_deleted_by_dm':
       return `${w.key ?? 'A scene'} was deleted from this campaign earlier and was not restored.`;
+    case 'walls_kept':
+      return `${w.key ?? 'A scene'} already has walls on its map, so the walls of this file were not added.`;
+    case 'lights_kept':
+      return `${w.key ?? 'A scene'} already has lights on its map, so the lights of this file were not added.`;
     case 'book_replaced':
       return `The Book was replaced (${w.from} to ${w.to}).`;
     case 'version_downgrade':

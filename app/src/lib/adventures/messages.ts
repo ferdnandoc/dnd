@@ -75,6 +75,14 @@ const CUSTOM: Record<string, { en: string; pt: string }> = {
     en: 'a "custom" token cannot have "monster_slug"; use kind "npc" or "monster", or drop the slug',
     pt: 'token "custom" nao pode ter "monster_slug"; use kind "npc" ou "monster", ou tire o slug',
   },
+  door_two_points: { en: 'a door is one segment: exactly 2 points', pt: 'uma porta e um segmento so: exatamente 2 pontos' },
+  door_only: { en: 'only a wall of kind "door" can have this field', pt: 'so uma parede de kind "door" pode ter este campo' },
+  repeated_point: { en: 'repeats the previous point', pt: 'repete o ponto anterior' },
+  light_no_range: { en: '"bright_ft" and "dim_ft" cannot both be 0', pt: '"bright_ft" e "dim_ft" nao podem ser os dois 0' },
+  darkness_no_dim: {
+    en: 'magical darkness has only "bright_ft" (its radius); leave "dim_ft" out',
+    pt: 'escuridao magica so tem "bright_ft" (o raio); tire "dim_ft"',
+  },
   not_unique: { en: 'items must be unique', pt: 'os itens devem ser unicos' },
   handout_content: {
     en: 'a handout needs "md", "asset" or both',
@@ -253,6 +261,30 @@ const T: Record<string, { en: Fmt; pt: Fmt }> = {
   out_of_grid: {
     en: (p) => `cell [${p.col}, ${p.row}] is outside the ${p.cols}x${p.rows} grid`,
     pt: (p) => `a celula [${p.col}, ${p.row}] esta fora da grade ${p.cols}x${p.rows}`,
+  },
+  point_out_of_grid: {
+    en: (p) => `point [${p.x}, ${p.y}] is outside the map: x goes from 0 to ${p.cols} and y from 0 to ${p.rows}`,
+    pt: (p) => `o ponto [${p.x}, ${p.y}] esta fora do mapa: x vai de 0 a ${p.cols} e y de 0 a ${p.rows}`,
+  },
+  door_over_wall: {
+    en: (p) => `this ${p.kind} lies over the wall ${p.wall}, which still blocks it; split the wall so it leaves the opening free`,
+    pt: (p) => `esta ${p.kind} esta sobre a parede ${p.wall}, que continua bloqueando; divida a parede para deixar o vao livre`,
+  },
+  door_detached: {
+    en: (p) => `this ${p.kind} has a loose end at [${p.x}, ${p.y}]: no wall touches it, so sight and movement go around it`,
+    pt: (p) => `esta ${p.kind} tem uma ponta solta em [${p.x}, ${p.y}]: nenhuma parede encosta nela, entao da para contornar`,
+  },
+  unreachable: {
+    en: (p) => `cell [${p.col}, ${p.row}] is walled off from the cells revealed at the start: no door or opening leads to it`,
+    pt: (p) => `a celula [${p.col}, ${p.row}] esta murada em relacao as celulas reveladas no inicio: nenhuma porta ou vao leva ate ela`,
+  },
+  sound_theme_unknown: {
+    en: (p) => `${s(p.theme)} is not a sound theme of the table, so nothing will play (list in app/src/lib/soundThemes.ts)`,
+    pt: (p) => `${s(p.theme)} nao e um tema sonoro da mesa, entao nada vai tocar (lista em app/src/lib/soundThemes.ts)`,
+  },
+  dark_without_light: {
+    en: () => 'the scene is dark and has no light: characters without darkvision or a torch see nothing',
+    pt: () => 'a cena e escura e nao tem luz: personagem sem visao no escuro nem tocha nao ve nada',
   },
   token_out_of_grid: {
     en: (p) =>

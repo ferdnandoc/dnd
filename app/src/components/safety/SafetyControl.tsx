@@ -59,7 +59,7 @@ export function SafetyControl({ opens }: { opens: 'up' | 'down' }) {
   };
 
   return (
-    <div ref={boxRef} className="relative">
+    <div ref={boxRef}>
       <button
         ref={buttonRef}
         type="button"

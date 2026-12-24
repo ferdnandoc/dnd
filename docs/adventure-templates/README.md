@@ -2,11 +2,18 @@
 
 Formato de arquivo para levar uma aventura pronta para uma campanha do VTT: mapas já com grade, névoa inicial, monstros escondidos no lugar certo, encontros preparados e um livro de consulta do mestre (o **Book**).
 
-Estado: **formato proposto, `schema_version: 1`**. O validador local (fase A1) já existe; o instalador ainda não: ele entra nas fases A2 a A4 da spec `docs/superpowers/specs/2026-12-02-aventuras-books-design.md`. Os arquivos desta pasta já validam contra os schemas desta pasta, então o gerador pode ser escrito e testado agora.
+**Vai criar uma aventura? Comece pelo [GUIA-PARA-MODELOS.md](GUIA-PARA-MODELOS.md).** Este README é a referência campo a campo.
+
+Estado: **`schema_version: 1`, em uso**. O validador roda no seu PC e no navegador, o instalador fica em `/campaigns/{id}/adventures/install` e a biblioteca do site em `/admin/adventures`. Desenho original: `docs/superpowers/specs/2026-12-02-aventuras-books-design.md`.
+
+Acrescentado em 2026-12-24, tudo opcional (pacotes antigos continuam valendo): `walls`, `lights`, `sound_theme`, luz carregada por token e efeito real de `lighting.ambient`. Precisa da migração `20270103160000_adventure_walls_lights.sql`; um banco sem ela recusa só os pacotes que usam os campos novos.
 
 | Arquivo | O que é |
 |---|---|
 | `adventure.json` | Aventura mínima completa e válida: 2 cenas, mapas, grade, névoa inicial, tokens de monstros escondidos por slug do compêndio, 1 encontro preparado, notas do mestre, pins |
+| `GUIA-PARA-MODELOS.md` | Passo a passo para uma IA ou pessoa criar uma aventura do zero |
+| `exemplo-completo/` | Aventura com paredes, portas, janela, luzes, som, encontros e Book. Copie esta |
+| `monstros-srd.md`, `srd-slugs.json` | Slugs do SRD que existem na plataforma |
 | `book.json` | Livro de consulta ligado à aventura: 3 capítulos, seções, texto para ler em voz alta, tabela, imagem, handout, links |
 | `adventure.schema.json` | JSON Schema (draft 2020-12) do `adventure.json` |
 | `book.schema.json` | JSON Schema (draft 2020-12) do `book.json` |
@@ -64,6 +71,15 @@ npm run adventure:validate -- ../docs/adventure-templates      # só os JSON (se
 Aceita um `.dndmod` ou uma pasta com `adventure.json`, `book.json` e `images/`. Cada problema sai numa linha com o caminho do campo, por exemplo `ERROR scenes[1].tokens[0].positions[0]: token footprint (large, 2x2) does not fit the grid (code token_out_of_grid)`. Código de saída: 0 sem erros (avisos não contam), 1 com erros de validação, 2 arquivo ou pasta ilegível. Opções: `--json` (saída em JSON), `--no-warnings`, `--lang pt` (mensagens em português).
 
 Conferências além do JSON Schema: chaves únicas, referências entre cenas, tokens, encontros e seções, imagens do zip contra `assets` (existência, tipo e tamanho reais lidos do cabeçalho), fórmula da grade, pegada dos tokens, névoa dentro da grade, prefixos de slug, links do Book, nada de PV no arquivo, limites de tamanho. Para ver quais formas o schema aceita, o código fica em `app/src/lib/adventures/`.
+
+## Montar o pacote
+
+```
+npm run adventure:pack -- caminho/pasta caminho/aventura.dndmod
+npm run adventure:pack -- caminho/pasta caminho/aventura.dndmod --draw-maps
+```
+
+Valida e escreve o `.dndmod`. Com erro, não escreve nada (código 1). Com `--draw-maps`, desenha em PNG os mapas declarados cujo arquivo não existe, no tamanho declarado: chão onde dá para chegar, rocha no resto, paredes, portas e janelas. Uma imagem que já existe nunca é trocada.
 
 ### Conferir o compêndio offline (`--compendium-slugs`)
 
@@ -154,6 +170,7 @@ O JSON Schema confere a forma de cada campo. As regras entre campos (chave repet
 | `summary` | texto até 1000 | não | Aparece na prévia |
 | `levels` | `{min, max}` 1 a 20 | sim | `min <= max` |
 | `starting_scene` | chave | sim | Chave de uma cena de `scenes` |
+| `sound_theme` | chave | não | Tema sonoro geral (ver "Som") |
 | `compendium_prefixes` | lista de `""` ou `"xx_"` | sim | Prefixos de slug que o pacote usa (`""` = SRD). Slug de monstro ou link com outro prefixo é erro |
 | `converter` | `{name, version}` | sim | Nome e versão do seu gerador, para diagnóstico |
 
@@ -180,10 +197,13 @@ Cada cena vira um mapa (`maps`) na campanha.
 | `map.asset` | id de asset `use: map` | sim | O mapa da cena. É um só, igual para mestre e jogadores: não existe versão separada do mestre. Sem legendas que entreguem a cena (a névoa esconde o resto) |
 | `grid` | objeto | sim | Abaixo |
 | `fog` | objeto | sim | Abaixo |
-| `lighting.ambient` | `bright`, `dim`, `dark` | não | RESERVADO para a visão 5.5e (F1). Aceito e guardado; sem efeito até a F1 existir |
+| `lighting.ambient` | `bright`, `dim`, `dark` | não | Luz do ambiente do mapa novo. Padrão `bright`. Reinstalar não muda um mapa que já existe |
+| `walls` | lista até 500 | não | Paredes, portas e janelas (abaixo) |
+| `lights` | lista até 200 | não | Fontes de luz fixas (abaixo) |
+| `sound_theme` | chave | não | Tema sonoro do mapa, no lugar do geral |
 | `notes` | `{intro_md?, purpose_md?, outcomes_md?}` | sim (pode ser `{}`) | Só o mestre vê. Markdown seguro, até 5000 cada |
 | `book_section` | id de seção do `book.json` | não | Atalho "Open in Book" da cena |
-| `pins` | lista até 100 | não | Lugares nomeados, só o mestre vê nesta versão |
+| `pins` | lista até 100 | não | Lugares nomeados, só o mestre vê: um número no mapa e a lista em "Scene notes" |
 | `tokens` | lista até 300 | sim (pode ser `[]`) | Abaixo |
 
 #### `grid`
@@ -218,6 +238,33 @@ A fórmula é a mesma de `gridDimsFor` (`app/src/lib/gridDims.ts`), usada pelo u
 
 O instalador expande retângulos e células, tira repetidas e grava em `maps.fog_revealed_cells` (`[[col,row], ...]`). Tudo que não foi revelado começa coberto. Reinstalar nunca mexe na névoa de um mapa que já existe.
 
+#### `walls[]`
+
+`{points, kind?, open?, secret?}`. Uma linha de n pontos vira n - 1 segmentos em `map_walls`.
+
+| Campo | Regra |
+|---|---|
+| `points` | 2 a 200 pontos `[x, y]` em quadrados, no **canto** das células: `[0, 0]` é o canto superior esquerdo da célula `[0, 0]` e `[cols, rows]` o canto inferior direito. Aceita fração. Dois pontos seguidos não podem ser iguais |
+| `kind` | `wall` (padrão), `door` ou `window`. Porta tem exatamente 2 pontos |
+| `open` | Só em porta. Padrão `false` |
+| `secret` | Só em porta. Só muda o mapa desenhado por `adventure:pack`, que a mostra como parede. Na mesa ela é uma porta comum, e o contorno das paredes só o mestre vê |
+
+Até 500 segmentos por cena. Avisos do validador: porta sobre uma parede não cortada (`door_over_wall`), porta com ponta solta (`door_detached`), token ou pin murado em relação às células reveladas (`unreachable`).
+
+#### `lights[]`
+
+| Campo | Regra |
+|---|---|
+| `cell` | `[col, row]`. A luz sai do centro da célula |
+| `bright_ft` | 0 a 1000, em pés. Obrigatório |
+| `dim_ft` | 0 a 1000, a penumbra **além** da luz plena. Padrão 0. Os dois não podem ser 0 |
+| `kind` | `light` (padrão) ou `darkness` (escuridão mágica, só `bright_ft`) |
+| `angle`, `rotation` | Cone de 10 a 360 graus (padrão 360) e direção de 0 a 359 (0 para cima, 90 direita) |
+| `sharpness` | 0 a 100, nitidez da borda. Padrão 50 |
+| `note` | 1 a 60 caracteres, só o mestre vê |
+
+Paredes e luzes entram uma vez por cena. Reinstalar não devolve o que o mestre apagou. Uma versão nova do pacote acrescenta paredes e luzes a uma cena já instalada que não as tinha, a menos que o mestre já tenha desenhado as dele (a instalação avisa).
+
 #### `pins[]`
 
 `{key, name, cell: [col,row], note_md?, book_section?}`. `note_md` até 2000.
@@ -234,7 +281,8 @@ O instalador expande retângulos e células, tira repetidas e grava em `maps.fog
 | `color` | `#rrggbb` | não | Padrão: monstro `#b91c1c`, PNJ `#3b82f6`, custom `#a3a3a3` |
 | `positions` | lista de `[col,row]`, 1 a 50 | sim | Uma cópia do token por posição. É assim que se põe quantidade |
 | `visible_to_players` | booleano | não | **Padrão `false` (escondido)**. Só ponha `true` no que o grupo vê ao entrar |
-| `gm_note` | texto até 1000 | não | Só o mestre vê. Nunca é gravado na tabela `tokens` |
+| `gm_note` | texto até 1000 | não | Só o mestre vê, ao selecionar o token. Nunca é gravado na tabela `tokens` |
+| `light` | `{bright_ft, dim_ft?}` | não | Luz que o token carrega (0 a 1000 pés). A de um token escondido não ilumina para os jogadores |
 | `image` | id de asset `use: token` | não | Sem imagem: círculo colorido com a inicial |
 
 Pegada (regra de 5e/5.5e, a mesma do gatilho `tokens_set_size_from_creature_size`): `tiny` meia célula (ocupa 1 célula para limites), `small` e `medium` 1x1, `large` 2x2, `huge` 3x3, `gargantuan` 4x4. A posição é a célula do canto superior esquerdo, e a pegada inteira tem de caber na grade: `col + pegada <= cols` e `row + pegada <= rows`. Dois tokens na mesma célula geram aviso, não erro.
@@ -255,9 +303,14 @@ Importante:
 | `tokens` | lista de chaves de token da MESMA cena | sim | Todas as cópias de cada chave entram. Até 50 chaves |
 | `reinforcements` | lista até 20 | não | `{monster_slug, label, positions, visible_to_players?}`: monstros que não estão no mapa e entram quando o mestre clica "Bring reinforcements". Total de posições por encontro até 50 |
 | `notes_md` | Markdown até 5000 | não | |
+| `sound_theme` | chave | não | Tema sonoro deste combate, no lugar do tema do mapa |
 | `book_section` | id de seção | não | |
 
 No jogo: "Start encounter" abre o combate só com os tokens listados mais os tokens dos jogadores, e os PV de cada monstro saem do compêndio. Reforços entram pela mesma função que o painel do compêndio usa hoje (`add_encounter_monsters`), escondidos por padrão.
+
+### Som
+
+O pacote só leva a chave do tema, nunca áudio. O instalador grava em cada mapa o tema da cena ou, na falta, o da aventura. Quem toca é a trilha sonora da mesa, que tem uma versão de exploração e uma de combate por tema. Chave fora da lista (`app/src/lib/soundThemes.ts`) é aviso e não toca nada. As chaves estão no [guia](GUIA-PARA-MODELOS.md#som).
 
 ## book.json campo a campo
 
@@ -312,7 +365,7 @@ Não funciona (fica como texto): HTML, `![imagem](...)`, `[texto](http...)`, cit
 
 Kinds de compêndio aceitos nos links (os de `app/src/lib/compendium/kinds.ts`): `monster`, `spell`, `item`, `class`, `subclass`, `background`, `species`, `feat`, `character-option`, `class-option`, `language`, `condition`, `disease`, `action`, `object`, `trap`, `hazard`, `deity`, `cult`, `boon`, `gift`, `deck`, `table`, `item-property`, `vehicle`, `bastion-facility`, `psionic`. Não existe kind `rule`: regras do glossário vão como `condition`, `action` ou `item-property`, ou ficam no texto. O slug do link segue as mesmas regras de prefixo do `monster_slug`. Link para entrada que não existe no compêndio da campanha é aviso (aparece como texto sublinhado sem ação), não erro. Link `scene`, `encounter` ou `section` para chave inexistente é erro.
 
-Os links do pacote (`scene`, `encounter`, `section`) são uma extensão que a fase A3 acrescenta ao parser só dentro do Book. No compêndio e no chat eles continuam texto.
+Os links do pacote (`scene`, `encounter`, `section`) valem no Book e nas notas da cena. No compêndio e no chat eles continuam texto.
 
 ## Imagens
 
@@ -343,6 +396,8 @@ Os links do pacote (`scene`, `encounter`, `section`) são uma extensão que a fa
 | Cenas | 50 |
 | Tokens (soma de `positions`) | 300 por cena, 2000 por aventura |
 | Encontros | 100; até 50 chaves de token e 50 reforços (soma de posições) por encontro |
+| Paredes | 500 segmentos por cena |
+| Luzes | 200 por cena |
 | Pins | 100 por cena |
 | Grade | 300 x 300 células; célula de 16 a 400 px |
 | Seções do Book | 1000; 60 blocos por seção |
@@ -367,6 +422,7 @@ Coerência (o validador A1 pega; o JSON Schema não):
 10. Cada arquivo em `images/` está em `assets` e vice-versa; `width`, `height` e `media_type` batem com o arquivo.
 11. `cols` e `rows` seguem a fórmula com o asset do mapa; offsets menores que a célula.
 12. Retângulos e células de névoa, pins, tokens (pegada inteira) e reforços dentro da grade.
+12a. Pontos de parede entre `[0, 0]` e `[cols, rows]`; porta no vão entre duas paredes, nunca sobre uma parede; luzes dentro da grade.
 13. `encounters[].tokens` só com chaves de token da mesma cena; total de reforços até 50.
 14. Todo `monster_slug` e todo link de compêndio usa um prefixo listado em `compendium_prefixes`.
 15. `book.adventure` igual a `adventure.slug`; primeira seção nível 1, sem pular nível.

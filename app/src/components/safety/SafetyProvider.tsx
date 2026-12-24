@@ -5,7 +5,6 @@ import { createClient } from '@/lib/supabase/client';
 import { channelHasName } from '@/lib/tokenSync';
 import { showsPauseNotice } from '@/lib/safety';
 import { PauseNotice } from './PauseNotice';
-import { SafetyControl } from './SafetyControl';
 
 type SafetyRow = { safety_lines: string; safety_veils: string; safety_paused_at: string | null };
 
@@ -21,6 +20,8 @@ type Safety = {
   save: (lines: string, veils: string) => Promise<{ code?: string; message?: string } | null>;
   /** A page that shows the control in its header claims it, and the floating one goes away. */
   claimControl: () => () => void;
+  /** Whether the floating control of the layout shows on this page. */
+  floats: boolean;
 };
 
 const Context = createContext<Safety | null>(null);
@@ -102,19 +103,15 @@ export function SafetyProvider({ campaignId, isDm, initial, children }: { campai
     return () => setClaims((n) => n - 1);
   }, []);
 
+  const floats = mounted && claims === 0;
   const value = useMemo(
-    () => ({ campaignId, isDm, lines: row.safety_lines, veils: row.safety_veils, pausedAt, pause, resume, save, claimControl }),
-    [campaignId, isDm, row, pausedAt, pause, resume, save, claimControl],
+    () => ({ campaignId, isDm, lines: row.safety_lines, veils: row.safety_veils, pausedAt, pause, resume, save, claimControl, floats }),
+    [campaignId, isDm, row, pausedAt, pause, resume, save, claimControl, floats],
   );
 
   return (
     <Context.Provider value={value}>
       {children}
-      {mounted && claims === 0 && (
-        <div className="fixed bottom-3 left-3 z-30 print:hidden">
-          <SafetyControl opens="up" />
-        </div>
-      )}
       {mounted && showsPauseNotice(pausedAt, closedAt) && <PauseNotice onClose={() => setClosedAt(pausedAt)} />}
     </Context.Provider>
   );

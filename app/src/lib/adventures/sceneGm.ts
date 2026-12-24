@@ -36,6 +36,16 @@ export function parseSceneGm(raw: unknown): SceneGm {
   };
 }
 
+/** Token id -> the note the package keeps for that token (tokens without a note are left out). */
+export function parseTokenNotes(rows: ReadonlyArray<{ target_id: string; gm_data: unknown }>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const r of rows) {
+    const note = r.gm_data && typeof r.gm_data === 'object' ? str((r.gm_data as Record<string, unknown>).gm_note) : null;
+    if (note) out[r.target_id] = note;
+  }
+  return out;
+}
+
 /** True when the scene has anything to show in the "Scene notes" panel. */
 export function hasSceneNotes(gm: SceneGm): boolean {
   return !!(gm.intro_md || gm.purpose_md || gm.outcomes_md || gm.book_section || gm.pins.length > 0);

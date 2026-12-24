@@ -139,6 +139,7 @@
           }
         },
         "starting_scene": { "$ref": "#/$defs/key" },
+        "sound_theme": { "$ref": "#/$defs/soundTheme" },
         "compendium_prefixes": {
           "description": "Prefixos de slug que o pacote usa nos monstros e links (\"\" para o SRD sem prefixo).",
           "type": "array",
@@ -210,6 +211,51 @@
         "book_section": { "$ref": "#/$defs/key" }
       }
     },
+    "soundTheme": { "description": "Chave de um tema sonoro da mesa (lista no README). Chave desconhecida e aviso e nao toca nada.", "$ref": "#/$defs/key" },
+    "point": {
+      "description": "[x, y] em quadrados, no CANTO das celulas: [0, 0] e o canto superior esquerdo da celula [0, 0]; [cols, rows] e o canto inferior direito do mapa. Aceita fracao.",
+      "type": "array",
+      "prefixItems": [
+        { "type": "number", "minimum": 0, "maximum": 300 },
+        { "type": "number", "minimum": 0, "maximum": 300 }
+      ],
+      "items": false,
+      "minItems": 2
+    },
+    "feet": { "description": "Distancia em pes (5 pes = 1 celula).", "type": "integer", "minimum": 0, "maximum": 1000 },
+    "wall": {
+      "description": "Linha de 2 ou mais pontos. Porta e sempre 1 segmento (2 pontos) no vao entre duas paredes.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["points"],
+      "properties": {
+        "points": { "type": "array", "minItems": 2, "maxItems": 200, "items": { "$ref": "#/$defs/point" } },
+        "kind": { "description": "Padrao: wall.", "enum": ["wall", "door", "window"] },
+        "open": { "description": "So em porta. Padrao: false (fechada).", "type": "boolean" },
+        "secret": { "description": "So em porta. O desenho automatico do mapa a mostra como parede.", "type": "boolean" }
+      },
+      "if": { "required": ["kind"], "properties": { "kind": { "const": "door" } } },
+      "then": { "properties": { "points": { "maxItems": 2 } } },
+      "else": { "properties": { "open": false, "secret": false } }
+    },
+    "light": {
+      "description": "Fonte de luz fixa (ou escuridao magica) no centro de uma celula.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cell", "bright_ft"],
+      "properties": {
+        "cell": { "$ref": "#/$defs/cell" },
+        "bright_ft": { "$ref": "#/$defs/feet" },
+        "dim_ft": { "description": "Penumbra ALEM da luz plena (tocha: 20 e 20).", "$ref": "#/$defs/feet" },
+        "kind": { "description": "Padrao: light.", "enum": ["light", "darkness"] },
+        "angle": { "type": "integer", "minimum": 10, "maximum": 360 },
+        "rotation": { "description": "Direcao do cone: 0 = para cima, 90 = direita.", "type": "integer", "minimum": 0, "maximum": 359 },
+        "sharpness": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "note": { "description": "Nome da luz, so o mestre ve.", "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[^\\s\\u0000-\\u001F\\u007F]([^\\u0000-\\u001F\\u007F]*[^\\s\\u0000-\\u001F\\u007F])?$" }
+      },
+      "if": { "required": ["kind"], "properties": { "kind": { "const": "darkness" } } },
+      "then": { "properties": { "dim_ft": { "maximum": 0 }, "bright_ft": { "minimum": 1 } } }
+    },
     "token": {
       "type": "object",
       "additionalProperties": false,
@@ -230,6 +276,13 @@
         },
         "visible_to_players": { "type": "boolean" },
         "gm_note": { "type": "string", "maxLength": 1000 },
+        "light": {
+          "description": "Luz que o token carrega e que anda com ele.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["bright_ft"],
+          "properties": { "bright_ft": { "$ref": "#/$defs/feet" }, "dim_ft": { "$ref": "#/$defs/feet" } }
+        },
         "image": { "$ref": "#/$defs/key" }
       },
       "allOf": [
@@ -261,12 +314,15 @@
         "grid": { "$ref": "#/$defs/grid" },
         "fog": { "$ref": "#/$defs/fog" },
         "lighting": {
-          "description": "RESERVADO para a visao 5.5e (F1). Opcional; ignorado ate a F1 existir.",
+          "description": "Luz do ambiente do mapa: bright (padrao), dim ou dark.",
           "type": "object",
           "additionalProperties": false,
           "required": ["ambient"],
           "properties": { "ambient": { "enum": ["bright", "dim", "dark"] } }
         },
+        "sound_theme": { "$ref": "#/$defs/soundTheme" },
+        "walls": { "type": "array", "maxItems": 500, "items": { "$ref": "#/$defs/wall" } },
+        "lights": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/light" } },
         "notes": {
           "type": "object",
           "additionalProperties": false,
@@ -300,6 +356,7 @@
         "key": { "$ref": "#/$defs/key" },
         "name": { "$ref": "#/$defs/label" },
         "scene": { "$ref": "#/$defs/key" },
+        "sound_theme": { "$ref": "#/$defs/soundTheme" },
         "difficulty": { "type": "string", "maxLength": 80 },
         "tokens": {
           "description": "Chaves de tokens da mesma cena (todas as copias de cada chave entram).",

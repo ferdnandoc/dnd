@@ -21,6 +21,7 @@ export type Database = {
           name: string;
           notes_md: string | null;
           reinforcements: Json;
+          sound_theme: string | null;
           token_keys: string[];
         };
         Insert: {
@@ -34,6 +35,7 @@ export type Database = {
           name: string;
           notes_md?: string | null;
           reinforcements?: Json;
+          sound_theme?: string | null;
           token_keys?: string[];
         };
         Update: {
@@ -47,6 +49,7 @@ export type Database = {
           name?: string;
           notes_md?: string | null;
           reinforcements?: Json;
+          sound_theme?: string | null;
           token_keys?: string[];
         };
         Relationships: [];
@@ -1709,6 +1712,7 @@ export type Database = {
           map_id: string;
           round: number;
           status: string;
+          sound_theme: string | null;
         };
         Insert: {
           campaign_id: string;
@@ -1720,6 +1724,7 @@ export type Database = {
           map_id: string;
           round?: number;
           status?: string;
+          sound_theme?: string | null;
         };
         Update: {
           campaign_id?: string;
@@ -1731,6 +1736,7 @@ export type Database = {
           map_id?: string;
           round?: number;
           status?: string;
+          sound_theme?: string | null;
         };
         Relationships: [
           {
@@ -1949,6 +1955,108 @@ export type Database = {
             columns: ['map_id'];
             isOneToOne: false;
             referencedRelation: 'maps';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      soundtrack_state: {
+        Row: {
+          auto: boolean;
+          before_track_id: string | null;
+          campaign_id: string;
+          in_combat: boolean;
+          playing: boolean;
+          position_s: number;
+          repeats: boolean;
+          started_at: string;
+          track_id: string | null;
+          volume: number;
+        };
+        Insert: {
+          auto?: boolean;
+          before_track_id?: string | null;
+          campaign_id: string;
+          in_combat?: boolean;
+          playing?: boolean;
+          position_s?: number;
+          repeats?: boolean;
+          started_at?: string;
+          track_id?: string | null;
+          volume?: number;
+        };
+        Update: {
+          auto?: boolean;
+          before_track_id?: string | null;
+          campaign_id?: string;
+          in_combat?: boolean;
+          playing?: boolean;
+          position_s?: number;
+          repeats?: boolean;
+          started_at?: string;
+          track_id?: string | null;
+          volume?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'soundtrack_state_before_track_id_fkey';
+            columns: ['before_track_id'];
+            isOneToOne: false;
+            referencedRelation: 'soundtrack_tracks';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'soundtrack_state_campaign_id_fkey';
+            columns: ['campaign_id'];
+            isOneToOne: true;
+            referencedRelation: 'campaigns';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'soundtrack_state_track_id_fkey';
+            columns: ['track_id'];
+            isOneToOne: false;
+            referencedRelation: 'soundtrack_tracks';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      soundtrack_tracks: {
+        Row: {
+          audio_path: string;
+          campaign_id: string | null;
+          created_at: string;
+          duration_s: number;
+          id: string;
+          mood: string;
+          name: string;
+          theme: string | null;
+        };
+        Insert: {
+          audio_path: string;
+          campaign_id?: string | null;
+          created_at?: string;
+          duration_s: number;
+          id?: string;
+          mood?: string;
+          name: string;
+          theme?: string | null;
+        };
+        Update: {
+          audio_path?: string;
+          campaign_id?: string | null;
+          created_at?: string;
+          duration_s?: number;
+          id?: string;
+          mood?: string;
+          name?: string;
+          theme?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'soundtrack_tracks_campaign_id_fkey';
+            columns: ['campaign_id'];
+            isOneToOne: false;
+            referencedRelation: 'campaigns';
             referencedColumns: ['id'];
           },
         ];
@@ -2194,6 +2302,7 @@ export type Database = {
           name: string;
           require_move_approval: boolean;
           updated_at: string;
+          sound_theme: string | null;
           vision_mode: string;
           visible_to_players: boolean;
         };
@@ -2216,6 +2325,7 @@ export type Database = {
           name: string;
           require_move_approval?: boolean;
           updated_at?: string;
+          sound_theme?: string | null;
           vision_mode?: string;
           visible_to_players?: boolean;
         };
@@ -2238,6 +2348,7 @@ export type Database = {
           name?: string;
           require_move_approval?: boolean;
           updated_at?: string;
+          sound_theme?: string | null;
           vision_mode?: string;
           visible_to_players?: boolean;
         };
@@ -2592,6 +2703,11 @@ export type Database = {
         Returns: Database['public']['Tables']['combat_attacks']['Row'];
       };
       pause_game: { Args: { p_campaign_id: string }; Returns: undefined };
+      soundtrack_control: { Args: { p_campaign_id: string; p_action: string; p_track_id?: string }; Returns: undefined };
+      soundtrack_now: {
+        Args: { p_campaign_id: string };
+        Returns: { track_id: string | null; audio_path: string | null; playing: boolean; position_s: number; repeats: boolean; volume: number; auto: boolean }[];
+      };
       set_active_map: { Args: { p_map_id: string }; Returns: undefined };
       combat_declare_cast: {
         Args: {

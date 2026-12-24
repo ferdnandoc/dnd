@@ -34,6 +34,8 @@ import {
   type SheetOption,
 } from '@/lib/sheetTab';
 import { SceneNotesPanel } from './book/SceneNotesPanel';
+import { CompendiumMarkdown } from '@/components/compendium/CompendiumMarkdown';
+import { useCollapsed } from '@/components/ui/useCollapsed';
 import type { BookOpenRequest, BookPanelData } from './book/types';
 import { MapSettingsForm } from '@/components/MapSettingsForm';
 import { Button } from '@/components/ui/Button';
@@ -341,7 +343,7 @@ export function MapTable({
 
   // The Book is for the game master only, and looking "as a player" must look like a player's screen:
   // no tab, and the panel is unmounted (a player's page never asks for it).
-  const showBook = isDm && book !== null && viewAs === null;
+  const showBook = isDm && !!book && book.books.length > 0 && viewAs === null;
   useEffect(() => {
     if (!showBook && tab === 'book') setTab('table');
   }, [showBook, tab]);
@@ -436,6 +438,16 @@ export function MapTable({
 
   const dmOwnView = isDm && dynamic && !viewAs && !previewId;
   const lightMarkers = dmOwnView ? lights.lights.map((l) => ({ ...l, label: lights.labels[l.id] ?? '' })) : null;
+  // Notes, pins and token notes of an installed adventure: hidden while the game master looks as a player.
+  const scene = isDm && !viewAs && !previewId ? (book?.scene ?? null) : null;
+  const { open: pinsOnMap, setOpen: setPinsOnMap } = useCollapsed('scene-pins-on-map', true);
+  const pinMarkers = scene && pinsOnMap ? scene.gm.pins : null;
+  const openNoteLink = (l: { kind: string | null; slug: string | null }) => {
+    if (!l.kind || !l.slug) return;
+    if (l.kind === 'section') {
+      if (showBook) openInBook(l.slug);
+    } else if (l.kind !== 'scene' && l.kind !== 'encounter') bridge?.open(l.kind, l.slug);
+  };
   const lightsPanelOpen = lightsOpen && dmOwnView;
   const wallsTool = useWallsTool({ walls, enabled: dmOwnView });
   const overlaysTool = useOverlaysTool({
@@ -625,6 +637,7 @@ export function MapTable({
           visionHint={visionHint}
           moveApproval={move.board}
           lightMarkers={lightMarkers}
+          pinMarkers={pinMarkers}
           overlay={wallsTool.layer}
           layers={overlaysTool}
           onOpenVisionSettings={openVisionSettings}
@@ -713,7 +726,17 @@ export function MapTable({
             )}
             {wallsTool.panel}
             {overlaysTool.panel}
-            {showBook && book?.scene && <SceneNotesPanel gm={book.scene.gm} onOpenInBook={openInBook} />}
+            {scene && (
+              <SceneNotesPanel gm={scene.gm} onOpenInBook={showBook ? openInBook : null} pinsOnMap={pinsOnMap} onPinsOnMap={setPinsOnMap} />
+            )}
+            {selectedToken && scene?.tokenNotes[selectedToken.id] && (
+              <section className="space-y-1 panel p-4" aria-labelledby="token-note-heading" data-testid="token-gm-note">
+                <h3 id="token-note-heading" className="text-aux font-semibold text-ember">
+                  Note on {selectedToken.label} (game master only)
+                </h3>
+                <CompendiumMarkdown source={scene.tokenNotes[selectedToken.id]} onLink={openNoteLink} bookLinks />
+              </section>
+            )}
             {message && (!message.forId || message.forId === selectedId) && <Notice tone={message.tone}>{message.text}</Notice>}
             {selectedToken && !(isDm && selectedCombatant && encounter.encounter) && (
               <TokenPanel

@@ -28,4 +28,4 @@ Data: 2026-12-24. Item 6 da fase 2 do roteiro. O desenho segue a linha "Kit de s
 ## Fica para depois
 
 - O jogador sugerir uma linha ou um véu de forma anônima.
-- A pausa também parar a trilha sonora (depende do PR 160).
+- A pausa também parar a trilha sonora.
