@@ -18,7 +18,6 @@ import {
 } from '@/lib/soundtrack';
 import { createClient } from '@/lib/supabase/client';
 import { AttackSounds } from './AttackSounds';
-import { SoundtrackControl } from './SoundtrackControl';
 
 // Long enough for a session: the browser asks for more of the file with the same address.
 const SIGNED_SECONDS = 12 * 60 * 60;
@@ -44,6 +43,8 @@ type SoundtrackContext = {
   setTableVolume: (volume: number) => Promise<{ message: string } | null>;
   /** A page that shows the control in its own header calls this, and the floating one goes away. */
   claimControl: () => () => void;
+  /** Whether the floating control of the layout shows on this page. */
+  floats: boolean;
 };
 
 const Context = createContext<SoundtrackContext | null>(null);
@@ -266,9 +267,10 @@ export function SoundtrackProvider({ campaignId, isDm, isAdmin, children }: { ca
     return () => setClaims((n) => n - 1);
   }, []);
 
+  const floats = mounted && claims === 0;
   const value = useMemo(
-    () => ({ campaignId, isDm, isAdmin, now, auto, blocked, failed, own, setOwn, control, setTableVolume, claimControl }),
-    [campaignId, isDm, isAdmin, now, auto, blocked, failed, own, setOwn, control, setTableVolume, claimControl],
+    () => ({ campaignId, isDm, isAdmin, now, auto, blocked, failed, own, setOwn, control, setTableVolume, claimControl, floats }),
+    [campaignId, isDm, isAdmin, now, auto, blocked, failed, own, setOwn, control, setTableVolume, claimControl, floats],
   );
 
   return (
@@ -276,11 +278,6 @@ export function SoundtrackProvider({ campaignId, isDm, isAdmin, children }: { ca
       {children}
       <audio ref={audioRef} preload="auto" onLoadedMetadata={follow} onError={onError} onEnded={() => void refresh()} data-testid="soundtrack-audio" />
       <AttackSounds supabase={supabase} campaignId={campaignId} volume={own.muted ? 0 : own.effects} />
-      {mounted && claims === 0 && (
-        <div className="fixed bottom-3 left-3 z-30 print:hidden">
-          <SoundtrackControl opens="up" />
-        </div>
-      )}
     </Context.Provider>
   );
 }

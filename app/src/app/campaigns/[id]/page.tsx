@@ -149,6 +149,9 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
       <Link href={`/campaigns/${id}/journal`} className="mb-6 inline-flex min-h-11 items-center font-semibold text-teal underline underline-offset-2 hover:text-teal-hover">
         Journal: handouts{isDm ? ', session notes and rollable tables' : ''}
       </Link>
+      <Link href={`/campaigns/${id}/safety`} className="mb-6 flex min-h-11 w-fit items-center font-semibold text-teal underline underline-offset-2 hover:text-teal-hover">
+        Safety: lines, veils and the pause button
+      </Link>
 
       <h2 className="section-rule mb-2 text-section">Maps</h2>
       <MapList

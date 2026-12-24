@@ -332,6 +332,9 @@ export type Database = {
           dm_user_id: string;
           id: string;
           name: string;
+          safety_lines: string;
+          safety_paused_at: string | null;
+          safety_veils: string;
         };
         Insert: {
           active_map_id?: string | null;
@@ -339,6 +342,9 @@ export type Database = {
           dm_user_id: string;
           id?: string;
           name: string;
+          safety_lines?: string;
+          safety_paused_at?: string | null;
+          safety_veils?: string;
         };
         Update: {
           active_map_id?: string | null;
@@ -346,6 +352,9 @@ export type Database = {
           dm_user_id?: string;
           id?: string;
           name?: string;
+          safety_lines?: string;
+          safety_paused_at?: string | null;
+          safety_veils?: string;
         };
         Relationships: [
           {
@@ -2693,6 +2702,7 @@ export type Database = {
         };
         Returns: Database['public']['Tables']['combat_attacks']['Row'];
       };
+      pause_game: { Args: { p_campaign_id: string }; Returns: undefined };
       soundtrack_control: { Args: { p_campaign_id: string; p_action: string; p_track_id?: string }; Returns: undefined };
       soundtrack_now: {
         Args: { p_campaign_id: string };
