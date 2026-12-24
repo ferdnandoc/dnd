@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(53);
+select plan(54);
 
 -- the music that comes with the site would mix with the tracks of these tests
 select ok((select count(*) from public.soundtrack_tracks where audio_path like 'builtin/%') > 0, 'the site comes with music');
@@ -183,6 +183,10 @@ select is(pg_temp.playing(), 'Shared dungeon', 'the theme of the active map play
 select public.soundtrack_control('00000000-0000-0000-0000-0000000000c1', 'play', 'f0000000-0000-0000-0000-000000000003');
 update public.maps set sound_theme = 'swamp' where id = '20000000-0000-0000-0000-000000000002';
 select is(pg_temp.playing(), 'By hand', 'a theme without music changes nothing');
+select public.soundtrack_control('00000000-0000-0000-0000-0000000000c1', 'loop_off');
+update public.maps set sound_theme = 'dungeon' where id = '20000000-0000-0000-0000-000000000002';
+select ok((select repeats from public.soundtrack_now('00000000-0000-0000-0000-0000000000c1')), 'music that comes in by itself repeats');
+select public.soundtrack_control('00000000-0000-0000-0000-0000000000c1', 'play', 'f0000000-0000-0000-0000-000000000003');
 
 -- by hand only
 select public.soundtrack_control('00000000-0000-0000-0000-0000000000c1', 'auto_off');

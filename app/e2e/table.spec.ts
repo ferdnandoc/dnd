@@ -361,7 +361,7 @@ test('the music follows the map and the fight, in step on both screens', async (
   await db.from('campaigns').update({ active_map_id: null }).eq('id', CAMPAIGN);
 });
 
-test('a hit and a failed save are heard by the table, a miss and a secret roll by nobody', async () => {
+test('a hit and a failed save are heard by the table over the music, a miss and a secret roll by nobody', async () => {
   const db = admin();
   await db.from('encounters').delete().eq('campaign_id', CAMPAIGN);
   const { data: fight } = await db.from('encounters').insert({ campaign_id: CAMPAIGN, map_id: BRIGHT_MAP, created_by: DM.id }).select('id').single();
@@ -413,11 +413,31 @@ test('a hit and a failed save are heard by the table, a miss and a secret roll b
   await db.from('combat_attacks').update({ save_success: false, save_natural: 4 }).eq('id', fireball);
   for (const who of ['dm', 'player']) await expect.poll(() => heard[who]).toEqual(['slash', 'fire']);
 
+  // The music goes on under the sounds, and starts over when it ends.
+  const { data: track } = await db.from('soundtrack_tracks').select('id').eq('audio_path', 'builtin/desert-combat-1.mp3').single();
+  await db.from('soundtrack_state').upsert({ campaign_id: CAMPAIGN, track_id: track!.id, playing: true, position_s: 33, started_at: new Date().toISOString() });
+  const music = (page: Page) => page.getByTestId('soundtrack-audio').evaluate((a: HTMLAudioElement) => ({ paused: a.paused, time: a.currentTime }));
+  for (const page of [dm, player]) await expect.poll(async () => (await music(page)).time).toBeGreaterThan(33);
+  for (const page of [dm, player]) {
+    await page.getByTestId('soundtrack-audio').evaluate((a: HTMLAudioElement) => {
+      a.dataset.pauses = '0';
+      a.addEventListener('pause', () => (a.dataset.pauses = String(Number(a.dataset.pauses) + 1)));
+    });
+  }
+  await attack({ hit: true, damage: dealing('lightning') });
+  for (const who of ['dm', 'player']) await expect.poll(() => heard[who]).toEqual(['slash', 'fire', 'lightning']);
+  for (const page of [dm, player]) {
+    await expect.poll(async () => (await music(page)).time).toBeLessThan(30);
+    expect((await music(page)).paused).toBe(false);
+    await expect(page.getByTestId('soundtrack-audio')).toHaveAttribute('data-pauses', '0');
+  }
+  await db.from('soundtrack_state').delete().eq('campaign_id', CAMPAIGN);
+
   // Someone who turned the sounds off hears nothing, and the rest of the table still does.
   await player.getByRole('button', { name: /^Music/ }).click();
   await player.getByRole('region', { name: 'Music' }).getByLabel('Attack and spell sounds').fill('0');
   await attack({ hit: true, damage: dealing('cold') });
-  await expect.poll(() => heard.dm).toEqual(['slash', 'fire', 'cold']);
-  expect(heard.player).toEqual(['slash', 'fire']);
+  await expect.poll(() => heard.dm).toEqual(['slash', 'fire', 'lightning', 'cold']);
+  expect(heard.player).toEqual(['slash', 'fire', 'lightning']);
   await db.from('encounters').delete().eq('campaign_id', CAMPAIGN);
 });

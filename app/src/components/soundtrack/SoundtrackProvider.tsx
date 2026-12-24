@@ -119,6 +119,8 @@ export function SoundtrackProvider({ campaignId, isDm, isAdmin, children }: { ca
     const channel = supabase
       .channel(`soundtrack-${campaignId}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'soundtrack_state', filter: `campaign_id=eq.${campaignId}` }, () => void refresh())
+      // The database starts sending changes a moment after the channel opens, and says so here.
+      .on('system', {}, () => void refresh())
       .subscribe((status: string) => {
         // Also covers what changed between the first read and the subscription.
         if (status === 'SUBSCRIBED') void refresh();
