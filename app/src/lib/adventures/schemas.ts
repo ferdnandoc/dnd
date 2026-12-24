@@ -55,6 +55,7 @@ const adventureInfo = z
       .object({ min: z.number().int().min(1).max(20), max: z.number().int().min(1).max(20) })
       .strict(),
     starting_scene: key,
+    sound_theme: key.optional(),
     compendium_prefixes: z
       .array(z.string().regex(PREFIX_RE, 'prefix'))
       .max(10)
@@ -108,6 +109,52 @@ const pin = z
   })
   .strict();
 
+/** Corner of the grid in squares: [0, 0] is the top-left corner of cell [0, 0]; fractions are allowed. */
+const point = z.tuple([z.number().min(0).max(300), z.number().min(0).max(300)]);
+const feet = z.number().int().min(0).max(1000);
+
+export const WALL_KINDS = ['wall', 'door', 'window'] as const;
+
+/** A line of two or more points; each pair of neighbors is one segment of the map. */
+const wall = z
+  .object({
+    points: z.array(point).min(2).max(200),
+    kind: z.enum(WALL_KINDS).optional(),
+    open: z.boolean().optional(),
+    secret: z.boolean().optional(),
+  })
+  .strict()
+  .superRefine((w, ctx) => {
+    const isDoor = w.kind === 'door';
+    if (isDoor && w.points.length !== 2) ctx.addIssue({ code: 'custom', path: ['points'], message: 'door_two_points' });
+    for (const f of ['open', 'secret'] as const) {
+      if (!isDoor && w[f] !== undefined) ctx.addIssue({ code: 'custom', path: [f], message: 'door_only' });
+    }
+    w.points.forEach((p, i) => {
+      const prev = w.points[i - 1];
+      if (prev && prev[0] === p[0] && prev[1] === p[1]) {
+        ctx.addIssue({ code: 'custom', path: ['points', i], message: 'repeated_point' });
+      }
+    });
+  });
+
+const light = z
+  .object({
+    cell,
+    bright_ft: feet,
+    dim_ft: feet.optional(),
+    kind: z.enum(['light', 'darkness']).optional(),
+    angle: z.number().int().min(10).max(360).optional(),
+    rotation: z.number().int().min(0).max(359).optional(),
+    sharpness: z.number().int().min(0).max(100).optional(),
+    note: z.string().min(1).max(60).regex(ONE_LINE_RE, 'one_line').optional(),
+  })
+  .strict()
+  .superRefine((l, ctx) => {
+    if (l.bright_ft + (l.dim_ft ?? 0) === 0) ctx.addIssue({ code: 'custom', path: ['bright_ft'], message: 'light_no_range' });
+    if (l.kind === 'darkness' && (l.dim_ft ?? 0) > 0) ctx.addIssue({ code: 'custom', path: ['dim_ft'], message: 'darkness_no_dim' });
+  });
+
 const token = z
   .object({
     key,
@@ -120,6 +167,7 @@ const token = z
     visible_to_players: z.boolean().optional(),
     gm_note: z.string().max(1000).optional(),
     image: key.optional(),
+    light: z.object({ bright_ft: feet, dim_ft: feet.optional() }).strict().optional(),
   })
   .strict()
   .superRefine((t, ctx) => {
@@ -139,6 +187,9 @@ const scene = z
     grid,
     fog,
     lighting: z.object({ ambient: z.enum(['bright', 'dim', 'dark']) }).strict().optional(),
+    sound_theme: key.optional(),
+    walls: z.array(wall).max(500).optional(),
+    lights: z.array(light).max(200).optional(),
     notes: z
       .object({
         intro_md: md.optional(),
@@ -166,6 +217,7 @@ const encounter = z
     key,
     name: label,
     scene: key,
+    sound_theme: key.optional(),
     difficulty: z.string().max(80).optional(),
     tokens: z
       .array(key)
@@ -261,6 +313,7 @@ export const bookSchema = z
 
 export type Adventure = z.infer<typeof adventureSchema>;
 export type AdventureScene = Adventure['scenes'][number];
+export type AdventureWall = NonNullable<AdventureScene['walls']>[number];
 export type AdventureToken = AdventureScene['tokens'][number];
 export type Book = z.infer<typeof bookSchema>;
 export type BookBlock = Book['sections'][number]['blocks'][number];

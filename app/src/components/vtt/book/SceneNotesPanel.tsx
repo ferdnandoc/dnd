@@ -7,18 +7,28 @@ import { useCompendiumBridge } from '@/components/compendium/CompendiumBridge';
 import { hasSceneNotes, type SceneGm } from '@/lib/adventures/sceneGm';
 
 /**
- * Game master only (MapTable renders it for the game master of a campaign with a Book): the notes
- * and pins the adventure package keeps for this scene, with "Open in Book" for each linked section.
- * Pins have no layer on the board yet; here they are a list with their cell.
+ * Game master only: the notes and pins the adventure package keeps for this scene, with "Open in Book"
+ * for each linked section (null when the adventure has no Book). The number of a pin is the one its
+ * mark has on the board.
  */
-export function SceneNotesPanel({ gm, onOpenInBook }: { gm: SceneGm; onOpenInBook: (sectionKey: string) => void }) {
+export function SceneNotesPanel({
+  gm,
+  onOpenInBook,
+  pinsOnMap,
+  onPinsOnMap,
+}: {
+  gm: SceneGm;
+  onOpenInBook: ((sectionKey: string) => void) | null;
+  pinsOnMap: boolean;
+  onPinsOnMap: (show: boolean) => void;
+}) {
   const { open, setOpen } = useCollapsed('scene-notes', false);
   const bridge = useCompendiumBridge();
   if (!hasSceneNotes(gm)) return null;
 
   const onLink = (l: { kind: string | null; slug: string | null }) => {
     if (!l.kind || !l.slug) return;
-    if (l.kind === 'section') onOpenInBook(l.slug);
+    if (l.kind === 'section') onOpenInBook?.(l.slug);
     else if (l.kind !== 'scene' && l.kind !== 'encounter') bridge?.open(l.kind, l.slug);
   };
   const notes: [string, string | null][] = [
@@ -42,7 +52,7 @@ export function SceneNotesPanel({ gm, onOpenInBook }: { gm: SceneGm; onOpenInBoo
             </div>
           ) : null,
         )}
-        {gm.book_section && (
+        {gm.book_section && onOpenInBook && (
           <Button variant="secondary" size="sm" onClick={() => onOpenInBook(gm.book_section as string)} data-testid="scene-open-book">
             Open in Book
           </Button>
@@ -50,14 +60,18 @@ export function SceneNotesPanel({ gm, onOpenInBook }: { gm: SceneGm; onOpenInBoo
         {gm.pins.length > 0 && (
           <div>
             <h3 className="mb-1 text-aux font-semibold text-bone">Pins</h3>
+            <label className="mb-2 flex min-h-11 items-center gap-2 text-aux">
+              <input type="checkbox" checked={pinsOnMap} onChange={(e) => onPinsOnMap(e.target.checked)} className="h-5 w-5 accent-teal" />
+              Show the pins on the map (only you see them)
+            </label>
             <ul className="space-y-2">
-              {gm.pins.map((p) => (
+              {gm.pins.map((p, i) => (
                 <li key={p.key} className="space-y-1 rounded-md border border-line bg-slate p-2" data-testid="scene-pin">
                   <p className="text-aux font-semibold text-bone">
-                    {p.name} <span className="font-normal text-mist">(column {p.cell[0] + 1}, row {p.cell[1] + 1})</span>
+                    <span className="num">{i + 1}.</span> {p.name} <span className="font-normal text-mist">(column {p.cell[0] + 1}, row {p.cell[1] + 1})</span>
                   </p>
                   {p.note_md && <CompendiumMarkdown source={p.note_md} onLink={onLink} bookLinks />}
-                  {p.book_section && (
+                  {p.book_section && onOpenInBook && (
                     <Button variant="secondary" size="sm" onClick={() => onOpenInBook(p.book_section as string)}>
                       Open in Book
                     </Button>

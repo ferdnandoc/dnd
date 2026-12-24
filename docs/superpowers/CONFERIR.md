@@ -6,6 +6,13 @@ Lista mantida pelo Claude. Cada linha é uma PR ou decisão que ficou para você
 
 Tudo o que está abaixo como "nada visto na tela" foi reunido em `roteiro-de-teste.md`, em seis sessões com checklist. Comece por lá. Em 2026-12-08 conferi no Supabase: todas as migrações do repositório, até `20270102120000_combat_health_bands_six`, estão aplicadas em produção.
 
+## Formato completo de aventuras (2026-12-24)
+
+O pacote de aventura agora leva paredes, portas, janelas, luzes, luz de token, luz ambiente e tema de som. O guia para criar uma aventura com qualquer modelo está em `docs/adventure-templates/GUIA-PARA-MODELOS.md`, com um exemplo completo em `docs/adventure-templates/exemplo-completo/`. Visto no navegador com mestre e jogador, em Supabase local.
+
+- [x] A migração `20270103160000_adventure_walls_lights.sql` está em produção desde 2026-12-24.
+- [ ] Instalar o exemplo "A Mina do Eco" numa campanha sua e ver se as anotações e os pinos servem na mesa.
+
 ## Teste no navegador de 2026-12-23 (PR 152, mergeado)
 
 O Claude fez as sessões A (mesa e tempo real), D (ataques e magias) e E (ficha e criador) do roteiro no Chromium, com mestre e jogador lado a lado e um Supabase local. Produção não foi tocada. O item a item está marcado em `roteiro-de-teste.md`; as seções abaixo que diziam "nada visto na tela" e foram cobertas agora dizem "visto em 2026-12-23".

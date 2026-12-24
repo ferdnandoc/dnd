@@ -9,6 +9,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "adventure:validate": "tsx scripts/validate-adventure.ts",
+    "adventure:pack": "tsx scripts/pack-adventure.ts",
     "migration:new": "tsx scripts/new-migration.ts",
     "creator-art:index": "tsx scripts/creator-art-index.ts",
     "compendium-tokens:index": "tsx scripts/compendium-tokens-index.ts",

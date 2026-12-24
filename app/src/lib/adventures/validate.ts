@@ -1,6 +1,7 @@
 import type { ZodIssue } from 'zod';
 import { gridDimsFor } from '../gridDims';
 import { readImageInfo } from './imageInfo';
+import { expandFog } from './install';
 import {
   type Issue,
   formatFormat,
@@ -17,6 +18,8 @@ import {
   adventureSchema,
   bookSchema,
 } from './schemas';
+import { MAX_WALL_SEGMENTS, doorProblems, reachableCells, wallSegments } from './sceneGeometry';
+import { isSoundTheme } from '../soundThemes';
 import { type PackageFiles, maxBytesFor } from './zip';
 
 export const ADVENTURE_FILE = 'adventure.json';
@@ -242,6 +245,11 @@ function checkAdventure(
   const info = adv.adventure;
   if (info.levels.min > info.levels.max) err('levels_order', ['adventure', 'levels', 'min']);
 
+  const soundRef = (theme: string | undefined, parts: Parts) => {
+    if (theme !== undefined && !isSoundTheme(theme)) warn('sound_theme_unknown', [...parts, 'sound_theme'], { theme });
+  };
+  soundRef(info.sound_theme, ['adventure']);
+
   // assets
   const assetIds = new KeyIndex(F, 'asset', issues);
   const assetPaths = new Map<string, string>();
@@ -311,6 +319,7 @@ function checkAdventure(
     const sp: Parts = ['scenes', si];
     sceneIdx.add(sc.key, [...sp, 'key']);
     sceneGrid.set(sc.key, { cols: sc.grid.cols, rows: sc.grid.rows });
+    soundRef(sc.sound_theme, sp);
     needAsset(sc.map.asset, ['map'], [...sp, 'map', 'asset']);
     if (sc.book_section) sectionRef(sc.book_section, [...sp, 'book_section']);
 
@@ -387,6 +396,41 @@ function checkAdventure(
       err('limit_exceeded', [...sp, 'tokens'], { what: 'token copies in one scene', count: sceneTotal, max: MAX_TOKENS_PER_SCENE });
     }
     sceneTokenKeys.set(sc.key, tokenKeys.keys());
+
+    // walls and lights
+    let pointsFit = true;
+    sc.walls?.forEach((w, wi) =>
+      w.points.forEach(([x, y], pi) => {
+        if (x <= g.cols && y <= g.rows) return;
+        pointsFit = false;
+        err('point_out_of_grid', [...sp, 'walls', wi, 'points', pi], { x, y, cols: g.cols, rows: g.rows });
+      }),
+    );
+    sc.lights?.forEach((l, li) => {
+      if (!inGrid(l.cell[0], l.cell[1])) outCell([...sp, 'lights', li, 'cell'], l.cell[0], l.cell[1]);
+    });
+    const segments = wallSegments(sc.walls);
+    if (segments.length > MAX_WALL_SEGMENTS) {
+      err('limit_exceeded', [...sp, 'walls'], { what: 'wall segments in one scene', count: segments.length, max: MAX_WALL_SEGMENTS });
+    } else if (segments.length > 0 && pointsFit) {
+      for (const d of doorProblems(segments, g.cols, g.rows)) {
+        const p: Parts = [...sp, 'walls', d.wall];
+        if (d.over !== undefined) warn('door_over_wall', p, { kind: d.kind, wall: pathToString([...sp, 'walls', d.over]) });
+        else warn('door_detached', p, { kind: d.kind, x: d.loose[0], y: d.loose[1] });
+      }
+      const start = expandFog(sc.fog).filter(([c, r]) => inGrid(c, r));
+      if (sc.fog.enabled && start.length > 0) {
+        const reach = reachableCells(segments, g.cols, g.rows, start);
+        const sealed = (parts: Parts, [c, r]: readonly [number, number]) => {
+          if (inGrid(c, r) && !reach[r * g.cols + c]) warn('unreachable', parts, { col: c, row: r });
+        };
+        sc.tokens.forEach((t, ti) => t.positions.forEach((pos, pi) => sealed([...sp, 'tokens', ti, 'positions', pi], pos)));
+        sc.pins?.forEach((pin, i) => sealed([...sp, 'pins', i, 'cell'], pin.cell));
+      }
+      if (sc.lighting?.ambient === 'dark' && !sc.lights?.some((l) => l.kind !== 'darkness') && !sc.tokens.some((t) => t.light)) {
+        warn('dark_without_light', [...sp, 'lighting', 'ambient']);
+      }
+    }
   });
   if (totalTokens > MAX_TOKENS_PER_ADVENTURE) {
     err('limit_exceeded', ['scenes'], { what: 'token copies in the adventure', count: totalTokens, max: MAX_TOKENS_PER_ADVENTURE });
@@ -401,6 +445,7 @@ function checkAdventure(
     const ep: Parts = ['encounters', ei];
     encIdx.add(en.key, [...ep, 'key']);
     if (en.book_section) sectionRef(en.book_section, [...ep, 'book_section']);
+    soundRef(en.sound_theme, ep);
     const keys = sceneTokenKeys.get(en.scene);
     const grid = sceneGrid.get(en.scene);
     if (!keys || !grid) err('ref_missing', [...ep, 'scene'], { kind: 'scene', key: en.scene });
