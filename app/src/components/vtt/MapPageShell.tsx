@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ChatPanel } from '@/components/chat/ChatPanel';
 import { CompendiumBridgeProvider } from '@/components/compendium/CompendiumBridge';
 import { EncounterBridgeProvider } from '@/components/vtt/combat/EncounterBridge';
+import { SafetyHeaderControl } from '@/components/safety/SafetyControl';
 import type { ChatMember } from '@/lib/chat';
 
 /**
@@ -44,6 +45,9 @@ export function MapPageShell({
           ← Campaign
         </Link>
         <h1 className="min-w-0 truncate text-lg font-semibold">{title}</h1>
+        <div className="ml-auto shrink-0">
+          <SafetyHeaderControl />
+        </div>
       </header>
       {children}
       <ChatPanel campaignId={campaignId} userId={userId} isDm={isDm} members={members} onDockChange={setDocked} />

@@ -30,6 +30,12 @@ Depende de você:
 - [ ] Sessões B (visão, luz e paredes), C (encontros e iniciativa) e F (celular, rede e produção): ficam para a versão final do app, por decisão sua.
 - [ ] As partes que não vi estão nas notas de A9, A10, D10 e D13.
 
+## Kit de segurança (2026-12-24, aguardando você)
+
+Visto no navegador com mestre no computador e jogador no computador e no celular.
+
+- [ ] Aplicar em produção a migração `20270103180000_campaign_safety.sql` antes do merge. Sem ela, o botão de pausa e a página Safety não aparecem.
+
 ## Magias em cubo com ponto no mapa, visto no navegador em 2026-12-23 (aguardando você)
 
 Decisão sua: em Web, Slow, Hypnotic Pattern, Faerie Fire e outros cubos lançados à distância, quem conjura escolhe o ponto no mapa. Sem migração.
