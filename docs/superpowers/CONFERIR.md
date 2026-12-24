@@ -37,6 +37,13 @@ Depende de você:
 - [ ] Sessões B (visão, luz e paredes), C (encontros e iniciativa) e F (celular, rede e produção): ficam para a versão final do app, por decisão sua.
 - [ ] As partes que não vi estão nas notas de A9, A10, D10 e D13.
 
+## Kit de segurança (2026-12-24, aguardando você)
+
+Visto no navegador com mestre no computador e jogador no computador e no celular.
+
+- [x] Migração `20270103180000_campaign_safety.sql` aplicada em produção em 2026-12-24.
+- [ ] Usar o botão "Pause game" numa sessão real.
+
 ## Trilha sonora (2026-12-24, aguardando você)
 
 O botão Music fica no topo do mapa e, nas outras páginas da campanha, no canto de baixo. Visto no navegador com mestre e jogador.

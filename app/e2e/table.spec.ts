@@ -232,6 +232,46 @@ test('drawings reach the whole table, and each player erases only their own', as
   await expect(strokes(player)).toHaveCount(0);
 });
 
+test('a player pauses the game for everyone without being named, and the game master resumes', async () => {
+  const live = [subscribed(dm, `campaign-safety-${CAMPAIGN}`), subscribed(player, `campaign-safety-${CAMPAIGN}`)];
+  await Promise.all([dm.goto(map(BRIGHT_MAP)), player.goto(`/campaigns/${CAMPAIGN}/characters/${WIZARD}`)]);
+  await Promise.all(live);
+  const notice = (page: Page) => page.getByRole('dialog', { name: 'The game is paused' });
+
+  await player.getByRole('button', { name: 'Pause game' }).click();
+  await player.getByRole('button', { name: 'Pause for everyone' }).click();
+  await expect(notice(dm)).toBeVisible();
+  await expect(notice(player)).toBeVisible();
+  await expect(notice(dm)).not.toContainText(PLAYER.name);
+  await expect(notice(player).getByRole('button', { name: 'Resume the game' })).toHaveCount(0);
+
+  // The game master goes back to change the scene; the game is still paused, also for who opens the page now.
+  await dm.keyboard.press('Escape');
+  await expect(notice(dm)).toHaveCount(0);
+  await expect(dm.getByRole('button', { name: 'Game paused' })).toBeVisible();
+  await player.reload();
+  await expect(notice(player)).toBeVisible();
+
+  await dm.getByRole('button', { name: 'Game paused' }).click();
+  await dm.getByRole('button', { name: 'Resume the game' }).click();
+  await expect(notice(player)).toHaveCount(0);
+  await expect(player.getByRole('button', { name: 'Pause game' })).toBeVisible();
+});
+
+test('the lines and veils of the game master reach the players', async () => {
+  const live = subscribed(player, `campaign-safety-${CAMPAIGN}`);
+  const url = `/campaigns/${CAMPAIGN}/safety`;
+  await Promise.all([dm.goto(url), player.goto(url)]);
+  await live;
+  await expect(player.getByRole('button', { name: 'Edit lines and veils' })).toHaveCount(0);
+  await dm.getByRole('button', { name: 'Edit lines and veils' }).click();
+  await dm.getByLabel('Lines').fill('- Harm to animals\n\nSpiders');
+  await dm.getByLabel('Veils').fill('Torture');
+  await dm.getByRole('button', { name: 'Save' }).click();
+  await expect(player.getByRole('list', { name: 'Lines' }).getByRole('listitem')).toHaveText(['Harm to animals', 'Spiders']);
+  await expect(player.getByRole('list', { name: 'Veils' }).getByRole('listitem')).toHaveText(['Torture']);
+});
+
 test('the music follows the map and the fight, in step on both screens', async () => {
   const db = admin();
   await db.from('soundtrack_tracks').delete().eq('campaign_id', CAMPAIGN);

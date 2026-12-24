@@ -52,7 +52,7 @@ export function SoundtrackControl({ opens }: { opens: 'up' | 'down' }) {
   const on = status === 'playing';
 
   return (
-    <div ref={boxRef} className="relative">
+    <div ref={boxRef}>
       <button
         ref={buttonRef}
         type="button"
