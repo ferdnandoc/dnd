@@ -21,6 +21,7 @@ export type Database = {
           name: string;
           notes_md: string | null;
           reinforcements: Json;
+          sound_theme: string | null;
           token_keys: string[];
         };
         Insert: {
@@ -34,6 +35,7 @@ export type Database = {
           name: string;
           notes_md?: string | null;
           reinforcements?: Json;
+          sound_theme?: string | null;
           token_keys?: string[];
         };
         Update: {
@@ -47,6 +49,7 @@ export type Database = {
           name?: string;
           notes_md?: string | null;
           reinforcements?: Json;
+          sound_theme?: string | null;
           token_keys?: string[];
         };
         Relationships: [];
@@ -2185,6 +2188,7 @@ export type Database = {
           name: string;
           require_move_approval: boolean;
           updated_at: string;
+          sound_theme: string | null;
           vision_mode: string;
           visible_to_players: boolean;
         };
@@ -2207,6 +2211,7 @@ export type Database = {
           name: string;
           require_move_approval?: boolean;
           updated_at?: string;
+          sound_theme?: string | null;
           vision_mode?: string;
           visible_to_players?: boolean;
         };
@@ -2229,6 +2234,7 @@ export type Database = {
           name?: string;
           require_move_approval?: boolean;
           updated_at?: string;
+          sound_theme?: string | null;
           vision_mode?: string;
           visible_to_players?: boolean;
         };

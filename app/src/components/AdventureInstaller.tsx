@@ -419,10 +419,19 @@ function Preview({
                   {sc.visibleTokens} visible {sc.visibleTokens === 1 ? 'token' : 'tokens'},{' '}
                   <span className="text-ember">{sc.hiddenTokens} hidden</span>
                 </p>
+                <p className="num text-aux text-mist">
+                  {sc.ambient} ambient light · {countText(sc.walls, 'wall')}, {countText(sc.doors, 'door')}, {countText(sc.windows, 'window')},{' '}
+                  {countText(sc.lights, 'light')}
+                </p>
               </div>
             </li>
           ))}
         </ul>
+        {diff.reinstall && scenes.some((sc) => sc.walls + sc.doors + sc.windows + sc.lights > 0) && (
+          <p className="max-w-measure text-aux text-mist">
+            Walls and lights are also added to scenes you already have, but only where the map has none and none were installed before.
+          </p>
+        )}
       </section>
 
       {context.monsters.length > 0 && (
@@ -503,6 +512,8 @@ function Result({
       <Notice tone="success">
         Created {c.scenes} {c.scenes === 1 ? 'scene' : 'scenes'}, {c.tokens} {c.tokens === 1 ? 'token' : 'tokens'}, {c.encounters}{' '}
         {c.encounters === 1 ? 'encounter' : 'encounters'} and {c.sections} Book {c.sections === 1 ? 'section' : 'sections'}.
+        {report.placed && report.placed.walls + report.placed.lights > 0 &&
+          ` Placed ${countText(report.placed.walls, 'wall segment')} and ${countText(report.placed.lights, 'light')}.`}
         {report.skipped.scenes + report.skipped.tokens + report.skipped.encounters > 0 &&
           ` Skipped ${report.skipped.scenes + report.skipped.tokens + report.skipped.encounters} that were already there.`}
       </Notice>

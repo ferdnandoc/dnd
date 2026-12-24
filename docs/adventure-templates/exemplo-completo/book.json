@@ -1,0 +1,69 @@
+{
+  "$schema": "../book.schema.json",
+  "format": "dnd-vtt-book",
+  "schema_version": 1,
+  "book": {
+    "slug": "homebrew_mina-do-eco-livro",
+    "adventure": "homebrew_mina-do-eco",
+    "title": "A Mina do Eco - Livro do Mestre",
+    "edition": "2024",
+    "source": "HB",
+    "license": "own",
+    "attribution": "Texto homebrew de exemplo escrito do zero. Monstros e itens citados pelo slug do SRD 5.2.1 (CC-BY-4.0).",
+    "version": "1.0.0"
+  },
+  "sections": [
+    {
+      "id": "introducao",
+      "title": "Introdução",
+      "level": 1,
+      "blocks": [
+        { "type": "markdown", "md": "Para **4 personagens de nível 1 a 3**. Duas cenas: [[scene:galerias|Galerias da mina]] e [[scene:salao|Salão do Eco]].\n\n### Ganchos\n\n- A família de Dalva paga 50 PO por ela viva.\n- A companhia quer o baú do depósito." }
+      ]
+    },
+    {
+      "id": "chegada",
+      "title": "Chegada à mina",
+      "level": 2,
+      "scene": "galerias",
+      "blocks": [
+        { "type": "read_aloud", "md": "Uma tocha ainda queima na boca da mina. O ar cheira a gordura e pedra molhada, e lá no fundo alguém ri. A risada volta duas vezes, cada vez mais baixa.", "shareable": true }
+      ]
+    },
+    {
+      "id": "galerias",
+      "title": "Galerias da mina",
+      "level": 1,
+      "scene": "galerias",
+      "blocks": [
+        { "type": "markdown", "md": "Os goblins usam o corredor central. O encontro preparado é [[encounter:sala-da-guarda|Sala da guarda]].\n\n| Lugar | Teste |\n|---|---|\n| Porta emperrada | Força (Atletismo) CD 12 |\n| Porta secreta | Sabedoria (Percepção) CD 15 |\n| Baú | Destreza com ferramentas CD 13 |" }
+      ]
+    },
+    {
+      "id": "galerias-santuario",
+      "title": "Santuário",
+      "level": 2,
+      "scene": "galerias",
+      "blocks": [
+        { "type": "markdown", "md": "A luz cai de uma fresta no teto, mas uma sombra mágica cobre o altar. Um sussurro perto dele é ouvido na mina inteira." }
+      ]
+    },
+    {
+      "id": "salao",
+      "title": "Salão do Eco",
+      "level": 1,
+      "scene": "salao",
+      "blocks": [
+        { "type": "markdown", "md": "Grisna, uma [[monster:goblin-boss|Goblin Boss]], ouve tudo o que se diz nas galerias. Encontro: [[encounter:chefe-do-eco|A chefe do Eco]]." }
+      ]
+    },
+    {
+      "id": "desfecho",
+      "title": "Desfecho",
+      "level": 1,
+      "blocks": [
+        { "type": "markdown", "md": "Sem Grisna, os goblins fogem. Dalva herda a mina e oferece ao grupo um quarto dos lucros." }
+      ]
+    }
+  ]
+}
