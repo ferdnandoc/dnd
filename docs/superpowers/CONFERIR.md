@@ -37,6 +37,14 @@ Depende de você:
 - [ ] Sessões B (visão, luz e paredes), C (encontros e iniciativa) e F (celular, rede e produção): ficam para a versão final do app, por decisão sua.
 - [ ] As partes que não vi estão nas notas de A9, A10, D10 e D13.
 
+## Trilha sonora (2026-12-24, aguardando você)
+
+O botão Music fica no topo do mapa e, nas outras páginas da campanha, no canto de baixo. Visto no navegador com mestre e jogador.
+
+- [x] As migrações `20270103170000_soundtrack.sql` e `20270103190000_soundtrack_catalog.sql` estão em produção desde 2026-12-24. A primeira cria o bucket privado `soundtrack` e recria `start_adventure_encounter`.
+- [ ] Ouvir as 38 músicas do catálogo e dizer quais não combinam com o tema: ninguém as ouviu ainda.
+- [ ] Ouvir numa sessão real, com jogadores em casas diferentes, e no iPhone (o volume pelo app não funciona no iOS, só o botão de silenciar).
+
 ## Magias em cubo com ponto no mapa, visto no navegador em 2026-12-23 (aguardando você)
 
 Decisão sua: em Web, Slow, Hypnotic Pattern, Faerie Fire e outros cubos lançados à distância, quem conjura escolhe o ponto no mapa. Sem migração.

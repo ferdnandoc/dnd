@@ -1,6 +1,6 @@
 /**
- * Sound themes a map, an encounter or an adventure package can name. A theme has an exploration and a
- * combat version; the package only carries the key, never audio.
+ * Themes of the soundtrack. A map, an adventure or an encounter names one of these keys, and the tracks of the
+ * library that carry it are played there. The database accepts any kebab-case key; an unknown one has no music.
  */
 export const SOUND_THEMES = [
   { key: 'tavern', label: 'Tavern' },
@@ -29,6 +29,13 @@ export const SOUND_THEMES = [
   { key: 'boss', label: 'Boss' },
 ] as const;
 
-export function isSoundTheme(key: string): boolean {
+export type SoundTheme = (typeof SOUND_THEMES)[number]['key'];
+
+export function isSoundTheme(key: unknown): key is SoundTheme {
   return SOUND_THEMES.some((t) => t.key === key);
+}
+
+/** "Dark streets"; an unknown key is shown as it is. */
+export function soundThemeLabel(key: string): string {
+  return SOUND_THEMES.find((t) => t.key === key)?.label ?? key;
 }
