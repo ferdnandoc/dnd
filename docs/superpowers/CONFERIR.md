@@ -49,6 +49,7 @@ Visto no navegador com mestre no computador e jogador no computador e no celular
 O botão Music fica no topo do mapa e, nas outras páginas da campanha, no canto de baixo. Visto no navegador com mestre e jogador.
 
 - [x] As migrações `20270103170000_soundtrack.sql` e `20270103190000_soundtrack_catalog.sql` estão em produção desde 2026-12-24. A primeira cria o bucket privado `soundtrack` e recria `start_adventure_encounter`.
+- [ ] Aplicar em produção a migração `20270103200000_soundtrack_never_stops.sql` antes do merge: nova duração de 12 músicas que perderam o silêncio do fim, e repetição sempre ligada na troca automática.
 - [ ] Ouvir as 38 músicas do catálogo e dizer quais não combinam com o tema: ninguém as ouviu ainda.
 - [ ] Ouvir os 33 efeitos de ataques e magias e dizer quais trocar: escolhidos pelo nome, ninguém os ouviu ainda.
 - [ ] Ouvir numa sessão real, com jogadores em casas diferentes, e no iPhone (o volume pelo app não funciona no iOS, só o botão de silenciar).

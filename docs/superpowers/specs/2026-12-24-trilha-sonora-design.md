@@ -29,6 +29,12 @@ Data: 2026-12-24. Pedido do dono: trilha sonora no estilo do Pocket Bard, com o 
 - A troca automática é feita por gatilhos em `campaigns.active_map_id`, `maps.sound_theme` e `encounters`, então vale para qualquer jeito de iniciar ou terminar um combate.
 - O bucket é privado, e o jogador só abre o arquivo que está tocando.
 
+## Música sem parar (pedido do Fernando, 2026-12-24)
+
+- Enquanto a situação é a mesma, a faixa se repete. A que entra sozinha sempre repete, mesmo que o mestre tenha desligado o Repeat na anterior.
+- As faixas do site não têm silêncio no fim, que soaria como parada. Ao trocar uma, cortar o silêncio e acertar a duração no catálogo e no banco.
+- Os efeitos tocam por cima e nunca pausam a música.
+
 ## Efeitos de ataques e magias
 
 - Um som curto por cima da música quando um ataque acerta ou uma magia funciona: espada, perfuração, flecha, impacto, mordida, fogo, frio, raio, trovão, ácido e veneno, necrótico, radiante e, para o resto, magia genérica. O tipo sai do dano e do nome no cartão de ataque (`app/src/lib/attackSounds.ts`).
