@@ -37,6 +37,18 @@ export function useMapWalls({
   mapId: string;
 }) {
   const [walls, setWalls] = useState<MapWallRow[]>([]);
+  // Walls that are secret doors. Only the game master reads this table; players get nothing.
+  const [secretIds, setSecretIds] = useState<ReadonlySet<string>>(new Set());
+
+  const reloadSecrets = useCallback(() => {
+    void supabase
+      .from('map_secret_doors')
+      .select('wall_id, map_walls!inner(map_id)')
+      .eq('map_walls.map_id', mapId)
+      .then(({ data, error }: { data: unknown[] | null; error: unknown }) => {
+        if (!error && data) setSecretIds(new Set((data as { wall_id: string }[]).map((d) => d.wall_id)));
+      });
+  }, [supabase, mapId]);
 
   const reload = useCallback(() => {
     void supabase
@@ -51,6 +63,7 @@ export function useMapWalls({
 
   useEffect(() => {
     reload();
+    reloadSecrets();
     const handle = (payload: Record<string, unknown>) =>
       setWalls((prev) =>
         applyWallEvent(prev, {
@@ -74,7 +87,7 @@ export function useMapWalls({
     return () => {
       void supabase.removeChannel(channel);
     };
-  }, [supabase, mapId, reload]);
+  }, [supabase, mapId, reload, reloadSecrets]);
 
   const add = useCallback(
     async (seg: { x1: number; y1: number; x2: number; y2: number; kind: WallKind }): Promise<{ error: string | null }> => {
@@ -98,6 +111,19 @@ export function useMapWalls({
     [supabase],
   );
 
+  /** Hides a door behind a plain wall (players cannot tell), or reveals it again. */
+  const setSecret = useCallback(
+    async (id: string, secret: boolean): Promise<{ error: string | null }> => {
+      const { data, error } = await supabase.rpc('map_wall_set_secret', { p_wall: id, p_secret: secret });
+      if (error || !data) return { error: WALL_SAVE_ERROR };
+      const next = data as unknown as MapWallRow;
+      setWalls((prev) => prev.map((w) => (w.id === id ? next : w)));
+      reloadSecrets();
+      return { error: null };
+    },
+    [supabase, reloadSecrets],
+  );
+
   const remove = useCallback(
     async (id: string): Promise<{ error: string | null }> => {
       const { error } = await supabase.from('map_walls').delete().eq('id', id);
@@ -108,5 +134,5 @@ export function useMapWalls({
     [supabase],
   );
 
-  return { walls, reload, add, setDoorOpen, remove };
+  return { walls, secretIds, reload, add, setDoorOpen, setSecret, remove };
 }

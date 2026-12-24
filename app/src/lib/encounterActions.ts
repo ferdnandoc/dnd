@@ -16,7 +16,7 @@ import {
 import { fetchMonstersBySlugs } from '@/lib/compendiumLookup';
 import { planReinforcementOrder } from '@/lib/reinforcements';
 import { selectInitiativeTargets, type InitiativeScope } from '@/lib/initiativeSelection';
-import { canRollOwnInitiative, clampOwnInitiative } from '@/lib/ownInitiative';
+import { canRollOwnInitiative } from '@/lib/ownInitiative';
 import { d20Terms } from '@/lib/sheetRolls';
 import { computeSheet, type SheetInput } from '@/lib/sheet';
 import type { Term } from '@/lib/dice';
@@ -262,26 +262,14 @@ export function createEncounterActions(ctx: ActionContext) {
     const v = ctx.getViews().find((x) => x.id === id);
     if (!enc || !v || !canRollOwnInitiative(enc.round, v)) return FAIL;
     return tracked(id, async () => {
-      const bonus = sheetInitiativeBonus(v.characterId ? ctx.getCharacter(v.characterId) : undefined);
-      const { data, error } = await supabase.rpc('roll_dice', {
-        p_campaign_id: ctx.campaignId,
-        p_terms: d20Terms(bonus, 'normal') as Term[] as unknown as Json,
-        p_label: `${v.label}: Initiative`,
-        p_visibility: 'public',
-      });
-      const total = (data as unknown as { roll?: { total?: number } | null } | null)?.roll?.total;
-      if (error || typeof total !== 'number') return { error: `Could not roll initiative for ${v.label}.` };
-      const r = clampOwnInitiative(total, bonus);
-      const res = await supabase.rpc('combat_set_own_initiative', {
-        p_combatant_id: id,
-        p_initiative: r.initiative,
-        p_initiative_bonus: r.bonus,
-      });
-      if (res.error) {
+      // The server rolls the die and stores the result; the client only shows it.
+      const { data, error } = await supabase.rpc('combat_roll_own_initiative', { p_combatant_id: id });
+      const row = data as unknown as { initiative: number | null; initiative_bonus: number } | null;
+      if (error || !row || row.initiative === null) {
         await ctx.reload();
-        return FAIL;
+        return { error: `Could not roll initiative for ${v.label}.` };
       }
-      ctx.patchCombatant(id, { initiative: r.initiative, initiative_bonus: r.bonus });
+      ctx.patchCombatant(id, { initiative: row.initiative, initiative_bonus: row.initiative_bonus });
       return OK;
     });
   }

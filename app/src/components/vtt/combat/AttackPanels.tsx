@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { sheetMismatches } from '@/lib/sheetCheck';
+import { computeSheet, type SheetInput } from '@/lib/sheet';
 import { loadCharacterCombat, type AttackOption, type CharacterCombat } from '@/lib/characterCombat';
 import { damageWithExtras, extraLabel, extrasReason } from '@/lib/extraDamage';
 import { createClient } from '@/lib/supabase/client';
@@ -58,6 +60,42 @@ export function useWeaponSources(encounter: ReturnType<typeof useEncounter>, isD
   return out;
 }
 
+/** GM only: what on a player's card differs from their sheet. */
+function SheetCheck({ encounter, card }: { encounter: ReturnType<typeof useEncounter>; card: AttackCardRow }) {
+  const supabase = useMemo(() => createClient(), []);
+  const [combat, setCombat] = useState<CharacterCombat | null>(null);
+  const character = card.attacker_character_id ? encounter.characters[card.attacker_character_id] : undefined;
+  const characterId = character?.id;
+  useEffect(() => {
+    if (!character) return;
+    let cancelled = false;
+    loadCharacterCombat(supabase, character)
+      .then((r) => !cancelled && setCombat(r))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supabase, characterId]);
+  if (!character || !combat) return null;
+  const spellcasting = computeSheet(character as unknown as SheetInput).spellcasting;
+  const lines = sheetMismatches(card, {
+    attacks: combat.attacks,
+    critMin: combat.critMin,
+    spellAttack: spellcasting?.attack.total ?? null,
+    spellSaveDc: spellcasting?.saveDc.total ?? null,
+    exhaustion: encounter.combatants.find((c) => c.id === card.attacker_combatant_id)?.exhaustion ?? 0,
+  });
+  if (lines.length === 0) return null;
+  return (
+    <ul className="text-ember" data-testid="sheet-mismatch" aria-label="Differs from the sheet">
+      {lines.map((l) => (
+        <li key={l}>Check the sheet: {l}</li>
+      ))}
+    </ul>
+  );
+}
+
 /** The GM's controls under an attack card (save roll, cover, confirmation, condition). Shared by the Combat section and the Table log. */
 export function AttackCardGmControls({
   encounter,
@@ -72,6 +110,7 @@ export function AttackCardGmControls({
   const ready = card.hit !== false && (card.kind !== 'save' || card.save_success !== null);
   return (
     <>
+      <SheetCheck encounter={encounter} card={card} />
       {card.kind === 'save' && (
         <SaveRollPanel
           card={card}

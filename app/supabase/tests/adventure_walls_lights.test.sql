@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(46);
+select plan(48);
 
 -- d1 = GM of c1, p1 = player of c1
 insert into public.site_invites (email) values ('d1@example.test'), ('p1@example.test');
@@ -139,6 +139,13 @@ select public.t_refused('{lights,0,note}', to_jsonb(repeat('x', 61)), 'lights.0.
 select public.t_refused('{tokens,0,light}', '{"dim_ft":5}', 'tokens.0.light: missing field "bright_ft"');
 select public.t_refused('{sound_theme}', '"Dark Cave"', 'sound_theme: invalid format');
 select throws_ok($$select public.adventure_chk_walls('x', '[]', 1, 1)$$, '42501', 'not callable directly', 'the check is not an endpoint');
+
+-- A secret door that starts closed is placed as a plain wall with a game-master mark ---------------------
+delete from public.maps;
+delete from public.adventure_installs;
+create temp table r4 as select public.t_install(jsonb_set(public.t_adv(), '{scenes,0,walls,1,open}', 'false')) r;
+select is((select kind from public.map_walls where x1 = 4 and y1 = 1.5), 'wall', 'players receive a plain wall');
+select is((select count(*)::int from public.map_secret_doors), 1, 'the GM keeps the mark');
 
 -- The player ------------------------------------------------------------------------------------------
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);

@@ -176,7 +176,7 @@ export function useBoardSync({
     }
     const reload = createCoalescer(() => reloadTokensRef.current(), RELOAD_WAIT_MS);
     const channel = supabase
-      .channel(name)
+      .channel(name, { config: { private: true } })
       .on('broadcast', { event: 'tokens-changed' }, () => {
         if (!isDm) reload.schedule();
       });

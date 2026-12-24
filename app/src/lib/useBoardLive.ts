@@ -42,7 +42,7 @@ export function useBoardLive({
     for (const existing of supabase.getChannels()) {
       if (channelHasName(existing.topic, topic)) void supabase.removeChannel(existing);
     }
-    const channel = supabase.channel(topic, { config: { presence: { key: userId } } });
+    const channel = supabase.channel(topic, { config: { private: true, presence: { key: userId } } });
     channelRef.current = channel;
     channel
       .on('broadcast', { event: 'ping' }, ({ payload }) => {

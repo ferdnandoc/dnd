@@ -1,4 +1,4 @@
-import type { ZodIssue } from 'zod';
+import type { z } from 'zod';
 import { gridDimsFor } from '../gridDims';
 import { readImageInfo } from './imageInfo';
 import { expandFog } from './install';
@@ -70,10 +70,19 @@ export function tokenFootprint(size: string | undefined): number {
   return (size && FOOTPRINT[size]) || 1;
 }
 
-function zodToIssues(file: string, zi: ZodIssue[]): Issue[] {
+/** Type name of a rejected value, as shown in z_invalid_type / z_invalid_enum messages. */
+function receivedType(value: unknown): string {
+  if (value === null) return 'null';
+  if (Array.isArray(value)) return 'array';
+  if (typeof value === 'number' && Number.isFinite(value) && !Number.isInteger(value)) return 'float';
+  return typeof value;
+}
+
+/** The issues must come from safeParse(..., { reportInput: true }). */
+function zodToIssues(file: string, zi: z.core.$ZodIssue[]): Issue[] {
   const out: Issue[] = [];
-  const push = (code: string, path: Parts, params: Record<string, unknown>) =>
-    out.push(issue('error', code, file, pathToString(path), params));
+  const push = (code: string, path: ReadonlyArray<PropertyKey>, params: Record<string, unknown>) =>
+    out.push(issue('error', code, file, pathToString(path as Parts), params));
   for (const z of zi) {
     if (formatFormat(z.message, 'en') !== undefined) {
       push('z_custom', z.path, { message: z.message });
@@ -81,16 +90,20 @@ function zodToIssues(file: string, zi: ZodIssue[]): Issue[] {
     }
     switch (z.code) {
       case 'invalid_type':
-        push('z_invalid_type', z.path, { expected: z.expected, received: z.received });
+        push('z_invalid_type', z.path, {
+          expected: z.expected === 'int' ? 'integer' : z.expected,
+          received: receivedType(z.input),
+        });
         break;
-      case 'invalid_literal':
-        push('z_invalid_literal', z.path, { expected: z.expected });
+      case 'invalid_value':
+        if (z.values.length === 1) push('z_invalid_literal', z.path, { expected: z.values[0] });
+        else if (!z.values.some((v) => typeof v === typeof z.input))
+          push('z_invalid_type', z.path, { expected: typeof z.values[0], received: receivedType(z.input) });
+        else push('z_invalid_enum', z.path, { options: z.values, received: z.input });
         break;
-      case 'invalid_enum_value':
-        push('z_invalid_enum', z.path, { options: z.options, received: z.received });
-        break;
-      case 'invalid_union_discriminator':
-        push('z_union_discriminator', z.path, { options: z.options });
+      case 'invalid_union':
+        if (z.discriminator) push('z_union_discriminator', z.path, { options: 'options' in z ? z.options : [] });
+        else push('z_other', z.path, { message: z.message });
         break;
       case 'unrecognized_keys': {
         const bad = z.keys.filter(isForbiddenStatField);
@@ -100,10 +113,10 @@ function zodToIssues(file: string, zi: ZodIssue[]): Issue[] {
         break;
       }
       case 'too_small':
-        push('z_too_small', z.path, { type: z.type, min: z.minimum });
+        push('z_too_small', z.path, { type: z.origin, min: z.minimum });
         break;
       case 'too_big':
-        push('z_too_big', z.path, { type: z.type, max: z.maximum });
+        push('z_too_big', z.path, { type: z.origin, max: z.maximum });
         break;
       default:
         push('z_other', z.path, { message: z.message });
@@ -534,7 +547,7 @@ export function validatePackage(files: PackageFiles, options: ValidateOptions = 
   const advJson = decodeJson(ADVENTURE_FILE, advBytes, issues);
   let adventure: Adventure | undefined;
   if (advJson !== undefined) {
-    const r = adventureSchema.safeParse(advJson);
+    const r = adventureSchema.safeParse(advJson, { reportInput: true });
     if (r.success) adventure = r.data;
     else issues.push(...zodToIssues(ADVENTURE_FILE, r.error.issues));
   }
@@ -545,7 +558,7 @@ export function validatePackage(files: PackageFiles, options: ValidateOptions = 
   if (bookBytes) {
     bookJson = decodeJson(BOOK_FILE, bookBytes, issues);
     if (bookJson !== undefined) {
-      const r = bookSchema.safeParse(bookJson);
+      const r = bookSchema.safeParse(bookJson, { reportInput: true });
       if (r.success) book = r.data;
       else issues.push(...zodToIssues(BOOK_FILE, r.error.issues));
     }

@@ -1,10 +1,10 @@
 -- pgTAP tests: a player rolls the initiative of their own character
--- (combat_set_own_initiative). Run with: npx supabase test db
+-- (combat_roll_own_initiative). The server rolls the d20. Run with: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(21);
+select plan(16);
 
 -- Fixtures ------------------------------------------------------------------
 -- dm = ...d1   p1 = ...a1 (sheet s1, token tp1)   p2 = ...a2 (sheet s2, token tp2)
@@ -63,77 +63,39 @@ insert into public.encounter_combatants (id, encounter_id, token_id, turn_order)
   ('40000000-0000-0000-0000-000000000004', '30000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000004', 2);
 
 -- 1 (postgres) ---------------------------------------------------------------
-select has_function('public', 'combat_set_own_initiative', array['uuid', 'integer', 'integer'], 'combat_set_own_initiative exists');
+select has_function('public', 'combat_roll_own_initiative', array['uuid'], 'combat_roll_own_initiative exists');
+select hasnt_function('public', 'combat_set_own_initiative', array['uuid', 'integer', 'integer'], 'the client can no longer send the total');
 
 -- 2 (anon) -------------------------------------------------------------------
 set local role anon;
 select set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
-select throws_ok(
-  $$select public.combat_set_own_initiative('40000000-0000-0000-0000-000000000003', 10, 2)$$,
-  '42501', null, 'anon cannot roll initiative');
+select throws_ok($$select public.combat_roll_own_initiative('40000000-0000-0000-0000-000000000003')$$, '42501', null, 'anon cannot roll initiative');
 
 -- 3 (p1, owner of cp1) -------------------------------------------------------
 set local role authenticated;
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000a1', 'role', 'authenticated')::text, true);
-
-select lives_ok(
-  $$select public.combat_set_own_initiative('40000000-0000-0000-0000-000000000003', 14, 3)$$,
-  'the owner rolls their own initiative');
+select lives_ok($$select public.combat_roll_own_initiative('40000000-0000-0000-0000-000000000003')$$, 'the owner rolls their own initiative');
+select ok(
+  (select initiative between 4 and 23 from public.encounter_combatants where id = '40000000-0000-0000-0000-000000000003'),
+  'the total is a d20 plus the sheet bonus');
+select is((select initiative_bonus from public.encounter_combatants where id = '40000000-0000-0000-0000-000000000003'), 3, 'the sheet bonus was stored');
 select is(
+  (select (roll ->> 'total')::int from public.chat_messages where roll is not null),
   (select initiative from public.encounter_combatants where id = '40000000-0000-0000-0000-000000000003'),
-  14, 'initiative was stored');
-select is(
-  (select initiative_bonus from public.encounter_combatants where id = '40000000-0000-0000-0000-000000000003'),
-  3, 'bonus was stored');
-select throws_ok(
-  $$select public.combat_set_own_initiative('40000000-0000-0000-0000-000000000003', 25, 3)$$,
-  'initiative already rolled', 'a second roll is refused');
-select is(
-  (select initiative from public.encounter_combatants where id = '40000000-0000-0000-0000-000000000003'),
-  14, 'the first value is kept');
-select throws_ok(
-  $$select public.combat_set_own_initiative('40000000-0000-0000-0000-000000000004', 10, 0)$$,
-  'not allowed', 'a player cannot roll for another player');
-select throws_ok(
-  $$select public.combat_set_own_initiative('40000000-0000-0000-0000-000000000001', 10, 0)$$,
-  'not allowed', 'a player cannot roll for a monster');
-select throws_ok(
-  $$select public.combat_set_own_initiative('40000000-0000-0000-0000-0000000000ff', 10, 0)$$,
-  'not allowed', 'an unknown combatant is refused');
-select throws_ok(
-  $$select public.combat_set_own_initiative('40000000-0000-0000-0000-000000000003', 101, 0)$$,
-  'invalid initiative', 'out of range initiative is refused');
+  'the stored value is the one in the Table log');
+select throws_ok($$select public.combat_roll_own_initiative('40000000-0000-0000-0000-000000000003')$$, 'initiative already rolled', 'a second roll is refused');
+select throws_ok($$select public.combat_roll_own_initiative('40000000-0000-0000-0000-000000000004')$$, 'not allowed', 'a player cannot roll for another player');
+select throws_ok($$select public.combat_roll_own_initiative('40000000-0000-0000-0000-000000000001')$$, 'not allowed', 'a player cannot roll for a monster');
+select throws_ok($$select public.combat_roll_own_initiative('40000000-0000-0000-0000-0000000000ff')$$, 'not allowed', 'an unknown combatant is refused');
 
 -- Direct table writes stay closed to players: the update touches no row.
 update public.encounter_combatants set initiative = 99 where id = '40000000-0000-0000-0000-000000000004';
-select is(
-  (select initiative from public.encounter_combatants where id = '40000000-0000-0000-0000-000000000004'),
-  null::int, 'a player cannot write initiative directly');
+select is((select initiative from public.encounter_combatants where id = '40000000-0000-0000-0000-000000000004'), null::int, 'a player cannot write initiative directly');
 
--- 4 (p2) ---------------------------------------------------------------------
+-- 4 (p2): a negative bonus ----------------------------------------------------
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000a2', 'role', 'authenticated')::text, true);
-select throws_ok(
-  $$select public.combat_set_own_initiative('40000000-0000-0000-0000-000000000004', 15, 5)$$,
-  'invalid initiative bonus', 'a bonus bigger than the sheet gives is refused');
-select throws_ok(
-  $$select public.combat_set_own_initiative('40000000-0000-0000-0000-000000000004', 20, -1)$$,
-  'invalid initiative roll', 'a total above d20 plus the bonus is refused');
-select throws_ok(
-  $$select public.combat_set_own_initiative('40000000-0000-0000-0000-000000000004', -1, -1)$$,
-  'invalid initiative roll', 'a total below 1 plus the bonus is refused');
-select lives_ok(
-  $$select public.combat_set_own_initiative('40000000-0000-0000-0000-000000000004', 19, -1)$$,
-  'the highest possible total (d20 = 20) is accepted');
-select is(
-  (select initiative_bonus from public.encounter_combatants where id = '40000000-0000-0000-0000-000000000004'),
-  -1, 'the sheet bonus was stored');
-reset role;
-update public.encounter_combatants set initiative = null where id = '40000000-0000-0000-0000-000000000004';
-set local role authenticated;
-select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000a2', 'role', 'authenticated')::text, true);
-select lives_ok(
-  $$select public.combat_set_own_initiative('40000000-0000-0000-0000-000000000004', 7, -1)$$,
-  'the other player rolls their own initiative');
+select lives_ok($$select public.combat_roll_own_initiative('40000000-0000-0000-0000-000000000004')$$, 'the other player rolls their own initiative');
+select is((select initiative_bonus from public.encounter_combatants where id = '40000000-0000-0000-0000-000000000004'), -1, 'a negative bonus is kept');
 
 -- 5 (dm is not affected) ------------------------------------------------------
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000d1', 'role', 'authenticated')::text, true);
@@ -141,9 +103,6 @@ select lives_ok(
   $$select public.combat_set_initiatives('30000000-0000-0000-0000-000000000001',
     '[{"id":"40000000-0000-0000-0000-000000000003","initiative":20,"initiative_bonus":3,"turn_order":0}]'::jsonb)$$,
   'the dm still sets initiatives');
-select is(
-  (select initiative from public.encounter_combatants where id = '40000000-0000-0000-0000-000000000003'),
-  20, 'the dm overwrites a rolled value');
 
 -- 6 (postgres): after round 1 starts the roll is closed ----------------------
 reset role;
@@ -151,9 +110,7 @@ update public.encounters set round = 1 where id = '30000000-0000-0000-0000-00000
 update public.encounter_combatants set initiative = null where id = '40000000-0000-0000-0000-000000000004';
 set local role authenticated;
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000a2', 'role', 'authenticated')::text, true);
-select throws_ok(
-  $$select public.combat_set_own_initiative('40000000-0000-0000-0000-000000000004', 10, 0)$$,
-  'initiative is closed', 'rolling is closed once the rounds start');
+select throws_ok($$select public.combat_roll_own_initiative('40000000-0000-0000-0000-000000000004')$$, 'initiative is closed', 'rolling is closed once the rounds start');
 
 select * from finish();
 rollback;

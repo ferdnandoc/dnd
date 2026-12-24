@@ -82,7 +82,7 @@ const asset = z
 
 const grid = z
   .object({
-    type: z.literal('square', { errorMap: () => ({ message: 'grid_square_only' }) }),
+    type: z.literal('square', { error: () => 'grid_square_only' }),
     cell_size_px: z.number().int().min(16).max(400),
     offset_x_px: z.number().int().min(0).max(399),
     offset_y_px: z.number().int().min(0).max(399),

@@ -70,7 +70,7 @@ export const classSchema = z
     spellcasting: spellcastingSchema.nullable().optional(),
     multiclass: z
       .object({
-        prerequisites: z.record(abilitySchema, z.number().int().min(1).max(30)).optional(),
+        prerequisites: z.partialRecord(abilitySchema, z.number().int().min(1).max(30)).optional(),
         proficiencies_gained: z.record(z.string(), z.unknown()).optional(),
       })
       .strict()

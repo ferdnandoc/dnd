@@ -19,6 +19,7 @@ const KINDS: { key: WallKind; label: string }[] = [
   { key: 'window', label: 'Window' },
 ];
 const PICK_RADIUS = 0.35; // squares
+const SECRET_STROKE = { color: '#c084fc', dash: '8 4', width: 5 };
 
 function stroke(w: Pick<MapWallRow, 'kind' | 'door_open'>) {
   if (w.kind === 'door') return w.door_open ? { color: '#4ade80', dash: '6 5', width: 3 } : { color: '#fb923c', dash: undefined, width: 5 };
@@ -134,7 +135,7 @@ export function useWallsTool({ walls, enabled }: { walls: ReturnType<typeof useM
       >
         {active && <rect x={0} y={0} width={g.width} height={g.height} fill="transparent" />}
         {walls.walls.map((w) => {
-          const s = stroke(w);
+          const s = walls.secretIds.has(w.id) ? SECRET_STROKE : stroke(w);
           return (
             <g key={w.id}>
               {w.id === selectedId && (
@@ -217,10 +218,20 @@ export function useWallsTool({ walls, enabled }: { walls: ReturnType<typeof useM
             <span className="font-semibold">
               Selected: {selected.kind}
               {selected.kind === 'door' ? (selected.door_open ? ' (open)' : ' (closed)') : ''}
+              {walls.secretIds.has(selected.id) ? ' (secret door)' : ''}
             </span>
             {selected.kind === 'door' && (
               <Button variant="secondary" size="sm" onClick={() => void walls.setDoorOpen(selected.id, !selected.door_open).then((r) => setError(r.error))}>
                 {selected.door_open ? 'Close door' : 'Open door'}
+              </Button>
+            )}
+            {(selected.kind === 'door' || walls.secretIds.has(selected.id)) && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => void walls.setSecret(selected.id, !walls.secretIds.has(selected.id)).then((r) => setError(r.error))}
+              >
+                {walls.secretIds.has(selected.id) ? 'Reveal secret door' : 'Make secret door'}
               </Button>
             )}
             <Button variant="secondary" size="sm" onClick={() => remove(selected.id)}>
@@ -228,6 +239,9 @@ export function useWallsTool({ walls, enabled }: { walls: ReturnType<typeof useM
             </Button>
           </div>
         )}
+        <p className="text-aux text-mist">
+          Fog hides the map on screen only: a player using browser tools can open the whole image. Keep secrets off the picture.
+        </p>
         {error && <Notice tone="error">{error}</Notice>}
         <p className="num text-aux text-mist">{count} segment{count === 1 ? '' : 's'} on this map.</p>
       </div>
