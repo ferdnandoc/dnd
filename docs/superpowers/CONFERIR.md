@@ -10,7 +10,7 @@ Tudo o que está abaixo como "nada visto na tela" foi reunido em `roteiro-de-tes
 
 O pacote de aventura agora leva paredes, portas, janelas, luzes, luz de token, luz ambiente e tema de som. O guia para criar uma aventura com qualquer modelo está em `docs/adventure-templates/GUIA-PARA-MODELOS.md`, com um exemplo completo em `docs/adventure-templates/exemplo-completo/`. Visto no navegador com mestre e jogador, em Supabase local.
 
-- [ ] Aplicar em produção a migração `20270103160000_adventure_walls_lights.sql`, antes do merge.
+- [x] A migração `20270103160000_adventure_walls_lights.sql` está em produção desde 2026-12-24.
 - [ ] Instalar o exemplo "A Mina do Eco" numa campanha sua e ver se as anotações e os pinos servem na mesa.
 
 ## Teste no navegador de 2026-12-23 (PR 152, mergeado)
