@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { browserStorage } from '@/lib/collapsedSections';
 import {
+  builtinTrackUrl,
   DEFAULT_OWN_SOUND,
   expectedPosition,
   outputVolume,
@@ -158,18 +159,19 @@ export function SoundtrackProvider({ campaignId, isDm, isAdmin, children }: { ca
       const audio = audioRef.current;
       if (!audio) return;
       loadedPath.current = path;
-      const [{ data }] = await Promise.all([
-        supabase.storage.from('soundtrack').createSignedUrl(path, SIGNED_SECONDS),
+      const builtin = builtinTrackUrl(path);
+      const [url] = await Promise.all([
+        builtin ?? supabase.storage.from('soundtrack').createSignedUrl(path, SIGNED_SECONDS).then(({ data }) => data?.signedUrl),
         audio.paused ? null : fadeTo(0),
       ]);
       if (loadedPath.current !== path) return;
-      if (!data?.signedUrl) {
+      if (!url) {
         loadedPath.current = null;
         audio.pause();
         setFailed(true);
         return;
       }
-      audio.src = data.signedUrl;
+      audio.src = url;
       playerPath.current = path;
       void fadeTo(1);
       follow();

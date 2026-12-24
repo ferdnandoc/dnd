@@ -3,7 +3,11 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(52);
+select plan(53);
+
+-- the music that comes with the site would mix with the tracks of these tests
+select ok((select count(*) from public.soundtrack_tracks where audio_path like 'builtin/%') > 0, 'the site comes with music');
+delete from public.soundtrack_tracks;
 
 -- dm = ...d1 (GM of c1)  d2 = GM of c2  p1 = ...a1 (member of c1)
 insert into public.site_invites (email) values

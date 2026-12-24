@@ -67,7 +67,9 @@ create table public.soundtrack_tracks (
   duration_s double precision not null check (duration_s > 0 and duration_s <= 86400),
   created_at timestamptz not null default now(),
   constraint soundtrack_tracks_path_in_campaign
-    check (audio_path ~ ('^' || coalesce(campaign_id::text, 'shared') || '/[0-9a-f-]{36}\.(mp3|m4a|ogg|wav)$'))
+    check (audio_path ~ ('^' || coalesce(campaign_id::text, 'shared') || '/[0-9a-f-]{36}\.(mp3|m4a|ogg|wav)$')
+           -- a file that ships with the site, in app/public/soundtrack
+           or (campaign_id is null and audio_path ~ '^builtin/[a-z0-9-]{1,80}\.mp3$'))
 );
 create index soundtrack_tracks_campaign_idx on public.soundtrack_tracks (campaign_id);
 

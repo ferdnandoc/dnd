@@ -34,7 +34,8 @@ Depende de você:
 
 O botão Music fica no topo do mapa e, nas outras páginas da campanha, no canto de baixo. Visto no navegador com mestre e jogador.
 
-- [ ] Aplicar em produção a migração `20270103170000_soundtrack.sql` antes do merge. Ela cria o bucket privado `soundtrack` e recria `start_adventure_encounter`.
+- [ ] Aplicar em produção as migrações `20270103170000_soundtrack.sql` e `20270103180000_soundtrack_catalog.sql` antes do merge. A primeira cria o bucket privado `soundtrack` e recria `start_adventure_encounter`.
+- [ ] Ouvir as 38 músicas do catálogo e dizer quais não combinam com o tema: ninguém as ouviu ainda.
 - [ ] Ouvir numa sessão real, com jogadores em casas diferentes, e no iPhone (o volume pelo app não funciona no iOS, só o botão de silenciar).
 
 ## Magias em cubo com ponto no mapa, visto no navegador em 2026-12-23 (aguardando você)

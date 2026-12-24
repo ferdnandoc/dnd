@@ -51,6 +51,11 @@ export function trackPath(campaignId: string | null, id: string, fileName: strin
   return `${campaignId ?? 'shared'}/${id}.${extensionOf(fileName)}`;
 }
 
+/** The address of a track that ships with the site; null for one that is in the storage. */
+export function builtinTrackUrl(audioPath: string): string | null {
+  return audioPath.startsWith('builtin/') ? `/soundtrack/${audioPath.slice('builtin/'.length)}` : null;
+}
+
 /** Reads the answer of soundtrack_now. Null when nothing is on. `at` is when the server worked it out. */
 export function parseSoundtrackNow(raw: unknown, at: number): SoundtrackNow | null {
   const r = (Array.isArray(raw) ? raw[0] : raw) as Record<string, unknown> | null | undefined;

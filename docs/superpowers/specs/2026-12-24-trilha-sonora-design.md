@@ -15,6 +15,10 @@ Data: 2026-12-24. Pedido do dono: trilha sonora no estilo do Pocket Bard, com o 
   - "Follow the active map and the combat" desliga tudo isso.
 - Faixas da campanha (até 100) e faixas do site (até 300, só o admin envia), que servem a todas as campanhas. As da campanha têm preferência.
 
+## Músicas que já vêm no site
+
+38 faixas em `app/public/soundtrack`, todas CC0 (domínio público) do OpenGameArt, com autor e origem em `lib/soundtrackCatalog.ts` e na página `/credits`. Há pelo menos uma faixa de exploração para cada tema; pântano, deserto, covil e chefe têm combate próprio, e quatro faixas servem a qualquer combate. Ficam nos arquivos do site, e não no Supabase, para não gastar o tráfego dele. Foram escolhidas pelo título e pelo autor e medidas (duração e volume), sem ninguém ouvir: falta a escuta do dono.
+
 ## Contrato com o formato de aventuras
 
 `adventure.sound_theme`, `scenes[].sound_theme` e `encounters[].sound_theme`, sempre uma chave kebab-case. O instalador grava em `maps.sound_theme` e `adventure_encounters.sound_theme`; `start_adventure_encounter` copia o do encontro para `encounters.sound_theme`. O pacote não leva áudio.
@@ -32,7 +36,6 @@ Data: 2026-12-24. Pedido do dono: trilha sonora no estilo do Pocket Bard, com o 
 
 ## Fica para depois
 
-- Catálogo inicial de músicas por tema.
 - Efeitos curtos por cima da música quando um ataque acerta ou uma magia funciona, sem revelar as rolagens secretas do mestre.
 - Níveis de intensidade, música de vitória e uma camada de ambiente (chuva, fogueira).
 - Apagar do bucket os arquivos de uma campanha excluída.

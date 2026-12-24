@@ -309,7 +309,14 @@ test('the music follows the map and the fight, in step on both screens', async (
   await panel.getByRole('button', { name: 'Stop' }).click();
   await expect(button(player)).toHaveCount(0);
 
+  // Without tracks of its own, the campaign gets the music that comes with the site.
   await db.from('soundtrack_tracks').delete().eq('campaign_id', CAMPAIGN);
+  await panel.getByRole('button', { name: 'Play Home Town' }).click();
+  await expect(button(player)).toHaveText('Music playing');
+  await expect(player.getByTestId('soundtrack-audio')).toHaveAttribute('src', '/soundtrack/village-1.mp3');
+  await expect.poll(async () => (await sound(player)).time).toBeGreaterThan(0);
+
+  await db.from('soundtrack_state').delete().eq('campaign_id', CAMPAIGN);
   await db.from('maps').update({ sound_theme: null }).eq('campaign_id', CAMPAIGN);
   await db.from('campaigns').update({ active_map_id: null }).eq('id', CAMPAIGN);
 });

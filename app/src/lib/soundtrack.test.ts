@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  builtinTrackUrl,
   DEFAULT_OWN_SOUND,
   expectedPosition,
   formatDuration,
@@ -34,6 +35,11 @@ describe('track files', () => {
     expect(trackPath('c', 'id', 'The traitor is Bob.MP3')).toBe('c/id.mp3');
     expect(trackPath(null, 'id', 'a.ogg')).toBe('shared/id.ogg');
   });
+});
+
+it('plays the music of the site from the site', () => {
+  expect(builtinTrackUrl('builtin/tavern-1.mp3')).toBe('/soundtrack/tavern-1.mp3');
+  expect(builtinTrackUrl('shared/x.mp3')).toBeNull();
 });
 
 describe('the common clock', () => {

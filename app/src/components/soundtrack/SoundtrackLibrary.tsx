@@ -8,6 +8,7 @@ import { checkBoxClasses, checkRowClasses, compactInputClasses, compactSelectCla
 import { describeFailureNow, formatMegabytes, mapNameFromFile } from '@/lib/formMessages';
 import { SOUND_THEMES, soundThemeLabel } from '@/lib/soundThemes';
 import {
+  builtinTrackUrl,
   formatDuration,
   TRACK_ACCEPT,
   TRACK_MAX_BYTES,
@@ -169,7 +170,7 @@ export function SoundtrackLibrary() {
       setErrors([describeFailureNow(error, 'delete the track')]);
       return;
     }
-    void supabase.storage.from('soundtrack').remove([track.audio_path]);
+    if (!builtinTrackUrl(track.audio_path)) void supabase.storage.from('soundtrack').remove([track.audio_path]);
     void reload();
   }
 
