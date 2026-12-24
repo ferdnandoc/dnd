@@ -62,6 +62,7 @@ language plpgsql security invoker set search_path = public as $$
 declare
   v_gm jsonb;
   v_walls int := 0; v_lights int := 0;
+  v_hidden uuid[];
   v_walls_kept boolean := false; v_lights_kept boolean := false; v_marked boolean := false;
 begin
   select o.gm_data into v_gm from public.adventure_objects o
@@ -90,11 +91,11 @@ begin
         select s.id, p_map, s.campaign_id, s.x1, s.y1, s.x2, s.y2, case when s.secret then 'wall' else s.kind end, s.door_open
           from src s order by s.n, s.k
         returning id
-      ), hidden as (
-        insert into public.map_secret_doors (wall_id)
-        select s.id from src s join placed p on p.id = s.id where s.secret
       )
-      select count(*) into v_walls from placed;
+      select count(*), array_agg(s.id) filter (where s.secret) into v_walls, v_hidden
+        from placed p join src s on s.id = p.id;
+      -- A second statement: the policy of map_secret_doors cannot see walls inserted by the same one.
+      insert into public.map_secret_doors (wall_id) select unnest(v_hidden);
       v_gm := v_gm || '{"walls_placed": true}';
     end if;
   end if;

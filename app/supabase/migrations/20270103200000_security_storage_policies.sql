@@ -8,6 +8,8 @@
 --       (animated maps, up to 100 MB). SVG is refused.
 --   D8: the first path segment is compared as text, so a non UUID folder is refused, not a cast error.
 --
+-- Inside the subqueries it has to be objects.name: campaigns also has a "name" column.
+--
 -- Files removed in the app before this migration are still in the buckets. Clean them through the
 -- Storage API (Supabase refuses direct deletes on storage.objects).
 --
@@ -28,7 +30,7 @@ create policy "dm uploads maps for their campaign"
   with check (
     bucket_id = 'maps'
     and exists (select 1 from public.campaigns c
-                 where c.id::text = (storage.foldername(name))[1] and public.is_campaign_dm(c.id))
+                 where c.id::text = (storage.foldername(objects.name))[1] and public.is_campaign_dm(c.id))
   );
 
 create policy "dm reads their campaign maps"
@@ -36,7 +38,7 @@ create policy "dm reads their campaign maps"
   using (
     bucket_id = 'maps'
     and exists (select 1 from public.campaigns c
-                 where c.id::text = (storage.foldername(name))[1] and public.is_campaign_dm(c.id))
+                 where c.id::text = (storage.foldername(objects.name))[1] and public.is_campaign_dm(c.id))
   );
 
 create policy "dm replaces/deletes their campaign maps"
@@ -44,7 +46,7 @@ create policy "dm replaces/deletes their campaign maps"
   using (
     bucket_id = 'maps'
     and exists (select 1 from public.campaigns c
-                 where c.id::text = (storage.foldername(name))[1] and public.is_campaign_dm(c.id))
+                 where c.id::text = (storage.foldername(objects.name))[1] and public.is_campaign_dm(c.id))
   );
 
 create policy "dm deletes their campaign maps"
@@ -52,7 +54,7 @@ create policy "dm deletes their campaign maps"
   using (
     bucket_id = 'maps'
     and exists (select 1 from public.campaigns c
-                 where c.id::text = (storage.foldername(name))[1] and public.is_campaign_dm(c.id))
+                 where c.id::text = (storage.foldername(objects.name))[1] and public.is_campaign_dm(c.id))
   );
 
 create policy "campaign members upload tokens"
@@ -60,7 +62,7 @@ create policy "campaign members upload tokens"
   with check (
     bucket_id = 'tokens'
     and exists (select 1 from public.campaigns c
-                 where c.id::text = (storage.foldername(name))[1] and public.is_campaign_member(c.id))
+                 where c.id::text = (storage.foldername(objects.name))[1] and public.is_campaign_member(c.id))
   );
 
 create policy "uploader and dm read tokens"
@@ -70,7 +72,7 @@ create policy "uploader and dm read tokens"
     and (
       owner_id = auth.uid()::text
       or exists (select 1 from public.campaigns c
-                  where c.id::text = (storage.foldername(name))[1] and public.is_campaign_dm(c.id))
+                  where c.id::text = (storage.foldername(objects.name))[1] and public.is_campaign_dm(c.id))
     )
   );
 
@@ -81,7 +83,7 @@ create policy "uploader and dm delete tokens"
     and (
       owner_id = auth.uid()::text
       or exists (select 1 from public.campaigns c
-                  where c.id::text = (storage.foldername(name))[1] and public.is_campaign_dm(c.id))
+                  where c.id::text = (storage.foldername(objects.name))[1] and public.is_campaign_dm(c.id))
     )
   );
 
