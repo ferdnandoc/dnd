@@ -14,6 +14,7 @@ const none = {
   calibrating: false,
   fogMode: null,
   measureMode: null,
+  drawTool: null,
   previewActive: false,
   lightsOpen: false,
   viewAs: false,
@@ -32,18 +33,18 @@ function fake(init: Record<string, string> = {}) {
 describe('railEntries', () => {
   it('shows the game master fog and combat first among the primary tools', () => {
     const ids = railEntries({ isDm: true, hasVision: true, hasMeasure: true });
-    expect(ids).toEqual(['select', 'fog', 'combat', 'measure', 'vision', 'grid', 'walls', 'overlays']);
+    expect(ids).toEqual(['select', 'fog', 'combat', 'measure', 'draw', 'vision', 'grid', 'walls', 'overlays']);
   });
 
-  it('gives players only select and measure', () => {
-    expect(railEntries({ isDm: false, hasVision: true, hasMeasure: true })).toEqual(['select', 'measure']);
+  it('gives players only select, measure and draw', () => {
+    expect(railEntries({ isDm: false, hasVision: true, hasMeasure: true })).toEqual(['select', 'measure', 'draw']);
   });
 
   it('drops measure when the board has none and vision when it has none', () => {
     expect(railEntries({ isDm: true, hasVision: false, hasMeasure: false })).toEqual([
-      'select', 'fog', 'combat', 'grid', 'walls', 'overlays',
+      'select', 'fog', 'combat', 'draw', 'grid', 'walls', 'overlays',
     ]);
-    expect(railEntries({ isDm: false, hasVision: false, hasMeasure: false })).toEqual(['select']);
+    expect(railEntries({ isDm: false, hasVision: false, hasMeasure: false })).toEqual(['select', 'draw']);
   });
 });
 
@@ -58,6 +59,9 @@ describe('railActive', () => {
     expect(a.select).toBe(false);
     expect(railActive({ ...none, calibrating: true }).grid).toBe(true);
     expect(railActive({ ...none, measureMode: 'cone' }).measure).toBe(true);
+    const d = railActive({ ...none, drawTool: 'eraser' });
+    expect(d.draw).toBe(true);
+    expect(d.select).toBe(false);
   });
 
   it('marks vision for preview, lights, view as and lighting', () => {
@@ -74,7 +78,7 @@ describe('railTitle', () => {
     expect(railTitle('select')).toContain('Esc');
   });
   it('never uses an em-dash', () => {
-    for (const id of ['select', 'measure', 'fog', 'vision', 'grid', 'walls', 'overlays', 'combat'] as const) {
+    for (const id of ['select', 'measure', 'draw', 'fog', 'vision', 'grid', 'walls', 'overlays', 'combat'] as const) {
       expect(railTitle(id)).not.toContain('—');
     }
   });

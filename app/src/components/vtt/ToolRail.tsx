@@ -13,7 +13,7 @@ import {
   writeRailCollapsed,
   type RailId,
 } from '@/lib/toolRail';
-import { FogFlyout, Flyout, MeasureFlyout, VisionFlyout, btn, idle } from './RailFlyouts';
+import { DrawFlyout, FogFlyout, Flyout, MeasureFlyout, VisionFlyout, btn, idle } from './RailFlyouts';
 import type { BoardToolbarProps } from './BoardToolbar';
 
 /**
@@ -29,6 +29,7 @@ const ICONS: Record<RailId, string> = {
   fog: 'M7 18a4 4 0 010-8 5 5 0 019.5-1A4.5 4.5 0 0117 18z',
   combat: 'M5 19L19 5M14 5h5v5M19 19L5 5M10 5H5v5',
   measure: 'M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2',
+  draw: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
   vision: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z',
   grid: 'M4 4h16v16H4zM9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16',
   walls: 'M3 5h18v14H3zM3 12h18M9 5v7M15 12v7',
@@ -112,6 +113,7 @@ export function ToolRail({
     calibrating: p.calibrating,
     fogMode: p.fogMode,
     measureMode: p.measure?.mode ?? null,
+    drawTool: p.draw.tool,
     previewActive: !!v?.preview.active,
     lightsOpen: !!v?.lights.open,
     viewAs: !!v?.viewAs.value,
@@ -166,6 +168,13 @@ export function ToolRail({
       return (
         <Flyout id="rail-flyout-measure" label="Measure">
           <MeasureFlyout measure={p.measure} onClose={() => closeFlyout(false)} />
+        </Flyout>
+      );
+    }
+    if (id === 'draw') {
+      return (
+        <Flyout id="rail-flyout-draw" label="Draw">
+          <DrawFlyout draw={p.draw} isDm={p.isDm} onClose={() => closeFlyout(false)} />
         </Flyout>
       );
     }

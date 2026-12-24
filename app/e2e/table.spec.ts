@@ -181,3 +181,52 @@ test('the game master reveals and hides a polygon of fog', async () => {
 
   await db.from('maps').update({ fog_enabled: false, fog_revealed_cells: [] }).eq('id', BRIGHT_MAP);
 });
+
+test('drawings reach the whole table, and each player erases only their own', async () => {
+  const live = [subscribed(dm, `map-drawings-${BRIGHT_MAP}`), subscribed(player, `map-drawings-${BRIGHT_MAP}`)];
+  await Promise.all([dm.goto(map(BRIGHT_MAP)), player.goto(map(BRIGHT_MAP))]);
+  await Promise.all(live);
+  const menu = (page: Page) => page.getByRole('button', { name: 'Draw', exact: true }).click();
+  const drag = async (page: Page, from: [number, number], to: [number, number]) => {
+    await page.mouse.move(...(await square(page, 'Patio claro', ...from)));
+    await page.mouse.down();
+    await page.mouse.move(...(await square(page, 'Patio claro', ...to)), { steps: 8 });
+    await page.mouse.up();
+  };
+  const strokes = (page: Page) => page.getByTestId('map-drawing');
+
+  await menu(dm);
+  await dm.getByRole('button', { name: 'Pen', exact: true }).click();
+  await drag(dm, [12, 2], [17, 2]);
+  await expect(strokes(player)).toHaveCount(1);
+
+  // A private stroke stays on the game master's screen.
+  await menu(dm);
+  await dm.getByRole('switch', { name: 'Only I see it' }).click();
+  await dm.keyboard.press('Escape');
+  await drag(dm, [12, 4], [17, 4]);
+  await expect(strokes(dm)).toHaveCount(2);
+
+  await menu(player);
+  await player.getByRole('button', { name: 'Pen', exact: true }).click();
+  await drag(player, [12, 10], [17, 10]);
+  await expect(strokes(dm)).toHaveCount(3);
+  await expect(strokes(player)).toHaveCount(2);
+
+  // The eraser of the player crosses both strokes and takes only their own.
+  await menu(player);
+  await player.getByRole('button', { name: 'Eraser' }).click();
+  await drag(player, [14, 1], [14, 12]);
+  await expect(strokes(dm)).toHaveCount(2);
+  await expect(strokes(player)).toHaveCount(1);
+
+  // The strokes are saved, and what the player loads never had the private one.
+  await player.reload();
+  await expect(strokes(player)).toHaveCount(1);
+
+  await menu(dm);
+  await dm.getByRole('button', { name: 'Clear all' }).click();
+  await dm.getByRole('button', { name: 'Erase', exact: true }).click();
+  await expect(strokes(dm)).toHaveCount(0);
+  await expect(strokes(player)).toHaveCount(0);
+});

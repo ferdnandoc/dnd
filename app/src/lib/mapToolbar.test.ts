@@ -64,6 +64,11 @@ describe('toolHint', () => {
     expect(toolHint({ ...base, fogMode: 'reveal', placementMessage: 'Click a cell.' })).toEqual({ text: 'Click a cell.', tone: 'teal', active: false });
   });
 
+  it('says how to stop drawing and erasing', () => {
+    expect(toolHint({ ...base, drawTool: 'pen' })).toMatchObject({ tone: 'teal', active: true, text: expect.stringContaining('draw') });
+    expect(toolHint({ ...base, drawTool: 'eraser' }).text).toContain('erase');
+  });
+
   it('is never empty', () => {
     expect(toolHint(base).text.length).toBeGreaterThan(0);
   });

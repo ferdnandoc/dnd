@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   LIGHTS_NEED_DYNAMIC,
   lightsButtonTitle,
@@ -12,9 +12,11 @@ import {
   type FogMode,
   type FogTool,
 } from '@/lib/mapToolbar';
+import { DRAW_COLORS, DRAW_WIDTHS } from '@/lib/mapDrawings';
 import { compactSelectClasses } from '@/components/ui/styles';
 import { TEMPLATE_LABEL, TEMPLATE_SHAPES, type TemplateShape } from '@/lib/measure';
 import type { VisionToolbarProps } from './BoardToolbar';
+import type { DrawControls } from './useDrawTool';
 
 export const focus =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal';
@@ -87,6 +89,106 @@ export function MeasureFlyout({
             aria-label="Template size in cells"
           />
         </label>
+      )}
+    </>
+  );
+}
+
+export function DrawFlyout({ draw, isDm, onClose }: { draw: DrawControls; isDm: boolean; onClose: () => void }) {
+  const [asking, setAsking] = useState(false);
+  const picked = 'bg-slate-hover text-bone ring-1 ring-inset ring-line-strong';
+  const plain = 'text-mist hover:bg-slate-hover';
+  const none = draw.clearable === 0;
+  return (
+    <>
+      <div className={row}>
+        {(['pen', 'eraser'] as const).map((t) => (
+          <button
+            key={t}
+            type="button"
+            aria-pressed={draw.tool === t}
+            title={
+              t === 'pen' ? 'Drag to draw on the map. Esc to stop.' : `Drag over ${isDm ? 'any drawing' : 'your own drawings'} to erase it. Esc to stop.`
+            }
+            onClick={() => {
+              draw.onTool(draw.tool === t ? null : t);
+              onClose();
+            }}
+            className={`${btn} ${draw.tool === t ? 'bg-teal text-ink hover:bg-teal-hover' : idle}`}
+          >
+            {t === 'pen' ? 'Pen' : 'Eraser'}
+          </button>
+        ))}
+        <button
+          type="button"
+          aria-disabled={!draw.canUndo || undefined}
+          title={draw.canUndo ? 'Remove your last stroke' : 'You have nothing drawn on this map.'}
+          onClick={() => draw.canUndo && draw.onUndo()}
+          className={`${btn} ${idle} ${draw.canUndo ? '' : disabledLook}`}
+        >
+          Undo
+        </button>
+      </div>
+      <div className={row} role="group" aria-label="Pen color">
+        {DRAW_COLORS.map((c) => (
+          <button
+            key={c.value}
+            type="button"
+            aria-label={c.label}
+            title={c.label}
+            aria-pressed={draw.color === c.value}
+            onClick={() => draw.onColor(c.value)}
+            className={`h-11 w-11 rounded border border-line-strong md:h-9 md:w-9 ${focus} aria-pressed:ring-2 aria-pressed:ring-teal`}
+            style={{ background: c.value }}
+          />
+        ))}
+      </div>
+      <div className={row} role="group" aria-label="Pen width">
+        {DRAW_WIDTHS.map((w) => (
+          <button key={w.label} type="button" aria-pressed={draw.width === w.value} onClick={() => draw.onWidth(w.value)} className={`${btn} ${draw.width === w.value ? picked : plain}`}>
+            {w.label}
+          </button>
+        ))}
+      </div>
+      {isDm && (
+        <button
+          type="button"
+          role="switch"
+          aria-checked={draw.onlyMe}
+          title="New strokes are seen only by you, and look faded. Strokes already drawn do not change."
+          onClick={() => draw.onOnlyMe(!draw.onlyMe)}
+          className={`${btn} border ${draw.onlyMe ? 'border-ember/60 text-ember' : 'border-line text-mist'} hover:bg-slate-hover`}
+        >
+          Only I see it: {draw.onlyMe ? 'On' : 'Off'}
+        </button>
+      )}
+      {asking && !none ? (
+        <div className={row} role="group" aria-label="Confirm clearing">
+          <span className="px-1.5 text-aux text-ember">{isDm ? "Erase everyone's drawings?" : 'Erase all your drawings?'}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setAsking(false);
+              draw.onClear();
+            }}
+            className={`${btn} bg-ember text-ink hover:bg-ember-hover`}
+          >
+            Erase
+          </button>
+          <button type="button" autoFocus onClick={() => setAsking(false)} className={`${btn} border border-line-strong ${idle}`}>
+            Cancel
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          aria-disabled={none || undefined}
+          title={none ? 'There is nothing to clear.' : isDm ? 'Erase every drawing on this map' : 'Erase every drawing you made on this map'}
+          onClick={() => !none && setAsking(true)}
+          className={`${btn} ${idle} ${none ? disabledLook : ''}`}
+        >
+          {isDm ? 'Clear all' : 'Clear mine'}
+        </button>
       )}
     </>
   );
