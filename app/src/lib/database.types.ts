@@ -21,8 +21,8 @@ export type Database = {
           name: string;
           notes_md: string | null;
           reinforcements: Json;
-          token_keys: string[];
           sound_theme: string | null;
+          token_keys: string[];
         };
         Insert: {
           book_section?: string | null;
@@ -35,8 +35,8 @@ export type Database = {
           name: string;
           notes_md?: string | null;
           reinforcements?: Json;
-          token_keys?: string[];
           sound_theme?: string | null;
+          token_keys?: string[];
         };
         Update: {
           book_section?: string | null;
@@ -49,8 +49,8 @@ export type Database = {
           name?: string;
           notes_md?: string | null;
           reinforcements?: Json;
-          token_keys?: string[];
           sound_theme?: string | null;
+          token_keys?: string[];
         };
         Relationships: [];
       };
@@ -2293,9 +2293,9 @@ export type Database = {
           name: string;
           require_move_approval: boolean;
           updated_at: string;
+          sound_theme: string | null;
           vision_mode: string;
           visible_to_players: boolean;
-          sound_theme: string | null;
         };
         Insert: {
           ambient_light?: string;
@@ -2316,9 +2316,9 @@ export type Database = {
           name: string;
           require_move_approval?: boolean;
           updated_at?: string;
+          sound_theme?: string | null;
           vision_mode?: string;
           visible_to_players?: boolean;
-          sound_theme?: string | null;
         };
         Update: {
           ambient_light?: string;
@@ -2339,9 +2339,9 @@ export type Database = {
           name?: string;
           require_move_approval?: boolean;
           updated_at?: string;
+          sound_theme?: string | null;
           vision_mode?: string;
           visible_to_players?: boolean;
-          sound_theme?: string | null;
         };
         Relationships: [
           {

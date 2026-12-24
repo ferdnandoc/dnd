@@ -6,7 +6,7 @@ import { MapTable } from '@/components/vtt/MapTable';
 import { MapStrip } from '@/components/vtt/MapStrip';
 import type { MapRow, TokenRow } from '@/lib/types';
 import { fetchBooks } from '@/lib/adventures/bookQuery';
-import { parseSceneGm } from '@/lib/adventures/sceneGm';
+import { parseSceneGm, parseTokenNotes } from '@/lib/adventures/sceneGm';
 import type { BookPanelData } from '@/components/vtt/book/types';
 
 export default async function MapPage({
@@ -109,23 +109,37 @@ export default async function MapPage({
     for (const row of signed ?? []) if (row.path && row.signedUrl) tokenImageUrls[row.path] = row.signedUrl;
   }
 
-  // The Book of an installed adventure is for the game master only. A player gets no query here and
+  // The scene notes, token notes and Book of an installed adventure are for the game master only. A player gets no query here and
   // no prop: the Book tab does not exist for them (the tables are also DM-only in the database).
   let book: BookPanelData | null = null;
   if (isDm) {
     const books = await fetchBooks(supabase, campaignId).catch(() => []);
-    if (books.length > 0) {
-      const { data: sceneRow } = await supabase
-        .from('adventure_objects')
-        .select('install_id, source_key, gm_data')
-        .eq('campaign_id', campaignId)
-        .eq('object_type', 'scene')
-        .eq('target_id', mapId)
-        .maybeSingle();
+    const { data: sceneRow } = await supabase
+      .from('adventure_objects')
+      .select('install_id, source_key, gm_data')
+      .eq('campaign_id', campaignId)
+      .eq('object_type', 'scene')
+      .eq('target_id', mapId)
+      .maybeSingle();
+    if (books.length > 0 || sceneRow) {
+      // The keys of the tokens of a scene start with the key of the scene (a scene has at most 300).
+      const { data: tokenRows } = sceneRow
+        ? await supabase
+            .from('adventure_objects')
+            .select('target_id, gm_data')
+            .eq('install_id', sceneRow.install_id)
+            .eq('object_type', 'token')
+            .like('source_key', `${sceneRow.source_key}/%`)
+        : { data: null };
       book = {
         books,
         scene: sceneRow
-          ? { installId: sceneRow.install_id, key: sceneRow.source_key, gm: parseSceneGm(sceneRow.gm_data) }
+          ? {
+              installId: sceneRow.install_id,
+              key: sceneRow.source_key,
+              gm: parseSceneGm(sceneRow.gm_data),
+              tokenNotes: parseTokenNotes(tokenRows ?? []),
+            }
           : null,
       };
     }

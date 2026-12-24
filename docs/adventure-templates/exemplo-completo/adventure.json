@@ -1,0 +1,127 @@
+{
+  "$schema": "../adventure.schema.json",
+  "format": "dnd-vtt-adventure",
+  "schema_version": 1,
+  "adventure": {
+    "slug": "homebrew_mina-do-eco",
+    "title": "A Mina do Eco",
+    "edition": "2024",
+    "source": "HB",
+    "license": "own",
+    "attribution": "Aventura homebrew de exemplo escrita do zero. Monstros por slug do SRD 5.2.1 (CC-BY-4.0).",
+    "version": "1.0.0",
+    "summary": "Goblins tomaram uma mina abandonada e prenderam a mineradora que conhece o caminho até o Salão do Eco.",
+    "levels": { "min": 1, "max": 3 },
+    "starting_scene": "galerias",
+    "sound_theme": "cave",
+    "compendium_prefixes": [""],
+    "converter": { "name": "exemplo-completo", "version": "1.0.0" }
+  },
+  "assets": [
+    { "id": "mapa-galerias", "path": "images/maps/galerias.png", "media_type": "image/png", "width": 1680, "height": 1120, "use": "map" },
+    { "id": "mapa-salao", "path": "images/maps/salao.png", "media_type": "image/png", "width": 1260, "height": 980, "use": "map" }
+  ],
+  "scenes": [
+    {
+      "key": "galerias",
+      "name": "Galerias da mina",
+      "map": { "asset": "mapa-galerias" },
+      "grid": { "type": "square", "cell_size_px": 70, "offset_x_px": 0, "offset_y_px": 0, "cols": 24, "rows": 16 },
+      "fog": { "enabled": true, "revealed_rects": [[1, 10, 5, 14]] },
+      "lighting": { "ambient": "dark" },
+      "sound_theme": "dungeon",
+      "walls": [
+        { "points": [[6, 12], [6, 10], [4, 10], [4, 7], [6, 7], [6, 2], [1, 2], [1, 7], [3, 7], [3, 10], [1, 10], [1, 15], [6, 15], [6, 13]] },
+        { "points": [[6, 12], [12, 12]] },
+        { "points": [[6, 13], [12, 13]] },
+        { "points": [[12, 12], [12, 9], [15, 9], [15, 7], [12, 7], [12, 1], [22, 1], [22, 7], [16, 7], [16, 9], [19, 9], [19, 11]] },
+        { "points": [[19, 12], [19, 13]] },
+        { "points": [[19, 14], [19, 15], [12, 15], [12, 13]] },
+        { "points": [[19, 10], [23, 10], [23, 14], [19, 14]] },
+        { "points": [[3, 10], [4, 10]], "kind": "door" },
+        { "points": [[12, 12], [12, 13]], "kind": "door" },
+        { "points": [[15, 9], [16, 9]], "kind": "door", "open": true },
+        { "points": [[19, 11], [19, 12]], "kind": "door", "secret": true },
+        { "points": [[19, 13], [19, 14]], "kind": "window" }
+      ],
+      "lights": [
+        { "cell": [1, 14], "bright_ft": 20, "dim_ft": 20, "note": "Tocha na entrada" },
+        { "cell": [13, 10], "bright_ft": 10, "dim_ft": 10, "note": "Braseiro dos goblins" },
+        { "cell": [17, 1], "bright_ft": 20, "dim_ft": 20, "angle": 90, "rotation": 180, "note": "Fresta no teto do santuário" },
+        { "cell": [20, 3], "kind": "darkness", "bright_ft": 5, "note": "Sombra ao redor do altar" }
+      ],
+      "notes": {
+        "intro_md": "O grupo começa na entrada, no canto inferior esquerdo. Leia [[section:chegada|Chegada à mina]].",
+        "purpose_md": "Achar a mineradora Dalva e o caminho para o Salão do Eco.",
+        "outcomes_md": "- Dalva livre: ela guia o grupo até [[scene:salao|Salão do Eco]] sem alarme.\n- Alarme dado: a chefe já está de prontidão no salão."
+      },
+      "book_section": "galerias",
+      "pins": [
+        { "key": "porta-emperrada", "name": "Porta emperrada", "cell": [3, 9], "note_md": "Força (Atletismo) CD 12 para abrir. Falha faz barulho e acorda os ratos." },
+        { "key": "porta-secreta", "name": "Porta secreta", "cell": [18, 11], "note_md": "Sabedoria (Percepção) CD 15 nota o vento. Quem olha pela fresta da parede vê a cela." },
+        { "key": "altar", "name": "Altar quebrado", "cell": [20, 3], "note_md": "Inteligência (Religião) CD 13: o altar pertence a um deus dos sons.", "book_section": "galerias-santuario" }
+      ],
+      "tokens": [
+        { "key": "ratos", "kind": "monster", "monster_slug": "giant-rat", "label": "Rato gigante", "positions": [[2, 3], [4, 3], [4, 5]], "gm_note": "Só atacam se alguém entrar no depósito fazendo barulho." },
+        { "key": "guardas", "kind": "monster", "monster_slug": "goblin-warrior", "label": "Goblin guarda", "positions": [[14, 10], [16, 13]], "gm_note": "Jogam dados. Têm desvantagem em Percepção até o primeiro barulho." },
+        { "key": "vigia", "kind": "monster", "monster_slug": "goblin-warrior", "label": "Goblin vigia", "positions": [[17, 5]], "light": { "bright_ft": 30, "dim_ft": 30 }, "gm_note": "Carrega uma lanterna. Se fugir, corre para o salão e dá o alarme." },
+        { "key": "dalva", "kind": "npc", "monster_slug": "commoner", "label": "Dalva, a mineradora", "positions": [[21, 12]], "gm_note": "Conhece um atalho para o salão. Pede a lanterna do pai de volta." },
+        { "key": "bau", "kind": "custom", "label": "Baú da companhia", "size": "small", "color": "#a16207", "positions": [[1, 2]], "gm_note": "Trancado, CD 13. Contém 40 PO e uma [[item:potion-of-healing|Potion of Healing]]." }
+      ]
+    },
+    {
+      "key": "salao",
+      "name": "Salão do Eco",
+      "map": { "asset": "mapa-salao" },
+      "grid": { "type": "square", "cell_size_px": 70, "offset_x_px": 0, "offset_y_px": 0, "cols": 18, "rows": 14 },
+      "fog": { "enabled": false },
+      "lighting": { "ambient": "dark" },
+      "walls": [
+        { "points": [[0, 6], [3, 6], [3, 3.5], [5.5, 1], [12, 1], [15.5, 3], [17, 7], [15.5, 11], [12, 13], [6, 13], [3, 10.5], [3, 8], [0, 8]] },
+        { "points": [[8, 5], [10, 5], [10, 6], [8, 6], [8, 5]] }
+      ],
+      "lights": [
+        { "cell": [6, 3], "bright_ft": 10, "dim_ft": 20, "note": "Cristal azul" },
+        { "cell": [13, 10], "bright_ft": 10, "dim_ft": 20, "note": "Cristal verde" }
+      ],
+      "notes": {
+        "intro_md": "O túnel de chegada fica a oeste. Todo som volta três vezes.",
+        "purpose_md": "Combate final contra a chefe goblin.",
+        "outcomes_md": "Com a chefe derrotada, leia [[section:desfecho|Desfecho]]."
+      },
+      "book_section": "salao",
+      "pins": [
+        { "key": "cristal", "name": "Cristal cantante", "cell": [13, 10], "note_md": "Quebrar o cristal (CA 13, 10 PV) apaga a luz verde e silencia o eco." }
+      ],
+      "tokens": [
+        { "key": "chefe", "kind": "monster", "monster_slug": "goblin-boss", "label": "Grisna, a chefe", "positions": [[14, 6]], "gm_note": "Negocia se ficar sozinha." },
+        { "key": "aranha", "kind": "monster", "monster_slug": "giant-spider", "label": "Aranha de Grisna", "size": "large", "positions": [[11, 3]], "gm_note": "Começa no teto. Não persegue ninguém fora do salão." },
+        { "key": "cristal-verde", "kind": "custom", "label": "Cristal cantante", "size": "medium", "color": "#34d399", "positions": [[13, 10]], "visible_to_players": true }
+      ]
+    }
+  ],
+  "encounters": [
+    {
+      "key": "sala-da-guarda",
+      "name": "Sala da guarda",
+      "scene": "galerias",
+      "difficulty": "Baixa para 4 personagens de nível 1 (estimativa do autor)",
+      "tokens": ["guardas", "vigia"],
+      "notes_md": "O vigia chega do santuário na segunda rodada, pela porta aberta ao norte.",
+      "book_section": "galerias"
+    },
+    {
+      "key": "chefe-do-eco",
+      "name": "A chefe do Eco",
+      "scene": "salao",
+      "sound_theme": "boss",
+      "difficulty": "Alta para 4 personagens de nível 2 (estimativa do autor)",
+      "tokens": ["chefe", "aranha"],
+      "reinforcements": [
+        { "monster_slug": "goblin-warrior", "label": "Goblin de reforço", "positions": [[4, 7], [4, 8]] }
+      ],
+      "notes_md": "Use os reforços só se o alarme foi dado nas galerias. Eles entram pelo túnel, atrás do grupo.",
+      "book_section": "salao"
+    }
+  ]
+}
