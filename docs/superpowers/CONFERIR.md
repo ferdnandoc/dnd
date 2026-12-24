@@ -34,7 +34,8 @@ Depende de você:
 
 Visto no navegador com mestre no computador e jogador no computador e no celular.
 
-- [ ] Aplicar em produção a migração `20270103180000_campaign_safety.sql` antes do merge. Sem ela, o botão de pausa e a página Safety não aparecem.
+- [x] Migração `20270103180000_campaign_safety.sql` aplicada em produção em 2026-12-24.
+- [ ] Usar o botão "Pause game" numa sessão real.
 
 ## Magias em cubo com ponto no mapa, visto no navegador em 2026-12-23 (aguardando você)
 
