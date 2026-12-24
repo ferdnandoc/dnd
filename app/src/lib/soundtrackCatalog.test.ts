@@ -8,7 +8,7 @@ const app = join(__dirname, '..', '..');
 
 it('matches the files and the rows of the migration', () => {
   expect(readdirSync(join(app, 'public/soundtrack')).sort()).toEqual(SOUNDTRACK_CATALOG.map((t) => t.file).sort());
-  const sql = readFileSync(join(app, 'supabase/migrations/20270103180000_soundtrack_catalog.sql'), 'utf8');
+  const sql = readFileSync(join(app, 'supabase/migrations/20270103190000_soundtrack_catalog.sql'), 'utf8');
   const text = (s: string | null) => (s === null ? 'null' : `'${s.replace(/'/g, "''")}'`);
   for (const t of SOUNDTRACK_CATALOG) {
     expect(sql).toContain(`(${text(t.theme)}, ${text(t.mood)}, ${text(t.name)}, ${text(`builtin/${t.file}`)}, ${t.seconds})`);
