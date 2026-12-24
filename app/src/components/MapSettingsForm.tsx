@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import type { AmbientLight, MapRow, VisionMode } from '@/lib/types';
 import { Notice } from '@/components/ui/Notice';
+import { selectClasses } from '@/components/ui/styles';
+import { isSoundTheme, SOUND_THEMES } from '@/lib/soundThemes';
 import { saveFogEnabled } from '@/lib/fogActions';
 
 const SAVE_ERROR = 'Could not save. Try again.';
@@ -112,6 +114,18 @@ export function MapSettingsForm({
     }
   };
 
+  const [themeError, setThemeError] = useState<string | null>(null);
+  const saveTheme = async (sound_theme: string | null) => {
+    const before = map.sound_theme;
+    setThemeError(null);
+    onMapChange?.({ sound_theme });
+    const { data, error: failure } = await createClient().from('maps').update({ sound_theme }).eq('id', map.id).select('id');
+    if (failure || !data || data.length === 0) {
+      onMapChange?.({ sound_theme: before });
+      setThemeError(SAVE_ERROR);
+    }
+  };
+
   return (
     <div className="space-y-3 rounded-md border border-line bg-ink p-4">
       <p className="text-aux text-mist">
@@ -157,6 +171,24 @@ export function MapSettingsForm({
           />
         )}
         {visionError && <Notice tone="error">{visionError}</Notice>}
+      </div>
+      <div className="space-y-1 border-t border-line pt-3">
+        <label className="block space-y-1">
+          <span className="block text-aux font-semibold text-bone">Music theme</span>
+          <select className={selectClasses} value={map.sound_theme ?? ''} onChange={(e) => void saveTheme(e.target.value || null)} aria-describedby="sound-theme-help">
+            <option value="">None</option>
+            {map.sound_theme && !isSoundTheme(map.sound_theme) && <option value={map.sound_theme}>{map.sound_theme} (unknown)</option>}
+            {SOUND_THEMES.map((t) => (
+              <option key={t.key} value={t.key}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p id="sound-theme-help" className="max-w-measure text-aux text-mist">
+          Plays when this is the active map, and changes to its combat music when a fight starts.
+        </p>
+        {themeError && <Notice tone="error">{themeError}</Notice>}
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { BRIGHT_MAP, CAMPAIGN, DARK_MAP, DM, PLAYER, WIZARD } from './ids';
 import { localStack } from './local';
 import { signedIn } from './session';
+import { wav } from './wav';
 
 const map = (id: string) => `/campaigns/${CAMPAIGN}/maps/${id}`;
 
@@ -229,4 +230,86 @@ test('drawings reach the whole table, and each player erases only their own', as
   await dm.getByRole('button', { name: 'Erase', exact: true }).click();
   await expect(strokes(dm)).toHaveCount(0);
   await expect(strokes(player)).toHaveCount(0);
+});
+
+test('the music follows the map and the fight, in step on both screens', async () => {
+  const db = admin();
+  await db.from('soundtrack_tracks').delete().eq('campaign_id', CAMPAIGN);
+  await db.from('soundtrack_state').delete().eq('campaign_id', CAMPAIGN);
+  await db.from('encounters').delete().eq('campaign_id', CAMPAIGN);
+  await db.from('maps').update({ sound_theme: null }).eq('campaign_id', CAMPAIGN);
+  await db.from('campaigns').update({ active_map_id: null }).eq('id', CAMPAIGN);
+  const live = subscribed(player, `soundtrack-${CAMPAIGN}`);
+  await Promise.all([dm.goto(map(BRIGHT_MAP)), player.goto(map(BRIGHT_MAP))]);
+  await live;
+  const button = (page: Page) => page.getByRole('button', { name: /^Music/ });
+  const sound = (page: Page) =>
+    page.getByTestId('soundtrack-audio').evaluate((a: HTMLAudioElement) => ({ paused: a.paused, time: a.currentTime, duration: a.duration, volume: a.volume, muted: a.muted }));
+
+  // Two tracks for the dungeon theme: exploration and combat. Their lengths tell them apart.
+  await button(dm).click();
+  const panel = dm.getByRole('region', { name: 'Music' });
+  const files = panel.getByLabel('Files', { exact: false });
+  await panel.getByLabel('Theme').selectOption('dungeon');
+  await files.setInputFiles({ name: 'deep_halls.wav', mimeType: 'audio/wav', buffer: wav(40) });
+  await expect(panel.getByRole('button', { name: 'Play deep halls' })).toBeVisible();
+  await panel.getByLabel('Moment').selectOption('combat');
+  await files.setInputFiles({ name: 'drums.wav', mimeType: 'audio/wav', buffer: wav(30, 440) });
+  await expect(panel.getByRole('button', { name: 'Play drums' })).toBeVisible();
+  await files.setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('x') });
+  await expect(panel.getByText('notes.txt: not an MP3', { exact: false })).toBeVisible();
+  await dm.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+
+  // The theme of the active map starts by itself. The player has not clicked yet, so the browser waits for it.
+  await dm.getByText('Map settings', { exact: true }).click();
+  await dm.getByLabel('Music theme').selectOption('dungeon');
+  await dm.getByRole('button', { name: 'Make this the active map' }).click();
+  await expect(button(dm)).toHaveText('Music playing');
+  await expect(button(player)).toHaveText(/Music (click to hear|playing)/);
+  await player.getByRole('heading', { level: 1 }).click();
+  await expect(button(player)).toHaveText('Music playing');
+  await expect.poll(async () => (await sound(player)).duration).toBeCloseTo(40, 0);
+  await expect.poll(async () => Math.abs((await sound(player)).time - (await sound(dm)).time)).toBeLessThan(1.5);
+
+  // The player sees no title, and their own volume is only theirs.
+  await button(player).click();
+  const mine = player.getByRole('region', { name: 'Music' });
+  await expect(mine.getByText('The game master is playing music.')).toBeVisible();
+  await expect(player.getByText('deep halls')).toHaveCount(0);
+  await mine.getByLabel('My volume').fill('50');
+  await expect.poll(async () => (await sound(player)).volume).toBeCloseTo(0.35, 2);
+  expect((await sound(dm)).volume).toBeCloseTo(0.7, 2);
+  await player.keyboard.press('Escape');
+
+  // Setting the fight up changes nothing; round 1 brings the drums, and the end of the fight the halls.
+  await dm.getByRole('button', { name: 'Set up combat' }).click();
+  await dm.getByRole('button', { name: 'Roll all' }).click();
+  await expect(dm.getByText('Everyone has initiative', { exact: false })).toBeVisible();
+  expect((await sound(player)).duration).toBeCloseTo(40, 0);
+  await dm.getByRole('button', { name: 'Start round 1' }).click();
+  await expect.poll(async () => (await sound(player)).duration).toBeCloseTo(30, 0);
+  await expect.poll(async () => (await sound(player)).paused).toBe(false);
+  // Moving to another page of the campaign does not cut the music.
+  const before = (await sound(player)).time;
+  await player.getByRole('link', { name: '← Campaign' }).click();
+  await expect(player).toHaveURL(new RegExp(`${CAMPAIGN}$`));
+  await expect(button(player)).toHaveText('Music playing');
+  expect((await sound(player)).time).toBeGreaterThan(before);
+  await db.from('encounters').update({ status: 'ended', ended_at: new Date().toISOString() }).eq('campaign_id', CAMPAIGN);
+  await expect.poll(async () => (await sound(player)).duration).toBeCloseTo(40, 0);
+
+  // Pause and stop reach the table.
+  await button(dm).click();
+  await panel.getByRole('button', { name: 'Pause' }).click();
+  await expect(button(player)).toHaveText('Music paused');
+  await expect.poll(async () => (await sound(player)).paused).toBe(true);
+  await panel.getByRole('button', { name: 'Resume' }).click();
+  await expect(button(player)).toHaveText('Music playing');
+  await panel.getByRole('button', { name: 'Stop' }).click();
+  await expect(button(player)).toHaveCount(0);
+
+  await db.from('soundtrack_tracks').delete().eq('campaign_id', CAMPAIGN);
+  await db.from('maps').update({ sound_theme: null }).eq('campaign_id', CAMPAIGN);
+  await db.from('campaigns').update({ active_map_id: null }).eq('id', CAMPAIGN);
 });
