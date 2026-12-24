@@ -10,7 +10,7 @@ it('matches the files and the rows of the migrations', () => {
   expect(readdirSync(join(app, 'public/soundtrack')).sort()).toEqual(SOUNDTRACK_CATALOG.map((t) => t.file).sort());
   const sql = readFileSync(join(app, 'supabase/migrations/20270103190000_soundtrack_catalog.sql'), 'utf8');
   // Tracks that got a new length later.
-  const later = readFileSync(join(app, 'supabase/migrations/20270103200000_soundtrack_never_stops.sql'), 'utf8');
+  const later = readFileSync(join(app, 'supabase/migrations/20270103210000_soundtrack_never_stops.sql'), 'utf8');
   const text = (s: string | null) => (s === null ? 'null' : `'${s.replace(/'/g, "''")}'`);
   for (const t of SOUNDTRACK_CATALOG) {
     const path = text(`builtin/${t.file}`);
