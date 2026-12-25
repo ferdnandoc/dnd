@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Json } from '@/lib/database.types';
 import { mergeMessages, type ChatCommand } from '@/lib/chat';
+import { rollStage } from '@/lib/dice3d/rollStage';
 import { createClient } from '@/lib/supabase/client';
 import type { ChatMessage } from '@/lib/types';
 
@@ -85,6 +86,7 @@ export function useCampaignChat(campaignId: string, userId: string) {
         { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `campaign_id=eq.${campaignId}` },
         (payload) => {
           const inserted = payload.new as unknown as ChatMessage;
+          rollStage.announce(inserted);
           setMessages((prev) => mergeMessages(prev, [inserted]));
         },
       )
@@ -95,6 +97,8 @@ export function useCampaignChat(campaignId: string, userId: string) {
         { event: 'UPDATE', schema: 'public', table: 'chat_messages', filter: `campaign_id=eq.${campaignId}` },
         (payload) => {
           const updated = payload.new as unknown as ChatMessage;
+          // The dice fall for who sees the roll for the first time, not again for the GM.
+          if (!messagesRef.current.some((m) => m.id === updated.id)) rollStage.announce(updated);
           setMessages((prev) => mergeMessages(prev, [updated]));
         },
       )
@@ -176,6 +180,7 @@ export function useCampaignChat(campaignId: string, userId: string) {
         row = data as unknown as ChatMessage;
       }
       const inserted = row;
+      rollStage.announce(inserted);
       setMessages((prev) => mergeMessages(prev, [inserted]));
       return { error: null };
     },

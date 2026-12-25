@@ -15,7 +15,8 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
-  use: { actionTimeout: 15_000, baseURL: `http://localhost:${PORT}`, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
+  // The 3D dice need WebGL, and the machines that run this have no graphics card.
+  use: { launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }, actionTimeout: 15_000, baseURL: `http://localhost:${PORT}`, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   webServer: {
     command: `npm run build && npm start -- -p ${PORT}`,
     url: `http://localhost:${PORT}/login`,

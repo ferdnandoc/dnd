@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ChatPanel } from '@/components/chat/ChatPanel';
 import { CompendiumBridgeProvider } from '@/components/compendium/CompendiumBridge';
 import { EncounterBridgeProvider } from '@/components/vtt/combat/EncounterBridge';
+import { DiceHeaderControl } from '@/components/dice/DiceControl';
 import { SafetyHeaderControl } from '@/components/safety/SafetyControl';
 import { SoundtrackHeaderControl } from '@/components/soundtrack/SoundtrackControl';
 import type { ChatMember } from '@/lib/chat';
@@ -49,6 +50,7 @@ export function MapPageShell({
         <div className="relative ml-auto flex shrink-0 gap-2">
           <SafetyHeaderControl />
           <SoundtrackHeaderControl />
+          <DiceHeaderControl />
         </div>
       </header>
       {children}

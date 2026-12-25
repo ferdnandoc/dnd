@@ -1078,6 +1078,7 @@ export function Board({
       ) : (
         <div
           ref={viewportRef}
+          data-dice-table
           className="relative h-[70dvh] min-h-[20rem] min-w-0 overflow-hidden lg:h-auto lg:min-h-0 lg:flex-1 rounded-md border border-line"
           // touch-action none: one finger pans / paints / drags and two fingers
           // pinch, all handled here instead of the browser scrolling the page.

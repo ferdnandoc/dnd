@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '@/lib/database.types';
+import { cardRollIds, rollStage } from '@/lib/dice3d/rollStage';
 import type { RangeKind } from '@/lib/attackRules';
 import { clampCritMin } from '@/lib/critRange';
 import { attackDamageTerms, type RollMode } from '@/lib/sheetRolls';
@@ -166,6 +167,7 @@ export function useCombatAttacks({
             return;
           }
           const row = payload.new as AttackCardRow;
+          if (payload.eventType === 'INSERT') rollStage.expect(cardRollIds(row));
           setCards((prev) => mergeCard(prev, row));
           // The resolutions table is not published: the GM refetches it when its card changes.
           if (withResolutions && row.kind === 'save' && row.save_success !== null) {
@@ -221,6 +223,7 @@ export function useCombatAttacks({
       });
       if (error || !data) return { error: declareErrorText(error?.message), card: null };
       const card = data as unknown as AttackCardRow;
+      rollStage.expect(cardRollIds(card));
       setCards((prev) => mergeCard(prev, card));
       return { error: null, card };
     },
@@ -254,6 +257,7 @@ export function useCombatAttacks({
       });
       if (error || !data) return { error: spellErrorText(error?.message), card: null };
       const card = data as unknown as AttackCardRow;
+      rollStage.expect(cardRollIds(card));
       setCards((prev) => mergeCard(prev, card));
       return { error: null, card };
     },
@@ -282,6 +286,7 @@ export function useCombatAttacks({
       });
       if (error || !data) return { error: spellErrorText(error?.message), cards: [] };
       const cards = data as unknown as AttackCardRow[];
+      rollStage.expect(cards.flatMap(cardRollIds));
       setCards((prev) => cards.reduce((acc, card) => mergeCard(acc, card), prev));
       return { error: null, cards };
     },
@@ -407,7 +412,10 @@ export function useCombatAttacks({
   }, [supabase, campaignId]);
 
   // A card made by a database function the client called (recurring damage): show it at once.
-  const pushCard = useCallback((card: AttackCardRow) => setCards((prev) => mergeCard(prev, card)), []);
+  const pushCard = useCallback((card: AttackCardRow) => {
+    rollStage.expect(cardRollIds(card));
+    setCards((prev) => mergeCard(prev, card));
+  }, []);
 
   return { cards, pushCard, resolutions, saveRolls, declare, declareSpell, declareCast, rollSave, applyCondition, resolve, showResult, publish, clearCards, isDm };
 }
